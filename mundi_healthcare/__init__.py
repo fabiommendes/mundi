@@ -2,7 +2,7 @@
 A Mundi plugin with healthcare statistics.
 """
 __author__ = "Fábio Mendes"
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .functions import hospital_capacity, hospital_capacity_public, icu_capacity, icu_capacity_public
 
