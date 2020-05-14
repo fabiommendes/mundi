@@ -21,7 +21,10 @@ class TestDb:
 
     def test_aggregate_values_from_municipalities(self):
         df = region('BR-DF')
-        bsb, df_meso, df_micro, df_sus = xs = sorted(df.children(deep=True))
+        bsb, _, df_meso, df_micro, df_sus = xs = sorted(df.children(deep=True))
+        del xs[1]  # no information about district
+        print(xs)
+        print(bsb)
         assert bsb.hospital_capacity > 0
         assert bsb.hospital_capacity_public > 0
         assert bsb.icu_capacity > 0
