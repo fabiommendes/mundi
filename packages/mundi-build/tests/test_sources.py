@@ -129,7 +129,17 @@ def test_load_sources_reads_entries(tmp_path: Path) -> None:
     assert loaded.attribution is None
 
 
-@pytest.mark.parametrize("host", ["www.ibge.gov.br", "WWW.IBGE.GOV.BR:443"])
+@pytest.mark.parametrize(
+    "host",
+    [
+        "www.ibge.gov.br",
+        "WWW.IBGE.GOV.BR:443",
+        "www.ibge.gov.br.",
+        "www.ibge.gov.br.:443",
+        "ibge.gov.br",
+        "IBGE.gov.br.",
+    ],
+)
 def test_load_sources_rejects_www_ibge(tmp_path: Path, host: str) -> None:
     body = GOOD.replace("example.org", host)
     with pytest.raises(SourceError) as info:
@@ -237,6 +247,54 @@ def test_fetch_http_error_leaves_no_partial_file(cache: Path) -> None:
 def test_fetch_rejects_unsafe_provider(server: Callable[[str], str]) -> None:
     with pytest.raises(SourceError):
         sources.fetch(entry(server("/demo.csv")), "../escape")
+
+
+@pytest.fixture
+def redirector() -> Iterator[Callable[[str], str]]:
+    """A local HTTP server whose every GET answers 302 to the ``to`` query value."""
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(302)
+            self.send_header("Location", self.path.split("to=", 1)[1])
+            self.end_headers()
+
+        def log_message(self, format: str, *args: Any) -> None:
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        yield lambda target: f"http://127.0.0.1:{httpd.server_port}/r?to={target}"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["http://www.ibge.gov.br/x.csv", "http://WWW.IBGE.GOV.BR./x.csv", "http://ibge.gov.br/x"],
+)
+def test_fetch_refuses_a_redirect_into_a_refused_host(
+    redirector: Callable[[str], str], cache: Path, target: str
+) -> None:
+    with pytest.raises(SourceError) as info:
+        sources.fetch(entry(redirector(target)), "prov")
+    assert target in str(info.value)
+    assert list((cache / "prov").iterdir()) == []
+
+
+def test_fetch_refuses_a_refused_host_given_directly(cache: Path) -> None:
+    with pytest.raises(SourceError, match="ibge.gov.br"):
+        sources.fetch(entry("https://www.ibge.gov.br./x.csv"), "prov")
+
+
+def test_fetch_follows_a_redirect_to_an_allowed_host(
+    server: Callable[[str], str], redirector: Callable[[str], str]
+) -> None:
+    path = sources.fetch(entry(redirector(server("/final.csv"))), "prov")
+    assert path.read_bytes() == PAYLOAD
+    assert server.hits == ["/final.csv"]  # type: ignore[attr-defined]
 
 
 # fetch over ftp (stubbed)

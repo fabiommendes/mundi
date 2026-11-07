@@ -69,6 +69,7 @@ _ENCODINGS = ("utf-8", "cp1252", "iso-8859-1")
 _SEPARATORS = (",", ";")
 _QUOTINGS = ("none", "quoted")
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_IBGE_REFUSED_HOSTS = ("www.ibge.gov.br", "ibge.gov.br")
 _IBGE_ALLOWED_HOSTS = ("geoftp.ibge.gov.br", "ftp.ibge.gov.br", "servicodados.ibge.gov.br")
 _SCHEMES = {
     "http": ("http", "https"),
@@ -217,16 +218,30 @@ def _parse_entry(path: Path, index: int, raw: Any) -> SourceEntry:
             f"non-empty 'attribution'"
         )
     parts = urlsplit(raw["url"])
-    if (parts.hostname or "").lower() == "www.ibge.gov.br":
-        raise SourceError(
-            f"{path}: source {label!r}: www.ibge.gov.br answers scripts with a Cloudflare 403; "
-            f"use {', '.join(_IBGE_ALLOWED_HOSTS)} instead"
-        )
+    if _refused_host(raw["url"]):
+        raise SourceError(f"{path}: source {label!r}: {_refusal(raw['url'])}")
     if parts.scheme not in _SCHEMES[kind]:
         raise SourceError(
             f"{path}: source {label!r}: kind {kind!r} does not match URL scheme {parts.scheme!r}"
         )
     return SourceEntry(**raw)
+
+
+def _normalize_host(url: str) -> str:
+    """Lowercase host of ``url`` without one trailing dot (``"WWW.IBGE.GOV.BR."`` -> ``"www.ibge.gov.br"``)."""
+    host = (urlsplit(url).hostname or "").lower()
+    return host.removesuffix(".")
+
+
+def _refused_host(url: str) -> bool:
+    return _normalize_host(url) in _IBGE_REFUSED_HOSTS
+
+
+def _refusal(url: str) -> str:
+    return (
+        f"{_normalize_host(url)} answers scripts with a Cloudflare 403 ({url}); "
+        f"use {', '.join(_IBGE_ALLOWED_HOSTS)} instead"
+    )
 
 
 def _valid_date(text: str) -> bool:
@@ -316,10 +331,33 @@ def fetch(entry: SourceEntry, provider: str) -> Path:
     return target
 
 
+class _RefusingRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow redirects, but apply the host refusal at every hop."""
+
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: Any,
+        code: int,
+        msg: str,
+        headers: Any,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        if _refused_host(newurl):
+            raise SourceError(
+                f"{req.full_url} redirected to a refused host: {_refusal(newurl)} "
+                f"(final URL: {newurl})"
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _download_http(url: str, write: Callable[[bytes], None]) -> None:
     if urlsplit(url).scheme not in ("http", "https"):
         raise SourceError(f"not an http(s) URL: {url}")
-    with urllib.request.urlopen(url, timeout=_TIMEOUT) as response:
+    if _refused_host(url):
+        raise SourceError(_refusal(url))
+    opener = urllib.request.build_opener(_RefusingRedirects)
+    with opener.open(url, timeout=_TIMEOUT) as response:
         while chunk := response.read(_CHUNK):
             write(chunk)
 
@@ -328,6 +366,8 @@ def _download_ftp(url: str, write: Callable[[bytes], None]) -> None:
     parts = urlsplit(url)
     if parts.scheme != "ftp" or not parts.hostname:
         raise SourceError(f"not an ftp URL: {url}")
+    if _refused_host(url):
+        raise SourceError(_refusal(url))
     user = unquote(parts.username) if parts.username else "anonymous"
     password = unquote(parts.password) if parts.password else "anonymous@"
     with ftplib.FTP() as ftp:
