@@ -22,5 +22,6 @@ from .functions import (
 )
 from .logging import log
 from .types import Region, RegionSet
+from .pandas import DataFrame, Series
 
 db.Plugin.init_plugins()

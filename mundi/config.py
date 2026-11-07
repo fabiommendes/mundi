@@ -13,8 +13,8 @@ def mundi_data_path() -> Path:
     Return local path to the mundi-data repository, if it exists.
     """
 
-    if os.environ.get("MUNDI_DATA_PATH"):
-        return Path(os.environ.get("MUNDI_DATA_PATH"))
+    if path := os.environ.get("MUNDI_DATA_PATH"):
+        return Path(path)
     if os.path.exists("mundi-data"):
         return Path("mundi-data").absolute()
 
@@ -25,6 +25,17 @@ def mundi_data_path() -> Path:
         return (mundi_dir / "mundi-data").absolute()
 
     raise ValueError("could not find mundi data repository")
+
+
+def mundi_cdn_url(path) -> Path:
+    """
+    Return the url for a given remote resource stored in the CDN.
+    """
+
+    if path := os.environ.get("MUNDI_CDN_URL"):
+        return Path(path) / path
+
+    ...
 
 
 @once

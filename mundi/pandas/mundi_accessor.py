@@ -3,6 +3,7 @@ from typing import Union
 
 import pandas as pd
 
+from .base import BaseAccessor
 from .. import db
 
 Pandas = Union[pd.Series, pd.DataFrame]
@@ -10,15 +11,10 @@ REGION_UNIVERSE = db.Universe.REGION
 
 
 @pd.api.extensions.register_dataframe_accessor("mundi")
-class MundiDataFrameAccessor:
-    def __new__(cls, obj):
-        if "mundi" in obj:
-            return obj["mundi"]
-        return super().__new__(cls)
-
-    def __init__(self, obj):
-        self._data = obj
-
+class MundiDataFrameAccessor(BaseAccessor):
+    """
+    Implements all methods of the pd.DataFrame.mundi attribute.
+    """
     def __getitem__(self, key):
         if isinstance(key, tuple):
             left, right = key
@@ -68,6 +64,13 @@ class MundiDataFrameAccessor:
         for k, v in rest:
             m &= mask(df, k, v)
         return df[m.fillna(False)]
+
+
+@pd.api.extensions.register_series_accessor("mundi")
+class MundiSeriesAccessor(BaseAccessor):
+    """
+    Implements all methods of the pd.Series.mundi attribute.
+    """
 
 
 def mask(data: Pandas, col: str, value) -> pd.Series:

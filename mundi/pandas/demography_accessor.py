@@ -2,16 +2,14 @@ from datetime import datetime
 
 import pandas as pd
 
+from .base import BaseAccessor
+
 
 @pd.api.extensions.register_dataframe_accessor("demography")
-class DemographyDataFrameAccessor:
-    def __new__(cls, obj):
-        if "demography" in obj:
-            return obj["demography"]
-        return super().__new__(cls)
-
-    def __init__(self, obj):
-        self._data = obj
+class DemographyDataFrameAccessor(BaseAccessor):
+    """
+    Implements all methods of the pd.DataFrame.demography attribute.
+    """
 
     def now(self, year_col="year"):
         """
@@ -75,6 +73,13 @@ class DemographyDataFrameAccessor:
         Convert columns to
         """
         ...
+
+
+@pd.api.extensions.register_series_accessor("demography")
+class DemographySeriesAccessor(BaseAccessor):
+    """
+    Implements all methods of the pd.Series.demography attribute.
+    """
 
 
 def is_age_column(col):

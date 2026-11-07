@@ -2,50 +2,48 @@
 Mundi
 =====
 
-Mundi is a simple package that provides information about countries and sub-regions and has a convenient
-Pandas integration. It uses information provided by the popular pycountry package and supplement it with
-several other data sources using plugins.
+Mundi is a simple package that provides information about countries and
+sub-regions with a convenient Pandas integration. It uses information provided
+by the popular pycountry package and supplement it with several other data
+sources using plugins.
 
-Warning!
-========
-
-Mundi is still in an early stage of development and thus changes somewhat quickly. New users
-should expect some risks in terms of API changes and general breakage. We suggest that if you
-want to take that risk, install it from git and keep in touch with the developers (and better yet,
-contribute to the project).
+.. warning:: Mundi is still in an early stage of development and thus changes
+  somewhat quickly. New users should expect some risks in terms of API changes and
+  general breakage. We suggest that if you want to take that risk, install it from
+  git and keep in touch with the developers (and better yet, contribute to the
+  project).
 
 Usage
 =====
 
-Install Mundi using ``pip install mundi`` or your preferred method of choice. Now, import
-it and load the desired information. Mundi exposes collections of entries as RegionSet's,
-or dataframes, and single entries as Region objects.
+First, install Mundi using ``pip install mundi`` or your preferred method of
+choice. Mundi exposes collections of entries as RegionSet's, or dataframes, and
+single entries as Region objects.
 
-For instance, we can get the list of all countries in the world using the mundi.countries() function.
+For instance, we can easily get the list of all countries in the world
 
 >>> import mundi
 >>> mundi.countries()
 RegionSet({'AD', 'AE', 'AF', 'AG', ...})
 
-The resulting object, a region set, is a set-like structure with the list all matched
-regions. The ``mundi.countries()`` function accept filtering using keyword arguments,
-like the query bellow that fetches all South American countries (XSA is the code for
-South America).
+The resulting object, a region set, is a set-like structure with all matched
+regions. The ``mundi.countries()`` function accept filtering using keyword
+arguments, like the query bellow that fetches all South American countries (XSA
+is the iso-like code for South America).
 
 >>> countries = mundi.countries(parent_id='XSA')
 
-The resulting RegionSet can be easily queried and converted to a dataframe. We can,
-for instance, aggregate total population or find the region with the largest or
-smallest populations quite easily.
+The resulting RegionSet can be easily queried and converted to a dataframe. We
+can, for instance, aggregate total population or find the region with the
+largest or smallest populations quite easily.
 
 >>> countries.aggregate('population')
 453164000
 >>> countries.max('population')
 Region('BR', name='Brazil')
 
-It is often convenient to tabulate data in a RegionSet to a dataframe.
-The ``to_dataframe`` method creates a table with the selected columns,
-generating the corresponding dataframe.
+Dataframes can be produced with the ``to_dataframe`` method, that creates a
+table with regions as rows, filled with the selected columns.
 
 >>> (countries.to_dataframe(['name', 'population'])
 ...     .dropna()
@@ -67,15 +65,14 @@ GY                             Guyana     975000.0
 SR                           Suriname     616000.0
 GF                      French Guiana     300000.0
 
-Individual regions can be fetched from a RegionSet by indexing it with
-its unique string identifier.
+Individual regions can be fetched from a RegionSet by indexing it with its
+unique string identifier.
 
 >>> countries["BR"]
 Region('BR', name='Brazil')
 
-More generally, they can also be queried with the ``mundi.region()``
-function, either by providing an specific country code or a more
-complex query.
+More generally, they can also be queried with the ``mundi.region()`` function,
+either by providing an specific country code or a more complex query.
 
 >>> br = mundi.region(parent_id="XSA", population__gt=200_000_000); br
 Region('BR', name='Brazil')
@@ -91,9 +88,9 @@ True
 Using dataframes
 ================
 
-If you want to expose data from a collection of countries as dataframes, it may be
-more convenient (and efficient) to call `mundi.countries_dataframe` instead of
-creating an intermediate RegionSet()
+If you want to expose data from a collection of countries as dataframes, it may
+be more convenient (and efficient) to call `mundi.countries_dataframe` instead
+of creating an intermediate RegionSet()
 
 >>> df = mundi.countries_dataframe(); df  # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
                 name
@@ -106,11 +103,12 @@ AX      Åland Islands
 ...
 [255 rows x 1 columns]
 
-The ``mundi.country_dataframe()`` function is just an alias to ``mundi.regions_dataframe(type="country")``.
-The more generic ``mundi.regions_dataframe()`` function may be used to query countries and
-subdivisions.
+The ``mundi.country_dataframe()`` function is just an alias to
+``mundi.regions_dataframe(type="country")``. The more generic
+``mundi.regions_dataframe()`` may be used to query countries and subdivisions.
 
->>> br_states = mundi.regions_dataframe(country_id="BR", type="state"); br_states  # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
+>>> br_states = mundi.regions_dataframe(country_id="BR", type="state"); 
+>>> br_states # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
                       name
 id
 BR-AC                 Acre
@@ -120,13 +118,13 @@ BR-AP                Amapá
 BR-BA                Bahia
 ...
 
+Mundi creates a custom ``.mundi`` accessor to all dataframes that exposes
+additional methods not present in regular dataframes. The most important of
+those is the ability to extend the data frame with additional columns available
+from Mundi itself or from plugins.
 
-Mundi creates a custom ``.mundi`` accessor to all dataframes that exposes additional
-methods not present in regular dataframes. The most important of those is
-the ability to extend the data frame with additional columns available from Mundi
-itself or from plugins.
-
->>> extra = df.mundi[["region", "population"]]; extra   # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
+>>> extra = df.mundi[["region", "population"]]; 
+>>> extra # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
                     region  population
 id
 AW           latin-america    126000.0
@@ -137,9 +135,8 @@ AX                    None         NaN
 ...
 [255 rows x 2 columns]
 
-
-It is also possible to keep the columns of the original dataframe using
-the ellipsis syntax
+The slicing syntax assumes that the index always corresponds to region ids. If
+the columns of the original dataframe must be kept, use an ellipsis.
 
 >>> df = df.mundi[..., ["region", "population"]]; df    # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
                  name              region  population
@@ -153,8 +150,8 @@ AX      Åland Islands                None         NaN
 [255 rows x 3 columns]
 
 
-The ``.mundi`` accessor is also able to select countries over mundi columns,
-even if those columns are not in the original dataframe.
+The ``.mundi`` accessor is also able to select countries making queries from
+mundi columns that are not present in the original dataframe.
 
 >>> countries = mundi.countries_dataframe()
 >>> countries.mundi.filter(region="latin-america")  # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
@@ -169,29 +166,6 @@ BO    Bolivia, Plurinational State of
 BR                             Brazil
 ...
 
-Geopandas integration
-=====================
-
-Mundi integrates with geopandas by exposing a "geometry" column.
-
->>> df.mundi[..., ["geometry"]]
-                                name            geometry
-id
-AW                              Aruba  POLYGON...
-AR                          Argentina  MULTIPOLYGON...
-AG                Antigua and Barbuda  POLYGON...
-BS                            Bahamas  MULTIPOLYGON...
-BZ                             Belize  POLYGON...
-BO    Bolivia, Plurinational State of  POLYGON...
-BR                             Brazil  MULTIPOLYGON...
-...
-
-It is also accessible as a method
-
->>> (df.mundi.geometry() == df.mundi[..., ["geometry"]]).all()
-True
-
-The method API is more flexible and provides some options to simplify shapes, or to locate the shapefiles.
 
 Basic Information
 =================
@@ -238,3 +212,36 @@ regions with the following structure:
 
 Plugins
 =======
+
+Demography
+----------
+
+Basic demographic information.
+
+* age_pyramid: The most detailed information. Disaggregate population by age group (every 5 years) and gender (male/female).
+* age_distribution: Like before, but do not differentiate gender.
+* population: It is just the sum of all age groups.
+
+
+Healthcare (in progress)
+------------------------
+
+Basic statistics of healthcare coverage in region.
+
+* hospital_capacity: Total number of regular hospital beds.
+* hospital_capacity_public: Like before, excluding private healthcare.
+* icu_capacity: Total number of intensive care units.
+* icu_capacity_public: Like before, excluding private healthcare.
+
+
+Factbook (in progress)
+----------------------
+
+Geopandas (in progress)
+-----------------------
+
+Covid-19 (in progress)
+----------------------
+
+IBGE (in progress)
+------------------

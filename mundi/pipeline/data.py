@@ -44,7 +44,6 @@ class Data(ABC):
     """
 
     path: Path
-    script_name: str
     plugin_name: str
     region_name: str
     table_dtypes: Dict[str, dict]
@@ -68,7 +67,7 @@ class Data(ABC):
                     values = {table: values[table]}
                 for k, v in values.items():
                     try:
-                        data = data.validate(v, k) if validate else v
+                        data = data.validate(k, v) if validate else v
                     except Exception:
                         print(
                             f"Error processing {k}. We stopped with data in this "
@@ -137,24 +136,18 @@ class Data(ABC):
 
     def collect(self) -> Dict[str, pd.DataFrame]:
         """
-        Main method that collect data and return a dictionary from table names
-        to their corresponding data.
+        Main method that collects data and return a dictionary from table names
+        to their corresponding data frames.
         """
-        return {k: self.collect_table(k) for k in self.collected_tables()}
+        def get_table(k):
+            table = getattr(self, k)
+            if callable(table):
+                return table()
+            return table
 
-    def collect_table(self, table):
-        """
-        Collect table from name.
-        """
-        return getattr(self, table)
+        return {k: get_table(k) for k in self.table_dtypes}
 
-    def collected_tables(self) -> List[str]:
-        """
-        Return a list of collected tables.
-        """
-        return list(self.table_dtypes)
-
-    def validate(self, table: pd.DataFrame, name: str = None) -> pd.DataFrame:
+    def validate(self, name: str, table: pd.DataFrame) -> pd.DataFrame:
         """
         Validate table and prepare it to be saved.
         """
@@ -173,7 +166,7 @@ class Data(ABC):
 
         return pipe(table, check_unique_index_ex, check_no_object_columns_ex)
 
-    def save(self):
+    def save(self, data: Dict[str, pd.DataFrame], validate=True):
         """
         Save data to default location.
         """
@@ -181,11 +174,12 @@ class Data(ABC):
         save_path = self.path.parent.parent.parent / "build" / "chunks"
         save_path.mkdir(exist_ok=True, parents=True)
         name = "{table}-%s" % self.region_name
-        template = f"{save_path.absolute()}/{name}.pkl.gz"
+        base_path = f"{save_path.absolute()}/{name}.pkl.gz"
 
-        for table, data in self.collect().items():
-            path = template.format(table=table)
-            data = self.validate(data, table)
+        for table, data in data.items():
+            path = base_path.format(table=table)
+            if validate:
+                data = self.validate(table, data)
             if isinstance(data, dict):
                 self._save_pickle(data, path)
                 keys = list(data.keys())
@@ -206,7 +200,9 @@ class DataIO(Data, ABC):
     A data subclass with methods for making IO.
 
     Normally, most plugins should inherit from this class, since it has a
-    richer and more convenient interface.
+    richer and more convenient interface. The plugin system, however, only uses
+    the methods from the abstract class and do not assume any specific IO
+    capability.
     """
 
     def read_csv(self, path, **kwargs):
@@ -218,7 +214,7 @@ class DataIO(Data, ABC):
 
     def read_data(self, path, **kwargs):
         """
-        Read file from current path.
+        Read file relative path.
         """
         path = self._normalize_path(path)
         return read_file(path, **kwargs)
