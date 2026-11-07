@@ -167,12 +167,11 @@ def test_zip_install_is_refused(
 
     archive = tmp_path / "pkg.zip"
     with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("zipped/__init__.py", "raise SystemExit(9)")
         zf.writestr("zipped/data.sqlite", b"not read")
+    monkeypatch.syspath_prepend(str(archive))
     ep = SimpleNamespace(name="zipped", value="zipped", dist=SimpleNamespace(name="mundi-zipped"))
     monkeypatch.setattr(_providers, "_entry_points", lambda: [ep])
-    monkeypatch.setattr(
-        _providers.resources, "files", lambda _name: zipfile.Path(archive, "zipped/")
-    )
     info = by_name()["zipped"]
     assert info.disabled_reason is not None and "zip install" in info.disabled_reason
     assert info.distribution == "mundi-zipped"
@@ -704,3 +703,185 @@ def test_snapshot_does_not_import_the_build_package() -> None:
     done = run_python(code, ROOT, **{_providers.ENV_PROVIDERS_PATH: ""})
     assert done.returncode == 0, done.stderr
     assert done.stdout.strip() == "False"
+
+
+# ------------------------------------------------- no package code runs, inodes, truncation
+
+
+def fake_package(site: Path, name: str, init_code: str, data: Path | None) -> SimpleNamespace:
+    pkg = site / name
+    pkg.mkdir(parents=True)
+    (pkg / "__init__.py").write_text(init_code)
+    if data is not None:
+        os.replace(data, pkg / "data.sqlite")
+    return SimpleNamespace(name=name, value=name, dist=SimpleNamespace(name=f"dist-{name}"))
+
+
+@pytest.mark.parametrize(
+    "init_code",
+    ["raise RuntimeError('boom')", "import sys; sys.exit(3)", "print('HELLO')", "MARK"],
+    ids=["raises", "exits", "prints", "marker"],
+)
+def test_discovery_never_runs_package_code(tmp_path: Path, init_code: str) -> None:
+    site = tmp_path / "site"
+    marker = tmp_path / "marker"
+    code = init_code.replace("MARK", f"open({str(marker)!r}, 'w').write('ran')")
+    fake_package(site, "evil_pkg", code, make_provider(tmp_path, "evil", data_version="2026.11.0"))
+    script = (
+        "import sys, mundi._providers as p\n"
+        "from types import SimpleNamespace as N\n"
+        "ep = N(name='evil', value='evil_pkg:thing [extra]', dist=N(name='d'))\n"
+        "p._entry_points = lambda: [ep]\n"
+        "i, = p.providers()\n"
+        "print(i.disabled_reason, i.data_version, 'evil_pkg' in sys.modules)"
+    )
+    done = run_python(script, tmp_path, PYTHONPATH=os.pathsep.join([str(ROOT), str(site)]))
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip() == "None 2026.11.0 False"
+    assert not marker.exists()
+
+
+def test_dotted_value_is_located_without_importing_parents(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, registry: Use
+) -> None:
+    site = tmp_path / "site"
+    marker = tmp_path / "marker"
+    fake_package(site, "outer", f"open({str(marker)!r}, 'w').write('ran')", None)
+    inner = site / "outer" / "inner"
+    inner.mkdir()
+    (inner / "__init__.py").write_text("")
+    os.replace(make_provider(tmp_path, "dotted", data_version="2026.11.0"), inner / "data.sqlite")
+    monkeypatch.syspath_prepend(str(site))
+    ep = SimpleNamespace(name="dotted", value="outer.inner", dist=None)
+    monkeypatch.setattr(_providers, "_entry_points", lambda: [ep])
+    assert by_name()["dotted"].disabled_reason is None
+    assert not marker.exists()
+    assert "outer" not in sys.modules
+
+
+def test_inode_reuse_does_not_hide_a_rebuild(tmp_path: Path, registry: Use) -> None:
+    path = package(tmp_path, "a", built_against_spine=None, tables=[value_table("t", {"X": 1})])
+    registry(a=path)
+    first = _providers.snapshot_id()
+    seen = {path.stat().st_ino}
+    # Rebuild until the filesystem hands an inode number back (ext4 alternates two).
+    for i in range(1, 12):
+        package(tmp_path, "a", built_against_spine=None, tables=[value_table("t", {"X": i + 1})])
+        if path.stat().st_ino in seen:
+            break
+        seen.add(path.stat().st_ino)
+    assert by_name()["a"].stale
+    _providers.close()
+    assert _providers.snapshot_id() != first
+
+
+def test_same_inode_and_data_version_but_new_content_is_stale(
+    tmp_path: Path, registry: Use
+) -> None:
+    path = package(tmp_path, "a", built_against_spine=None)
+    registry(a=path)
+    first = _providers.snapshot_id()
+    st = path.stat()
+    # Simulate inode reuse: the same inode, rewritten in place, with a different size.
+    with path.open("ab") as handle:
+        handle.write(b"\0" * 4096)
+    os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns))
+    assert path.stat().st_ino == st.st_ino and path.stat().st_mtime_ns == st.st_mtime_ns
+    assert by_name()["a"].stale
+    _providers.close()
+    assert _providers.snapshot_id() != first
+
+
+def test_truncated_file_is_disabled_at_snapshot(tmp_path: Path, registry: Use) -> None:
+    rows = {f"R{i:05d}": i for i in range(5000)}
+    path = package(tmp_path, "cut", built_against_spine=None, tables=[value_table("t", rows)])
+    path.write_bytes(path.read_bytes()[: path.stat().st_size // 2])
+    registry(cut=path, ok=package(tmp_path, "ok", built_against_spine=None))
+    info = by_name()
+    assert "truncated" in str(info["cut"].disabled_reason)
+    assert info["ok"].disabled_reason is None
+
+
+def test_triangle_of_overlaps_is_independent_of_order(tmp_path: Path) -> None:
+    files = {
+        "a": package(tmp_path, "a", built_against_spine=None, namespaces=["BR-X1"]),
+        "b": package(tmp_path, "b", built_against_spine=None, namespaces=["BR-X1", "BR-X2"]),
+        "c": package(tmp_path, "c", built_against_spine=None, namespaces=["BR-X2"]),
+    }
+    outcomes: set[tuple[tuple[str, bool], ...]] = set()
+    for order in (("a", "b", "c"), ("c", "b", "a"), ("b", "a", "c")):
+        _providers._set_registry({name: files[name] for name in order})
+        outcomes.add(tuple((n, i.disabled_reason is None) for n, i in sorted(by_name().items())))
+    _providers._set_registry(None)
+    assert outcomes == {(("a", False), ("b", False), ("c", False))}
+
+
+def test_same_provider_id_in_two_distributions_disables_both(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, registry: Use
+) -> None:
+    site = tmp_path / "site"
+    eps = [
+        fake_package(
+            site, "pkg_one", "", make_provider(tmp_path / "1", "dup", data_version="2026.11.0")
+        ),
+        fake_package(
+            site, "pkg_two", "", make_provider(tmp_path / "2", "dup", data_version="2026.11.0")
+        ),
+    ]
+    for ep in eps:
+        ep.name = "dup"
+    monkeypatch.syspath_prepend(str(site))
+    monkeypatch.setattr(_providers, "_entry_points", lambda: eps)
+    info = by_name()
+    assert list(info) == ["dup"]
+    assert "more than once" in str(info["dup"].disabled_reason)
+    assert "dist-pkg_one" in str(info["dup"].disabled_reason)
+    with pytest.raises(ProviderDisabled):
+        _providers.query("dup", "SELECT 1")
+
+
+def test_refs_check_runs_again_after_close(tmp_path: Path, registry: Use) -> None:
+    registry(
+        mundi=spine(tmp_path),
+        bad=package(tmp_path, "bad", refs=["ZZ"]),
+        ok=package(tmp_path, "ok", refs=["BR"]),
+    )
+    for _ in range(3):
+        info = by_name()
+        assert "ZZ" in str(info["bad"].disabled_reason) and info["ok"].disabled_reason is None
+        _providers.close()
+
+
+def test_close_racing_query_threads_never_crashes(tmp_path: Path, registry: Use) -> None:
+    registry(a=package(tmp_path, "a", built_against_spine=None, tables=[value_table()]))
+    stop = threading.Event()
+
+    def closer() -> None:
+        while not stop.is_set():
+            _providers.close()
+
+    def work(_: int) -> int:
+        good = 0
+        for _i in range(300):
+            assert _providers.query("a", "SELECT count(*) FROM t") == [(2,)]
+            good += 1
+        return good
+
+    thread = threading.Thread(target=closer)
+    thread.start()
+    try:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            assert sum(pool.map(work, range(8))) == 8 * 300
+    finally:
+        stop.set()
+        thread.join()
+
+
+def test_missing_meta_key_disables_the_provider(tmp_path: Path, registry: Use) -> None:
+    path = package(tmp_path, "a", built_against_spine=None)
+    con = sqlite3.connect(path)
+    con.execute("DELETE FROM _mundi_meta WHERE key = 'inputs'")
+    con.commit()
+    con.close()
+    registry(a=path)
+    assert "inputs" in str(reason("a"))

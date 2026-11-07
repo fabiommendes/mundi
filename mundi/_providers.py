@@ -11,7 +11,7 @@ Discovery, in order of precedence:
    separated by ``os.pathsep``, each ``provider=path-to-data.sqlite``. It replaces
    entry point discovery;
 3. the entry point group ``mundi.data``: the name is the provider id and the value is
-   the import package holding ``data.sqlite`` (read with ``importlib.resources``).
+   the import package holding ``data.sqlite`` (located without importing it, see ``_locate``).
 
 Import checks. Each failure disables that provider only, and the reason shows in
 ``providers()``. They run in this order:
@@ -48,7 +48,7 @@ import threading
 import warnings
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from importlib import metadata, resources
+from importlib import metadata, util
 from pathlib import Path
 from typing import Any
 
@@ -68,6 +68,16 @@ SPINE_PROVIDER = "mundi"
 SUPPORTED_SCHEMA_VERSIONS = frozenset({1})
 CODE_ALIAS_KINDS = ("former_code", "iso3166_2_dual", "legacy_0x", "alternate_code")
 _REASON_LIST_LIMIT = 5
+_QUERY_ATTEMPTS = 5
+_REQUIRED_META = (
+    "package",
+    "provider",
+    "data_version",
+    "schema_version",
+    "built_against",
+    "built_against_spine",
+    "inputs",
+)
 
 Params = Sequence[Any] | Mapping[str, Any]
 License = tuple[str, str | None, str | None, str | None]
@@ -115,7 +125,8 @@ class _Provider:
         self.con: sqlite3.Connection | None = None
         self.lock = threading.Lock()
         self.meta: dict[str, str] = {}
-        self.stat: tuple[int, int] | None = None
+        self.stat: tuple[int, int, int] | None = None
+        self.attempted = False
         self.licenses: tuple[License, ...] = ()
 
     @property
@@ -238,14 +249,14 @@ def providers() -> list[ProviderInfo]:
 
 
 def snapshot_id() -> str:
-    """Hex sha256 over the sorted ``(provider, data_version, st_ino)`` of enabled providers.
+    """Hex sha256 over the sorted ``(provider, data_version, st_ino, st_mtime_ns, st_size)`` of enabled providers.
 
     Two processes with the same id read the same files. A parent compares its id with
     the workers' to detect an upgrade that happened in between (ADR 0003).
     """
     snap = _get_snapshot()
     lines = [
-        f"{name}\t{p.meta['data_version']}\t{p.stat[0] if p.stat else 0}"
+        f"{name}\t{p.meta['data_version']}\t{p.stat or (0, 0, 0)}"
         for name, p in sorted(snap.items())
         if p.enabled
     ]
@@ -258,7 +269,7 @@ def query(provider: str, sql: str, params: Params = ()) -> list[tuple[Any, ...]]
     Raises ``ProviderNotInstalled`` for an unknown id and ``ProviderDisabled`` for a
     disabled one. Execute and fetch happen under the provider lock.
     """
-    for attempt in range(2):
+    for attempt in range(_QUERY_ATTEMPTS):
         p = _get_snapshot().get(provider)
         if p is None:
             raise ProviderNotInstalled(f"provider {provider!r} is not installed")
@@ -267,7 +278,7 @@ def query(provider: str, sql: str, params: Params = ()) -> list[tuple[Any, ...]]
         try:
             return p.run(sql, params)
         except sqlite3.ProgrammingError:
-            if attempt:  # closed by a concurrent close(); retry once on a fresh snapshot
+            if attempt == _QUERY_ATTEMPTS - 1:  # closed by concurrent close() calls: retry
                 raise
     raise AssertionError("unreachable")  # pragma: no cover
 
@@ -302,19 +313,55 @@ def _parse_env(value: str) -> list[_Entry]:
     return entries
 
 
+def _locate(module: str) -> tuple[Path | None, str | None]:
+    """Find the directory of the package ``module`` without importing it.
+
+    Only the top-level name goes through ``find_spec``, which reads the import system
+    but does not execute the package. The rest of a dotted name is joined as
+    directories, because ``find_spec("a.b")`` would import ``a``. Returns
+    ``(directory, None)``, ``(directory, reason)`` when ``data.sqlite`` is missing, or
+    ``(None, reason)``.
+    """
+    top, *rest = module.split(".")
+    spec = util.find_spec(top)
+    if spec is None:
+        return None, f"package {module!r} not found"
+    locations = [Path(loc) for loc in spec.submodule_search_locations or ()]
+    if not locations:
+        return None, f"{top!r} is not a package"
+    dirs = [loc.joinpath(*rest) for loc in locations if loc.is_dir()]
+    if not dirs:
+        return None, f"zip install: {module!r} is not in a regular directory"
+    for directory in dirs:
+        if (directory / "data.sqlite").is_file():
+            return directory, None
+    return dirs[0], f"data.sqlite not found in package {module!r}"
+
+
 def _from_entry_point(ep: metadata.EntryPoint) -> _Entry:
     dist = ep.dist.name if ep.dist is not None else None
+    module = ep.value.partition(":")[0].partition("[")[0].strip()
     try:
-        root = resources.files(ep.value)
-        if not isinstance(root, Path):
-            reason = f"zip install: the resources of {ep.value!r} are not in a regular directory"
-            return _Entry(ep.name, dist, None, reason)
-        path = root / "data.sqlite"
-        if not path.is_file():
-            return _Entry(ep.name, dist, path, f"data.sqlite not found in package {ep.value!r}")
+        directory, reason = _locate(module)
     except Exception as exc:  # noqa: BLE001  any failure to locate disables only this provider
-        return _Entry(ep.name, dist, None, f"cannot locate package {ep.value!r}: {exc}")
-    return _Entry(ep.name, dist, path)
+        return _Entry(ep.name, dist, None, f"cannot locate package {module!r}: {exc}")
+    if directory is None:
+        return _Entry(ep.name, dist, None, reason)
+    return _Entry(ep.name, dist, directory / "data.sqlite", reason)
+
+
+def _check_not_truncated(path: Path, size: int) -> None:
+    """Raise ``OSError`` when the SQLite header promises more pages than the file holds."""
+    with path.open("rb") as handle:
+        header = handle.read(100)
+    if len(header) < 100 or not header.startswith(b"SQLite format 3\x00"):
+        return  # not a database header: let SQLite report it
+    page_size = int.from_bytes(header[16:18], "big")
+    if page_size == 1:
+        page_size = 65536
+    pages = int.from_bytes(header[28:32], "big")
+    if pages and page_size * pages > size:
+        raise OSError(f"file is truncated: {size} bytes, header expects {page_size * pages}")
 
 
 # ---------------------------------------------------------------------- snapshot
@@ -354,15 +401,17 @@ def _uri(path: Path) -> str:
 def _open(p: _Provider) -> None:
     """Open the file, read ``_mundi_meta`` and the licences, check the schema version."""
     assert p.path is not None
+    p.attempted = True
     try:
         st = os.stat(p.path)
-        p.stat = (st.st_ino, st.st_mtime_ns)
+        p.stat = (st.st_ino, st.st_mtime_ns, st.st_size)
+        _check_not_truncated(p.path, st.st_size)
         p.con = sqlite3.connect(_uri(p.path), uri=True, check_same_thread=False)
         p.meta = {str(k): str(v) for k, v in p.run("SELECT key, value FROM _mundi_meta")}
     except (OSError, sqlite3.Error) as exc:
         p.disable(f"cannot read {p.path}: {exc}")
         return
-    missing = [k for k in ("provider", "data_version", "schema_version") if k not in p.meta]
+    missing = [k for k in _REQUIRED_META if k not in p.meta]
     if missing:
         p.disable(f"_mundi_meta lacks {', '.join(missing)}")
         return
@@ -635,9 +684,9 @@ def _is_stale(p: _Provider) -> bool:
     if p.path is None:
         return False
     if p.stat is None:
-        return p.path.exists()
+        return p.attempted and p.path.exists()
     try:
         st = os.stat(p.path)
     except OSError:
         return True
-    return (st.st_ino, st.st_mtime_ns) != p.stat
+    return (st.st_ino, st.st_mtime_ns, st.st_size) != p.stat
