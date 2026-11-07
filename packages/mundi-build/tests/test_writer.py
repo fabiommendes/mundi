@@ -71,7 +71,7 @@ SOURCES: list[dict[str, Any]] = [
         "sha256": "ab" * 32,
         "encoding": "utf-8",
         "separator": ",",
-        "quoting": "minimal",
+        "quoting": "quoted",
     },
 ]
 PROV = [
@@ -1273,3 +1273,23 @@ def test_spine_version_is_written_only_for_the_mundi_provider(tmp_path: Path) ->
     other = build(tmp_path / "other.sqlite", **kwargs())
     assert "spine_version" not in read_meta(other)
     assert set(read_meta(other)) == set(META_KEYS)
+
+
+@pytest.mark.parametrize(
+    ("changes", "match"),
+    [
+        ({"sha256": "AB" * 32}, "sha256"),
+        ({"sha256": "ab" * 31}, "sha256"),
+        ({"retrieved": "2026-13-45"}, "retrieved"),
+        ({"retrieved": "yesterday"}, "retrieved"),
+        ({"quoting": "minimal"}, "quoting"),
+        ({"encoding": "utf-16"}, "encoding"),
+        ({"separator": "|"}, "separator"),
+        ({"url": "https://www.ibge.gov.br/x.csv"}, "ibge"),
+    ],
+)
+def test_build_applies_the_load_sources_rules(
+    tmp_path: Path, changes: dict[str, Any], match: str
+) -> None:
+    with pytest.raises(WriterError, match=match):
+        build(tmp_path / "d.sqlite", **kwargs(sources=[source(**changes)]))

@@ -45,7 +45,7 @@ from mundi_build.schema import (
     TableSchema,
     load_schema,
 )
-from mundi_build.sources import _LICENSE_STATUSES  # pyright: ignore[reportPrivateUsage]
+from mundi_build.sources import SourceError, check_source_row
 
 __all__ = [
     "SCHEMA_VERSION",
@@ -97,14 +97,6 @@ _SOURCE_FIELDS = (
     "encoding",
     "separator",
     "quoting",
-)
-_REQUIRED_SOURCE_FIELDS = (
-    "source_id",
-    "url",
-    "license",
-    "license_status",
-    "retrieved",
-    "sha256",
 )
 _DROPPED_FIELDS = ("source_id", "row", "reason", "raw")
 _PROV_METHODS = ("observed", "projected", "estimated")
@@ -505,31 +497,11 @@ def _resolve_epoch(explicit: int | None) -> int:
 
 
 def _check_source(source: dict[str, Any]) -> str:
-    """Validate one ``_mundi_sources`` row (ADR 0007); return its ``source_id``.
-
-    The rules are those of ``sources.load_sources``, so ``sources.source_record``
-    output always passes.
-    """
-    source_id = source.get("source_id")
-    label = source_id if isinstance(source_id, str) and source_id else repr(source)
-    unknown = sorted(set(source) - set(_SOURCE_FIELDS))
-    if unknown:
-        raise WriterError(f"source {label}: unknown keys {unknown}")
-    for key in _REQUIRED_SOURCE_FIELDS:
-        value = source.get(key)
-        if not isinstance(value, str) or not value:
-            raise WriterError(f"source {label}: {key!r} is required and must be a non-empty string")
-    for key in _SOURCE_FIELDS:
-        value = source.get(key)
-        if value is not None and not isinstance(value, str):
-            raise WriterError(f"source {label}: {key!r} must be a string, got {value!r}")
-    status = source["license_status"]
-    if status not in _LICENSE_STATUSES:
-        raise WriterError(f"source {label}: license_status {status!r} not in {_LICENSE_STATUSES}")
-    if status == "attribution-required" and not source.get("attribution"):
-        raise WriterError(
-            f"source {label}: license_status 'attribution-required' needs a non-empty 'attribution'"
-        )
+    """Validate one ``_mundi_sources`` row with ``sources.check_source_row``; return its id."""
+    try:
+        check_source_row(source)
+    except SourceError as exc:
+        raise WriterError(str(exc)) from exc
     return source["source_id"]
 
 
