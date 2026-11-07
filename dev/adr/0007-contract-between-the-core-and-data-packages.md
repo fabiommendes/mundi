@@ -1,0 +1,56 @@
+---
+type: adr
+status: proposed
+tags: [phase-1, committee]
+created: 2026-11-07
+creator: Architecture
+---
+
+# Contract between the core and data packages
+
+Source: RFC D4, revision 2 R2/R3/R5, revision 3 S2/S5, revision 4 N5, N6, N10. Breaker findings F3, F4, F5, F6, F13, F14, F15, F17, R14.
+
+## Context
+
+Legacy plugins are discovered through hard imports plus a misspelled entry point group (`mundi_plugin` against `mundi_plugins`). Their builds read the installed database and the wall clock (F4, F15). Population mixes sources without saying so (F5). Fill policies are no-ops (F13). One bad package breaks `import mundi` (F6).
+
+## Options considered
+
+- Python plugin classes executed at import (the legacy approach), or declarative data files read by the core.
+- A separate manifest file, or metadata stored inside the data file.
+
+## Decision
+
+- Discovery uses the entry point group `mundi.data`. The value is the import package that contains `data.sqlite`, read with `importlib.resources`. No code from a data package runs inside the user's process. Optional helpers are imported by the user explicitly.
+- Every `data.sqlite` describes itself:
+  - `_mundi_meta`: `package`, `data_version`, `schema_version`, `built_against`, `built_against_spine`, the edge hash, and the build time from `SOURCE_DATE_EPOCH`.
+  - `_mundi_columns`: derived from `schema.toml`, with dtype, kind, universe, unit, doc, `fill_policy`, `mixed_source` and `mixed_ref`.
+  - `_mundi_sources`: one row per upstream dataset, with `source_id`, publisher, dataset, `revision`, URL, license, retrieval date and sha256.
+  - `_mundi_namespaces`, `_mundi_relations` (`partition` or `overlay`), `_mundi_refs`, `_mundi_dropped`.
+- Provenance per row is mandatory. Every data table has `_source`, `_ref` (the reference date) and `_method` (`observed`, `projected`, `estimated`, or `derived:<policy>`).
+  - A column whose rows carry more than one source fails the build unless it declares `mixed_source`; the same goes for more than one reference date and `mixed_ref`.
+  - `mundi.provenance(col, regions)` exposes all three columns.
+- Allowed dtypes: `Int64`, `Float64`, `string`, `boolean`, `category` (with declared levels), `date`, `wkb`. Counts are `Int64`. Unsigned types, narrow integers and sentinel values are banned (F9).
+- Builds are hermetic. They read the spine and their dependencies from committed tables at pinned versions, never from an installed database. The reference date is an explicit input, and the banned-api lint forbids clock reads under `build/` (F4, N5).
+- Build-time checks are fatal:
+  - unique keys;
+  - ids inside the provider's own namespaces or known to the spine or a declared dependency;
+  - no orphan parents, m2m endpoints or data ids;
+  - no cycles in `default`;
+  - dtypes and nullability as declared;
+  - rows dropped for lack of an id go to `_mundi_dropped`, with a threshold per source;
+  - declared invariants, for example every country has a continent (F3) and additivity within one `(_source, _ref)`;
+  - `PRAGMA foreign_key_check`.
+- Import-time checks are cheap and run once per process: `schema_version` is supported, the spine is recent enough, `_mundi_refs` resolve, and namespaces do not overlap. A failure disables that provider and nothing else. `mundi.providers()` lists the reason, and using any of the provider's columns raises an error with that reason. `import mundi` never fails because of installed data.
+- `mundi.verify()` runs the full cross-package scan on demand. `r2 check` runs it on the workspace.
+- Versions:
+  - The package version is the CalVer of the data release.
+  - `schema_version` versions the file format.
+  - Each package declares `Requires-Dist: mundi>=X,<Y` and `mundi-spine>=Z`.
+- Shared build helpers (source cache, codec, fill policies, validators, writer) live in the workspace package `mundi-build`, which is not published in phase 1. The pipeline leaves the core.
+
+## Consequences
+
+- Every value can answer where it came from and for what date.
+- A broken package costs only its own columns.
+- Third parties cannot write data packages with supported tooling until `mundi-build` is published, which needs a later decision.

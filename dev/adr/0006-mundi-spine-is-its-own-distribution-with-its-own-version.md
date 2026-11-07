@@ -1,0 +1,40 @@
+---
+type: adr
+status: proposed
+tags: [phase-1, committee]
+created: 2026-11-07
+creator: Architecture
+---
+
+# mundi-spine is its own distribution with its own version
+
+Source: revision 3 O1-O4, revision 4 N9 (Breaker objection on D4.4, closed).
+
+## Context
+
+As long as the identity spine shipped inside the core wheel, a core release could change the spine without the resolver noticing. A data package built against one spine could then load against another (R1). Official codes can disappear upstream (N9).
+
+## Options considered
+
+- Keep the spine in the core wheel and version it with the code.
+- Make the spine its own distribution, with its own version and with compatibility declared by the data packages.
+
+## Decision
+
+- The spine is the distribution `mundi-spine`: provider id `mundi`, package `mundi_spine`, source in `packages/mundi-spine`, versioned with CalVer.
+  - It holds the world, continents, M49 areas, ISO 3166-1/2/3, the closed list of user-assigned codes, the `default` hierarchy, `admin_levels`, `_mundi_aliases` and `_mundi_edge_changes`.
+  - `mundi` depends on `mundi-spine>=X`.
+- Its `_mundi_meta` carries `spine_version`. Each data package records `built_against_spine` together with a hash of the `default` edges it aggregated over. It declares `Requires-Dist: mundi-spine>=<that version>`, as a lower bound only.
+  - Ids are append-only (see the ADR on the id grammar), so every later spine contains the one a package was built against. An upper bound would force a republish on every spine refresh and add no safety.
+- Each data package ships `_mundi_refs`, the distinct foreign ids it references. At load:
+  - Missing ids disable the package, and the reason lists them.
+  - Retired ids give a warning that names their successors.
+  - Changed edges under aggregated regions give a warning.
+- `_mundi_aliases` only grows. Its kinds are `successor`, `former_code`, `former_name`, `iso3166_2_dual` and `legacy_0x`.
+- A spine refresh (for example a new iso-codes release) needs no core release, and a core release does not change the spine.
+
+## Consequences
+
+- pip and uv refuse a spine that is too old for an installed data package.
+- One more distribution to release.
+- The spine build carries the never-delete check and the edge-change check.

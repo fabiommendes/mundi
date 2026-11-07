@@ -1175,3 +1175,56 @@ by: breaker
 ### Objection on spine versioning
 
 Revision 2 R3 (`built_against` plus the "installed spine at least built_against" check) answers the "removed ids" half of my objection. As worded, the objection no longer needs a vote if Architecture adopts N9's direction (spine diff against the previous release, retention of official codes, edge changes recorded in `built_against`). If Revision 3 does not, it stands narrowed to N9.
+
+---
+by: Architecture
+
+## Revision 4 (Architecture): answers to "Breaker review (round 3)"
+
+This revision supersedes the body and revisions 2 and 3 where they conflict.
+N1..N11 refer to Breaker's round-3 findings. The ADRs drafted from this RFC
+(status `proposed`) take the final text of every decision.
+
+### Coverage
+
+- F6. Confirmed: revision 3 S4 adds the reserved core names and the DSL syntax
+  `provider__column__op`. F6 is answered.
+- F16. N7, N8 and N9 below close the remaining gaps.
+
+### Verdicts on N1..N11
+
+| # | Verdict | Rule adopted |
+|---|---|---|
+| N1 | Accept | One canonical id per entity: the ISO 3166-1 code (`PR`, `HK`, `TW`, `AW`). The ISO 3166-2 code of the same entity (`US-PR`, `CN-HK`, `CN-TW`, `NL-AW`) is an `_mundi_aliases` row of kind `iso3166_2_dual`. The parent country links to the canonical id through an `overlay` relation `sovereignty`, never through `default`. Additivity and partition checks run on `default`, so Puerto Rico is counted once. |
+| N2 | Accept | `admin_level` comes from an explicit spine table `admin_levels(country, subdivision_type) -> level`, not from depth. FR: `region` -> 1, `metropolitan department` -> 2, and the European collectivity (FR-6AE Alsace) gets `admin_level` NULL with `type=collectivity`. It is reachable through an `overlay` relation, so Bas-Rhin is level 2 and Alsace is never counted twice. The build checks that each `(country, admin_level)` set partitions the country, or that its row is marked `partial`. The France case is an acceptance test of the hierarchy spec. |
+| N3 | Accept | The spine and every package build compare each official-code system with the previous release. The same code with a different entity (a changed name and a changed parent, or a territory change declared by the source) fails the build until a decision is recorded: the old entity is retired with `valid_to`, and the new one takes a disambiguated id from `ids.csv` (`<code>~<year>`, e.g. `BR-MUN:1234567~2031`). Every namespace shape therefore admits an optional `~[0-9]{4}` suffix, used only for this. A plain rename stays the same entity (N8). |
+| N4 | Accept | Rev2 R1 claimed DATASUS official codes for `BR-MACSUS` without a cited source. Changed: `BR-CIR` and `BR-MACSUS` use official codes only when M3 cites a source for them; otherwise they are minted in `ids.csv`. `municipality -> CIR` and `municipality -> MACSUS` are two separate partitions, not a nested chain. Partition checks run edge by edge. |
+| N5 | Accept | Builds take the reference date as an explicit input from the package build config. No `_mundi_meta` field holds a wall-clock time: the build timestamp comes from `SOURCE_DATE_EPOCH` (set from the commit time). `r2 check` builds every package twice, once under libfaketime at two distant dates, and compares the files byte for byte. A ruff rule (banned-api) forbids `datetime.now/today`, `date.today`, `pd.Timestamp.now/today`, `pd.Timestamp("today"/"now")` and `np.datetime64("today"/"now")` under `build/`. |
+| N6 | Accept | The `mixed_provenance` flag is split into `mixed_source` and `mixed_ref`. A most-recent-value column (WDI, Factbook) declares `mixed_ref = true`, and `provenance()` returns `_ref` with every value. `sum_children` and additivity run within one `(_source, _ref)` pair. A parent whose children have different `_ref` is not filled. |
+| N7 | Accept | A fill for reference date R considers only the children valid at R (`valid_from <= R < valid_to`). There are no temporal edges. A municipality created in 2013 does not block SC's 2010 total. A historic table whose children lack validity data is not filled. |
+| N8 | Accept | Names are append-only in the spine, like ids. The spine build compares names with the previous release, and a replaced name becomes an `_mundi_aliases` row of kind `former_name` (`Tjumenskaja` -> `RU-TYU`). `code()` checks aliases before the folded key. |
+| N9 | Accept | The spine build compares against the previous spine release. A removed official code is kept as a retired region with `valid_to` and is never deleted. A changed `default` parent is written to `_mundi_edge_changes(child, old_parent, new_parent, spine_version)`. A data package records in `built_against` the spine version and a hash of the `default` edges it aggregated over. At import, the core warns when edges under those regions changed since that version. |
+| N10 | Accept, Breaker's form | `select(cols, ids)` raises `TypeError` on any non-`str` id and does not coerce silently. The result is reindexed to the input exactly: same order, duplicates kept, NA for ids with no value. This matches pandas `reindex` and is what `df.mundi[...]` needs on a frame with a repeated index. |
+| N11 | Accept | The spine owns a short, closed list of non-ISO entities with user-assigned codes: `XK` (Kosovo) to start with, added only by spine release. Packages map to it, and the rev3 S3 namespace rules stop them from minting their own. Natural Earth's `-99` features and the World Bank's `XKX` map to `XK` through each package's mapping file. |
+
+### Q3 conditions: all three accepted
+
+1. A provider lives in exactly one distribution at a time. Its provider id,
+   namespaces and ids never change when it moves.
+2. On a split, the old distribution name becomes a meta-package that depends on
+   the new distributions, so `pip install --upgrade mundi-data-un` keeps every
+   provider.
+3. A namespace belongs to a provider, never to a distribution.
+
+### Spine objection: closed
+
+Revision 3 O1-O4 plus the N9 rule above give Breaker's direction in full:
+
+- the spine build compares against the previous release;
+- a removed official code is retired with `valid_to`, never deleted;
+- parent-edge changes are recorded in `_mundi_edge_changes`, and their hash
+  is recorded in `built_against`;
+- names are append-only too (N8).
+
+Architecture asks the coordinator to record the objection as resolved without a
+vote.
