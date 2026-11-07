@@ -95,6 +95,8 @@ _NON_KEY_DTYPES = ("Float64", "wkb")
 _OVERLAP_BASES = ("claimant", "listed", None)
 _TERRITORY_BASES = ("current", "as_reported", None)
 _IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
+_TABLE_NAME = re.compile(r"[a-z][a-z0-9_]*\Z")
+_RESERVED_PREFIX = "sqlite_"
 _SUFFIX = ".schema.toml"
 
 
@@ -136,6 +138,11 @@ class ColumnSpec:
             raise SchemaError(f"column name must be a string, got {self.name!r}")
         if self.name != PROV_COLUMN:  # the implicit column is built in code only
             _identifier(self.name, "column name")
+            if self.name.lower().startswith(_RESERVED_PREFIX):
+                raise SchemaError(
+                    f"column name {self.name!r} must not start with {_RESERVED_PREFIX!r} "
+                    "(reserved by SQLite)"
+                )
         if "__" in self.name:
             raise SchemaError(f"column name {self.name!r} must not contain '__'")
         if self.name in _OPERATORS:
@@ -244,7 +251,13 @@ class TableSchema:
 
     def __post_init__(self) -> None:
         if self.name != PROV_TABLE:  # the built-in provenance table only
-            _identifier(self.name, "table name")
+            if not _TABLE_NAME.match(self.name):
+                raise SchemaError(f"table name {self.name!r} must match [a-z][a-z0-9_]*")
+            if self.name.startswith(_RESERVED_PREFIX):
+                raise SchemaError(
+                    f"table name {self.name!r} must not start with {_RESERVED_PREFIX!r} "
+                    "(reserved by SQLite)"
+                )
         if not self.columns:
             raise SchemaError(f"table {self.name!r}: no columns")
         names = [c.name for c in self.columns]
@@ -253,8 +266,11 @@ class TableSchema:
                 f"table {self.name!r}: column name {PROV_COLUMN!r} is reserved "
                 "(every table has an implicit trailing _prov column)"
             )
-        if len(set(names)) != len(names):
-            raise SchemaError(f"table {self.name!r}: duplicate column names")
+        if len({n.lower() for n in names}) != len(names):
+            raise SchemaError(
+                f"table {self.name!r}: duplicate column names (SQLite compares them "
+                "case-insensitively)"
+            )
         if not self.primary_key:
             raise SchemaError(f"table {self.name!r}: empty primary_key")
         if len(set(self.primary_key)) != len(self.primary_key):

@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import math
+import os
 import sqlite3
 import subprocess
 import sys
@@ -13,7 +15,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
-from mundi_build.codec import write_table
+from mundi_build import writer
+from mundi_build.codec import CodecError, encode, write_table
 from mundi_build.schema import (
     CODE_SYSTEMS_SCHEMA,
     RELATIONS_SCHEMA,
@@ -23,7 +26,9 @@ from mundi_build.schema import (
     TableSchema,
     string_dtype,
 )
+from mundi_build.sources import SourceEntry, source_record
 from mundi_build.writer import (
+    META_KEYS,
     SCHEMA_VERSION,
     SQLITE_NAMES,
     LoadedTables,
@@ -66,7 +71,7 @@ SOURCES: list[dict[str, Any]] = [
         "sha256": "ab" * 32,
         "encoding": "utf-8",
         "separator": ",",
-        "quoting": "minimal",
+        "quoting": "quoted",
     },
 ]
 PROV = [
@@ -259,15 +264,19 @@ def test_missing_epoch_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     with pytest.raises(WriterError, match="SOURCE_DATE_EPOCH"):
         build(tmp_path / "e.sqlite", **kwargs(source_date_epoch=None))
     assert not (tmp_path / "e.sqlite").exists()
-    assert not (tmp_path / "e.sqlite.tmp").exists()
+    assert leftovers(tmp_path / "e.sqlite") == []
 
 
 # ------------------------------------------------------------------- killed build
 
 
+def leftovers(out: Path) -> list[Path]:
+    """Temporary files of builds of ``out`` (``<name>.<random>.tmp`` and journals)."""
+    return sorted(out.parent.glob(out.name + ".*"))
+
+
 def test_killed_build_leaves_published_file_intact(tmp_path: Path, child_script: Path) -> None:
     out = tmp_path / "pkg" / "data.sqlite"
-    tmp = out.with_name("data.sqlite.tmp")
 
     def kill_midway(epoch: int) -> None:
         proc = run_child(child_script, out, epoch, 5.0, mode="kill", n=3000)
@@ -281,28 +290,111 @@ def test_killed_build_leaves_published_file_intact(tmp_path: Path, child_script:
         proc.stdout.close()
         proc.stderr.close()
 
-    # first build, killed mid-write: nothing is published
+    # first build, killed mid-write: nothing is published, the killed build's own
+    # temporary file stays (documented: a SIGKILLed build cannot clean up)
     kill_midway(EPOCH)
     assert not out.exists()
-    assert tmp.exists()
+    killed = leftovers(out)
+    assert any(p.name.endswith(".tmp") for p in killed)
 
-    # the next build overwrites the leftover and publishes
+    # the next build publishes and does not touch a file it did not create
     build(out, **kwargs(50))
     first = out.read_bytes()
-    assert not tmp.exists()
+    assert set(killed) <= set(leftovers(out))
+    assert [p for p in leftovers(out) if p not in killed] == []
     assert count(out) == (50,)
 
     # a rebuild killed mid-write: the published bytes stay those of the previous version
     kill_midway(EPOCH + 1)
     assert out.read_bytes() == first
-    assert tmp.exists()
     with open_built(out) as con:
         assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
     assert count(out) == (50,)
 
     build(out, **kwargs(60))
-    assert not tmp.exists()
     assert count(out) == (60,)
+
+
+RACE_CHILD = textwrap.dedent(
+    """
+    import os, sys, time
+    from pathlib import Path
+    sys.path.insert(0, {tests!r})
+    import pandas as pd
+    import test_writer as t
+    from mundi_build import writer
+    from mundi_build.writer import TableInput
+
+    out, tag, n, stage, gate = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), sys.argv[4], Path(sys.argv[5])
+
+    def wait() -> None:
+        print("waiting", flush=True)
+        for _ in range(3000):
+            if gate.exists():
+                return
+            time.sleep(0.02)
+        raise SystemExit("gate never opened")
+
+    if stage == "publish":
+        real_fsync = writer._fsync
+        writer._fsync = lambda p: (wait(), real_fsync(p))[1]  # between close and os.replace
+    elif stage == "write":
+        real_insert = writer._insert_table
+        writer._insert_table = lambda con, table: (real_insert(con, table), wait())[0]
+
+    frame = t.make_frame(n).assign(id=lambda d: tag + d["id"].str[1:])
+    writer.build(out, **t.kwargs(tables=[TableInput(t.SCHEMA, frame)]))
+    print("done", flush=True)
+    """
+).format(tests=str(TESTS_DIR))
+
+
+def test_concurrent_builds_of_one_output_each_publish_a_complete_file(tmp_path: Path) -> None:
+    """Build A is closed and about to publish while build B is still writing.
+
+    With a shared ``.tmp`` name, B would unlink A's file and A would publish B's
+    half-written inode (the Breaker's a04c scenario).
+    """
+    script = tmp_path / "race_child.py"
+    script.write_text(RACE_CHILD)
+    out = tmp_path / "pkg" / "data.sqlite"
+    gate_a, gate_b = tmp_path / "gate_a", tmp_path / "gate_b"
+
+    def start(tag: str, n: int, stage: str, gate: Path) -> subprocess.Popen[str]:
+        args = [sys.executable, str(script), str(out), tag, str(n), stage, str(gate)]
+        return subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    a = start("A", 10, "publish", gate_a)
+    assert a.stdout is not None
+    assert a.stdout.readline().strip() == "waiting"  # A has closed its file
+    b = start("B", 2000, "write", gate_b)
+    assert b.stdout is not None
+    assert b.stdout.readline().strip() == "waiting"  # B has written its rows
+    gate_a.touch()
+    _, err_a = a.communicate(timeout=120)
+    assert a.returncode == 0, err_a
+    gate_b.touch()
+    _, err_b = b.communicate(timeout=120)
+    assert b.returncode == 0, err_b
+
+    # last publish wins: B's complete build
+    assert count(out) == (2000,)
+    with open_built(out) as con:
+        assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+        assert con.execute("select count(*) from sqlite_stat1 where tbl = 'obs'").fetchone() == (1,)
+        assert con.execute("select count(*) from obs where id like 'B%'").fetchone() == (2000,)
+    assert leftovers(out) == []
+
+
+def test_build_never_removes_a_file_it_did_not_create(tmp_path: Path) -> None:
+    out = tmp_path / "data.sqlite"
+    foreign = [out.with_name("data.sqlite.tmp"), out.with_name("data.sqlite.abc.tmp")]
+    for path in foreign:
+        path.write_bytes(b"someone else")
+    with pytest.raises(WriterError):
+        build(out, **kwargs(tables=[TableInput(SCHEMA, make_frame().assign(_prov=99))]))
+    build(out, **kwargs())
+    assert all(p.read_bytes() == b"someone else" for p in foreign)
 
 
 def test_failed_build_leaves_published_file_and_no_tmp(tmp_path: Path) -> None:
@@ -312,7 +404,7 @@ def test_failed_build_leaves_published_file_and_no_tmp(tmp_path: Path) -> None:
     with pytest.raises(WriterError):
         build(out, **kwargs(tables=[TableInput(SCHEMA, bad)]))
     assert out.read_bytes() == before
-    assert not out.with_name("data.sqlite.tmp").exists()
+    assert leftovers(out) == []
 
 
 # --------------------------------------------------------------------- inode test
@@ -699,6 +791,135 @@ def test_na_is_null_and_nan_is_refused(tmp_path: Path) -> None:
         assert con.execute("select count(*) from obs where ratio is null").fetchone() == (1,)
 
 
+# ------------------------------------------------------------------ string rules
+
+BAD_STRINGS = [
+    ("", "empty"),
+    ("Sa\u0303o", "NFC"),
+    ("a\x00b", "control character"),
+    ("a\tb", "control character"),
+    ("a\x7fb", "control character"),
+    ("a\x85b", "control character"),
+    ("a\ud800b", "UTF-8"),
+]
+
+
+@pytest.mark.parametrize(("value", "match"), BAD_STRINGS)
+def test_string_values_the_codec_refuses_are_refused_by_the_writer(
+    tmp_path: Path, value: str, match: str
+) -> None:
+    schema = TableSchema(
+        "t", ("id",), (ColumnSpec("id", "string", nullable=False), ColumnSpec("s", "string"))
+    )
+    frame = pd.DataFrame(
+        {
+            "id": pd.Series(["a", "b"], dtype=string_dtype()),
+            "s": pd.Series(["ok", value], dtype=string_dtype()),
+            "_prov": pd.Series([1, 1], dtype="Int64"),
+        }
+    )
+    with pytest.raises(CodecError):
+        encode(frame, schema)
+    with pytest.raises(WriterError, match=match):
+        build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(schema, frame)]))
+    assert not (tmp_path / "d.sqlite").exists()
+
+
+def test_the_writer_keeps_na_and_ordinary_strings(tmp_path: Path) -> None:
+    schema = TableSchema("t", ("id",), (ColumnSpec("id", "string", nullable=False),
+                                        ColumnSpec("s", "string")))  # fmt: skip
+    frame = pd.DataFrame(
+        {
+            "id": pd.Series(["a", "b", "c"], dtype=string_dtype()),
+            "s": pd.Series(["São", None, "a\nb"], dtype=string_dtype()),
+            "_prov": pd.Series([1, 1, 1], dtype="Int64"),
+        }
+    )
+    path = build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(schema, frame)]))
+    with open_built(path) as con:
+        assert con.execute("select s from t order by id").fetchall() == [
+            ("São",),
+            (None,),
+            ("a\nb",),
+        ]
+
+
+# --------------------------------------------------------------------- sources
+
+
+def source(**changes: Any) -> dict[str, Any]:
+    row = dict(SOURCES[0])
+    for key, value in changes.items():
+        if value is _DROP:
+            del row[key]
+        else:
+            row[key] = value
+    return row
+
+
+_DROP = object()
+
+
+@pytest.mark.parametrize(
+    ("changes", "match"),
+    [
+        ({"licence_status": "open"}, "unknown keys"),
+        ({"license_status": "free-for-all"}, "license_status"),
+        ({"license_status": _DROP}, "license_status"),
+        ({"attribution": None}, "attribution"),
+        ({"attribution": ""}, "attribution"),
+        ({"attribution": _DROP}, "attribution"),
+        *[({k: _DROP}, k) for k in ("source_id", "url", "license", "retrieved", "sha256")],
+        *[({k: ""}, k) for k in ("source_id", "url", "license", "retrieved", "sha256")],
+        ({"url": None}, "url"),
+        ({"publisher": 3}, "publisher"),
+    ],
+)
+def test_bad_sources_fail(tmp_path: Path, changes: dict[str, Any], match: str) -> None:
+    with pytest.raises(WriterError, match=match):
+        build(tmp_path / "d.sqlite", **kwargs(sources=[source(**changes)]))
+    assert not (tmp_path / "d.sqlite").exists()
+
+
+@pytest.mark.parametrize("status", ["open", "restricted-risk"])
+def test_attribution_is_optional_unless_required(tmp_path: Path, status: str) -> None:
+    row = source(license_status=status, attribution=None)
+    path = build(tmp_path / "d.sqlite", **kwargs(sources=[row]))
+    with open_built(path) as con:
+        got = con.execute("select license_status, attribution from _mundi_sources").fetchall()
+    assert got == [(status, None)]
+
+
+def test_minimal_source_with_only_the_required_fields(tmp_path: Path) -> None:
+    keys = ("source_id", "url", "license", "license_status", "retrieved", "sha256")
+    row = {k: SOURCES[0][k] for k in keys} | {"license_status": "open"}
+    build(tmp_path / "d.sqlite", **kwargs(sources=[row]))
+
+
+@pytest.mark.parametrize(
+    ("status", "attribution"),
+    [("open", None), ("attribution-required", "Pub"), ("restricted-risk", None)],
+)
+def test_source_record_output_passes_unchanged(
+    tmp_path: Path, status: str, attribution: str | None
+) -> None:
+    entry = SourceEntry(
+        name="src-a",
+        url="https://example.org/a.csv",
+        sha256="ab" * 32,
+        license="CC BY 4.0",
+        kind="http",
+        retrieved="2026-01-02",
+        license_status=status,
+        attribution=attribution,
+    )
+    record = source_record(entry)
+    path = build(tmp_path / "d.sqlite", **kwargs(sources=[record], prov=[], tables=[]))
+    with open_built(path) as con:
+        row = con.execute("select source_id, license_status, attribution from _mundi_sources")
+        assert row.fetchall() == [("src-a", status, attribution)]
+
+
 # ------------------------------------------------------------------ failing builds
 
 
@@ -944,3 +1165,131 @@ def test_registry_csv_with_a_bad_row_fails_at_build(tmp_path: Path) -> None:
             namespaces=bad,
             source_date_epoch=EPOCH,
         )
+
+
+# --------------------------------------------------------- identifiers and failures
+
+
+def test_sqlite_names_are_compared_case_insensitively(tmp_path: Path) -> None:
+    # `relation` is stored as `region_m2m`; a table whose name only differs in case
+    # must be refused by build() itself (the schema refuses upper-case names, so the
+    # schema object is altered after construction).
+    clash = simple_table("region_m2m")
+    object.__setattr__(clash.schema, "name", "Region_M2M")
+    with pytest.raises(WriterError, match="one SQLite table name"):
+        build(tmp_path / "d.sqlite", **kwargs(tables=[simple_table("relation"), clash]))
+
+
+def test_unusable_target_directory_is_a_writer_error(tmp_path: Path) -> None:
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    with pytest.raises(WriterError, match=r"cannot build .*file.*data\.sqlite"):
+        build(blocker / "data.sqlite", **kwargs())
+
+
+@pytest.mark.skipif(os.name == "nt" or os.geteuid() == 0, reason="needs POSIX permissions")
+def test_read_only_target_directory_is_a_writer_error(tmp_path: Path) -> None:
+    target = tmp_path / "ro"
+    target.mkdir()
+    target.chmod(0o500)
+    try:
+        with pytest.raises(WriterError, match="cannot build"):
+            build(target / "data.sqlite", **kwargs())
+    finally:
+        target.chmod(0o700)
+
+
+def test_sqlite_and_os_errors_while_writing_are_writer_errors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "data.sqlite"
+
+    def broken(*args: Any, **kw: Any) -> None:
+        raise sqlite3.OperationalError("disk I/O error")
+
+    monkeypatch.setattr(writer, "_write", broken)
+    with pytest.raises(WriterError, match=r"cannot build .*data\.sqlite: disk I/O error"):
+        build(out, **kwargs())
+    monkeypatch.undo()
+
+    def full(path: Path) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(writer, "_fsync", full)
+    with pytest.raises(WriterError, match="No space left"):
+        build(out, **kwargs())
+    assert not out.exists()
+    assert leftovers(out) == []
+
+
+# ------------------------------------------------------------------ input order
+
+
+def test_bytes_do_not_depend_on_the_order_of_tables_and_dropped_rows(tmp_path: Path) -> None:
+    tables = [simple_table(n) for n in ("zeta", "alpha", "relation", "mid")]
+    dropped = pd.DataFrame(
+        {
+            "source_id": ["src-a", None, "src-a", "src-a", "src-a"],
+            "row": [3, 1, 2, 2, None],
+            "reason": ["r", "r", "b", "a", "r"],
+            "raw": ["x", None, "y", "z", "w"],
+        }
+    )
+    forward = build(tmp_path / "f.sqlite", **kwargs(tables=tables, dropped=dropped))
+    backward = build(
+        tmp_path / "b.sqlite",
+        **kwargs(tables=tables[::-1], dropped=dropped.iloc[::-1].reset_index(drop=True)),
+    )
+    assert forward.read_bytes() == backward.read_bytes()
+    with open_built(forward) as con:
+        got = con.execute("select * from _mundi_dropped order by rowid").fetchall()
+    assert got == [
+        (None, 1, "r", None),
+        ("src-a", None, "r", "w"),
+        ("src-a", 2, "a", "z"),
+        ("src-a", 2, "b", "y"),
+        ("src-a", 3, "r", "x"),
+    ]
+
+
+def test_negative_zero_is_stored_as_positive_zero(tmp_path: Path) -> None:
+    frame = make_frame().assign(ratio=pd.Series([-0.0, 0.0, -1.5], dtype="Float64"))
+    path = build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(SCHEMA, frame)]))
+    with open_built(path) as con:
+        got = [r[0] for r in con.execute("select ratio from obs order by id")]
+    assert sorted(got) == [-1.5, 0.0, 0.0]
+    assert all(math.copysign(1.0, v) == 1.0 for v in got if v == 0.0)
+    prepared = writer._to_sql("obs", SCHEMA.column("ratio"), pd.Series(frame["ratio"]))  # pyright: ignore[reportPrivateUsage]
+    assert [math.copysign(1.0, v) for v in prepared] == [1.0, 1.0, -1.0]
+
+
+def test_spine_version_is_written_only_for_the_mundi_provider(tmp_path: Path) -> None:
+    spine = PackageMeta("mundi-spine", "mundi", "2026.11.3", {}, None, None)
+    path = build(tmp_path / "spine.sqlite", **kwargs(meta=spine))
+    meta = read_meta(path)
+    assert meta["spine_version"] == meta["data_version"] == "2026.11.3"
+    assert meta["provider"] == "mundi"
+    assert set(meta) == {*META_KEYS, "spine_version"}
+    other = build(tmp_path / "other.sqlite", **kwargs())
+    assert "spine_version" not in read_meta(other)
+    assert set(read_meta(other)) == set(META_KEYS)
+
+
+@pytest.mark.parametrize(
+    ("changes", "match"),
+    [
+        ({"sha256": "AB" * 32}, "sha256"),
+        ({"sha256": "ab" * 31}, "sha256"),
+        ({"retrieved": "2026-13-45"}, "retrieved"),
+        ({"retrieved": "yesterday"}, "retrieved"),
+        ({"quoting": "minimal"}, "quoting"),
+        ({"encoding": "utf-16"}, "encoding"),
+        ({"separator": "|"}, "separator"),
+        ({"url": "https://www.ibge.gov.br/x.csv"}, "ibge"),
+    ],
+)
+def test_build_applies_the_load_sources_rules(
+    tmp_path: Path, changes: dict[str, Any], match: str
+) -> None:
+    with pytest.raises(WriterError, match=match):
+        build(tmp_path / "d.sqlite", **kwargs(sources=[source(**changes)]))

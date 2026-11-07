@@ -11,8 +11,9 @@ File format, one record per line:
   The NA token is the two characters ``\\N``, so the literal string ``\\N`` is stored
   as ``\\\\N``.
 - ``Int64`` is integer text, ``Float64`` is ``repr`` (``inf`` and ``-inf`` are
-  allowed; NaN is refused, since SQLite cannot store it), ``boolean`` is ``true``/``false``, ``date`` is ISO ``YYYY-MM-DD``, ``wkb`` is
-  lowercase hex, ``category`` and ``string`` are text. Empty strings, non-NFC
+  allowed; NaN is refused, since SQLite cannot store it; ``-0.0`` is normalized to
+  ``0.0`` because SQLite reads it back that way), ``boolean`` is ``true``/``false``,
+  ``date`` is ISO ``YYYY-MM-DD``, ``wkb`` is lowercase hex, ``category`` and ``string`` are text. Empty strings, non-NFC
   strings and control characters (C0 including tab, DEL, C1; CR and LF are escaped
   instead) are refused.
 
@@ -30,7 +31,7 @@ import math
 import os
 import re
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -43,10 +44,12 @@ __all__ = [
     "NA_TOKEN",
     "CodecError",
     "check_roundtrip",
+    "check_string",
     "decode",
     "encode",
     "read_table",
     "scale_column",
+    "to_float64",
     "write_table",
 ]
 
@@ -121,12 +124,16 @@ def _unescape(text: str) -> str | None:
     return "".join(out)
 
 
-def _format_string(value: object) -> str:
-    if not isinstance(value, str):
-        raise TypeError(f"expected a string, got {type(value).__name__}")
+def check_string(value: str) -> None:
+    """Raise ``ValueError`` unless ``value`` may be stored as a ``string`` cell.
+
+    The one rule set for string values (ADR 0004), shared by the codec and the
+    writer: not empty, NFC-normalized, no control character (see
+    ``schema.find_control_character``) and encodable as UTF-8.
+    """
     if value == "":
         raise ValueError("empty string (use a missing value instead)")
-    if unicodedata.normalize("NFC", value) != value:
+    if not value.isascii() and unicodedata.normalize("NFC", value) != value:
         raise ValueError(f"string {value!r} is not NFC-normalized")
     control = find_control_character(value)
     if control is not None:
@@ -135,6 +142,12 @@ def _format_string(value: object) -> str:
         value.encode("utf-8")
     except UnicodeEncodeError as exc:
         raise ValueError(f"string is not valid UTF-8: {exc}") from exc
+
+
+def _format_string(value: object) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"expected a string, got {type(value).__name__}")
+    check_string(value)
     return _escape(value)
 
 
@@ -166,6 +179,8 @@ def _format_float(value: object) -> str:
         raise ValueError("NaN is not allowed (SQLite cannot store it); use a missing value")
     if math.isinf(number):
         return "inf" if number > 0 else "-inf"
+    if number == 0.0:
+        return "0.0"  # -0.0 is normalized: SQLite reads it back as 0.0
     return repr(number)
 
 
@@ -224,7 +239,7 @@ def _parse_float(text: str) -> float:
     number = float(text)
     if math.isinf(number):
         raise ValueError(f"float {text!r} overflows")
-    return number
+    return 0.0 if number == 0.0 else number  # -0.0 is normalized to 0.0
 
 
 def _parse_int(text: str) -> int:
@@ -258,17 +273,11 @@ def _parse_wkb(text: str) -> bytes:
 
 
 def _parse_text(text: str) -> str:
-    """Unescape a string cell, refusing empty and non-NFC strings."""
+    """Unescape a string cell and apply ``check_string``."""
     value = _unescape(text)
     if value is None:
         raise ValueError(f"invalid escape sequence in {text!r}")
-    if value == "":
-        raise ValueError("empty string")
-    if unicodedata.normalize("NFC", value) != value:
-        raise ValueError(f"string {value!r} is not NFC-normalized")
-    control = find_control_character(value)
-    if control is not None:
-        raise ValueError(f"string {value!r} has a {control}")
+    check_string(value)
     return value
 
 
@@ -482,6 +491,36 @@ def decode(data: bytes, schema: TableSchema) -> pd.DataFrame:
         }
     )
     return frame
+
+
+def to_float64(
+    values: Sequence[float] | np.ndarray[Any, Any],
+    na: Sequence[bool] | np.ndarray[Any, Any] | None = None,
+) -> pd.arrays.FloatingArray:
+    """Turn computed ``float64`` data into a ``Float64`` array, refusing NaN.
+
+    ``values`` is numpy ``float64`` data (for example the result of a numpy division);
+    ``na`` is an optional boolean mask of the positions that are missing. Pandas >= 3
+    turns a NaN inside a ``Float64`` array into NA, which would make a ``0/0`` look
+    like a missing value (ADR 0007), so a build step computes in numpy and passes the
+    result through this function: it raises ``ValueError`` (with the first row) if any
+    value that is not masked is NaN. The values under the mask are ignored and stored
+    as missing. ``inf`` and ``-inf`` pass.
+    """
+    data = np.array(values, dtype=np.float64, copy=True)
+    if data.ndim != 1:
+        raise ValueError(f"expected one-dimensional data, got {data.ndim} dimensions")
+    mask = np.zeros(data.shape, dtype=bool) if na is None else np.asarray(na, dtype=bool)
+    if mask.shape != data.shape:
+        raise ValueError(f"mask has shape {mask.shape}, values have shape {data.shape}")
+    bad = np.flatnonzero(np.isnan(data) & ~mask)
+    if bad.size:
+        raise ValueError(
+            f"NaN at row {int(bad[0])} ({bad.size} in all): a computed 0/0 or inf - inf; "
+            "use a mask for missing values"
+        )
+    data[mask] = 0.0
+    return pd.arrays.FloatingArray(data, mask.copy())
 
 
 # ------------------------------------------------------------------ partitions

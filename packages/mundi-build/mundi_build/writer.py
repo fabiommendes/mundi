@@ -1,12 +1,13 @@
 """The SQLite writer and the ``_mundi_*`` metadata tables (ADR 0003, 0004, 0007).
 
-``build`` writes ``<name>.sqlite.tmp`` next to the target, finishes it (``ANALYZE``,
+``build`` writes ``<name>.sqlite.<random>.tmp`` next to the target, finishes it (``ANALYZE``,
 rollback journal, close, fsync) and publishes it with ``os.replace``. The published
 path is never opened for writing, so readers holding the old inode stay consistent.
 
 Every timestamp comes from ``SOURCE_DATE_EPOCH`` (argument or environment variable);
-no wall clock is read. Rows go in primary-key order, so the same inputs give the same
-bytes.
+no wall clock is read. Tables are created in SQLite name order, rows go in primary-key order and
+``_mundi_dropped`` rows in (source_id, row, reason, raw) order, so the same inputs give
+the same bytes whatever the order of the lists and frames.
 
 Storage of the dtypes: ``Int64`` INTEGER, ``Float64`` REAL, ``boolean`` INTEGER 0/1,
 ``string`` and ``category`` TEXT, ``date`` ISO ``YYYY-MM-DD`` TEXT, ``wkb`` BLOB. NA is
@@ -22,6 +23,7 @@ import json
 import os
 import re
 import sqlite3
+import tempfile
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from importlib import metadata
@@ -43,6 +45,7 @@ from mundi_build.schema import (
     TableSchema,
     load_schema,
 )
+from mundi_build.sources import SourceError, check_source_row
 
 __all__ = [
     "SCHEMA_VERSION",
@@ -64,6 +67,7 @@ __all__ = [
 SCHEMA_VERSION = 1
 """File-format version stored in ``_mundi_meta.schema_version`` (ADR 0007)."""
 
+# `spine_version` comes on top of these, for provider "mundi" only (see `_meta_rows`).
 META_KEYS = (
     "package",
     "provider",
@@ -76,6 +80,7 @@ META_KEYS = (
     "build_time",
     "writer",
 )
+_SPINE_PROVIDER = "mundi"
 _JSON_META_KEYS = ("built_against", "inputs")
 _NULLABLE_TEXT_META_KEYS = ("built_against_spine", "edge_hash")
 _SOURCE_FIELDS = (
@@ -283,7 +288,8 @@ def read_meta(path: Path) -> dict[str, object]:
 
     ``schema_version`` is an ``int``; ``built_against`` and ``inputs`` are parsed JSON;
     ``built_against_spine`` and ``edge_hash`` are text or ``None``; the other keys stay
-    text.
+    text. ``spine_version`` is present only for provider ``mundi`` (the spine), where
+    ``build`` sets it to ``data_version`` (ADR 0006).
     """
     con = open_built(path)
     try:
@@ -324,8 +330,14 @@ def build(
     """Write the SQLite file and publish it at ``output``; return ``output``.
 
     ``output`` is the published path (for example ``data.sqlite``); the file is built
-    as ``output + ".tmp"`` in the same directory and moved with ``os.replace``. A
-    failed or killed build leaves ``output`` untouched.
+    as ``<output name>.<random>.tmp`` in the same directory (a unique name per build,
+    so concurrent builds of one ``output`` never share a file) and moved with
+    ``os.replace``; with concurrent builds the last one to publish wins, and each
+    published file is one complete build. A failed or killed build leaves ``output``
+    untouched. A failed build removes its own temporary file; a build killed with
+    SIGKILL leaves it behind (``<output name>.*.tmp``) and no later build removes it,
+    so delete such files by hand. ``sqlite3.Error`` and ``OSError`` raised while
+    writing or publishing become ``WriterError`` that names ``output``.
 
     Only what writing needs is validated: ``_prov`` values exist in ``prov``, frames
     match the schemas (columns, dtypes, nullability), primary keys are unique and no
@@ -347,46 +359,42 @@ def build(
             raise WriterError(
                 f"table {name!r} is built in: pass it as prov, namespaces or relations"
             )
-    stored = [sqlite_name(n) for n in names]
+    stored = [sqlite_name(n).lower() for n in names]  # SQLite folds the case of names
     if len(set(stored)) != len(stored):
         raise WriterError(f"two tables map to one SQLite table name: {sorted(stored)}")
-    prepared = [_prepare(t, prov_ids) for t in tables]
+    ordered = sorted(tables, key=lambda t: sqlite_name(t.schema.name))
+    prepared = [_prepare(t, prov_ids) for t in ordered]
     meta_rows = _meta_rows(meta, epoch, _input_records(inputs, input_root))
     namespace_rows = _namespace_rows(namespaces)
     relation_rows = _relation_rows(relations)
     ref_rows = sorted({(r,) for r in refs})
     dropped_rows = _dropped_rows(dropped)
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    tmp = output.with_name(output.name + ".tmp")
-    _remove_tmp(tmp)
-    con = sqlite3.connect(tmp, isolation_level=None)
+    tmp = _create_tmp(output)
     try:
-        _write(
-            con,
-            tables=prepared,
-            meta_rows=meta_rows,
-            sources=sources,
-            prov=prov,
-            namespace_rows=namespace_rows,
-            relation_rows=relation_rows,
-            ref_rows=ref_rows,
-            dropped_rows=dropped_rows,
-        )
-        con.close()
+        con = sqlite3.connect(tmp, isolation_level=None)
+        try:
+            _write(
+                con,
+                tables=prepared,
+                meta_rows=meta_rows,
+                sources=sources,
+                prov=prov,
+                namespace_rows=namespace_rows,
+                relation_rows=relation_rows,
+                ref_rows=ref_rows,
+                dropped_rows=dropped_rows,
+            )
+        finally:
+            con.close()
+        _fsync(tmp)
+        os.replace(tmp, output)
+    except (sqlite3.Error, OSError) as exc:
+        _remove_tmp(tmp)
+        raise WriterError(_failure_message(output, exc)) from exc
     except BaseException:
-        con.close()
         _remove_tmp(tmp)
         raise
-    _fsync(tmp)
-    try:
-        os.replace(tmp, output)
-    except OSError as exc:
-        _remove_tmp(tmp)
-        raise WriterError(
-            f"cannot publish {output}: {exc}. On Windows, stop every process "
-            "holding mundi and retry (ADR 0003)."
-        ) from exc
     _fsync_dir(output.parent)
     return output
 
@@ -488,12 +496,19 @@ def _resolve_epoch(explicit: int | None) -> int:
     return epoch
 
 
+def _check_source(source: dict[str, Any]) -> str:
+    """Validate one ``_mundi_sources`` row with ``sources.check_source_row``; return its id."""
+    try:
+        check_source_row(source)
+    except SourceError as exc:
+        raise WriterError(str(exc)) from exc
+    return source["source_id"]
+
+
 def _check_prov(prov: Sequence[ProvRecord], sources: Sequence[dict[str, Any]]) -> set[int]:
     source_ids: set[str] = set()
     for source in sources:
-        source_id = source.get("source_id")
-        if not isinstance(source_id, str) or not source_id:
-            raise WriterError(f"source without a source_id: {source!r}")
+        source_id = _check_source(source)
         if source_id in source_ids:
             raise WriterError(f"duplicate source_id {source_id!r}")
         source_ids.add(source_id)
@@ -568,10 +583,20 @@ def _to_sql(table: str, spec: ColumnSpec, series: pd.Series) -> list[Any]:  # py
             floats = series.to_numpy(dtype="float64", na_value=0.0)
             if np.isnan(floats[~missing]).any():
                 raise WriterError(f"{where}: NaN cannot be stored in SQLite (it would become NULL)")
+            floats[floats == 0.0] = 0.0  # -0.0 -> 0.0, as the codec does (SQLite drops the sign)
             values = floats.tolist()
         case "boolean":
             values = series.to_numpy(dtype=bool, na_value=False).astype("int64").tolist()
-        case "string" | "category":
+        case "string":
+            values = series.astype(object).tolist()
+            for v in values:
+                if v is None or v is pd.NA:
+                    continue
+                try:
+                    codec.check_string(v)
+                except (TypeError, ValueError) as exc:
+                    raise WriterError(f"{where}: {exc}") from exc
+        case "category":
             values = series.astype(object).tolist()
         case "date":
             values = [None if pd.isna(v) else v.date().isoformat() for v in series.tolist()]
@@ -641,7 +666,11 @@ def _meta_rows(
         "build_time": build_time,
         "writer": f"mundi-build {_writer_version()}",
     }
-    assert sorted(values) == sorted(META_KEYS)
+    expected = META_KEYS
+    if meta.provider == _SPINE_PROVIDER:
+        values["spine_version"] = meta.data_version  # derived, so it cannot disagree
+        expected = (*META_KEYS, "spine_version")
+    assert sorted(values) == sorted(expected)
     return sorted(values.items())
 
 
@@ -762,7 +791,8 @@ def _dropped_rows(dropped: pd.DataFrame | None) -> list[tuple[Any, ...]]:
                 None if pd.isna(raw) else str(raw),
             )
         )
-    return rows
+    # `_mundi_dropped` has no key: sort so the bytes do not depend on the frame order.
+    return sorted(rows, key=lambda r: tuple((v is not None, v if v is not None else 0) for v in r))
 
 
 # --------------------------------------------------------------------------- DDL
@@ -810,6 +840,34 @@ def _table_ddl(schema: TableSchema) -> str:
 
 
 # ------------------------------------------------------------------ file handling
+
+
+def _create_tmp(output: Path) -> Path:
+    """Create an empty, uniquely named temporary file next to ``output``.
+
+    The name is ``<output name>.<random>.tmp``, so two builds of one ``output`` never
+    share a temporary file and a build only ever removes the file it created.
+    """
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        fd, name = tempfile.mkstemp(dir=output.parent, prefix=output.name + ".", suffix=".tmp")
+    except OSError as exc:
+        raise WriterError(_failure_message(output, exc)) from exc
+    os.close(fd)
+    tmp = Path(name)
+    try:
+        tmp.chmod(0o644)  # mkstemp creates 0600; a published data file is world-readable
+    except OSError as exc:
+        _remove_tmp(tmp)
+        raise WriterError(_failure_message(output, exc)) from exc
+    return tmp
+
+
+def _failure_message(output: Path, exc: sqlite3.Error | OSError) -> str:
+    text = f"cannot build {output}: {exc}"
+    if isinstance(exc, OSError):
+        text += ". On Windows, stop every process holding mundi and retry (ADR 0003)."
+    return text
 
 
 def _remove_tmp(tmp: Path) -> None:

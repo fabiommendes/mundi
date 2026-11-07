@@ -22,6 +22,8 @@ from mundi_build.sources import (
     SniffResult,
     SourceEntry,
     SourceError,
+    check_source_row,
+    source_record,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures" / "sources"
@@ -737,3 +739,46 @@ def test_cli_cache_clean(cache: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert not (cache / "a").exists()
     assert "cleaned" in capsys.readouterr().out
     assert main(["cache", "clean"]) == 0
+
+
+# ------------------------------------------------------------------ check_source_row
+
+
+def row(**changes: Any) -> dict[str, Any]:
+    base = source_record(
+        SourceEntry(
+            name="src-a",
+            url="https://example.org/a.csv",
+            sha256="ab" * 32,
+            license="CC BY 4.0",
+            kind="http",
+            retrieved="2026-01-02",
+            license_status="attribution-required",
+            attribution="Pub",
+        )
+    )
+    return {**base, **changes}
+
+
+def test_check_source_row_accepts_source_record_output() -> None:
+    check_source_row(row())
+    check_source_row(row(license_status="open", attribution=None))
+    check_source_row(row(encoding="cp1252", separator=";", quoting="none"))
+
+
+@pytest.mark.parametrize(
+    ("changes", "match"),
+    [
+        ({"extra": 1}, "unknown keys"),
+        ({"source_id": ""}, "source_id"),
+        ({"sha256": "AB" * 32}, "sha256"),
+        ({"retrieved": "2026-02-30"}, "retrieved"),
+        ({"license_status": "free"}, "license_status"),
+        ({"attribution": None}, "attribution"),
+        ({"quoting": "minimal"}, "quoting"),
+        ({"url": "https://ibge.gov.br/x"}, "ibge"),
+    ],
+)
+def test_check_source_row_refuses(changes: dict[str, Any], match: str) -> None:
+    with pytest.raises(SourceError, match=match):
+        check_source_row(row(**changes))

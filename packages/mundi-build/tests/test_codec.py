@@ -9,6 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import pytest
 from mundi_build.codec import (
@@ -19,6 +20,7 @@ from mundi_build.codec import (
     encode,
     read_table,
     scale_column,
+    to_float64,
     write_table,
 )
 from mundi_build.schema import PROV_SCHEMA, ColumnSpec, TableSchema, string_dtype
@@ -132,13 +134,24 @@ def test_float_edge_values_exact_bytes() -> None:
     values = [-0.0, math.inf, 5e-324, 0.1 + 0.2, -math.inf, 1e22, 1e-5, 123456789.125]
     data = encode(float_frame(values), FLOATS)
     assert data == (
-        b"id,x,_prov\nr0,-0.0,1\nr1,inf,1\nr2,5e-324,1\nr3,0.30000000000000004,1\n"
+        b"id,x,_prov\nr0,0.0,1\nr1,inf,1\nr2,5e-324,1\nr3,0.30000000000000004,1\n"
         b"r4,-inf,1\nr5,1e+22,1\nr6,1e-05,1\nr7,123456789.125,1\n"
     )
     back = decode(data, FLOATS)["x"].tolist()
-    assert back == values
-    assert math.copysign(1.0, back[0]) == -1.0
+    assert back == values  # -0.0 == 0.0
+    assert math.copysign(1.0, back[0]) == 1.0  # the sign is gone: SQLite drops it too
     assert back[2] == 5e-324
+
+
+def test_negative_zero_is_normalized_in_encode_and_decode(tmp_path: Path) -> None:
+    data = encode(float_frame([-0.0, 0.0]), FLOATS)
+    assert data == b"id,x,_prov\nr0,0.0,1\nr1,0.0,1\n"
+    back = decode(b"id,x,_prov\nr0,-0.0,1\n", FLOATS)["x"].tolist()
+    assert math.copysign(1.0, back[0]) == 1.0
+    # a committed "-0.0" is not canonical: the byte round trip refuses it
+    path = write_file(tmp_path, b"id,x,_prov\nr0,-0.0,1\n")
+    with pytest.raises(CodecError, match="canonical"):
+        check_roundtrip(path, FLOATS)
 
 
 def test_float_nan_is_refused_and_na_is_kept() -> None:
@@ -681,3 +694,45 @@ def test_prov_table_round_trips(tmp_path: Path) -> None:
         b"prov,source_id,ref,method\n1,wpp,2020-01-01,observed\n2,wpp,2025-01-01,derived:carry\n"
     )
     check_roundtrip(path, PROV_SCHEMA)
+
+
+# --------------------------------------------------------------------- to_float64
+
+
+def test_to_float64_refuses_a_computed_zero_over_zero() -> None:
+    num = np.array([0.0, 1.0, 2.0])
+    den = np.array([0.0, 1.0, 0.0])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = num / den  # [nan, 1.0, inf]
+    with pytest.raises(ValueError, match="NaN at row 0"):
+        to_float64(ratio)
+    # the pandas route is what loses the NaN on pandas >= 3: it never gets the chance
+    ok = to_float64(ratio[1:])
+    assert ok.dtype == pd.Float64Dtype()
+    assert ok.tolist() == [1.0, math.inf]
+
+
+def test_to_float64_masks_missing_values_and_keeps_inf() -> None:
+    result = to_float64(np.array([math.nan, 1.5, -math.inf]), [True, False, False])
+    assert result.dtype == pd.Float64Dtype()
+    assert result.isna().tolist() == [True, False, False]
+    assert result[1:].tolist() == [1.5, -math.inf]
+    with pytest.raises(ValueError, match="NaN at row 2 \\(1 in all\\)"):
+        to_float64(np.array([math.nan, 1.5, math.nan]), [True, False, False])
+
+
+def test_to_float64_checks_its_arguments_and_copies() -> None:
+    source = np.array([1.0, 2.0])
+    result = to_float64(source)
+    source[0] = 99.0
+    assert result.tolist() == [1.0, 2.0]
+    with pytest.raises(ValueError, match="mask"):
+        to_float64(source, [True])
+    with pytest.raises(ValueError, match="one-dimensional"):
+        to_float64(np.zeros((2, 2)))
+
+
+def test_to_float64_result_is_accepted_by_the_codec() -> None:
+    values = to_float64(np.array([1.0, math.inf, 0.0]), [False, False, True])
+    frame = prov(pd.DataFrame({"id": pd.array(["a", "b", "c"], dtype=STRING), "x": values}))
+    assert encode(frame, FLOATS) == b"id,x,_prov\na,1.0,1\nb,inf,1\nc,\\N,1\n"

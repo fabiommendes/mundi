@@ -40,13 +40,17 @@ import re
 import tempfile
 import tomllib
 import urllib.request
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, fields
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 from urllib.parse import unquote, urlsplit
 
 __all__ = [
+    "ENCODINGS",
+    "LICENSE_STATUSES",
+    "QUOTINGS",
+    "SEPARATORS",
     "HashMismatchError",
     "LayoutMismatchError",
     "ManualSourceMissingError",
@@ -55,6 +59,7 @@ __all__ = [
     "SourceError",
     "cache_dir",
     "check_layout",
+    "check_source_row",
     "clean_cache",
     "fetch",
     "load_sources",
@@ -65,10 +70,10 @@ __all__ = [
 
 Kind = Literal["http", "ftp", "manual"]
 _KINDS = ("http", "ftp", "manual")
-_LICENSE_STATUSES = ("open", "attribution-required", "restricted-risk")
-_ENCODINGS = ("utf-8", "cp1252", "iso-8859-1")
-_SEPARATORS = (",", ";")
-_QUOTINGS = ("none", "quoted")
+LICENSE_STATUSES = ("open", "attribution-required", "restricted-risk")
+ENCODINGS = ("utf-8", "cp1252", "iso-8859-1")
+SEPARATORS = (",", ";")
+QUOTINGS = ("none", "quoted")
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _IBGE_REFUSED_HOSTS = ("www.ibge.gov.br", "ibge.gov.br")
 _IBGE_ALLOWED_HOSTS = ("geoftp.ibge.gov.br", "ftp.ibge.gov.br", "servicodados.ibge.gov.br")
@@ -177,55 +182,85 @@ def _parse_entry(path: Path, index: int, raw: Any) -> SourceEntry:
     if not isinstance(raw, dict):
         raise SourceError(f"{path}: source #{index + 1} is not a table")
     label = raw.get("name", f"#{index + 1}")
-    known = {f.name for f in fields(SourceEntry)}
-    unknown = sorted(set(raw) - known)
-    if unknown:
-        raise SourceError(f"{path}: source {label!r} has unknown keys: {', '.join(unknown)}")
     if isinstance(raw.get("retrieved"), dt.date) and not isinstance(raw["retrieved"], dt.datetime):
         raw = {**raw, "retrieved": raw["retrieved"].isoformat()}  # unquoted TOML date
-    for key in ("name", "url", "sha256", "license", "kind", "retrieved", "license_status"):
-        if not isinstance(raw.get(key), str) or not raw[key]:
-            raise SourceError(f"{path}: source {label!r} is missing required string {key!r}")
-    for key in ("attribution", "publisher", "dataset", "revision"):
-        if key in raw and not isinstance(raw[key], str):
-            raise SourceError(f"{path}: source {label!r}: {key!r} must be a string")
-    for key, allowed in (
-        ("encoding", _ENCODINGS),
-        ("separator", _SEPARATORS),
-        ("quoting", _QUOTINGS),
-    ):
-        if key in raw and raw[key] not in allowed:
-            raise SourceError(f"{path}: source {label!r}: {key} {raw[key]!r} not in {allowed}")
-    if not _valid_date(raw["retrieved"]):
-        raise SourceError(
-            f"{path}: source {label!r}: retrieved {raw['retrieved']!r} is not an ISO date "
-            f"(YYYY-MM-DD)"
-        )
+    known = {f.name for f in fields(SourceEntry)}
+    _check_fields(raw, f"{path}: source {label!r}", known, ("name", *_ROW_REQUIRED, "kind"))
     kind = raw["kind"]
     if kind not in _KINDS:
         raise SourceError(
             f"{path}: source {label!r} has unknown kind {kind!r} (expected one of {_KINDS})"
         )
-    if not _SHA256_RE.fullmatch(raw["sha256"]):
-        raise SourceError(f"{path}: source {label!r}: sha256 must be 64 lowercase hex digits")
-    status = raw["license_status"]
-    if status not in _LICENSE_STATUSES:
-        raise SourceError(
-            f"{path}: source {label!r}: license_status {status!r} not in {_LICENSE_STATUSES}"
-        )
-    if status == "attribution-required" and not raw.get("attribution"):
-        raise SourceError(
-            f"{path}: source {label!r}: license_status 'attribution-required' needs a "
-            f"non-empty 'attribution'"
-        )
     parts = urlsplit(raw["url"])
-    if _refused_host(raw["url"]):
-        raise SourceError(f"{path}: source {label!r}: {_refusal(raw['url'])}")
     if parts.scheme not in _SCHEMES[kind]:
         raise SourceError(
             f"{path}: source {label!r}: kind {kind!r} does not match URL scheme {parts.scheme!r}"
         )
     return SourceEntry(**raw)
+
+
+_ROW_REQUIRED = ("url", "sha256", "license", "retrieved", "license_status")
+_ROW_FIELDS = frozenset(
+    {
+        "source_id", "publisher", "dataset", "revision", "url", "license", "attribution",
+        "license_status", "retrieved", "sha256", "encoding", "separator", "quoting",
+    }
+)  # fmt: skip
+
+
+def _check_fields(
+    raw: Mapping[str, Any], where: str, known: Collection[str], required: Sequence[str]
+) -> None:
+    """The rules every source record obeys, whether read from TOML or built for SQLite."""
+    unknown = sorted(set(raw) - set(known))
+    if unknown:
+        raise SourceError(f"{where} has unknown keys: {', '.join(unknown)}")
+    for key in required:
+        if not isinstance(raw.get(key), str) or not raw[key]:
+            raise SourceError(f"{where} is missing required string {key!r}")
+    for key in ("attribution", "publisher", "dataset", "revision"):
+        if raw.get(key) is not None and not isinstance(raw[key], str):
+            raise SourceError(f"{where}: {key!r} must be a string")
+    for key, allowed in (
+        ("encoding", ENCODINGS),
+        ("separator", SEPARATORS),
+        ("quoting", QUOTINGS),
+    ):
+        if raw.get(key) is not None and raw[key] not in allowed:
+            raise SourceError(f"{where}: {key} {raw[key]!r} not in {allowed}")
+    if not _valid_date(raw["retrieved"]):
+        raise SourceError(
+            f"{where}: retrieved {raw['retrieved']!r} is not an ISO date (YYYY-MM-DD)"
+        )
+    if not _SHA256_RE.fullmatch(raw["sha256"]):
+        raise SourceError(f"{where}: sha256 must be 64 lowercase hex digits")
+    status = raw["license_status"]
+    if status not in LICENSE_STATUSES:
+        raise SourceError(f"{where}: license_status {status!r} not in {LICENSE_STATUSES}")
+    if status == "attribution-required" and not raw.get("attribution"):
+        raise SourceError(
+            f"{where}: license_status 'attribution-required' needs a non-empty 'attribution'"
+        )
+    if _refused_host(raw["url"]):
+        raise SourceError(f"{where}: {_refusal(raw['url'])}")
+
+
+def check_source_row(row: Mapping[str, Any]) -> None:
+    """Check one ``_mundi_sources`` row against the rules of ``load_sources``.
+
+    ``row`` has the keys of ``source_record`` output. Raises ``SourceError`` on an
+    unknown key, a missing or empty ``source_id``, ``url``, ``license``,
+    ``license_status``, ``retrieved`` or ``sha256``, a malformed ``sha256`` or
+    ``retrieved``, a ``license_status`` outside ``LICENSE_STATUSES``, a missing
+    ``attribution`` for ``attribution-required``, an ``encoding``, ``separator`` or
+    ``quoting`` outside ``ENCODINGS``, ``SEPARATORS`` and ``QUOTINGS``, or a refused
+    ``www.ibge.gov.br`` URL. ``publisher``, ``dataset``, ``revision``, ``encoding``,
+    ``separator`` and ``quoting`` may be ``None``. ``load_sources`` applies the same
+    checks to each ``[[source]]`` entry.
+    """
+    source_id = row.get("source_id")
+    label = source_id if isinstance(source_id, str) and source_id else repr(dict(row))
+    _check_fields(row, f"source {label!r}", _ROW_FIELDS, ("source_id", *_ROW_REQUIRED))
 
 
 def _normalize_host(url: str) -> str:
