@@ -29,6 +29,7 @@ are built, so a wheel builds offline and identically on every machine::
 
 from __future__ import annotations
 
+import codecs
 import csv
 import datetime as dt
 import ftplib
@@ -377,17 +378,18 @@ def _download_ftp(url: str, write: Callable[[bytes], None]) -> None:
 
 
 def sniff(path: str | Path) -> SniffResult:
-    """Detect encoding, separator and quoting from the start of a delimited text file.
+    """Detect encoding, separator and quoting of a delimited text file.
 
-    Encoding is ``utf-8`` when the sample decodes as such (pure ASCII included),
-    ``cp1252`` when it holds bytes that only cp1252 defines in 0x80-0x9f (curly quotes,
-    dashes), otherwise ``iso-8859-1``. The separator is the more frequent of ``;`` and
-    ``,`` outside quotes on the header line (ties go to ``,``). Quoting is ``quoted``
-    when the sample has any double quote.
+    The encoding looks at the whole file, streamed: ``utf-8`` when every byte decodes as
+    such (pure ASCII included, so ASCII in the first 64 KiB proves nothing), ``cp1252``
+    when it holds bytes that only cp1252 defines in 0x80-0x9f (curly quotes, dashes),
+    otherwise ``iso-8859-1``. Separator and quoting come from the first 64 KiB: the
+    separator is the more frequent of ``;`` and ``,`` outside quotes on the header line
+    (ties go to ``,``), and quoting is ``quoted`` when that sample has any double quote.
     """
     with Path(path).open("rb") as handle:
         sample = handle.read(_SNIFF_BYTES)
-    encoding = _sniff_encoding(sample)
+    encoding = _sniff_encoding(Path(path))
     text = sample.decode("utf-8-sig" if encoding == "utf-8" else encoding, errors="replace")
     lines = text.splitlines()
     header = lines[0] if lines else ""
@@ -403,22 +405,32 @@ def sniff(path: str | Path) -> SniffResult:
     return SniffResult(encoding=encoding, separator=separator, quoting=quoting)
 
 
-def _sniff_encoding(sample: bytes) -> str:
-    try:
-        sample.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        # A sample cut in the middle of a multibyte character is still UTF-8.
-        if exc.reason == "unexpected end of data" and exc.start >= len(sample) - 3:
-            return "utf-8"
-    else:
-        return "utf-8"
-    if any(0x80 <= b <= 0x9F for b in sample):
+_C1_RE = re.compile(rb"[\x80-\x9f]")
+_CP1252_UNDEFINED_RE = re.compile(rb"[\x81\x8d\x8f\x90\x9d]")
+
+
+def _sniff_encoding(path: Path) -> str:
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    valid_utf8 = True
+    has_c1 = False
+    undefined = False
+    with path.open("rb") as handle:
+        while chunk := handle.read(_CHUNK):
+            if valid_utf8:
+                try:
+                    decoder.decode(chunk)
+                except UnicodeDecodeError:
+                    valid_utf8 = False
+            has_c1 = has_c1 or _C1_RE.search(chunk) is not None
+            undefined = undefined or _CP1252_UNDEFINED_RE.search(chunk) is not None
+    if valid_utf8:
         try:
-            sample.decode("cp1252")
+            decoder.decode(b"", final=True)
         except UnicodeDecodeError:
-            return "iso-8859-1"
-        return "cp1252"
-    return "iso-8859-1"
+            valid_utf8 = False
+    if valid_utf8:
+        return "utf-8"
+    return "cp1252" if has_c1 and not undefined else "iso-8859-1"
 
 
 def check_layout(path: str | Path, sniffed: SniffResult, expected: Sequence[str]) -> None:

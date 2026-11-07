@@ -404,6 +404,39 @@ def test_sniff_utf8_bom_and_ascii(tmp_path: Path) -> None:
     assert sources.sniff(path) == SniffResult("utf-8", ";", "none")
 
 
+def test_sniff_sees_latin_1_after_a_long_ascii_stretch(tmp_path: Path) -> None:
+    path = tmp_path / "late.csv"
+    path.write_bytes(b"id;name\n" + b"1;abc\n" * 12000 + "2;S\u00e3o\n".encode("latin-1"))
+    assert path.stat().st_size > sources._SNIFF_BYTES
+    assert sources.sniff(path) == SniffResult("iso-8859-1", ";", "none")
+
+
+def test_sniff_sees_cp1252_after_a_long_ascii_stretch(tmp_path: Path) -> None:
+    path = tmp_path / "late.csv"
+    path.write_bytes(b"id,name\n" + b"1,abc\n" * 12000 + b"2,\x93quoted\x94\n")
+    assert sources.sniff(path).encoding == "cp1252"
+
+
+def test_sniff_validates_utf8_across_chunk_boundaries(tmp_path: Path) -> None:
+    path = tmp_path / "big.csv"
+    body = b"id,name\n" + "1,S\u00e3o\n".encode() * 400000  # a few MiB, chunk cuts mid-character
+    path.write_bytes(body)
+    assert path.stat().st_size > 2 * sources._CHUNK
+    assert sources.sniff(path).encoding == "utf-8"
+
+
+def test_sniff_a_truncated_final_character_is_not_utf8(tmp_path: Path) -> None:
+    path = tmp_path / "cut.csv"
+    path.write_bytes(b"a,b\n1,\xc3")
+    assert sources.sniff(path).encoding == "iso-8859-1"
+
+
+def test_sniff_late_utf8_is_still_utf8(tmp_path: Path) -> None:
+    path = tmp_path / "late8.csv"
+    path.write_bytes(b"id,name\n" + b"1,abc\n" * 12000 + "2,S\u00e3o\n".encode())
+    assert sources.sniff(path).encoding == "utf-8"
+
+
 # layout
 
 
