@@ -43,6 +43,7 @@ __all__ = [
     "NA_TOKEN",
     "CodecError",
     "check_roundtrip",
+    "check_string",
     "decode",
     "encode",
     "read_table",
@@ -121,12 +122,16 @@ def _unescape(text: str) -> str | None:
     return "".join(out)
 
 
-def _format_string(value: object) -> str:
-    if not isinstance(value, str):
-        raise TypeError(f"expected a string, got {type(value).__name__}")
+def check_string(value: str) -> None:
+    """Raise ``ValueError`` unless ``value`` may be stored as a ``string`` cell.
+
+    The one rule set for string values (ADR 0004), shared by the codec and the
+    writer: not empty, NFC-normalized, no control character (see
+    ``schema.find_control_character``) and encodable as UTF-8.
+    """
     if value == "":
         raise ValueError("empty string (use a missing value instead)")
-    if unicodedata.normalize("NFC", value) != value:
+    if not value.isascii() and unicodedata.normalize("NFC", value) != value:
         raise ValueError(f"string {value!r} is not NFC-normalized")
     control = find_control_character(value)
     if control is not None:
@@ -135,6 +140,12 @@ def _format_string(value: object) -> str:
         value.encode("utf-8")
     except UnicodeEncodeError as exc:
         raise ValueError(f"string is not valid UTF-8: {exc}") from exc
+
+
+def _format_string(value: object) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"expected a string, got {type(value).__name__}")
+    check_string(value)
     return _escape(value)
 
 
@@ -258,17 +269,11 @@ def _parse_wkb(text: str) -> bytes:
 
 
 def _parse_text(text: str) -> str:
-    """Unescape a string cell, refusing empty and non-NFC strings."""
+    """Unescape a string cell and apply ``check_string``."""
     value = _unescape(text)
     if value is None:
         raise ValueError(f"invalid escape sequence in {text!r}")
-    if value == "":
-        raise ValueError("empty string")
-    if unicodedata.normalize("NFC", value) != value:
-        raise ValueError(f"string {value!r} is not NFC-normalized")
-    control = find_control_character(value)
-    if control is not None:
-        raise ValueError(f"string {value!r} has a {control}")
+    check_string(value)
     return value
 
 

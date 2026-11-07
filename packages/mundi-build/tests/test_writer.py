@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
-from mundi_build.codec import write_table
+from mundi_build.codec import CodecError, encode, write_table
 from mundi_build.schema import (
     CODE_SYSTEMS_SCHEMA,
     RELATIONS_SCHEMA,
@@ -784,6 +784,59 @@ def test_na_is_null_and_nan_is_refused(tmp_path: Path) -> None:
     path = build(tmp_path / "ok.sqlite", **kwargs(tables=[TableInput(SCHEMA, na)]))
     with open_built(path) as con:
         assert con.execute("select count(*) from obs where ratio is null").fetchone() == (1,)
+
+
+# ------------------------------------------------------------------ string rules
+
+BAD_STRINGS = [
+    ("", "empty"),
+    ("Sa\u0303o", "NFC"),
+    ("a\x00b", "control character"),
+    ("a\tb", "control character"),
+    ("a\x7fb", "control character"),
+    ("a\x85b", "control character"),
+    ("a\ud800b", "UTF-8"),
+]
+
+
+@pytest.mark.parametrize(("value", "match"), BAD_STRINGS)
+def test_string_values_the_codec_refuses_are_refused_by_the_writer(
+    tmp_path: Path, value: str, match: str
+) -> None:
+    schema = TableSchema(
+        "t", ("id",), (ColumnSpec("id", "string", nullable=False), ColumnSpec("s", "string"))
+    )
+    frame = pd.DataFrame(
+        {
+            "id": pd.Series(["a", "b"], dtype=string_dtype()),
+            "s": pd.Series(["ok", value], dtype=string_dtype()),
+            "_prov": pd.Series([1, 1], dtype="Int64"),
+        }
+    )
+    with pytest.raises(CodecError):
+        encode(frame, schema)
+    with pytest.raises(WriterError, match=match):
+        build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(schema, frame)]))
+    assert not (tmp_path / "d.sqlite").exists()
+
+
+def test_the_writer_keeps_na_and_ordinary_strings(tmp_path: Path) -> None:
+    schema = TableSchema("t", ("id",), (ColumnSpec("id", "string", nullable=False),
+                                        ColumnSpec("s", "string")))  # fmt: skip
+    frame = pd.DataFrame(
+        {
+            "id": pd.Series(["a", "b", "c"], dtype=string_dtype()),
+            "s": pd.Series(["São", None, "a\nb"], dtype=string_dtype()),
+            "_prov": pd.Series([1, 1, 1], dtype="Int64"),
+        }
+    )
+    path = build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(schema, frame)]))
+    with open_built(path) as con:
+        assert con.execute("select s from t order by id").fetchall() == [
+            ("São",),
+            (None,),
+            ("a\nb",),
+        ]
 
 
 # ------------------------------------------------------------------ failing builds

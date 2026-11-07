@@ -573,7 +573,16 @@ def _to_sql(table: str, spec: ColumnSpec, series: pd.Series) -> list[Any]:  # py
             values = floats.tolist()
         case "boolean":
             values = series.to_numpy(dtype=bool, na_value=False).astype("int64").tolist()
-        case "string" | "category":
+        case "string":
+            values = series.astype(object).tolist()
+            for v in values:
+                if v is None or v is pd.NA:
+                    continue
+                try:
+                    codec.check_string(v)
+                except (TypeError, ValueError) as exc:
+                    raise WriterError(f"{where}: {exc}") from exc
+        case "category":
             values = series.astype(object).tolist()
         case "date":
             values = [None if pd.isna(v) else v.date().isoformat() for v in series.tolist()]
