@@ -24,3 +24,8 @@ Examples that need data packages not yet published use the spine only, or are ma
 ## Acceptance criteria
 - `r2 check` runs the README doctests and they pass.
 - No 0.x API appears in the README.
+
+---
+by: Architecture
+
+Scope note, committee round 9 (Breaker C9.6): the 0.x breaking changes list `region("BR").parent` becoming `XX` (it was `XSA`) and the `continent=` filter that replaces `parent_id="XSA"`.

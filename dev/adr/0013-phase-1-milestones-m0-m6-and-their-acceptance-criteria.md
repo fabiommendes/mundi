@@ -16,6 +16,8 @@ Amended in committee round 7 (Breaker C0013.1-C0013.6; human decisions on PyPI a
 
 Amended in committee round 8 (spec O7, S7).
 
+Amended in committee round 9 (Breaker C9.1).
+
 ## Context
 
 The goals set by the human: a usable mundi; every data loader working; at least one new data source; geopandas with bundled free geography; the r2 scheme. Coordinator rulings: the Factbook stays as a static source built from the archived editions (it ended in Feb 2026); epidemic, pydemic and covid19 are out of scope.
@@ -46,10 +48,11 @@ Milestones, in order. Each one is done when `r2 check` passes with its acceptanc
   - official IBGE codes under the code-system tags;
   - minted `ids.csv` wherever no official source is cited;
   - no alphabetical 0.x ids;
+  - health regions and macros follow the member-set threshold (Jaccard >= 0.8): `23011` is a reuse, Piumhi `3101` → `3116` is a transfer recorded in `edge_changes` (C9.1);
   - meso and micro-regions retired with `valid_to = 2023-01-01`, exclusive, i.e. last valid on 2022-12-31 (C0013.1, spec O7);
   - `susterr` declares `CIR → UF` and `MACSUS → UF`, so `Brazil/CE/CIR:<name>` resolves (spec S7);
   - 5571 municipalities, including `BR-MUN:5101837` (Boa Esperança do Norte), which has an immediate region and no micro-region;
-  - `BR-CIR` and `BR-MACSUS` with official DATASUS codes, with `23011` (new entity `~YYYY`) and the Piumhi macro move as regression tests (C0005.6);
+  - `BR-CIR` and `BR-MACSUS` with official DATASUS codes, with `23011` (new entity `~YYYY`) and the Piumhi macro transfer as regression tests (C0005.6, C9.1);
   - `BR-MUN6:` aliases built from the table, with the 9 check-digit exceptions as a test (C0005.4);
   - DATASUS placeholder rows dropped into `_mundi_dropped` (C0011.2);
   - the DATASUS CC BY-ND risk recorded in `_mundi_sources` (C0013.3);

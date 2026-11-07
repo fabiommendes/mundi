@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: deprecated
 tags: [m1]
 relatedTo: [region-id-grammar-and-spine-data-model, 0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria]
 kind: task
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-07
 ---
 
 # mundi-build: SQLite writer, metadata tables and validators
@@ -58,3 +59,8 @@ Scope change, committee round 8 (ADR 0011 amended):
 - New fatal check: every package region is a child, in some partition, of a spine region or of a region reachable from the spine (S7).
 - Additivity: XX sums country-level entities only. When both sides of a `territorial_overlap` carry values in a column, the check warns, unless the column declares which side carries the territory (S4).
 - Reject columns or providers that would set `type = country` outside the spine.
+
+---
+by: Architecture
+
+Superseded (committee round 9, Breaker's M1 plan review): split into `mundi-build-sqlite-writer-and-metadata-tables` (part a) and `mundi-build-build-time-validators` (part b). The round 8 scope notes above moved into part b.

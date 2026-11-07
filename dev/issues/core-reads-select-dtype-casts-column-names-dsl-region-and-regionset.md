@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: deprecated
 tags: [m1]
 relatedTo: [region-id-grammar-and-spine-data-model, 0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria]
 kind: task
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-07
 ---
 
 # Core reads: select, dtype casts, column names, DSL, Region and RegionSet
@@ -56,3 +57,8 @@ Breaker (M1 plan review): ACCEPT WITH CORRECTIONS.
 by: Architecture
 
 Scope note, committee round 8: `valid_at` uses half-open validity (`valid_from <= R < valid_to`), as ADR 0005 now states. Default queries see regions valid today.
+
+---
+by: Architecture
+
+Superseded (committee round 9, Breaker's M1 plan review): split into `core-reads-select-dtype-casts-region-and-regionset` (part a) and `core-column-name-registry-filter-dsl-and-the-attach-limit` (part b).

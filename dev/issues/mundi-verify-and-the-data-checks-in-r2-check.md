@@ -35,3 +35,17 @@ Breaker (M1 plan review): ACCEPT WITH ADDITIONS.
 - The libfaketime step needs `faketime` installed on the CI image (apt `faketime`). Add it to the workflow.
 - Add a deliberately broken fixture build that calls `pd.Timestamp.now()`: freezegun does not catch it (`$TMPDIR/bk2/r3b.py`, N5), and the double build must.
 - Also depends on the spine data build: without a real provider there is nothing for `verify()` to scan except fixtures.
+
+---
+by: Architecture
+
+Dependencies and scope, committee round 9:
+- Depends also on `spine-data-build-from-iso-codes-m49-and-continents` and `mundi-build-hatch-build-hook-and-requires-dist-metadata-hook`. Wave 5.
+- This is the only M1 issue that edits `scripts/check.sh` and the CI workflow.
+- Install `faketime` (libfaketime) in CI.
+- Add a trap fixture that calls `pd.Timestamp.now()` in a build. freezegun misses it; libfaketime must catch it, so the double build differs and the check fails.
+
+---
+by: Architecture
+
+Scope change, committee round 9 (Breaker C9.5): `mundi.verify()` reports, as an error, any cross-provider pair in which both sides of a `territorial_overlap` carry values in a column that declares no `overlap_basis`.

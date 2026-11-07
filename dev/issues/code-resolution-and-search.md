@@ -59,3 +59,14 @@ Scope change, committee round 8 (ADR 0010 amended):
 - Error classes in `mundi.errors`: `RegionLookupError` (a `LookupError`), with subclasses `UnknownRegion`, `AmbiguousRegion`, `UntypedSegmentError`, `ProviderNotInstalled` and `LegacyIdError`. `code("BR-SUS:3101")` raises `LegacyIdError`.
 - The untyped-segment hint lists only systems that have a region valid today.
 - Typed segments resolve through any partition in which their system appears as a child, so `Brazil/CE/CIR:<name>` works against a fixture provider.
+
+---
+by: Architecture
+
+Acceptance, committee round 9 (Breaker's M1 plan review):
+- Every acceptance assertion uses equality on exact outputs (spec AT-15 pinned).
+- The bare-name precedence is the round 8 rule: M49 areas only by code or by `M49:`; country, then continent, then world among the rest. The old "M49 area" step in the precedence of this issue's body is void.
+- Pin the 1.0 answer for every F2 input (port `$TMPDIR/bk/p3.py`).
+- Build a tiny `dtb` fixture provider from `$TMPDIR/ibge/*.json`: Bom Jesus ×5, district `220190305`, Campo Grande `350950235`/`355030816`, the three Brasílias.
+- Include the `name_key` cases from `$TMPDIR/bk2/s3.py`.
+- Depends on `core-column-name-registry-filter-dsl-and-the-attach-limit`. Wave 6.

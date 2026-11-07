@@ -61,3 +61,21 @@ Scope change, committee round 8 (ADRs 0005, 0006, 0011 amended; spec revised by 
 - No ISO type maps to `type = country`: GB-ENG gets subtype `constituent_country`.
 - Validity is half-open (`valid_from <= R < valid_to`).
 - Acceptance: also the spec's new tests for B2, S2, S4, S5 and S6.
+
+---
+by: Architecture
+
+Dependencies, committee round 9:
+- Depends on the spec gate (the round 9 confirmation), `mundi-build-build-time-validators` and `mundi-build-hatch-build-hook-and-requires-dist-metadata-hook`. Wave 4.
+- The hatch hooks are not in scope here: the spine only configures them.
+- No WESP short codes in the spine's `ids.csv`; they belong to `wesp`.
+- M49 areas use their official codes under `XX-M49:` and are not minted.
+
+---
+by: Architecture
+
+Scope change, committee round 9 (Breaker C9.2-C9.4, C9.6; spec REQ-26, REQ-52, REQ-61, REQ-62):
+- Build the `m49` partition: each country under its most specific M49 area, the areas up to `XX`, and `code("001")` = `XX` through a spine `alternate_code` alias. The criterion "every M49 area has children" holds through `m49` (AT-39).
+- Derive `level_coverage(country, admin_level, leaf_id)` with the exempted leaves needed to cover each country at each level (AT-22: `BE-BRU`, `IT-23`).
+- `admin_level_overrides` gets `expected_type` and `expected_parent`. The build fails when upstream diverges (AT-40).
+- Countries are `default` children of `XX`.

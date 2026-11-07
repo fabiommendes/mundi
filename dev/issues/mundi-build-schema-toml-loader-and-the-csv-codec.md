@@ -44,3 +44,8 @@ Breaker (M1 plan review): ACCEPT WITH ADDITIONS. Acceptance criteria to add, eac
 - Unit scaling: `1422584.932` thousands gives `1422584932`, and `0.0005` thousands fails (C0004.2).
 
 Fixture sources: `$TMPDIR/bk2/s2.py` and `$TMPDIR/bk2/r4a.py` hold the exact cases; port them to `packages/mundi-build/tests/test_codec.py`.
+
+---
+by: Architecture
+
+Wave 1, committee round 9. Breaker's additions above are part of the acceptance criteria. This issue may add `pandas>=2.2` to `packages/mundi-build/pyproject.toml` and refresh `uv.lock`, in a separate commit listed in the report. That is the only shared-file change allowed in wave 1.

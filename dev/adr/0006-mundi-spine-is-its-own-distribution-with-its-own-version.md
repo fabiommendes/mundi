@@ -14,6 +14,8 @@ Amended in committee round 7 (Breaker C0006.1, C0006.2, C0006.3).
 
 Amended in committee round 8 (spec S6, S8).
 
+Amended in committee round 9 (Breaker C9.2, C9.3).
+
 ## Context
 
 As long as the identity spine shipped inside the core wheel, a core release could change the spine without the resolver noticing. A data package built against one spine could then load against another (R1). Official codes can disappear upstream (N9).
@@ -26,7 +28,7 @@ As long as the identity spine shipped inside the core wheel, a core release coul
 ## Decision
 
 - The spine is the distribution `mundi-spine`: provider id `mundi`, package `mundi_spine`, source in `packages/mundi-spine`, versioned with CalVer.
-  - It holds the world, continents, M49 areas, ISO 3166-1/2/3, the closed list of user-assigned codes, the `default` hierarchy, `admin_levels`, `admin_level_overrides`, `territorial_overlap`, `_mundi_aliases` and `_mundi_edge_changes`. `_mundi_edge_changes` records `child`, `relation`, `old_parent`, `new_parent`, `effective`, `date_precision` and `spine_version`, keyed by `(child, relation, effective)`, so a hierarchy can be rebuilt at a date (spec S8).
+  - It holds the world, continents, M49 areas, ISO 3166-1/2/3, the closed list of user-assigned codes, the `default` hierarchy, the `m49` partition (round 9, C9.3), `admin_levels`, `admin_level_overrides`, the derived `level_coverage` (C9.2), `territorial_overlap`, `_mundi_aliases` and `_mundi_edge_changes`. `_mundi_edge_changes` records `child`, `relation`, `old_parent`, `new_parent`, `effective`, `date_precision` and `spine_version`, keyed by `(child, relation, effective)`, so a hierarchy can be rebuilt at a date (spec S8).
   - `mundi` depends on `mundi-spine>=X`.
 - Its `_mundi_meta` carries `spine_version`. Each data package records `built_against_spine` together with a hash of the `default` edges it aggregated over. It declares `Requires-Dist: mundi-spine>=<that version>`, as a lower bound only.
   - Ids are append-only (see the ADR on the id grammar), so every later spine contains the one a package was built against. An upper bound would force a republish on every spine refresh and add no safety.

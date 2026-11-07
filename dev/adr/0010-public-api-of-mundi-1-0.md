@@ -16,6 +16,8 @@ Amended in committee round 7 (Breaker C0010.1-C0010.4; round 7 rule B2).
 
 Amended in committee round 8 (ruling on B2 with the vote recorded; spec O17, O20, S12).
 
+Amended in committee round 9 (Breaker C9.2, C9.6; head grammar aligned with spec REQ-58).
+
 ## Context
 
 The legacy `code()` resolves by substring match and row order: `code("Ira")` returns `AE`, and `code("Brazil/35")` returns a non-existent id (F2). Per-region attribute access is about 95 times slower than a batch read (F18). `hasattr` raises `ValueError` (F19). Names are not unique inside a country (5473 in Brazil), and accent folding merges distinct names (R9, R10).
@@ -36,7 +38,7 @@ For `code()` paths:
   - `RegionSet.to_geodataframe()` and `df.mundi.geometry(...)` with `mundi[geo]`.
   The version becomes 1.0.0.
 - Dropped: `mundi.db`, `mundi.pipeline`, `mundi.plugins.*`, `regions_dataframe`, `countries_dataframe`, `country_id`, the `.demography` accessor (it may come back as an optional helper of a provider), and the stub methods.
-- Filter DSL operators form a closed set: `eq ne gt ge lt le in isnull`, with no chaining. `regions(valid_at=...)` reaches retired regions.
+- Filter DSL operators form a closed set: `eq ne gt ge lt le in isnull`, with no chaining. `regions(valid_at=...)` reaches retired regions. `regions(admin_level=k, country=C, cover=True)` returns L(C, k) plus the leaves listed in `level_coverage`, a complete partition of C (round 9, C9.2). Countries are `default` children of `XX`, so `region("BR").parent` is `XX` (0.x said `XSA`), and `regions(parent_id=<continent or M49 id>)` raises `ValueError` with a hint to use `continent=` or `m49=` instead of returning an empty set; the README lists this among the 0.x breaking changes (C9.6).
 - `code()` accepts:
   - an id;
   - ISO alpha-2, alpha-3 and numeric codes, and M49 codes. Numeric codes are accepted as strings of 1 to 3 digits, zero-padded to 3, or as integers: `code("076")`, `code("76")` and `code(76)` all give `BR` (C0010.4);
@@ -46,7 +48,7 @@ For `code()` paths:
   - a path (option (b), B9 grammar):
     ```
     path := head ("/" seg)*
-    head := [SYSTEM ":"] name | code | alias   (world, continent, M49 area or country; precedence as above when untyped)
+    head := [("CONTINENT" | "M49") ":"] name | code | alias   (world, continent, M49 area or country; precedence as above when untyped; no other system is allowed in a head, spec REQ-58)
     seg  := [SYSTEM ":"] name
     ```
     An untyped `seg` may only name an ISO 3166-2 subdivision among the ISO descendants of the previous segment, at any depth, so `France/Ain` (parent FR-ARA) and `France/Bas-Rhin` (under FR-6AE, under FR-GES) resolve; an ambiguous name still raises (C0010.1). Every segment below the spine must be typed, middle segments included: `Brazil/PI/MUN:Bom Jesus/DIST:Bom Jesus`. Each typed segment resolves among the descendants of the previous one, through a partition relation in which that system appears. An ambiguous segment raises with the candidates.

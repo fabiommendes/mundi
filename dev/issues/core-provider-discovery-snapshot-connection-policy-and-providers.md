@@ -37,3 +37,8 @@ Breaker (M1 plan review): ACCEPT WITH CORRECTIONS.
   - after an `os.replace` of a provider, a forked worker's `snapshot_id()` differs from the parent's, and the documented check detects it (B1). In the legacy-style flow the parent read `v=5` and the worker `v=7`.
 - Port `$TMPDIR/bk2/s1.py` S3 (old fd keeps consistent answers) and S4 (cross-thread use without `check_same_thread=False` raises; with it plus the lock, it works).
 - Add `stale` flag and zip-install refusal tests.
+
+---
+by: Architecture
+
+Dependencies, committee round 9: this issue depends on `mundi-build-sqlite-writer-and-metadata-tables` (it builds fixture providers with the writer), not on the spine build. Wave 3. It creates `tests/fixtures/providers.py`; later issues add fixtures there and never refactor it during M1. Add Breaker's fork, `snapshot_id` and thread tests (`$TMPDIR/bk2/r4d.py`, `$TMPDIR/bk2/s1.py`).
