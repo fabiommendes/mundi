@@ -433,3 +433,35 @@ def test_column_lookup() -> None:
     schema = TableSchema("t", ("id",), (ColumnSpec("id", "string"),))
     with pytest.raises(KeyError):
         schema.column("missing")
+
+
+@pytest.mark.parametrize("name", ["Obs", "OBS", "1obs", "_obs", "a-b", "sqlite_data", "sqlite_"])
+def test_table_names_are_lowercase_identifiers_without_the_sqlite_prefix(name: str) -> None:
+    with pytest.raises(SchemaError, match="table name"):
+        TableSchema(name, ("id",), (ColumnSpec("id", "string"),))
+
+
+def test_table_names_that_are_fine() -> None:
+    for name in ("obs", "a1_b2", "sqlite", "my_sqlite_data"):
+        TableSchema(name, ("id",), (ColumnSpec("id", "string"),))
+
+
+@pytest.mark.parametrize("names", [("Pop", "pop"), ("id", "ID"), ("pop", "POP")])
+def test_column_names_are_unique_case_insensitively(names: tuple[str, str]) -> None:
+    columns = (ColumnSpec("id0", "string"), *(ColumnSpec(n, "Int64") for n in names))
+    with pytest.raises(SchemaError, match="case-insensitively"):
+        TableSchema("obs", ("id0",), columns)
+
+
+@pytest.mark.parametrize("name", ["sqlite_x", "SQLite_x", "SQLITE_AUTO"])
+def test_column_names_cannot_start_with_sqlite_prefix(name: str) -> None:
+    with pytest.raises(SchemaError, match="sqlite_"):
+        ColumnSpec(name, "string")
+
+
+def test_the_loader_applies_the_name_rules(tmp_path: Path) -> None:
+    with pytest.raises(SchemaError, match="table name"):
+        load_schema(write(tmp_path, table(), name="Pop.schema.toml"))
+    two = ID_COLUMN + '[[columns]]\nname = "ID"\ndtype = "string"\n'
+    with pytest.raises(SchemaError, match="case-insensitively"):
+        load_schema(write(tmp_path, table(columns=two)))

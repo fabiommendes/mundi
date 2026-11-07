@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -13,6 +14,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
+from mundi_build import writer
 from mundi_build.codec import CodecError, encode, write_table
 from mundi_build.schema import (
     CODE_SYSTEMS_SCHEMA,
@@ -1161,3 +1163,58 @@ def test_registry_csv_with_a_bad_row_fails_at_build(tmp_path: Path) -> None:
             namespaces=bad,
             source_date_epoch=EPOCH,
         )
+
+
+# --------------------------------------------------------- identifiers and failures
+
+
+def test_sqlite_names_are_compared_case_insensitively(tmp_path: Path) -> None:
+    # `relation` is stored as `region_m2m`; a table whose name only differs in case
+    # must be refused by build() itself (the schema refuses upper-case names, so the
+    # schema object is altered after construction).
+    clash = simple_table("region_m2m")
+    object.__setattr__(clash.schema, "name", "Region_M2M")
+    with pytest.raises(WriterError, match="one SQLite table name"):
+        build(tmp_path / "d.sqlite", **kwargs(tables=[simple_table("relation"), clash]))
+
+
+def test_unusable_target_directory_is_a_writer_error(tmp_path: Path) -> None:
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    with pytest.raises(WriterError, match=r"cannot build .*file.*data\.sqlite"):
+        build(blocker / "data.sqlite", **kwargs())
+
+
+@pytest.mark.skipif(os.name == "nt" or os.geteuid() == 0, reason="needs POSIX permissions")
+def test_read_only_target_directory_is_a_writer_error(tmp_path: Path) -> None:
+    target = tmp_path / "ro"
+    target.mkdir()
+    target.chmod(0o500)
+    try:
+        with pytest.raises(WriterError, match="cannot build"):
+            build(target / "data.sqlite", **kwargs())
+    finally:
+        target.chmod(0o700)
+
+
+def test_sqlite_and_os_errors_while_writing_are_writer_errors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "data.sqlite"
+
+    def broken(*args: Any, **kw: Any) -> None:
+        raise sqlite3.OperationalError("disk I/O error")
+
+    monkeypatch.setattr(writer, "_write", broken)
+    with pytest.raises(WriterError, match=r"cannot build .*data\.sqlite: disk I/O error"):
+        build(out, **kwargs())
+    monkeypatch.undo()
+
+    def full(path: Path) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(writer, "_fsync", full)
+    with pytest.raises(WriterError, match="No space left"):
+        build(out, **kwargs())
+    assert not out.exists()
+    assert leftovers(out) == []

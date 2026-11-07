@@ -363,7 +363,7 @@ def build(
             raise WriterError(
                 f"table {name!r} is built in: pass it as prov, namespaces or relations"
             )
-    stored = [sqlite_name(n) for n in names]
+    stored = [sqlite_name(n).lower() for n in names]  # SQLite folds the case of names
     if len(set(stored)) != len(stored):
         raise WriterError(f"two tables map to one SQLite table name: {sorted(stored)}")
     prepared = [_prepare(t, prov_ids) for t in tables]
