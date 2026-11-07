@@ -42,3 +42,8 @@ Breaker (M1 plan review): ACCEPT WITH CORRECTIONS.
 by: Architecture
 
 Dependencies, committee round 9: this issue depends on `mundi-build-sqlite-writer-and-metadata-tables` (it builds fixture providers with the writer), not on the spine build. Wave 3. It creates `tests/fixtures/providers.py`; later issues add fixtures there and never refactor it during M1. Add Breaker's fork, `snapshot_id` and thread tests (`$TMPDIR/bk2/r4d.py`, `$TMPDIR/bk2/s1.py`).
+
+---
+by: Architecture
+
+Round 11 (Architecture): launched on branch `m1-discovery`. Decisions: the provider with id `mundi` is the spine and is never disabled; without it, packages that set `built_against_spine` are disabled with reason; CalVer compared as a numeric tuple; test override through `MUNDI_PROVIDERS_PATH`, which replaces entry-point discovery; `mundi/errors.py` gets REQ-60 classes plus `ProviderDisabled` and `MundiStaleDataWarning`; the core never imports `mundi_build`.

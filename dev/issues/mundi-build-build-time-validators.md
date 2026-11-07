@@ -46,3 +46,8 @@ Scope change, committee round 9 (Breaker C9.1, C9.2, C9.5, C9.6):
 - When both sides of a `territorial_overlap` carry values and the column declares no `overlap_basis`, the build FAILS. It no longer only warns (AT-41).
 - Fills over `default` skip `withdrawn_country` regions unless `territory_basis = as_reported` (AT-42).
 - The generic member-set diff helper with the 0.8 Jaccard threshold lives with the diff issue; the validators only consume its result.
+
+---
+by: Architecture
+
+Round 11 (Architecture): launched on branch `m1-validators`. Decisions: validation is a separate call before `build()` (the writer stays write-only); `validate(loaded, *, meta, known_ids, known_namespaces, known_relations, reserved_tags, dropped, dropped_thresholds, spine) -> Report(errors, warnings, level_coverage)` with stable rule ids; tables found by committed name (`region`, `relation`, `aliases`); a column is additive iff its table declares `sum_children(...)`; `foreign_key_check` stays in the writer. The fill engine (AT-42) moved to the new issue `mundi-build-build-time-fill-policies-sum-children`.

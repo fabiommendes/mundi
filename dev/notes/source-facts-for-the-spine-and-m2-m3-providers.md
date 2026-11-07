@@ -169,3 +169,14 @@ WESP:
   - Freire cannot be fetched by `mundi-build` at all.
 - **ADR 0013 (M3 acceptance):** "meso and micro-regions retired at 2017-12-31" has the same error as ADR 0005. The `cnes`/SUS provider license (CC BY-ND site statement) must be cleared before M3 ships.
 - **ADR 0013 (M2):** WESP has no machine-readable source and is "all rights reserved", so M2's `wesp` is a hand transcription of the PDF annex, and its license status must be stated in `_mundi_sources`. WPP is clear (CC BY 3.0 IGO).
+
+---
+by: breaker
+
+## Breaker (second instance): re-checks of unverified items, 2026-11-07
+
+Scripts in `$TMPDIR/w2/` (not in git). Raw files stay in `$TMPDIR/ibge` and `$TMPDIR/sus`.
+
+1. **BR-SUBDIST is 11 digits: confirmed (ran, `b1_subdist.py`).** `RELATORIO_DTB_BRASIL_2025_SUBDISTRITOS.xls` (from `DTB_2025.zip`, geoftp), column "Código de Subdistrito Completo": 646 rows, all 11 digits; the district column is 9 digits and is the prefix (sample `110020505` → `11002050506`). The set equals the localidades API `subdistritos` dump exactly (0 only in DTB, 0 only in API). The spec's "not re-verified here" for subdistricts can be dropped.
+2. **The 9 mod-10 check-digit exceptions: confirmed (ran, `b2_dv.py`).** Over the 5571 API municipality codes, the weights 1,2,1,2,1,2 rule fails for exactly 2201919, 2201988, 2202251, 2611533, 3117836, 3152131, 4305871, 5203939, 5203962. All nine appear as `CO_MUNICDV` in DATASUS `tb_municip.csv` (jun26 base), so building `BR-MUN6:` aliases from the DATASUS table gives the right 7-digit codes. `tb_municip` also holds placeholder rows such as `110000;110000;IGNR;IGNR;Municipio Ignorado`, which the C0011.2 drop rule must cover (it lists `uu0000`; `tb_municip` uses `uu0000` in the 6-digit column, and `CO_MUNICDV` also equals `110000`, 6 digits, in the 7-digit column).
+3. **DATASUS licence for the FTP files: still unverified as law; the absence is confirmed (fetched).** `ftp://ftp.datasus.gov.br/`, `/territorio/`, `/territorio/doc/` (`bases_territoriais.pdf`, `registro_de_alteracoes.pdf`) and `/territorio/tabelas/2026/` contain no licence, readme or terms file; `bases_territoriais.pdf` has no licence text; `06-base_territorial_jun26.zip` (1,766,516 bytes, unchanged since our copy) contains no licence file. The CC BY-ND 3.0 statement on the DATASUS site remains the only statement found. The `restricted-risk` recording (C0013.3) stays the right status; only the DATASUS/Ministério da Saúde can settle whether it covers the files.

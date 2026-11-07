@@ -32,3 +32,8 @@ by: Architecture
 Integrator items folded into this issue (committee round 10). They are shared-file changes, so the integrator applies them; the implementer lists the exact diff in the PR text:
 - `packages/mundi-build/pyproject.toml`: `[project.scripts] mundi-build = "mundi_build.__main__:main"`.
 - The CI workflow gets a minimal-dependencies job: `uv sync --all-packages --resolution lowest-direct`, then `sh scripts/check.sh` minus the sync step (ADR 0001 C0001.1). Never `uv run --with ./packages/...`, which serves a stale wheel while versions stay `0.0.0`.
+
+---
+by: Architecture
+
+Round 11 (Architecture): launched on branch `m1-hatch-hooks`. Decisions: `build_package(root, *, editable, output)` is the single package pipeline (load, validate, build) and the hook only calls it; config in `[tool.mundi]`; `data_version` = project version; `Requires-Dist: mundi-spine>=` and `built_against_spine` both come from `[tool.mundi] spine_version`, so they cannot disagree; SOURCE_DATE_EPOCH from env, else the last git commit time of the inputs, else fail; the wheel build never writes into the source tree. Validation is wired when `m1-validators` lands (whichever branch merges second). One isolated commit touches `packages/mundi-build/pyproject.toml` and `uv.lock` (hatchling dependency, plugin entry point, `[project.scripts]`) for the integrator to cherry-pick.

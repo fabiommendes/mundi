@@ -79,3 +79,8 @@ Scope change, committee round 9 (Breaker C9.2-C9.4, C9.6; spec REQ-26, REQ-52, R
 - Derive `level_coverage(country, admin_level, leaf_id)` with the exempted leaves needed to cover each country at each level (AT-22: `BE-BRU`, `IT-23`).
 - `admin_level_overrides` gets `expected_type` and `expected_parent`. The build fails when upstream diverges (AT-40).
 - Countries are `default` children of `XX`.
+
+---
+by: breaker
+
+Breaker (wave 2 attack, ran against main 9b827b2): `mundi_build.writer` has a closed `META_KEYS` tuple (`package, provider, data_version, schema_version, built_against, built_against_spine, edge_hash, inputs, build_time, writer`) and asserts the row set equals it, so the spine build cannot write `_mundi_meta.spine_version` (ADR 0006, spec Writing) without a writer change. Decide before this issue starts: add an optional `spine_version` to `PackageMeta` (written only for provider `mundi`), or rule that the core reads `data_version` of provider `mundi` as the spine version and amend ADR 0006. Also: `edge_hash` is caller-supplied and no document defines it (which relation, which rows, serialization, hash); define it here, since the spine diff and every package's `built_against_spine` check depend on it.

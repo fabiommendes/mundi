@@ -1,0 +1,24 @@
+---
+type: issue
+status: backlog
+tags: [breaker, m1, wave2]
+relatedTo: [mundi-build-sqlite-writer-and-metadata-tables, 0007-contract-between-the-core-and-data-packages, mundi-build-build-time-validators]
+kind: defect
+milestone: M1
+created: 2026-11-07
+creator: breaker
+---
+
+# _mundi_sources accepts missing attribution and any license_status
+
+`build()` writes `_mundi_sources` with `s.get(field)`, so a missing or misspelled field becomes NULL, and `license_status` takes any string. The validators brief (round 10, `dev/notes/m1-wave-3-brief-mundi-build-validators.md`) does not list a sources check either, so nothing enforces the human's licence rulings.
+
+Scenario (ran, `$TMPDIR/w2/a06_meta.py`):
+- a source with `licence_status` (typo) and `attribution: None`: built; `_mundi_sources` row has `license_status = NULL`, `attribution = NULL`.
+- `license_status = "free-for-all"`: built and stored.
+
+Consequence: a DATASUS or `wesp` source with a typo ships without its `restricted-risk` flag and `providers()` (discovery issue) shows no licence status, which defeats C0007.3 and C0013.3.
+
+Violates: ADR 0007 (`_mundi_sources` has `attribution`, "the exact text the licence requires", and `license_status` in `open`, `attribution-required`, `restricted-risk`).
+
+Direction: refuse unknown keys and missing `source_id`, `publisher`, `dataset`, `url`, `license`, `license_status`, `retrieved`, `sha256`; check `license_status` against the three levels; require a non-empty `attribution` unless `license_status = open`. Either in `build` or as a named check in the validators issue.

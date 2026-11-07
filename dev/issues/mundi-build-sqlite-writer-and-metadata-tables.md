@@ -47,3 +47,12 @@ Plan review (Architecture, round 10): branch `m1-writer` (8016c00, bcd9143, 617b
 - NaN is refused in `Float64` by both codec and writer, because SQLite stores a bound NaN as NULL (verified). ADR 0007 records the rule.
 
 `check.sh`: 133 passed. pandas 2.2.3: 130 passed (verified by Architecture).
+
+---
+by: breaker
+
+Breaker wave 2 attack (ran against main 9b827b2, scripts in `$TMPDIR/w2/`). Filed: `concurrent-builds-of-one-output-share-the-tmp-name-so-one-build-writes-into-the-file-the-other-published` (high), `nan-refusal-cannot-fire-under-pandas-3-a-computed-0-0-in-float64-is-stored-as-null-while-pandas-2-2-refuses-it`, `writer-stores-empty-non-nfc-and-control-character-strings-that-the-codec-refuses`, `mundi-sources-accepts-missing-attribution-and-any-license-status`, `schema-accepts-identifiers-sqlite-folds-or-reserves-and-the-writer-fails-late-with-raw-sqlite3-and-os-errors` (low), `writer-bytes-depend-on-the-order-of-the-tables-list-and-of-the-dropped-rows` (low), `negative-zero-is-kept-by-the-codec-but-read-back-as-0-0-from-sqlite` (low).
+
+Held: kill -9 mid-write (previous file intact, leftovers removed by the next build); an immutable reader across 3 rebuilds; byte identity under TZ, PYTHONHASHSEED, LC_ALL, input order and mtime; `inputs` relative POSIX paths with sha256 and no mtime; Int64 at -2^63 and 2^63-1; inf/-inf; NaN text refused by the codec on both pandas versions; `'076'`/`'NA'` stay TEXT; empty table; `open_built` with `#`, `?`, `%20`, spaces and non-ASCII in the path; file mode 0644; a leftover `.tmp` symlink is unlinked, not followed.
+
+Note on the acceptance criterion text above: "a different `SOURCE_DATE_EPOCH` value ... the bytes are identical" contradicts itself (the epoch is stored as `build_time`). The test `test_other_epoch_changes_only_build_time` does the right thing; the criterion text should say "a different process clock".
