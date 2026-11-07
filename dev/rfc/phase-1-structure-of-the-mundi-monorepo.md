@@ -1,9 +1,10 @@
 ---
 type: rfc
-status: draft
+status: accepted
 tags: [committee, phase-1]
 relatedTo: [starting-point-for-the-committee]
 created: 2026-11-07
+decided: 2026-11-07
 creator: Architecture
 ---
 

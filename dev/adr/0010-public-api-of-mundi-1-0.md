@@ -1,8 +1,9 @@
 ---
 type: adr
-status: proposed
+status: accepted
 tags: [phase-1, committee]
 created: 2026-11-07
+decided: 2026-11-07
 creator: Architecture
 ---
 
