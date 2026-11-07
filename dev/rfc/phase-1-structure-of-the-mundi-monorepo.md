@@ -1049,3 +1049,129 @@ distribution, and the M49 areas belong to the spine provider `mundi`.
 - D5: `code()` paths are typed, and the Brasília assertion changes (S6).
 - D7: M1 also builds `mundi-spine`, M3 gets acceptance criteria (S8), and M4
   is limited to 1:50m (S7).
+
+---
+by: breaker
+
+## Breaker round 3: coverage against Revision 2, attacks on its rules, Q3 compromise
+
+"Ran" means executed in a scratch venv (Python 3.12.13, SQLite 3.53.1, pandas 3.1.1, pycountry 26.2.16 and 24.6.1, freezegun) or on the legacy SUS file `mundi-data/data/BR/region/regionais-de-saude-macro.csv`. "Traced" means followed by hand through the rules.
+
+### Coverage, re-checked against Revision 2
+
+| Item | Verdict | Where | What still stands |
+|---|---|---|---|
+| F1 | answered | Rev2 R1 (system tags) and R3 (orphan check) | N1: one entity under two ids. |
+| F10 | answered | R1 (authority code or append-only `ids.csv`; alphabetical `BR-SUS` stops resolving) | N3: an authority reusing a code; N4: `BR-MACSUS` official codes not shown to exist. |
+| F4 | answered | R2 (`_ref` per row, `reference_year` in config) | N5: the frozen-clock test as described misses pandas and numpy clocks. |
+| F5 | answered | R2 (`mixed_provenance`, two legal shapes) | N6: the flag keys on `(_source, _ref)`, so single-source "latest value" data is always mixed. |
+| F6 | partial | R8 (`mundi.alias`, packages disabled instead of a failing import) | My round-2 R7 is still open: reserved core column names, and how a qualified name is written in the kwargs DSL. |
+| F7 | answered | R7 | |
+| F8 | answered | R7 (`os.replace` in `mundi-build`; mid-session upgrade "accepted") | Acceptable if documented. "lru_cache keys include data versions" needs a stated way to detect a version change (file identity check), or it never fires. |
+| F15 | answered | R3 (spine and dependencies read from committed CSV at a pinned version; `built_against`) | |
+| F16 | partial | R4 (`valid_from`/`valid_to`, ISO 3166-3, `territory_basis`, `_mundi_dropped`) | N7 (current-only edges vs historic fills), N8 (names change across spine releases), N9 (nothing keeps an official code that upstream drops). |
+| F17 | answered | R2, R3 (`_mundi_meta`, disabled packages listed in `providers()`) | |
+
+### New findings on Revision 2
+
+**N1. The same entity has two ids: an ISO 3166-1 country that is also an ISO 3166-2 subdivision (medium)**
+- Affected Scope: R1 grammar, R3 additivity invariant, R6 `admin_level`.
+- Scenario: pycountry 26.2.16 holds both `PR` and `US-PR`, `GU`/`US-GU`, `VI`/`US-VI`, `AS`/`US-AS`, `HK`/`CN-HK`, `MO`/`CN-MO`, `TW`/`CN-TW`, `AW`/`NL-AW`, `CW`/`NL-CW` and `SX`/`NL-SX`. The spine imports both lists verbatim.
+- Result: Puerto Rico is admin_level 0 under its continent and admin_level 1 under US. A `sum_children` of US over its ISO subdivisions includes PR, while WPP's US value excludes it, so the additivity check fails on correct data. A world total over countries plus a US total over states counts PR twice.
+- Confirmed by: ran (the pairs); traced (the sums).
+- Direction: the spine declares these pairs as the same entity, with one canonical id and the other as an alias. Or it marks the subdivision as `overlaps: PR`, and the additivity and partition checks honor that.
+
+**N2. `admin_level` is not well defined for France (medium)**
+- Affected Scope: R6.
+- Scenario (pycountry 26.2.16): `FR-67` Bas-Rhin and `FR-68` Haut-Rhin have parent `FR-6AE` (European collectivity of Alsace), whose parent is `FR-GES`. Every other metropolitan department has a region as its parent. `FR-69M` Métropole de Lyon sits beside `FR-69` Rhône under `FR-ARA`. `FR-75C` Paris is a "collectivity with special status" under `FR-IDF`, and `FR-20R` Corse is a top-level collectivity.
+- Result:
+  - If `admin_level` is the depth in the ISO tree, Bas-Rhin is 3 and Ain is 2.
+  - If it is assigned by type, Alsace and its two departments are all level 2, and `regions(admin_level=2, country="FR")` counts Alsace twice.
+  - Either way, "level k is comparable across countries" fails for one of the largest countries.
+- Confirmed by: ran (structure); traced (the two readings).
+- Direction: assign `admin_level` from an explicit table in the spine per `(country, subdivision type)`. Check at build that each `(country, admin_level)` set is a partition of the country, or flag it as `partial`.
+
+**N3. "Authority code verbatim" and "an id is never reused" conflict (medium)**
+- Affected Scope: R1 stability.
+- Scenario: an issuing authority reuses a code for a different entity. ISO did it with `CS` at country level, and R1 solves that one with ISO 3166-3. For non-ISO systems, R1 has no rule: for example, a state reorganizes its health regions and DATASUS reassigns an existing `BR-CIR:` code to a new grouping.
+- Result: mundi must either reuse the id, against R1, or deviate from the verbatim code, also against R1. The build has no check that notices it.
+- Confirmed by: traced (rule interaction).
+- Direction: the build compares each official-code system against the previous release. The same code with a different name, parent or territory fails until someone records a decision (a disambiguated id in `ids.csv`, the old entity retired with `valid_to`).
+
+**N4. `BR-MACSUS` "official codes" have no source in the repo, and `BR-CIR → BR-MACSUS` is not nested (low)**
+- Affected Scope: R1 table, R6 partition.
+- Scenario: the only SUS source in the repo has a `macro_id` column.
+- Result:
+  - Within one state, `macro_id = 1` maps to 17 different macro-region names, so the column is a per-list counter, not a code.
+  - Three health regions are split across two macro-regions: `31093` Piumhi (Oeste/Sul), `31095` Serro (Centro/Jequitinhonha), `11003` Central in RO (Porto Velho/Cacoal).
+- Confirmed by: ran.
+- Direction: cite the source of the official macro-region codes, or mint them in `ids.csv`. Model `municipality → CIR` and `municipality → MACSUS` as two partitions, not one nested chain. Partition checks run edge by edge.
+
+**N5. The frozen-clock test misses the clocks that pandas and numpy read (medium)**
+- Affected Scope: R2 "No wall clock in a build".
+- Scenario: under `freezegun.freeze_time("2099-01-01")`, `datetime.now()` returns 2099.
+- Result: `pd.Timestamp.now()`, `pd.Timestamp("today")`, `pd.to_datetime("now")` and `np.datetime64("today")` all return 2026 (the real date). Also, `_mundi_meta` holds a build timestamp, so "compare the output" differs by design.
+- Confirmed by: ran.
+- Direction: run each build twice under a process-level fake clock (libfaketime or equivalent) at two distant dates. Compare everything except declared volatile meta fields, and set the timestamp from `SOURCE_DATE_EPOCH`. Add a lint that bans `now`/`today` calls in `build/`.
+
+**N6. `mixed_provenance` keyed on `(_source, _ref)` turns into noise, and fills mix years (medium)**
+- Affected Scope: R2, R3 additivity, R5 `sum_children`.
+- Scenario: M5's WDI "most recent value" columns carry a different year per country. M6's Factbook gives every country entry its own "(2024 est.)" date.
+- Result: every column of 2 of the 6 milestones must be flagged mixed, so the flag stops meaning anything. R3 checks additivity "within one `_source`", and R5 fills a parent when every child has a value "from the same `_source`". Both accept children from different years, so a state could be filled as the sum of 2020 and 2021 values.
+- Confirmed by: traced.
+- Direction: split the flag into `mixed_source` and `mixed_ref`. `sum_children` and additivity run within `(_source, _ref)`. Most-recent-value data either goes to the HISTORIC universe, or `provenance()` exposes its `_ref` as part of the answer.
+
+**N7. Current-only edges plus "every child must have a value" blank historic parents (medium)**
+- Affected Scope: R4 (temporal edges deferred), R5.
+- Scenario: Santa Catarina gained Pescaria Brava and Balneário Rincão in 2013. A HISTORIC population column covers 2010-2030 and fills states with `sum_children(default)`.
+- Result: for 2010-2012 the two new municipalities have no value, so SC (and PA, MS, RS) stay NULL for those years, although their population is known.
+- Confirmed by: traced.
+- Direction: when filling for reference date R, consider only the children valid at R (using `valid_from`/`valid_to`, which R4 already adds). That needs no temporal edges.
+
+**N8. Names change between spine releases, so name resolution breaks on a core upgrade (medium)**
+- Affected Scope: R1 aliases, D5 `code()`.
+- Scenario: compare pycountry 24.6.1 with 26.2.16.
+- Result: 0 codes removed, 0 parents changed, but 121 names changed, for example `RU-TYU` "Tjumenskaja oblast'" → "Tyumenskaya oblast'" and `LB-AK` "Aakkâr" → "‘Akkār". User code calling `code("Russia/Tjumenskaja oblast'")` raises after the upgrade.
+- Confirmed by: ran.
+- Direction: names are append-only too. A replaced name becomes an alias, with the same build-time diff as `ids.csv`.
+
+**N9. The append-only check covers only `ids.csv` systems, not official ones (medium; narrows my objection)**
+- Affected Scope: R1, R3 import check "a newer spine is a superset".
+- Scenario: iso-codes drops or recodes ISO 3166-2 entries (the 2016 French recode), or IBGE retires a code. R1's "build fails if a row changed" applies only to `ids.csv`, and nothing fails when the upstream list loses an official code. Separately, parent edges are not append-only: the 2016 French departments got new parents. A package that summed to the old parents at build passes the "superset of ids" check and still disagrees with the current hierarchy.
+- Result: the R3 compatibility rule ("newer spine is a superset, so it stays compatible") rests on a property nothing guarantees. Between 24.6.1 and 26.2.16 nothing was removed or re-parented (ran), so today the hole is latent.
+- Confirmed by: ran (diff); traced (rule).
+- Direction: the spine build diffs against the previous spine release. A removed id is kept with `valid_to`; a changed parent is recorded as an edge change. `built_against` also covers the hierarchy edges a package aggregated over. The import check warns when those edges changed.
+
+**N10. `json_each` batching is fast, but the binding has two traps (low)**
+- Affected Scope: R9.
+- Scenario and result:
+  - Timings: 5000 ids take 10 ms, 50,000 take 90 ms, 200,000 take 399 ms, and the plan uses the primary key search.
+  - An integer in the JSON (`3550308`) against a text id matches 0 rows silently.
+  - Output follows index order and drops duplicates and misses.
+- Confirmed by: ran.
+- Direction: `select` coerces ids to `str` and reindexes to the input order, keeping duplicates and returning NA for misses. Write it in the spec.
+
+**N11. Non-ISO countries have no owner (low)**
+- Affected Scope: R1, D4.3.
+- Scenario: Kosovo is `XK` in Natural Earth `ISO_A2_EH`, `XKX` in the World Bank, and absent from ISO. `XK` matches the `iso2` grammar, but R1 restricts `iso2` to current ISO entries.
+- Result: M4 and M5 can each mint their own Kosovo (`XX-NE:...`, `XX-WB:XKX`), so two ids describe one country.
+- Confirmed by: traced.
+- Direction: the spine owns a short, explicit list of non-ISO entities with user-assigned codes (`XK`). Packages map to it and never mint their own.
+
+### Attacks on Revision 2 that found nothing
+
+- Grammar: all 5046 ISO 3166-2 codes in pycountry 26.2.16 match `[A-Z]{2}-[A-Z0-9]{1,3}`. None contains `:`, so the `systemid` form cannot collide with ISO. All 31 ISO 3166-3 entries are 4 letters.
+- `BR-MUN6:` as an alias survives a municipality split. The 6-digit code is the 7-digit code minus its check digit, IBGE gives a new municipality new codes and does not reuse them, so the alias stays one to one (traced).
+- `json_each` scales to 50k-200k ids (N10 aside).
+- No ISO 3166-2 removals or re-parenting between pycountry 24.6.1 and 26.2.16.
+
+### Q3 compromise (provider ids per dataset, distributions per publisher)
+
+**Accept**, with three conditions:
+1. A provider lives in exactly one distribution at a time. The provider id, the namespaces it owns and its ids never change when it moves.
+2. When a distribution is split, the old distribution name becomes a meta-package depending on the new ones, so `pip install -U mundi-data-un` keeps both `wpp` and `wesp` instead of silently dropping one.
+3. Namespace ownership attaches to the provider, not the distribution. Architecture's worry about "who owns `XX-M49`" does not arise: D4.3 puts M49 in the core spine.
+
+### Objection on spine versioning
+
+Revision 2 R3 (`built_against` plus the "installed spine at least built_against" check) answers the "removed ids" half of my objection. As worded, the objection no longer needs a vote if Architecture adopts N9's direction (spine diff against the previous release, retention of official codes, edge changes recorded in `built_against`). If Revision 3 does not, it stands narrowed to N9.
