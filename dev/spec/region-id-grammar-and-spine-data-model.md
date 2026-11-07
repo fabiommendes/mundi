@@ -520,3 +520,162 @@ These rules are now in ADRs 0005, 0010 and 0011 (amended in round 7). The spec s
 - FR-6AE (European collectivity) has `admin_level` NULL and is linked by an overlay. My recommendation for O5 is to use `subdivision_overlay` as its name.
 - Test: (FR, 1) and (FR, 2) each partition FR's `default` descendants, minus the exempt rows. FR-67 has level 2, FR-GES has level 1, and FR-6AE and FR-CP are NULL.
 - Non-ISO systems get their `admin_level` from the owning provider, declared in `_mundi_namespaces` (C0011.1). For example, `dtb` declares `BR-MUN` = 2.
+
+---
+by: breaker
+
+## Breaker review of the spec (round 7)
+
+"Ran" means executed against pycountry 26.2.16, against the IBGE localidades API dump of 2026-11-07, or with the spec's own G1 regex in the scratch Python 3.12 venv. "Traced" means followed by hand through the requirements.
+
+Verdict: **accept with corrections.** No objection. The grammar is sound. The partition rule and the `admin_levels` key break on real ISO data, and the reuse rule misclassifies a real DATASUS case. All of these are fixable in the text.
+
+### Findings
+
+**S1. REQ-26 fails the spine build for about 220 countries as written (high)**
+- Affected Scope: REQ-26 (c), AT-8, `partial_levels`.
+- Scenario: in pycountry 26.2.16, 171 countries have ISO subdivisions at depth 1 only (JP: 47 prefectures, nothing below), and 49 have no ISO subdivisions at all (AQ, AI, AW, BV, ...). REQ-26 applies to every C and every k in {1, 2}.
+- Result: for JP, L(JP,2) is empty, so condition (c) ("every member of L(C,1) has a member of L(C,2) among itself and its descendants") fails for all 47 prefectures. For AQ, L(AQ,1) is empty and (c) fails for AQ itself. The build fails unless `partial_levels` gets about 220 rows, which turns the check into noise. Spine-only BR (states, with municipalities in `dtb`) fails the same way.
+- Confirmed by: ran (counts); traced (rule).
+- Direction: take O4 (c) and generalize it. Condition (c) applies only to members that have at least one `default` child with `admin_level >= k`. Leaves are exempt, so JP, AQ and `FR-CP` pass. Coverage of package levels (BR municipalities at level 2) is checked by the package build that adds them, against its own namespaces.
+
+**S2. `admin_levels(country, subdivision_type)` cannot describe France, Azerbaijan, Iraq or Serbia (high)**
+- Affected Scope: REQ-25, REQ-26, `admin_levels`, AT-8.
+- Scenario: in France, the ISO type "Metropolitan collectivity with special status" covers `FR-20R` Corse (no parent, region-level) and also `FR-75C` Paris and `FR-69M` Métropole de Lyon (parents `FR-IDF` and `FR-ARA`, department-level). One `(FR, type)` row gives all three the same level.
+- Result:
+  - If that level is 1, Paris sits at level 1 inside `FR-IDF`, also at level 1, so condition (a) fails.
+  - If it is 2, Corse's departments `FR-2A`/`FR-2B` have no level-1 ancestor, so condition (b) fails.
+  - AT-8 cannot pass either way.
+  - The same split of one `(country, type)` across two ISO depths exists for `(AZ, Rayon)`, `(AZ, Municipality)`, `(IQ, Governorate)` and `(RS, District)`. In the last case, the Kosovo districts `RS-25..29` sit under `RS-KM`.
+- Confirmed by: ran.
+- Direction: add an override table `admin_level_overrides(id, admin_level, reason)`, curated and applied after the type table. Or key `admin_levels` by `(country, subdivision_type, has_iso_parent)`. AT-8 then also pins `FR-20R` → 1, `FR-75C` → 2 and `FR-69M` → 2.
+
+**S3. The rename/reuse rule of REQ-20 misclassifies a real DATASUS reuse (high)**
+- Affected Scope: REQ-20, O23, ADR 0005 correction C0005.6.
+- Scenario: DATASUS `CO_REGSAUD 23011` was "11ª Região Sobral" in the 2015 and 2023 bases, and is "5ª RS Sobral - CE" in jun26. Ceará regrouped from 22 regions into 5, so the member municipalities changed. The `default` parent (CE) is the same.
+- Result: REQ-20 sees "name differs, parent equal" and classifies it as *renamed*. The id is kept, a `former_name` alias is written, and every frame keyed by `BR-CIR:23011` now silently points at a larger territory. In any flat system whose parent is the state (CIR, MACSUS), a renumbering inside one state always looks like a rename and never as a reuse. Macro `3101` (MG) kept its number while Piumhi moved to `3116`, and the rule does not see that at all.
+- Confirmed by: ran (DATASUS snapshots, round 5); traced (rule).
+- Direction: for non-ISO areal units, the identity is the member set in the source's link table (C0005.6), and the diff compares member sets. A changed member set means a reuse (`~YYYY`); same members with a new name means a rename. O23 is then answered by the link tables, not by a "declared" flag. Add AT cases with `23011` and with Piumhi/`3101`.
+
+**S4. The one-to-one dual-identity rule misses disputed overlaps (medium; with B3)**
+- Affected Scope: REQ-12, REQ-29, O3.
+- Scenario:
+  - `XK` (Kosovo, user-assigned, a country under `XX`) and `RS-KM` "Kosovo-Metohija" (an ISO subdivision of RS, with 5 districts) describe the same territory.
+  - `MA-12` "Dakhla-Oued Ed-Dahab (EH)" and `MA-11` "Laâyoune-Sakia El Hamra (EH-partial)" overlap `EH` Western Sahara, fully and partly.
+  - None of these pairs is one-to-one with an ISO 3166-1 code in the sense of REQ-12.
+- Result: the `default` partition counts Kosovo twice (under `XX` as `XK`, and under `RS` as `RS-KM`), and Western Sahara one and a half times. Every additive check over `XX` either fails or is silently wrong.
+- Confirmed by: ran (pycountry).
+- Direction: add an overlay `territorial_overlap(child, other, kind = disputed | partial)` and an additivity rule over `XX`: sum countries only. Add a curated `disputed.csv` with `XK`/`RS-KM` and `EH`/`MA-11`/`MA-12`. Do not alias `RS-KM` to `XK`; that would be a political choice the spine should not make.
+
+**S5. The ISO subdivision type "Country" collides with `region.type = country` (medium)**
+- Affected Scope: REQ-3, REQ-25, REQ-34, O15.
+- Scenario: `GB-ENG`, `GB-SCT` and `GB-WLS` have ISO type "Country", and so does `NL-SX` (and `NL-AW`/`NL-CW` if they are not aliased).
+- Result: if O15 maps the ISO type verbatim, REQ-25 gives England `admin_level` 0, making it a second country inside GB, and REQ-34 would reject such a row from a package.
+- Confirmed by: ran.
+- Direction: O15 must state that ISO types never map to `country`. `(GB, Country)` maps to `type = constituent_country, admin_level = 1`. `region.type = country` is set only from ISO 3166-1 and the user-assigned list.
+
+**S6. Without O1, common country names do not resolve (medium, must close)**
+- Affected Scope: REQ-37, REQ-40, O1.
+- Scenario: pycountry names "Russian Federation", "Viet Nam", "Türkiye", "Korea, Republic of", "Iran, Islamic Republic of", "Bolivia, Plurinational State of", "Tanzania, United Republic of", "Syrian Arab Republic", "Venezuela, Bolivarian Republic of", and others. 18 entries contain a comma or carry a `common_name`.
+- Result: `code("Russia")`, `code("Vietnam")`, `code("Turkey")`, `code("South Korea")`, `code("Iran")` and `code("Bolivia")` all raise `LookupError`. Fuzzy `search()` is the only way out, which pushes users back to a fuzzy-first habit.
+- Confirmed by: ran.
+- Direction: O1 option (a): an alias kind `common_name` (amends ADR 0006). Seed it from pycountry `common_name`, plus a curated short list (Russia, Vietnam, Turkey, Syria, Tanzania, Venezuela, Czech Republic, DR Congo, Micronesia, Palestine). Same uniqueness rule as names, with ambiguity raised at lookup.
+
+**S7. Typed segments cannot reach health regions (medium)**
+- Affected Scope: REQ-39, ADR 0011.
+- Scenario: `code("Brazil/CE/CIR:5ª RS Sobral - CE")`. ADR 0011 declares `municipality → CIR` and `municipality → MACSUS` partitions. In both, CIR and MACSUS regions are parents, never children.
+- Result: REQ-39 searches "descendants of P through a partition in which regions of that namespace appear as children", so no CIR is ever found.
+- Confirmed by: traced.
+- Direction: every package region must be a child, in some partition, of a spine region or of a region reachable from the spine. For CIR and MACSUS that means a `CIR → UF` and a `MACSUS → UF` edge. The package build checks this reachability.
+
+**S8. `edge_changes` cannot replay the hierarchy at a date (medium)**
+- Affected Scope: REQ-22, O8, ADR 0011 (deferred temporal edges).
+- Scenario: you want the `default` parent of `FR-01` as it was on 2015-06-30.
+- Result: the table holds `(child, old_parent, new_parent, spine_version)`. A spine version is not a date: several upstream changes can land in one release, and a release can come months after the change. The relation is implicitly `default` only.
+- Confirmed by: traced.
+- Direction: add `effective` (date, under the O8 rule) and `relation`. Change the PK to `(child, relation, effective)`.
+
+**S9. The shapes table and the data facts contradict the source facts already accepted for the ADRs (medium)**
+- Affected Scope: G2 "Registered shapes", Data facts.
+- Result:
+  - `BR-MESO`/`BR-MICRO` "retired 2017-12-31" should be 2022-12-31 (C0005.1).
+  - `BR-CIR`/`BR-MACSUS` "per `ids.csv`, minted until a source is cited, owner `cnes`" should use the official DATASUS `CO_REGSAUD` (digits{5,5}) and `CO_MACSAUD` (digits{4,4}), owned by the DATASUS territorial provider (C0005.2, C0008.2).
+  - `BR-SUBDIST:` (digits{11,11}) is missing (C0005.3).
+  - The data facts should add that `BR-MUN6:` aliases come from the code table, never from a computed check digit (9 exceptions, C0005.4).
+- Confirmed by: ran (round 5).
+- Direction: apply the corrections when Architecture's ADR pass lands. The rest of the data facts check out (see the end of this comment).
+
+**S10. Legacy forms still match G1 (low)**
+- Affected Scope: REQ-1, REQ-17.
+- Scenario and result: `BR-1`..`BR-5` (the 0.x macro-regions) match `iso3166_2`, and `BR-SUS:3101` (the 0.x alphabetical SUS id) matches `system_id`. REQ-2 keeps the first harmless. The second becomes a silent wrong answer the day any provider registers a `BR-SUS` namespace.
+- Confirmed by: ran.
+- Direction: add a tombstone list of system tags that may never be registered, starting with `SUS`. `code("BR-SUS:3101")` raises "0.x SUS id, not portable" instead of "unregistered system".
+
+**S11. `former_codes` cannot express a split (low)**
+- Affected Scope: `former_codes` (PK `old_code`), REQ-14.
+- Scenario: an ISO subdivision is split into two new codes, and neither keeps the old one.
+- Result: one `old_code` can have only one `new_code`, and a `former_code` alias resolves one-to-one. A split cannot be recorded without lying about one half.
+- Confirmed by: traced.
+- Direction: allow several rows per `old_code`. `code(old)` then raises `AmbiguousRegion` listing the successors, the same treatment as O11 `successor`.
+
+**S12. Acceptance-test precision (low)**
+- AT-2: the hint must list `MICRO`, a retired system. REQ-38 should say the hint covers retired regions, while answers never return them.
+- AT-12: the fixture `BR-MUN:1234567` under `BR-PI` contradicts the UF prefix (12 is Acre). If the build validates that only the UF is a prefix, which it should, the test fails for the wrong reason. Use a code with prefix 22. AT-12 also exercises a package namespace while REQ-20 is written for the spine build: state that the diff applies to package builds too.
+- AT-15: `code("BR-MESO:5301") != code("BR-RGINT:5301")` does not pin outputs. Assert `== "BR-MESO:5301"` and `== "BR-RGINT:5301"`.
+- AT-8 cannot be written until S2 and O3/O4 are settled. Once they are, add the Corse, Paris and Lyon levels from S2.
+- REQ-2 says only `iso3166_2_dual` and `former_code` aliases take the bare form, but a `successor` alias holds a retired id, which can be a bare ISO 3166-2 code. Reword it.
+
+### Positions on B1, B2 and B3
+
+- **B1 (alias ownership).** O12 option (b), as in C0005.5:
+  - The spine owns identity aliases: `former_code`, `iso3166_2_dual`, `successor`, `former_name` and `common_name` for spine regions, and `legacy_0x` for spine ids.
+  - A package may ship `_mundi_aliases` only for strings in its own alias-only namespaces (`BR-MUN6:`, kind `alternate_code`) and `legacy_0x` rows whose target is in its own namespaces (`BR-5300108` → `BR-MUN:5300108`).
+  - Package alias targets are checked by the package build. The spine never references package ids, so the spine orphan check needs no deferral.
+- **B2 (Africa, Antarctica).** O2 option (b): M49 areas resolve by code only (`002`, `XX-M49:002`), never by name. That removes Africa, Asia, Europe and Oceania from the clash. For Antarctica (`AQ` country vs `XAN` continent), keep the `AmbiguousRegion` with candidates `["AQ", "XAN"]`, because they are different entities (`XAN` also contains BV, HM, GS and TF per the 0.x table). No precedence by spine type: that is the type-preference rule ADR 0010 rejected, and this one tie does not justify it.
+- **B3 (dual-identity scope, Clipperton).**
+  - O3 option (a): every one-to-one pair in the pinned ISO data becomes a dual identity. That covers the ten pairs plus `MP`, `UM`, `AX`/`FI-01` and the 12 French overseas entities. Option (b) leaves MP, UM and the French overseas entities counted twice in the world total, which is the N1 bug again.
+  - France's `default` subtree then holds metropolitan France plus `FR-CP` Clipperton, with the overseas entities linked through `sovereignty`. This matches how WPP and the World Bank list them as separate areas (unverified for each one; check in M2).
+  - Not one-to-one cases (`NO-21`/`NO-22` vs `SJ`, `NL-BQ1..3` vs `BQ`) become aggregates: `SJ` gets `default` children `NO-21` and `NO-22`? No: they keep their ISO parents, and a `composed_of` overlay records the relation. They are listed in `dual_identities.csv` with `kind = composite`.
+  - For Clipperton, use O4 option (c), generalized as in S1, so `(FR, 2)` needs no `partial_levels` row and the check keeps its value for the rest of France.
+  - If Architecture's rule differs on (a) or on (c), I ask for a vote: my vote is (a) plus (c), and my reason is that (b) reintroduces N1 double counting.
+
+### Open points: must close before M1 implementation
+
+- **O1** (S6): alternate names.
+- **O2** (B2).
+- **O3, O4** (B3, S1): these settle AT-8.
+- **O7**: the `valid_to` bound. It changes the meso/micro date and the fill rule.
+- **O8**: the dates written by the diff. S8 depends on it.
+- **O12** (B1).
+- **O13**: the namespace registry. REQ-39 error messages need it.
+- **O14**: `admin_level` of package regions. It is part of the spine schema, so changing it later is a breaking change.
+- **O15** (S5): type vocabulary.
+- **O16**: confirm the reading REQ-38 already uses.
+- **O17**: case of codes. `code("br")` is in every 0.x notebook.
+- **O20**: error classes. They are public API.
+- **O21**: baseline. The first release needs a defined "previous release" (an empty baseline plus the 121 pycountry 24.6.1→26.2.16 renames seeded as `former_name`, or not).
+
+**Can wait** (each can be added compatibly, or is needed only from M3 on):
+- O5 (a name).
+- O6 (the M49 relation: adding a relation is compatible; needed by M2).
+- O9 and O10 (bare ISO reuse, same-year double reuse: rare, handle when they happen).
+- O11 (`successor` following: `code()` returning the retired id is safe for the alpha).
+- O18, O19 and O22.
+- O23 is answered by S3, and is needed in M3.
+
+### Attacks that found nothing
+
+- G1's regex accepts all 5046 ISO 3166-2 codes and all 31 ISO 3166-3 codes in pycountry 26.2.16. It also accepts `GB-ENG`, `JP-13`, `FR-6AE`, `XX-M49:419`, `BR-MUN:5300108`, `BR-MUN6:530010`, `BR-SUBDIST:43004060506`, `BR-MUN:1234567~2031`, `XX-WESP:LDC` and `XK`. It rejects every AT-17 negative, plus `AU-X02~` and `BR-110001`.
+- Data facts verified against the IBGE API:
+  - the five "Bom Jesus" municipalities and district `220190305`;
+  - the "Campo Grande" districts `350950235` (Campinas) and `355030816` (São Paulo);
+  - exactly three regions named "Brasília" (micro `53001`, municipality `5300108`, district `530010805`), which supports AT-2's hint;
+  - 63 six-digit municipality prefixes equal to immediate-region codes;
+  - the `FR-67` → `FR-6AE` → `FR-GES` chain.
+- GB's ISO structure works with type-keyed levels: `Country` and `Province` at level 1, and the seven depth-2 types partition England, Scotland, Wales and Northern Ireland. S5 still applies to the type name.
+- US is consistent under O3 (a): 50 states plus DC at level 1, with the six outlying areas as duals.
+
+---
+by: breaker
+
+Erratum to the Breaker round 7 review, B3 position, composite cases: the sentence with a question mark reads, cleanly: NO-21/NO-22 keep their ISO parent NO and NL-BQ1..3 keep NL; a `composed_of` overlay links SJ to NO-21 and NO-22 and BQ to NL-BQ1..3; these rows go in `dual_identities.csv` with `kind = composite`, and additivity over XX counts the ISO 3166-1 side only.
