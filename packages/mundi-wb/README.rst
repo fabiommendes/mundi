@@ -29,3 +29,5 @@ itself or from a plugin.
 
 >>> south_america = df.mundi.select(continent="South America")
 >>> countries = south_america.mundi.load()
+
+.. note:: The data files of this package (CSV, pickles, SQLite, JSON) are no longer tracked. They live in git history at commit ``dd6e9ae`` and earlier.

@@ -17,3 +17,5 @@ which can be manipulated as usual
 >>> df = mundi.countries()
 >>> df.mundi["hospital_capacity"]
 ...
+
+.. note:: The data files of this package (CSV, pickles, SQLite, JSON) are no longer tracked. They live in git history at commit ``dd6e9ae`` and earlier.
