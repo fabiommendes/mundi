@@ -27,6 +27,7 @@ import decimal
 import io
 import itertools
 import math
+import os
 import re
 import unicodedata
 from collections.abc import Callable
@@ -523,9 +524,12 @@ def write_table(df: pd.DataFrame, schema: TableSchema, directory: Path) -> list[
 
     One ``<table>.csv``, or one ``<table>--<key>.csv`` per partition when
     ``schema.partition_by`` is set (``year:10`` keys are the decade start, a column
-    keys by its value, which must match ``[A-Za-z0-9_]+``). Every encoding happens
-    before any file is touched. Files of the same table that are not written (stale
-    partitions, or the other layout) are removed.
+    keys by its value, which must match ``[A-Za-z0-9_]+``). An empty partitioned
+    table is a single header-only ``<table>.csv``. Every encoding happens before any
+    file is touched. Each file is written as ``<name>.tmp`` and published with
+    ``os.replace``, so a crash leaves the old or the new file, never a truncated one.
+    Files of the same table that are not written (stale partitions, or the other
+    layout) are removed after every file is published.
     """
     directory = Path(directory)
     contents: dict[str, bytes] = {}
@@ -533,25 +537,36 @@ def write_table(df: pd.DataFrame, schema: TableSchema, directory: Path) -> list[
         contents[_file_name(schema, None)] = encode(df, schema)
     else:
         if len(df) == 0:
-            raise CodecError("cannot partition an empty table", table=schema.name)
-        keys = _partition_keys(df, schema)
-        folded: dict[str, str] = {}
-        for key in keys:
-            if folded.setdefault(key.lower(), key) != key:
-                raise CodecError(
-                    f"partition keys {folded[key.lower()]!r} and {key!r} differ only by case",
-                    table=schema.name,
-                )
-        key_series = pd.Series(keys, index=df.index)
-        for key in sorted(set(keys)):
-            part = df.loc[(key_series == key).to_numpy()]
-            contents[_file_name(schema, key)] = encode(part, schema)
+            contents[_file_name(schema, None)] = encode(df, schema)  # header-only marker
+        else:
+            keys = _partition_keys(df, schema)
+            folded: dict[str, str] = {}
+            for key in keys:
+                if folded.setdefault(key.lower(), key) != key:
+                    raise CodecError(
+                        f"partition keys {folded[key.lower()]!r} and {key!r} differ only by case",
+                        table=schema.name,
+                    )
+            key_series = pd.Series(keys, index=df.index)
+            for key in sorted(set(keys)):
+                part = df.loc[(key_series == key).to_numpy()]
+                contents[_file_name(schema, key)] = encode(part, schema)
     directory.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
-    for name in sorted(contents):
-        path = directory / name
-        path.write_bytes(contents[name])
-        written.append(path)
+    temporary: list[Path] = []
+    try:
+        for name in sorted(contents):
+            path = directory / name
+            tmp = path.with_name(name + ".tmp")
+            temporary.append(tmp)
+            tmp.write_bytes(contents[name])
+        for name in sorted(contents):
+            path = directory / name
+            os.replace(path.with_name(name + ".tmp"), path)
+            written.append(path)
+    finally:
+        for tmp in temporary:
+            tmp.unlink(missing_ok=True)
     for stale in [directory / f"{schema.name}.csv", *directory.glob(f"{schema.name}--*.csv")]:
         if stale.name not in contents and stale.is_file():
             stale.unlink()
@@ -561,8 +576,11 @@ def write_table(df: pd.DataFrame, schema: TableSchema, directory: Path) -> list[
 def read_table(schema: TableSchema, directory: Path) -> pd.DataFrame:
     """Read and concatenate the table's files, sorted by primary key.
 
-    Raises ``CodecError`` if no file exists, a file fails to decode, a row sits in
-    the wrong partition or a primary key repeats.
+    A partitioned table that is empty is a header-only ``<table>.csv``; reading it
+    gives an empty frame with the schema dtypes. Raises ``CodecError`` if no file
+    exists, a file fails to decode, a row sits in the wrong partition, a primary key
+    repeats, a partitioned table has both ``<table>.csv`` and partition files, or its
+    ``<table>.csv`` has rows.
     """
     directory = Path(directory)
     if schema.partition_by is None:
@@ -571,12 +589,25 @@ def read_table(schema: TableSchema, directory: Path) -> pd.DataFrame:
             raise CodecError(f"file {paths[0]} not found", table=schema.name)
     else:
         paths = sorted(directory.glob(f"{schema.name}--*.csv"))
-        if not paths:
+        marker = directory / _file_name(schema, None)
+        if marker.is_file():
+            if paths:
+                raise CodecError(
+                    f"both {marker.name} and partition files ({paths[0].name}, ...) exist "
+                    f"in {directory}",
+                    table=schema.name,
+                )
+            if len(decode(marker.read_bytes(), schema)):
+                raise CodecError(
+                    f"{marker.name} of a partitioned table must be header-only", table=schema.name
+                )
+            paths = [marker]
+        elif not paths:
             raise CodecError(f"no partition files in {directory}", table=schema.name)
     frames: list[pd.DataFrame] = []
     for path in paths:
         frame = decode(path.read_bytes(), schema)
-        if schema.partition_by is not None:
+        if schema.partition_by is not None and path.name != _file_name(schema, None):
             expected = path.name[len(schema.name) + 2 : -len(".csv")]
             for row, key in enumerate(_partition_keys(frame, schema)):
                 if key != expected:

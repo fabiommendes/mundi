@@ -2,10 +2,12 @@
 
 import datetime as dt
 import math
+import os
 import unicodedata
 from collections.abc import Sequence
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import pytest
@@ -521,6 +523,82 @@ def test_read_table_errors(tmp_path: Path) -> None:
     (tmp_path / "pop--2000.csv").rename(tmp_path / "pop--1980.csv")
     with pytest.raises(CodecError, match="partition '2000'"):
         read_table(PARTITIONED, tmp_path)
+
+
+def test_empty_partitioned_table_is_a_header_only_file(tmp_path: Path) -> None:
+    empty = partition_frame().iloc[:0]
+    paths = write_table(empty, PARTITIONED, tmp_path)
+    assert [p.name for p in paths] == ["pop.csv"]
+    assert (tmp_path / "pop.csv").read_bytes() == b"state,year,n,_prov\n"
+    back = read_table(PARTITIONED, tmp_path)
+    assert len(back) == 0
+    assert dict(back.dtypes) == PARTITIONED.pandas_dtypes()
+    check_roundtrip(tmp_path / "pop.csv", PARTITIONED)
+
+
+def test_partitioned_table_becomes_empty_and_back(tmp_path: Path) -> None:
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    write_table(partition_frame().iloc[:0], PARTITIONED, tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["pop.csv"]
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "pop--1990.csv", "pop--2000.csv", "pop--2010.csv",
+    ]  # fmt: skip
+    assert len(read_table(PARTITIONED, tmp_path)) == 5
+
+
+def test_read_refuses_marker_and_partitions_together(tmp_path: Path) -> None:
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    (tmp_path / "pop.csv").write_bytes(b"state,year,n,_prov\n")
+    with pytest.raises(CodecError, match="both pop.csv and partition files"):
+        read_table(PARTITIONED, tmp_path)
+
+
+def test_read_refuses_a_marker_with_rows(tmp_path: Path) -> None:
+    (tmp_path / "pop.csv").write_bytes(b"state,year,n,_prov\nSP,2000,1,1\n")
+    with pytest.raises(CodecError, match="header-only"):
+        read_table(PARTITIONED, tmp_path)
+
+
+def test_empty_write_still_validates_columns(tmp_path: Path) -> None:
+    with pytest.raises(CodecError, match="do not match"):
+        write_table(pd.DataFrame({"state": []}), PARTITIONED, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_files_are_published_through_tmp_and_replace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    real = os.replace
+    calls: list[tuple[str, str]] = []
+
+    def spy(src: Any, dst: Any) -> None:
+        calls.append((Path(src).name, Path(dst).name))
+        assert Path(src).read_bytes()  # the tmp file is complete before publishing
+        real(src, dst)
+
+    monkeypatch.setattr(os, "replace", spy)
+    write_table(partition_frame().query("year >= 2000"), PARTITIONED, tmp_path)
+    assert calls == [("pop--2000.csv.tmp", "pop--2000.csv"), ("pop--2010.csv.tmp", "pop--2010.csv")]
+    assert not list(tmp_path.glob("*.tmp"))
+    assert before.keys() > {p.name for p in tmp_path.iterdir()}
+
+
+def test_crash_before_publishing_leaves_old_files_and_no_tmp(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+
+    def boom(src: Any, dst: Any) -> None:
+        raise OSError("disk gone")
+
+    monkeypatch.setattr(os, "replace", boom)
+    with pytest.raises(OSError, match="disk gone"):
+        write_table(partition_frame().query("year >= 2000"), PARTITIONED, tmp_path)
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
 
 
 def test_unpartitioned_write_and_read(tmp_path: Path) -> None:
