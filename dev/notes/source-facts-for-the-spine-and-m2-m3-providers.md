@@ -192,3 +192,37 @@ Scripts: `$TMPDIR/w3/b3_piumhi.py`, `b4_macro_series.py`, `b5_link_partition.py`
 2. **Several 2024 releases are union snapshots (ran).** In `rl_regsaud_macsaud`, the releases 2024-02, 03 and 05 to 10 hold 742-745 rows over 559 health regions, and 157-159 regions point to two macros (old and new organization side by side, for example `31045` → `3105` and `3101`). The 2023 base, 2024-04 and every release from 2024-11 on hold 436-468 rows with 1-4 such regions (`11003` → `1101`, `1102` throughout; the known N4 split). So a build pinned to one of the union releases gets wrong region→macro links. The municipality link tables (`rl_municip_regsaud`, `rl_municip_macsaud`) stay one parent per municipality in every release checked (2023, 2024-03, 2024-11, jun26), which supports the spec's choice of municipality → CIR and municipality → MACSUS as the partitions.
 3. **Release format drift, again:** the macro table is `tb_macsaude.csv` (comma) in 2024-04/05 and `tb_macsaud.csv` elsewhere; the separator changes `,` / `;` and the quoting changes month to month; `CO_STATUS` is `ATIVO` in 2024 and `S` in 2026; 2025-09 nests its files in a subdirectory (`09-base_territorial_set25 2/`).
 4. **IBGE localidades API bytes: stable over 6 hours (fetched).** `municipios` (2,470,036 bytes) and `subdistritos` (357,744 bytes) re-fetched at 20:28 have the same sha256 as the 14:40 dump. Only the short term is verified; longer-term stability stays unverified.
+
+---
+by: breaker
+
+## Breaker: D5 (ii) real transfer for the M3 regression test (2026-11-07)
+
+Script: `$TMPDIR/w3/b6_transfer.py <2023 base> <release dirs>` (uses `b4_macro_series.rd`). It compares consecutive *clean* releases (2023 base, 2024-04, 2024-11, 2024-12, 2025-01 to 04, 2025-09, 2025-10, 2026-02, 2026-04, 2026-06; the union releases 2024-02, 03, 05 to 10 are skipped), takes `rl_municip_regsaud` and `rl_municip_macsaud`, drops placeholder rows, and lists every municipality whose health region changed, with the Jaccard of the old and new member sets of both health regions and whether the municipality's macro stayed the same.
+
+**Chosen pair:** municipality `BR-MUN:3163904` São Pedro da União (MG) moves from health region `31002` Guaxupé to `31092` Passos between the releases `10-base_territorial_out25.zip` (2025-10) and `02-base_territorial_fev26.zip` (2026-02).
+- `31002`: 8 → 7 municipalities, Jaccard 0.875; `31092`: 9 → 10, Jaccard 0.900. Both are kept (C9.1, >= 0.8).
+- The macro stays `3116` SUDOESTE in both releases, so the move writes exactly **one** `edge_changes` row: `(BR-MUN:3163904, <municipality→CIR relation>, BR-CIR:31002, BR-CIR:31092, effective, release)`, and none on municipality → MACSUS.
+- Both releases are clean: one region→macro double link each (`11003`, the known N4 split), and one parent per municipality in both municipality link tables.
+- Caveat for the test author: the same release pair holds 6 other moves (5 more in MG, for example `3112680` from `31096` to `31099`, Jaccard 0.833/0.917). A test on the full releases asserts the São Pedro da União row exactly and the total count separately (7 moves; 4 of them with a macro unchanged and both Jaccards >= 0.8: `3163904`, `3112680`, plus `3114960` and `3112695` whose macros change, which write two rows each). A synthetic fixture reduced to the two health regions gives "exactly one row" literally.
+
+Alternates (one municipality, both Jaccards >= 0.8, macro unchanged): `2904209` Botuporã `29003` → `29007` (2023 → 2024-04, 0.952/0.957); `2931905` Tucano `29025` → `29019` (2025-01 → 2025-02, 0.947/0.938); `3111090` `31010` → `31012` and `3102208` `31040` → `31036` (2023 → 2024-04).
+
+Also from the same run: the CE regrouping between 2024-04 and 2024-11 gives `23011` a Jaccard of 0.436 (24 → 55 municipalities), so it is a reuse, as ADR 0013 states. The only move in 2026-04 → 2026-06 (`2111631`, `21010` → `21004`) also changes macro, so it writes two rows.
+
+---
+by: breaker
+
+Correction to the D5 caveat above (re-read of the `b6_transfer.py` output): the 2025-10 → 2026-02 pair holds **6** health-region moves in total, all in MG, so 5 besides São Pedro da União:
+- `3112680` `31096` → `31099` (0.833/0.917, macro unchanged): one row;
+- `3149600` `31024` → `31032` (0.958/0.889) and `3126950` `31102` → `31026` (0.909/0.923): macro changes, two rows each;
+- `3119800` `31030` → `31028` (0.778/0.875) and `3104200` `31087` → `31030` (0.800/0.778): one Jaccard below 0.8, so one side is a reuse under C9.1.
+
+A full-release test therefore asserts the São Pedro da União row exactly and treats the other five separately; the synthetic two-region fixture gives "exactly one row" literally.
+
+---
+by: breaker
+
+## Breaker: evidence against the fixed C9.1 threshold on small health regions (2026-11-07)
+
+From the same `b6_transfer.py` run: health region `31030` "Formiga - MG" keeps its name and its size (8 municipalities) between 2025-10 and 2026-02, losing `3119800` to `31028` and gaining `3104200` from `31087`. Jaccard = 7/9 = 0.778, so C9.1 makes it a reuse (`BR-CIR:31030~2026`), although nothing suggests an institutionally new region. In general one swap in a region of n members gives (n-1)/(n+1), below 0.8 for n <= 8, and one plain addition gives n/(n+1), below 0.8 for n <= 3. In the jun26 base, 147 of 439 health regions have at most 8 municipalities and 21 have at most 4. `31087` sits exactly on the boundary (5 → 4, Jaccard 0.800), so `>=` against `>` and float rounding decide its identity. Raised to the committee as a decision.

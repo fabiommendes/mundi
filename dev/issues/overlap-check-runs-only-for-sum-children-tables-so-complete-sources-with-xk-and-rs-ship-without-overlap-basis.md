@@ -20,3 +20,8 @@ Consequence: M5 `wdi` (Serbia excludes Kosovo and Kosovo is listed: `listed`) an
 Violates: spec REQ-54, C9.5.
 
 Direction: run the check for every numeric non-key column of a data table (or every column with a count unit, if rates must be exempt; then say so in the spec), independent of `fill_policy`. If Architecture prefers the narrower rule, amend REQ-54 to say so and add how the core decides additivity over `XX` for tables without `overlap_basis`.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-fix-wave3` (validate.py). The Breaker is right: REQ-54 says 'in a column', and Architecture's brief wrongly limited it to sum_children tables. Decision: every non-key Int64/Float64 column of every data table with an id key is checked, whatever its fill_policy.

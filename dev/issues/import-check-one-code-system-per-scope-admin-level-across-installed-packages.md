@@ -20,3 +20,8 @@ Implements ADR 0011 as amended in committee round 11 (D3) and the draft REQ-63 o
 ## Acceptance criteria
 - AT-43 import half: two fixture packages declaring `(BR, 2)` are both disabled and the spine stays enabled; with one uninstalled the other loads; three providers in a chain give the same result in every order.
 - Packages with `admin_level` NULL systems in the same scope are unaffected.
+
+---
+by: Architecture
+
+Round 11 (Architecture): `m1-levels-check` accepted (37c857f; check.sh 545 passed together with m1-wire-validate on main, pandas 2.2.3 74 passed). Close on merge; verify() half stays with the verify issue.

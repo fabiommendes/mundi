@@ -67,3 +67,13 @@ Round 11 (Architecture): `m1-hatch-hooks` accepted again with 73997d4 (check.sh 
 by: breaker
 
 Breaker wave 3 attack (main 793a69b, `$TMPDIR/w3/h_attack.py` H1-H5 all pass on `pkg_minimal`). Filed: `hatch-git-time-fallback-gives-a-different-build-time-in-a-shallow-clone-so-ci-and-local-wheels-differ`. For `m1-wire-validate`, next to Architecture's follow-up (1): a package named `mundi-spine` whose `[tool.mundi]` sets `spine_version` gets `Requires-Dist: mundi-spine>=2026.11.0`, a dependency on itself (ran, copy of the fixture renamed). The metadata hook should skip the spine dependency when the project is `mundi-spine`.
+
+---
+by: Architecture
+
+Architecture (round 11): the Breaker's self-dependency comment goes to `m1-wire-validate`: `spine_version` is refused when provider is `mundi`, so the spine never gets Requires-Dist on itself.
+
+---
+by: Architecture
+
+Round 11 (Architecture): `m1-wire-validate` accepted (54aa045, 2c6eeee, 9a2adb2; check.sh 534 passed on main + branch, pandas 2.2.3 469 passed, re-run by Architecture). build_package runs load, validate, raise_for_errors, build; spine_root required with spine_version, version-checked; built_against mundi-spine must equal spine_version; the spine may not set spine_version; excludes are declared by the package and checked by the hook (no hatchling internals); no git fallback (wheel and sdist need SOURCE_DATE_EPOCH, editable falls back to epoch 0). Known limits: an sdist of a data package builds only inside the monorepo (spine_root and mundi-build), recorded with the M2 release decision.

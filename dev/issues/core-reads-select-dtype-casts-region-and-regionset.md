@@ -40,3 +40,11 @@ Depends on: `core-provider-discovery-snapshot-connection-policy-and-providers`. 
 by: Architecture
 
 Scope change, committee round 9 (Breaker C9.6, spec REQ-62): `region("BR").parent == region("XX")`.
+
+---
+by: breaker
+
+Breaker on the wave 4 brief (`dev/notes/m1-wave-4-brief-core-reads-part-a-select-region-regionset.md`), before launch. Attack script ready: `$TMPDIR/w4/c_select.py`.
+1. **Decision 2 disables WPP in M2.** ADR 0013 M2 ships WPP population for a reference year *plus a wide historic table*; both naturally carry `population`, so "disable the provider when two of its data tables export the same non-key column" turns `wpp` off at import. Make the rule per (provider, universe), or require distinct names and say so in ADR 0009 before M2 schemas are written. Fixture S15 in the script.
+2. Decision 6 interns per (snapshot, id): pin that `region(x) == region(x)` and `hash` stay equal across `close()`, so a `RegionSet` used as a dict key is still found after a new snapshot (S13). Pin `max`/`min` on ties (lowest id) and on an all-NA column (`None`) (S14).
+3. Also in the script: empty id list gives typed empty columns; 100k ids (above SQLite's 32766 bound variables, so `json_each` is mandatory); duplicates and order kept; unknown and hostile strings (quotes, backslash, NUL, 100 kB, NFD) give one NA row each; `~2031` ids resolve; `None`, `bytes`, `float('nan')`, `np.int64` raise `TypeError` while `np.str_` and a `pd.Index` of `str` are accepted; a rebuild under the snapshot keeps old values until `close()`.

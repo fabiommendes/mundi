@@ -22,3 +22,13 @@ H4 in `$TMPDIR/w3/h_attack.py` passes only because both of its clones are full.
 Violates: ADR 0004 reproducible builds ("`SOURCE_DATE_EPOCH` sets every timestamp"; the git fallback must be a pure function of the inputs); ADR 0013 M2 release workflow (built in CI).
 
 Direction: in the fallback, check `git rev-parse --is-shallow-repository` and fail with "shallow clone: set SOURCE_DATE_EPOCH or fetch full history" when it prints `true`; or have the release workflow always set `SOURCE_DATE_EPOCH` and make the hook require it when `CI` is set.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-wire-validate` (hatch.py). Decision, partly different from the coordinator's note: wheel and sdist builds require SOURCE_DATE_EPOCH and have no fallback (fail loudly). Editable builds, which `uv sync` triggers on every developer machine and which are never distributed, use SOURCE_DATE_EPOCH when set and otherwise the fixed epoch 0. No git and no clock in either path. Requiring the variable for editable builds would make every plain `uv sync` fail once the spine has the hook.
+
+---
+by: Architecture
+
+Fixed on `m1-wire-validate` (9a2adb2); accepted by Architecture. Close on merge.

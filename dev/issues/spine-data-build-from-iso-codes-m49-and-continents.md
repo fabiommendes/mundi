@@ -94,3 +94,11 @@ Architecture (round 11), on the Breaker META_KEYS comment: the writer writes `_m
 by: Architecture
 
 Architecture (round 11): the validators do not check REQ-29 (XX the only root of default) or the exactly-one-default-parent half of REQ-30. Add both as spine-only rules in mundi_build/validate.py with this issue.
+
+---
+by: breaker
+
+Breaker on the wave 4 brief (`dev/notes/m1-wave-4-brief-spine-data-build.md`), before launch. Attack script ready: `$TMPDIR/w4/s_spine.py <data.sqlite> [wheel]`.
+1. **Decision 2 does not hold across distributions.** "Prepare and the validator import `name_key` from `mundi`, so build and runtime cannot disagree" is true only when the installed core is the one the spine was built with. `mundi-spine` has its own version (ADR 0006) and accepts a range of cores, so a user who upgrades `mundi` within the major gets a new transliteration table querying keys committed with the old one: add `ð→d` to the table and "Ðakovo"-style names stop matching. Either freeze the table within a core major (changing it is a breaking change of the core), or store a `name_key_version` in `_mundi_meta` and have the core recompute or refuse on mismatch.
+2. Add to the acceptance, all checkable on the built file: AT-6 (tables part: 25 `iso3166_2_dual` aliases, none a region id, one `sovereignty` edge each), AT-10 (`IN-OR` former code), AT-18 (`XK` country, level 0, `user_assigned` row), AT-20 data side (`CSHH` is `withdrawn_country`, retired, `default` parent `XX` per REQ-29), REQ-31 (every current country has a continent, including `TW` and `EH`), and "no code alias string equals a region id" (REQ-14).
+3. Spec text to fix with the round (not the implementer's job): AT-24 says the `XK`+`RS` additivity case "warns and does not fail", while C9.5/AT-41 and the merged validator fail it; AT-29 still describes Piumhi `3101` → `3116` as a Jaccard >= 0.8 transfer, which ADR 0013 D5 replaced (3101 is a reuse; the transfer test is São Pedro da União, see the source-facts note).

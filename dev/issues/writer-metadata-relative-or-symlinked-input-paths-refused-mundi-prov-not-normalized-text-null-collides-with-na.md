@@ -22,3 +22,8 @@ Four small writer metadata gaps left after the wave 2 fixes (ran against main 79
 Violates: ADR 0007 (`_mundi_prov(prov, source_id, ref, method)` normalized; `ref` is the reference date); the `build` contract (inputs inside `input_root` are accepted).
 
 Direction: resolve both sides before `relative_to`; refuse duplicate `(source_id, ref, method)` triples and a `ref` that is not ISO `YYYY-MM-DD`; store NA meta values as SQL NULL instead of the text `null` (the `value` column is `NOT NULL` today), or document the reserved string.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-fix-wave3` (writer.py). Decisions: resolve input paths and input_root (symlinks included) before relative_to, and resolve relative inputs against input_root; refuse duplicate (source_id, ref, method) triples under different prov ids; ref must be an ISO date YYYY-MM-DD; nullable _mundi_meta keys are stored as SQL NULL, not the text 'null' (the value column becomes nullable; read_meta returns None).

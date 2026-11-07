@@ -28,3 +28,13 @@ ADR 0004 makes partitions per declared key (`year:10`), so adding the next decad
 Violates: ADR 0003 (editable installs: the core compares `_mundi_meta.inputs` with the committed inputs and warns when `data.sqlite` is stale).
 
 Direction: decide "editable" from something other than "every input exists" (for example the `direct_url.json` `editable` flag of the distribution, or the recorded inputs' directories existing next to the package), then compare the set of `*.csv` and `*.schema.toml` under those directories with the recorded set, as `check_metadata` does.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-levels-check` (mundi/_providers.py, already open there). Decision: a recorded input that no longer exists warns (it is no longer a silent skip, as long as the package root has a pyproject.toml and at least one recorded input exists); an added *.csv or *.schema.toml in a directory that holds a recorded input warns. A wheel install (no recorded input present at all) stays silent.
+
+---
+by: Architecture
+
+Fixed on `m1-levels-check` (c6d9f41); accepted by Architecture. Close on merge.
