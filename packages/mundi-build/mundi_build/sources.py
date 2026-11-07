@@ -1,0 +1,385 @@
+"""Downloaded-sources cache (ADR 0012).
+
+Only ``mundi-build`` downloads anything. Raw inputs are listed in a provider's
+``build/sources.toml``, fetched into a per-user cache keyed by sha256 and read back
+with sniffed encoding and separator. This module produces the input for the
+``_mundi_sources`` rows (ADR 0007); it does not write SQLite.
+
+A ``sources.toml`` file is an array of ``[[source]]`` tables::
+
+    [[source]]
+    name = "wpp-2024"
+    url = "https://example.org/wpp.csv"
+    sha256 = "<64 hex digits>"
+    license = "CC BY 3.0 IGO"
+    kind = "http"            # "http", "ftp" or "manual"
+    license_status = "attribution-required"   # optional
+    attribution = "..."      # optional, plus publisher, dataset and revision
+"""
+
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import ftplib
+import hashlib
+import io
+import os
+import re
+import shutil
+import tempfile
+import tomllib
+import urllib.request
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, fields
+from pathlib import Path, PurePosixPath
+from typing import Any, Literal
+from urllib.parse import unquote, urlsplit
+
+__all__ = [
+    "HashMismatchError",
+    "LayoutMismatchError",
+    "ManualSourceMissingError",
+    "SniffResult",
+    "SourceEntry",
+    "SourceError",
+    "cache_dir",
+    "check_layout",
+    "clean_cache",
+    "fetch",
+    "load_sources",
+    "sniff",
+    "source_record",
+]
+
+Kind = Literal["http", "ftp", "manual"]
+_KINDS = ("http", "ftp", "manual")
+_LICENSE_STATUSES = ("open", "attribution-required", "restricted-risk")
+_IBGE_ALLOWED_HOSTS = ("geoftp.ibge.gov.br", "ftp.ibge.gov.br", "servicodados.ibge.gov.br")
+_SCHEMES = {
+    "http": ("http", "https"),
+    "ftp": ("ftp",),
+    "manual": ("http", "https", "ftp", ""),
+}
+_SHA256_RE = re.compile(r"[0-9a-f]{64}")
+_SHA_PREFIX_LEN = 12
+_TIMEOUT = 60
+_CHUNK = 1 << 20
+_SNIFF_BYTES = 1 << 16
+
+
+class SourceError(Exception):
+    """Base class for every error raised by this module."""
+
+
+class HashMismatchError(SourceError):
+    """A file does not have the sha256 pinned in ``sources.toml``."""
+
+
+class ManualSourceMissingError(SourceError):
+    """A ``kind = "manual"`` file is not in the cache yet."""
+
+
+class LayoutMismatchError(SourceError):
+    """A file header differs from its declared layout."""
+
+
+@dataclass(frozen=True)
+class SourceEntry:
+    """One raw input listed in ``build/sources.toml``."""
+
+    name: str
+    url: str
+    sha256: str
+    license: str
+    kind: Kind
+    attribution: str | None = None
+    license_status: str | None = None
+    publisher: str | None = None
+    dataset: str | None = None
+    revision: str | None = None
+
+
+@dataclass(frozen=True)
+class SniffResult:
+    """Detected text format: ``encoding`` is ``utf-8``, ``cp1252`` or ``iso-8859-1``."""
+
+    encoding: str
+    separator: str
+    quoting: Literal["none", "quoted"]
+
+
+def cache_dir() -> Path:
+    """Return the cache root: ``$MUNDI_CACHE_DIR``, ``$XDG_CACHE_HOME/mundi/sources`` or
+    ``~/.cache/mundi/sources`` (empty variables count as unset)."""
+    explicit = os.environ.get("MUNDI_CACHE_DIR")
+    if explicit:
+        return Path(explicit).expanduser()
+    xdg = os.environ.get("XDG_CACHE_HOME")
+    if xdg:
+        return Path(xdg).expanduser() / "mundi" / "sources"
+    return Path.home() / ".cache" / "mundi" / "sources"
+
+
+def load_sources(path: str | Path) -> list[SourceEntry]:
+    """Read and validate ``build/sources.toml``.
+
+    Raises ``SourceError`` for a missing field, a malformed or missing sha256, an
+    unknown kind, a kind that does not match the URL scheme, a duplicate name or a
+    ``www.ibge.gov.br`` URL.
+    """
+    path = Path(path)
+    with path.open("rb") as handle:
+        try:
+            data = tomllib.load(handle)
+        except tomllib.TOMLDecodeError as exc:
+            raise SourceError(f"{path}: invalid TOML: {exc}") from exc
+    raw_entries = data.get("source", [])
+    if not isinstance(raw_entries, list):
+        raise SourceError(f"{path}: 'source' must be an array of tables ([[source]])")
+    entries: list[SourceEntry] = []
+    seen: set[str] = set()
+    for index, raw in enumerate(raw_entries):
+        entry = _parse_entry(path, index, raw)
+        if entry.name in seen:
+            raise SourceError(f"{path}: duplicate source name {entry.name!r}")
+        seen.add(entry.name)
+        entries.append(entry)
+    return entries
+
+
+def _parse_entry(path: Path, index: int, raw: Any) -> SourceEntry:
+    if not isinstance(raw, dict):
+        raise SourceError(f"{path}: source #{index + 1} is not a table")
+    label = raw.get("name", f"#{index + 1}")
+    known = {f.name for f in fields(SourceEntry)}
+    unknown = sorted(set(raw) - known)
+    if unknown:
+        raise SourceError(f"{path}: source {label!r} has unknown keys: {', '.join(unknown)}")
+    for key in ("name", "url", "sha256", "license", "kind"):
+        if not isinstance(raw.get(key), str) or not raw[key]:
+            raise SourceError(f"{path}: source {label!r} is missing required string {key!r}")
+    for key in ("attribution", "license_status", "publisher", "dataset", "revision"):
+        if key in raw and not isinstance(raw[key], str):
+            raise SourceError(f"{path}: source {label!r}: {key!r} must be a string")
+    kind = raw["kind"]
+    if kind not in _KINDS:
+        raise SourceError(
+            f"{path}: source {label!r} has unknown kind {kind!r} (expected one of {_KINDS})"
+        )
+    if not _SHA256_RE.fullmatch(raw["sha256"]):
+        raise SourceError(f"{path}: source {label!r}: sha256 must be 64 lowercase hex digits")
+    status = raw.get("license_status")
+    if status is not None and status not in _LICENSE_STATUSES:
+        raise SourceError(
+            f"{path}: source {label!r}: license_status {status!r} not in {_LICENSE_STATUSES}"
+        )
+    parts = urlsplit(raw["url"])
+    if (parts.hostname or "").lower() == "www.ibge.gov.br":
+        raise SourceError(
+            f"{path}: source {label!r}: www.ibge.gov.br answers scripts with a Cloudflare 403; "
+            f"use {', '.join(_IBGE_ALLOWED_HOSTS)} instead"
+        )
+    if parts.scheme not in _SCHEMES[kind]:
+        raise SourceError(
+            f"{path}: source {label!r}: kind {kind!r} does not match URL scheme {parts.scheme!r}"
+        )
+    return SourceEntry(**raw)
+
+
+def _filename(entry: SourceEntry) -> str:
+    candidate = PurePosixPath(unquote(urlsplit(entry.url).path)).name or entry.name
+    if candidate in (".", "..") or "/" in candidate or "\\" in candidate:
+        raise SourceError(f"{entry.name}: cannot derive a safe file name from {entry.url!r}")
+    return candidate
+
+
+def _check_provider(provider: str) -> None:
+    if not provider or provider in (".", "..") or "/" in provider or "\\" in provider:
+        raise SourceError(f"invalid provider name {provider!r}")
+
+
+def _sha256_of(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(_CHUNK):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _mismatch(entry: SourceEntry, name: str, actual: str) -> HashMismatchError:
+    return HashMismatchError(
+        f"sha256 mismatch for {name} (source {entry.name!r}, {entry.url}): "
+        f"expected {entry.sha256}, got {actual}. If upstream changed on purpose, "
+        f"update the hash in sources.toml as a reviewed diff."
+    )
+
+
+def fetch(entry: SourceEntry, provider: str) -> Path:
+    """Return the cached file for ``entry``, downloading it only when missing.
+
+    The file lives at ``<cache>/<provider>/<sha256-prefix>-<filename>``. The sha256 is
+    verified on every call. A download goes to a temporary name in the same directory
+    and is moved into place only after the hash matches, so a failure leaves no partial
+    file. ``kind = "manual"`` entries are never downloaded.
+    """
+    _check_provider(provider)
+    filename = _filename(entry)
+    target = cache_dir() / provider / f"{entry.sha256[:_SHA_PREFIX_LEN]}-{filename}"
+    if target.is_file():
+        actual = _sha256_of(target)
+        if actual != entry.sha256:
+            raise _mismatch(entry, str(target), actual)
+        return target
+    if entry.kind == "manual":
+        raise ManualSourceMissingError(
+            f"manual source {entry.name!r} is not in the cache. Obtain it by hand "
+            f"(see {entry.url or 'the publisher'}), then copy it to:\n  {target}\n"
+            f"The file must have sha256 {entry.sha256}."
+        )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".part-", dir=target.parent)
+    tmp = Path(tmp_name)
+    try:
+        digest = hashlib.sha256()
+        with os.fdopen(fd, "wb") as handle:
+
+            def write(chunk: bytes) -> None:
+                digest.update(chunk)
+                handle.write(chunk)
+
+            if entry.kind == "ftp":
+                _download_ftp(entry.url, write)
+            else:
+                _download_http(entry.url, write)
+        actual = digest.hexdigest()
+        if actual != entry.sha256:
+            raise _mismatch(entry, filename, actual)
+        os.replace(tmp, target)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    return target
+
+
+def _download_http(url: str, write: Callable[[bytes], None]) -> None:
+    if urlsplit(url).scheme not in ("http", "https"):
+        raise SourceError(f"not an http(s) URL: {url}")
+    with urllib.request.urlopen(url, timeout=_TIMEOUT) as response:
+        while chunk := response.read(_CHUNK):
+            write(chunk)
+
+
+def _download_ftp(url: str, write: Callable[[bytes], None]) -> None:
+    parts = urlsplit(url)
+    if parts.scheme != "ftp" or not parts.hostname:
+        raise SourceError(f"not an ftp URL: {url}")
+    user = unquote(parts.username) if parts.username else "anonymous"
+    password = unquote(parts.password) if parts.password else "anonymous@"
+    with ftplib.FTP() as ftp:
+        ftp.connect(parts.hostname, parts.port or 21, timeout=_TIMEOUT)
+        ftp.login(user, password)
+        ftp.retrbinary(f"RETR {unquote(parts.path)}", write)
+
+
+def sniff(path: str | Path) -> SniffResult:
+    """Detect encoding, separator and quoting from the start of a delimited text file.
+
+    Encoding is ``utf-8`` when the sample decodes as such (pure ASCII included),
+    ``cp1252`` when it holds bytes that only cp1252 defines in 0x80-0x9f (curly quotes,
+    dashes), otherwise ``iso-8859-1``. The separator is the more frequent of ``;`` and
+    ``,`` outside quotes on the header line (ties go to ``,``). Quoting is ``quoted``
+    when the sample has any double quote.
+    """
+    with Path(path).open("rb") as handle:
+        sample = handle.read(_SNIFF_BYTES)
+    encoding = _sniff_encoding(sample)
+    text = sample.decode("utf-8-sig" if encoding == "utf-8" else encoding, errors="replace")
+    lines = text.splitlines()
+    header = lines[0] if lines else ""
+    counts = {",": 0, ";": 0}
+    in_quotes = False
+    for char in header:
+        if char == '"':
+            in_quotes = not in_quotes
+        elif not in_quotes and char in counts:
+            counts[char] += 1
+    separator = ";" if counts[";"] > counts[","] else ","
+    quoting: Literal["none", "quoted"] = "quoted" if '"' in text else "none"
+    return SniffResult(encoding=encoding, separator=separator, quoting=quoting)
+
+
+def _sniff_encoding(sample: bytes) -> str:
+    try:
+        sample.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        # A sample cut in the middle of a multibyte character is still UTF-8.
+        if exc.reason == "unexpected end of data" and exc.start >= len(sample) - 3:
+            return "utf-8"
+    else:
+        return "utf-8"
+    if any(0x80 <= b <= 0x9F for b in sample):
+        try:
+            sample.decode("cp1252")
+        except UnicodeDecodeError:
+            return "iso-8859-1"
+        return "cp1252"
+    return "iso-8859-1"
+
+
+def check_layout(path: str | Path, sniffed: SniffResult, expected: Sequence[str]) -> None:
+    """Fail with ``LayoutMismatchError`` when the header of ``path`` is not ``expected``.
+
+    Names are compared after stripping whitespace; order matters.
+    """
+    path = Path(path)
+    codec = "utf-8-sig" if sniffed.encoding == "utf-8" else sniffed.encoding
+    with path.open("r", encoding=codec, errors="replace", newline="") as handle:
+        first = handle.readline()
+    reader = csv.reader(io.StringIO(first), delimiter=sniffed.separator)
+    actual = [c.strip() for c in next(reader, [])]
+    wanted = [c.strip() for c in expected]
+    if actual != wanted:
+        missing = [c for c in wanted if c not in actual]
+        extra = [c for c in actual if c not in wanted]
+        raise LayoutMismatchError(
+            f"{path.name}: header differs from the declared layout "
+            f"(missing: {missing}, unexpected: {extra}); expected {wanted}, found {actual}"
+        )
+
+
+def source_record(entry: SourceEntry, path: str | Path, sniffed: SniffResult) -> dict[str, Any]:
+    """Return the fields of one ``_mundi_sources`` row (ADR 0007) for a fetched file.
+
+    ``retrieved`` is the UTC date of the cached file's mtime, so no clock is read.
+    The sniffed format is included for the build log.
+    """
+    mtime = Path(path).stat().st_mtime
+    return {
+        "source_id": entry.name,
+        "publisher": entry.publisher,
+        "dataset": entry.dataset,
+        "revision": entry.revision,
+        "url": entry.url,
+        "license": entry.license,
+        "attribution": entry.attribution,
+        "license_status": entry.license_status,
+        "retrieved": dt.datetime.fromtimestamp(mtime, dt.UTC).date().isoformat(),
+        "sha256": entry.sha256,
+        "encoding": sniffed.encoding,
+        "separator": sniffed.separator,
+        "quoting": sniffed.quoting,
+    }
+
+
+def clean_cache(provider: str | None = None) -> None:
+    """Remove the whole cache, or only ``provider``'s folder. Missing folders are fine."""
+    root = cache_dir()
+    if provider is None:
+        if root.resolve() in (Path("/"), Path.home().resolve()):
+            raise SourceError(f"refusing to clean {root}")
+        target = root
+    else:
+        _check_provider(provider)
+        target = root / provider
+    shutil.rmtree(target, ignore_errors=True)
