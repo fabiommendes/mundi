@@ -5,8 +5,9 @@ rollback journal, close, fsync) and publishes it with ``os.replace``. The publis
 path is never opened for writing, so readers holding the old inode stay consistent.
 
 Every timestamp comes from ``SOURCE_DATE_EPOCH`` (argument or environment variable);
-no wall clock is read. Rows go in primary-key order, so the same inputs give the same
-bytes.
+no wall clock is read. Tables are created in SQLite name order, rows go in primary-key order and
+``_mundi_dropped`` rows in (source_id, row, reason, raw) order, so the same inputs give
+the same bytes whatever the order of the lists and frames.
 
 Storage of the dtypes: ``Int64`` INTEGER, ``Float64`` REAL, ``boolean`` INTEGER 0/1,
 ``string`` and ``category`` TEXT, ``date`` ISO ``YYYY-MM-DD`` TEXT, ``wkb`` BLOB. NA is
@@ -366,7 +367,8 @@ def build(
     stored = [sqlite_name(n).lower() for n in names]  # SQLite folds the case of names
     if len(set(stored)) != len(stored):
         raise WriterError(f"two tables map to one SQLite table name: {sorted(stored)}")
-    prepared = [_prepare(t, prov_ids) for t in tables]
+    ordered = sorted(tables, key=lambda t: sqlite_name(t.schema.name))
+    prepared = [_prepare(t, prov_ids) for t in ordered]
     meta_rows = _meta_rows(meta, epoch, _input_records(inputs, input_root))
     namespace_rows = _namespace_rows(namespaces)
     relation_rows = _relation_rows(relations)
@@ -809,7 +811,8 @@ def _dropped_rows(dropped: pd.DataFrame | None) -> list[tuple[Any, ...]]:
                 None if pd.isna(raw) else str(raw),
             )
         )
-    return rows
+    # `_mundi_dropped` has no key: sort so the bytes do not depend on the frame order.
+    return sorted(rows, key=lambda r: tuple((v is not None, v if v is not None else 0) for v in r))
 
 
 # --------------------------------------------------------------------------- DDL

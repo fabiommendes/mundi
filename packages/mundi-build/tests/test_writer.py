@@ -1218,3 +1218,33 @@ def test_sqlite_and_os_errors_while_writing_are_writer_errors(
         build(out, **kwargs())
     assert not out.exists()
     assert leftovers(out) == []
+
+
+# ------------------------------------------------------------------ input order
+
+
+def test_bytes_do_not_depend_on_the_order_of_tables_and_dropped_rows(tmp_path: Path) -> None:
+    tables = [simple_table(n) for n in ("zeta", "alpha", "relation", "mid")]
+    dropped = pd.DataFrame(
+        {
+            "source_id": ["src-a", None, "src-a", "src-a", "src-a"],
+            "row": [3, 1, 2, 2, None],
+            "reason": ["r", "r", "b", "a", "r"],
+            "raw": ["x", None, "y", "z", "w"],
+        }
+    )
+    forward = build(tmp_path / "f.sqlite", **kwargs(tables=tables, dropped=dropped))
+    backward = build(
+        tmp_path / "b.sqlite",
+        **kwargs(tables=tables[::-1], dropped=dropped.iloc[::-1].reset_index(drop=True)),
+    )
+    assert forward.read_bytes() == backward.read_bytes()
+    with open_built(forward) as con:
+        got = con.execute("select * from _mundi_dropped order by rowid").fetchall()
+    assert got == [
+        (None, 1, "r", None),
+        ("src-a", None, "r", "w"),
+        ("src-a", 2, "a", "z"),
+        ("src-a", 2, "b", "y"),
+        ("src-a", 3, "r", "x"),
+    ]
