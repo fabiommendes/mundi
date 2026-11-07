@@ -46,3 +46,12 @@ The base Mundi package contains a few plugins, which are described bellow.
   total population and age distribution.
 * **healthcare**: Contains information about the number of regular hospital beds
    and ICUs in each region.
+
+Source extracts
+---------------
+
+The upstream source extracts (``*.csv`` and ``*.csv.gz`` files, except the two
+hand-made tables ``XX/region/continents.csv`` and
+``XX/region/countries-to-continents.csv``) are no longer tracked. They live in
+git history, at commit ``a8b7993`` (path ``legacy/mundi-0x/mundi-data/data/``)
+and at commit ``3689417`` (path ``mundi-data/data/``).
