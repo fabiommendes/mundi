@@ -41,7 +41,7 @@ def default_source(provider: str) -> dict[str, Any]:
         "sha256": "ab" * 32,
         "encoding": "utf-8",
         "separator": ",",
-        "quoting": "minimal",
+        "quoting": "quoted",
     }
 
 
