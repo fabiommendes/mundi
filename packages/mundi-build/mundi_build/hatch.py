@@ -19,6 +19,20 @@ ships it in the wheel, and a metadata hook that sets
     [tool.hatch.build.targets.wheel]
     packages = ["mundi_data_un"]
     dev-mode-dirs = ["."]            # editable installs add the project dir to sys.path
+    exclude = [                      # required, see "Required excludes" below
+        "/mundi_data_un/**/*.csv",
+        "/mundi_data_un/**/*.schema.toml",
+        "/mundi_data_un/**/*.tmp",
+        "/mundi_data_un/**/*-journal",
+        "/mundi_data_un/data.sqlite",
+    ]
+
+    [tool.hatch.build.targets.sdist]
+    exclude = [                      # required
+        "/mundi_data_un/**/*.tmp",
+        "/mundi_data_un/**/*-journal",
+        "/mundi_data_un/data.sqlite",
+    ]
 
     [tool.hatch.build.hooks.mundi]   # enables the build hook, no options here
     [tool.hatch.metadata.hooks.mundi]  # enables the metadata hook
@@ -33,6 +47,7 @@ ships it in the wheel, and a metadata hook that sets
     data_dir = "data"                # default "data"
     sources = "build/sources.toml"   # default; may be absent when nothing is downloaded
     spine_version = "2026.11.0"      # CalVer of the spine it was built against; omit for the spine
+    spine_root = "../mundi-spine"    # spine package to validate against; required with spine_version
     dependencies = ["mundi>=1.0.0a0,<2"]   # static dependencies, merged with the spine bound
 
     [tool.mundi.built_against]       # optional: dist -> version, stored in _mundi_meta
@@ -41,7 +56,26 @@ ships it in the wheel, and a metadata hook that sets
 ``[tool.mundi]`` rejects unknown keys. ``package`` and ``data_version`` come from
 ``[project]``. ``spine_version`` becomes both ``_mundi_meta.built_against_spine`` and the
 ``Requires-Dist`` bound, so the two cannot disagree. ``mundi-spine`` must not be listed in
-``dependencies``. The spine itself omits ``spine_version`` and gets no bound.
+``dependencies``. The spine itself (``provider = "mundi"``) omits ``spine_version`` and
+gets no bound.
+
+``spine_root`` is the path, relative to the package root, of the spine package whose
+committed tables this package is built against. It is required when ``spine_version`` is
+set (a package cannot be built without the spine data it claims) and forbidden for the
+spine itself. The build reads the spine's own ``pyproject.toml`` with ``read_config``;
+its ``[project] version`` must equal ``spine_version``. It loads the spine's committed
+tables and hands the spine ids, namespaces, relations, reserved tags and the ``region``
+and ``relation`` frames to ``validate``. ``mundi-spine`` in ``built_against`` must equal
+``spine_version`` (``_mundi_meta`` records one spine version). Other ``built_against``
+entries are recorded but not loaded: M3 adds ``dependency_roots`` for them. A wheel built
+from an sdist needs the spine directory at the same relative path, so data package sdists
+build only inside the monorepo.
+
+Validation. ``build_package`` runs read config, ``load_tables``, ``validate``,
+``Report.raise_for_errors``, ``writer.build``. Errors abort the build with a
+``PackageError`` carrying the ``ValidationError`` message, which names the rule ids.
+Warnings (``not_checked``) are emitted as ``MundiBuildWarning`` through
+``warnings.warn``, so hatch shows them. ``spine=True`` when ``provider == "mundi"``.
 
 ``SOURCE_DATE_EPOCH`` sets the build time. Without it, the hook uses the commit time of
 the last commit touching the schema, data and sources paths. It never reads the wall
@@ -58,11 +92,20 @@ comparison is ``check_metadata(wheel, root=...)``, which checks the committed fi
 the wheel ``Requires-Dist`` against ``built_against_spine``. A CSV with CRLF line endings
 (a ``core.autocrlf`` checkout) fails the build with an error naming the file.
 
-The wheel ships only the freshly built ``data.sqlite``. The build hook excludes from the
-import package everything that plain hatchling would otherwise add: ``*.csv``,
-``*.schema.toml``, ``*.tmp``, ``*-journal`` and any ``data.sqlite`` in the source tree.
-The sdist drops the last three. ``prepare_metadata_for_build_wheel`` runs before any build
-hook, so ``Requires-Dist`` comes from ``pyproject.toml`` alone, never from the built file.
+The wheel ships only the freshly built ``data.sqlite``.
+
+Required excludes. Plain hatchling would add to the wheel everything in the import
+package: the committed ``*.csv`` and ``*.schema.toml`` files, the leftovers of a killed
+build (``*.tmp``, ``*-journal``) and a stale ``data.sqlite``. The package excludes them
+in its own ``pyproject.toml`` (snippet above; the import package name replaces
+``mundi_data_un``). The build hook injects nothing: at initialize it reads the effective
+excludes of the target through ``build_config.target_config`` and
+``build_config.build_config`` (the target's ``exclude``, else the one of
+``[tool.hatch.build]``) and fails with a ``PackageError`` that prints the TOML to add when
+a pattern is missing. The wheel needs all five patterns, the sdist the last three. A
+hatchling upgrade therefore cannot silently ship CSV files.
+``prepare_metadata_for_build_wheel`` runs before any build hook, so ``Requires-Dist``
+comes from ``pyproject.toml`` alone, never from the built file.
 """
 
 from __future__ import annotations
@@ -75,6 +118,7 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
+import warnings
 import zipfile
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -90,10 +134,12 @@ from packaging.version import InvalidVersion, Version
 
 from mundi_build import writer
 from mundi_build.sources import load_sources, source_record
+from mundi_build.validate import ValidationError, validate
 
 __all__ = [
     "DATA_FILE",
     "MundiBuildHook",
+    "MundiBuildWarning",
     "MundiMetadataHook",
     "PackageConfig",
     "PackageError",
@@ -114,17 +160,23 @@ _KEYS = {
     "data_dir",
     "sources",
     "spine_version",
+    "spine_root",
     "built_against",
     "dependencies",
 }
-_LEFTOVERS = ("data.sqlite", "**/*.tmp", "**/*-journal")
-_INPUTS = ("**/*.csv", "**/*.schema.toml")
+SPINE_PROVIDER = "mundi"
+_SDIST_EXCLUDES = ("**/*.tmp", "**/*-journal", "data.sqlite")
+_WHEEL_EXCLUDES = ("**/*.csv", "**/*.schema.toml", *_SDIST_EXCLUDES)
 _DEFAULT_DATA_DIR = "data"
 _DEFAULT_SOURCES = "build/sources.toml"
 
 
 class PackageError(Exception):
     """The package configuration, its build or its built metadata is wrong."""
+
+
+class MundiBuildWarning(UserWarning):
+    """A validation warning (``not_checked``): the build went on, a check did not fully run."""
 
 
 @dataclass(frozen=True)
@@ -141,6 +193,8 @@ class PackageConfig:
     sources: Path | None
     """The sources file, or ``None`` when the default file is absent."""
     spine_version: str | None
+    spine_root: Path | None
+    """The spine package directory, or ``None`` for the spine itself."""
     built_against: dict[str, str]
     dependencies: tuple[str, ...]
 
@@ -196,6 +250,29 @@ def read_config(root: Path) -> PackageConfig:
         except InvalidVersion as exc:
             raise PackageError(f"{path}: spine_version {spine_version!r} is not a version") from exc
     built_against = _string_table(path, table, "built_against")
+    pinned = {v for k, v in built_against.items() if canonicalize_name(k) == SPINE_DIST}
+    if pinned and pinned != {spine_version}:
+        raise PackageError(
+            f"{path}: built_against {SPINE_DIST} = {sorted(pinned)} must equal "
+            f"spine_version = {spine_version!r} (_mundi_meta records one spine version)"
+        )
+    spine_root_text = _text(path, table, "spine_root")
+    spine_root: Path | None = None
+    if provider == SPINE_PROVIDER:
+        if spine_root_text is not None or spine_version is not None:
+            raise PackageError(
+                f"{path}: the spine itself (provider = {SPINE_PROVIDER!r}) sets neither "
+                "spine_root nor spine_version"
+            )
+    elif spine_version is not None:
+        if spine_root_text is None:
+            raise PackageError(
+                f"{path}: spine_version is set, so [tool.mundi] spine_root is required "
+                "(the path of the spine package the data is built against)"
+            )
+        spine_root = (root / spine_root_text).resolve()
+    elif spine_root_text is not None:
+        raise PackageError(f"{path}: spine_root needs spine_version")
     dependencies = _string_list(path, table, "dependencies")
     for dependency in dependencies:
         try:
@@ -216,6 +293,7 @@ def read_config(root: Path) -> PackageConfig:
         data_dir=data_dir,
         sources=sources,
         spine_version=spine_version,
+        spine_root=spine_root,
         built_against=built_against,
         dependencies=tuple(dependencies),
     )
@@ -284,7 +362,6 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
     epoch = _source_date_epoch(config)
     loaded = writer.load_tables(config.schema_dir, config.data_dir)
     sources = [source_record(e) for e in load_sources(config.sources)] if config.sources else []
-    # validation: wired when mundi_build.validate lands
     meta = writer.PackageMeta(
         package=config.package,
         provider=config.provider,
@@ -293,6 +370,22 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
         built_against_spine=config.spine_version,
         edge_hash=None,
     )
+    report = validate(
+        loaded,
+        meta=meta,
+        spine=config.provider == SPINE_PROVIDER,
+        **_spine_context(config),
+    )
+    for finding in report.warnings:
+        warnings.warn(
+            f"[{finding.rule}] {finding.table}: {finding.message}",
+            MundiBuildWarning,
+            stacklevel=2,
+        )
+    try:
+        report.raise_for_errors()
+    except ValidationError as exc:
+        raise PackageError(f"{config.package}: {exc}") from exc
     return writer.build(
         Path(output),
         meta=meta,
@@ -305,6 +398,48 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
         input_root=config.root,
         source_date_epoch=epoch,
     )
+
+
+def _spine_context(config: PackageConfig) -> dict[str, Any]:
+    """The ``validate`` keywords that come from the spine package, or none for the spine itself.
+
+    Only the spine is loaded. The other ``built_against`` entries are recorded in
+    ``_mundi_meta`` but their tables are not read: M3 adds ``dependency_roots``.
+    """
+    if config.spine_root is None:
+        return {}
+    spine = read_config(config.spine_root)
+    if spine.provider != SPINE_PROVIDER:
+        raise PackageError(
+            f"{config.spine_root}: spine_root must be the spine package (provider "
+            f"{SPINE_PROVIDER!r}), found provider {spine.provider!r}"
+        )
+    try:
+        same = Version(spine.data_version) == Version(str(config.spine_version))
+    except InvalidVersion:
+        same = spine.data_version == config.spine_version
+    if not same:
+        raise PackageError(
+            f"{config.root / 'pyproject.toml'}: spine_version {config.spine_version!r} but the "
+            f"spine at {config.spine_root} is version {spine.data_version!r}"
+        )
+    loaded = writer.load_tables(spine.schema_dir, spine.data_dir)
+    frames = {t.schema.name: t.frame for t in loaded.tables}
+    context: dict[str, Any] = {
+        "known_namespaces": loaded.namespaces,
+        "known_relations": loaded.relations,
+        "known_tables": {n: frames[n] for n in ("region", "relation") if n in frames},
+    }
+    region = frames.get("region")
+    context["known_ids"] = (
+        region["id"].dropna().astype(object).tolist()
+        if region is not None and "id" in region.columns
+        else []
+    )
+    tags = frames.get("reserved_tags")
+    if tags is not None and "tag" in tags.columns:
+        context["reserved_tags"] = tags["tag"].dropna().astype(object).tolist()
+    return context
 
 
 def _input_files(config: PackageConfig) -> list[Path]:
@@ -377,11 +512,11 @@ class MundiBuildHook(BuildHookInterface[Any]):
     def initialize(self, version: str, build_data: dict[str, Any]) -> None:
         config = read_config(Path(self.root))
         if self.target_name == "sdist":
-            self._exclude(config.import_package, _LEFTOVERS)
+            self._require_excludes(config.import_package, _SDIST_EXCLUDES)
             return
         if self.target_name != "wheel":
             return
-        self._exclude(config.import_package, _LEFTOVERS + _INPUTS)
+        self._require_excludes(config.import_package, _WHEEL_EXCLUDES)
         if version == "editable":
             _build(config, editable=True, output=None)
             return
@@ -393,12 +528,28 @@ class MundiBuildHook(BuildHookInterface[Any]):
             raise
         build_data["force_include"][str(built)] = f"{config.import_package}/{DATA_FILE}"
 
-    def _exclude(self, import_package: str, patterns: tuple[str, ...]) -> None:
-        """Add patterns, scoped to the import package, to the target's excludes."""
+    def _require_excludes(self, import_package: str, patterns: tuple[str, ...]) -> None:
+        """Fail unless the target excludes ``patterns`` (scoped to the import package).
+
+        Reads the effective ``exclude`` the way hatchling does: the target's own list when
+        it has one, else the one of ``[tool.hatch.build]``. Nothing is injected.
+        """
         target = self.build_config.target_config
-        existing = target.get("exclude", self.build_config.build_config.get("exclude", []))
-        target["exclude"] = [*existing, *(f"/{import_package}/{p}" for p in patterns)]
-        self.build_config.__dict__.pop("exclude_spec", None)  # a cached_property
+        declared: object = target.get("exclude", self.build_config.build_config.get("exclude", []))
+        have = {p for p in declared if isinstance(p, str)} if isinstance(declared, list) else set()  # pyright: ignore[reportUnknownVariableType]
+        required = [f"/{import_package}/{p}" for p in patterns]
+        missing = [p for p in required if p not in have]
+        if missing:
+            snippet = "\n".join(
+                [f"[tool.hatch.build.targets.{self.target_name}]", "exclude = ["]
+                + [f'    "{p}",' for p in [*sorted(have), *missing]]
+                + ["]"]
+            )
+            raise PackageError(
+                f"[tool.hatch.build.targets.{self.target_name}] exclude lacks "
+                f"{', '.join(missing)}; without them the {self.target_name} would ship "
+                f"committed tables or build leftovers. Set:\n{snippet}"
+            )
 
     def finalize(self, version: str, build_data: dict[str, Any], artifact_path: str) -> None:
         self._cleanup()

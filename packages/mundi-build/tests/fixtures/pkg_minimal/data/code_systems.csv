@@ -1,2 +1,2 @@
 scope,system,shape_class,min_len,max_len,alias_only,typed_head,head_only,admin_level,region_type,authority,source,owner,doc
-XX,ITEM,upper_digits,3,3,false,false,false,\N,item,Fixture Org,\N,minimal,Fixture items.
+XX,ITEM,upper_digits,3,3,false,false,false,\N,subdivision,Fixture Org,\N,minimal,Fixture items.
