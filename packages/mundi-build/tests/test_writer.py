@@ -23,6 +23,7 @@ from mundi_build.schema import (
     TableSchema,
     string_dtype,
 )
+from mundi_build.sources import SourceEntry, source_record
 from mundi_build.writer import (
     SCHEMA_VERSION,
     SQLITE_NAMES,
@@ -837,6 +838,82 @@ def test_the_writer_keeps_na_and_ordinary_strings(tmp_path: Path) -> None:
             (None,),
             ("a\nb",),
         ]
+
+
+# --------------------------------------------------------------------- sources
+
+
+def source(**changes: Any) -> dict[str, Any]:
+    row = dict(SOURCES[0])
+    for key, value in changes.items():
+        if value is _DROP:
+            del row[key]
+        else:
+            row[key] = value
+    return row
+
+
+_DROP = object()
+
+
+@pytest.mark.parametrize(
+    ("changes", "match"),
+    [
+        ({"licence_status": "open"}, "unknown keys"),
+        ({"license_status": "free-for-all"}, "license_status"),
+        ({"license_status": _DROP}, "license_status"),
+        ({"attribution": None}, "attribution"),
+        ({"attribution": ""}, "attribution"),
+        ({"attribution": _DROP}, "attribution"),
+        *[({k: _DROP}, k) for k in ("source_id", "url", "license", "retrieved", "sha256")],
+        *[({k: ""}, k) for k in ("source_id", "url", "license", "retrieved", "sha256")],
+        ({"url": None}, "url"),
+        ({"publisher": 3}, "publisher"),
+    ],
+)
+def test_bad_sources_fail(tmp_path: Path, changes: dict[str, Any], match: str) -> None:
+    with pytest.raises(WriterError, match=match):
+        build(tmp_path / "d.sqlite", **kwargs(sources=[source(**changes)]))
+    assert not (tmp_path / "d.sqlite").exists()
+
+
+@pytest.mark.parametrize("status", ["open", "restricted-risk"])
+def test_attribution_is_optional_unless_required(tmp_path: Path, status: str) -> None:
+    row = source(license_status=status, attribution=None)
+    path = build(tmp_path / "d.sqlite", **kwargs(sources=[row]))
+    with open_built(path) as con:
+        got = con.execute("select license_status, attribution from _mundi_sources").fetchall()
+    assert got == [(status, None)]
+
+
+def test_minimal_source_with_only_the_required_fields(tmp_path: Path) -> None:
+    keys = ("source_id", "url", "license", "license_status", "retrieved", "sha256")
+    row = {k: SOURCES[0][k] for k in keys} | {"license_status": "open"}
+    build(tmp_path / "d.sqlite", **kwargs(sources=[row]))
+
+
+@pytest.mark.parametrize(
+    ("status", "attribution"),
+    [("open", None), ("attribution-required", "Pub"), ("restricted-risk", None)],
+)
+def test_source_record_output_passes_unchanged(
+    tmp_path: Path, status: str, attribution: str | None
+) -> None:
+    entry = SourceEntry(
+        name="src-a",
+        url="https://example.org/a.csv",
+        sha256="ab" * 32,
+        license="CC BY 4.0",
+        kind="http",
+        retrieved="2026-01-02",
+        license_status=status,
+        attribution=attribution,
+    )
+    record = source_record(entry)
+    path = build(tmp_path / "d.sqlite", **kwargs(sources=[record], prov=[], tables=[]))
+    with open_built(path) as con:
+        row = con.execute("select source_id, license_status, attribution from _mundi_sources")
+        assert row.fetchall() == [("src-a", status, attribution)]
 
 
 # ------------------------------------------------------------------ failing builds
