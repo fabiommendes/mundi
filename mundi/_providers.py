@@ -29,6 +29,10 @@ Import checks. Each failure disables that provider only, and the reason shows in
 * namespaces: two providers declaring an equal prefix (``<scope>-<system>``) are both
   disabled, unless one of them is the spine, which is never disabled; a system listed in
   the spine's ``_mundi_reserved_tags`` disables the provider declaring it;
+* admin levels: among the enabled data packages, two or more declaring a code system for
+  the same ``(scope, admin_level)`` with ``admin_level`` 1 or 2 are all disabled, whoever
+  the others are (ADR 0011). The spine is never disabled and never counted; systems with a
+  NULL ``admin_level`` are not considered;
 * code aliases (kinds ``former_code``, ``iso3166_2_dual``, ``legacy_0x``,
   ``alternate_code``): the same string in two providers disables the data packages
   involved, never the spine.
@@ -384,6 +388,7 @@ def _take_snapshot() -> dict[str, _Provider]:
     _check_spine(snap)
     _check_refs(snap)
     _check_namespaces(snap)
+    _check_admin_levels(snap)
     _check_aliases(snap)
     for provider in snap.values():
         if provider.enabled:
@@ -581,6 +586,41 @@ def _check_namespaces(snap: dict[str, _Provider]) -> None:
                 continue
             others = sorted(q.provider for q in owners if q is not p)
             p.disable(f"namespace {prefix} is also declared by {_listing(others)}")
+
+
+def _check_admin_levels(snap: dict[str, _Provider]) -> None:
+    """Disable every data package sharing a ``(scope, admin_level)`` of 1 or 2 with another.
+
+    The groups are computed before any provider is disabled, so the outcome does not
+    depend on discovery order.
+    """
+    spine = _spine_of(snap)
+    declared: dict[tuple[str, int], list[_Provider]] = {}
+    for p in snap.values():
+        if p is spine or not p.enabled:
+            continue
+        try:
+            rows = p.run(
+                "SELECT DISTINCT scope, admin_level FROM _mundi_namespaces "
+                "WHERE admin_level IN (1, 2)"
+            )
+        except sqlite3.Error as exc:
+            p.disable(f"import check failed: {exc}")
+            continue
+        for scope, level in rows:
+            declared.setdefault((scope, level), []).append(p)
+    reasons: dict[str, str] = {}
+    for (scope, level), owners in sorted(declared.items()):
+        if len(owners) < 2:
+            continue
+        for p in owners:
+            others = sorted(q.provider for q in owners if q is not p)
+            reasons.setdefault(
+                p.provider,
+                f"admin level {level} of {scope} is also declared by {_listing(others)}",
+            )
+    for name, reason in reasons.items():
+        snap[name].disable(reason)
 
 
 def _check_aliases(snap: dict[str, _Provider]) -> None:

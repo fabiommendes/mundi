@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import os
 import signal
 import sqlite3
@@ -257,6 +258,75 @@ def test_namespace_overlap_with_the_spine_disables_only_the_package(
     registry(mundi=spine(tmp_path), a=package(tmp_path, "a", namespaces=["XX-M49"]))
     info = by_name()
     assert "XX-M49" in str(info["a"].disabled_reason)
+    assert info["mundi"].disabled_reason is None
+
+
+def test_two_packages_declaring_the_same_admin_level_are_both_disabled(
+    tmp_path: Path, registry: Use
+) -> None:
+    registry(
+        mundi=spine(tmp_path),
+        a=package(tmp_path, "a", namespaces=["BR-A@2"]),
+        b=package(tmp_path, "b", namespaces=["BR-B@2"]),
+    )
+    info = by_name()
+    assert info["a"].disabled_reason == "admin level 2 of BR is also declared by b"
+    assert info["b"].disabled_reason == "admin level 2 of BR is also declared by a"
+    assert info["mundi"].disabled_reason is None
+
+
+def test_a_single_package_declaring_an_admin_level_loads(tmp_path: Path, registry: Use) -> None:
+    registry(
+        mundi=spine(tmp_path),
+        a=package(tmp_path, "a", namespaces=["BR-A@2", "BR-A2@2", "BR-A1@1"]),
+    )
+    assert by_name()["a"].disabled_reason is None
+
+
+def test_admin_level_clash_is_per_scope_and_level(tmp_path: Path, registry: Use) -> None:
+    registry(
+        mundi=spine(tmp_path),
+        a=package(tmp_path, "a", namespaces=["BR-A@2"]),
+        b=package(tmp_path, "b", namespaces=["BR-B@1"]),
+        c=package(tmp_path, "c", namespaces=["US-C@2"]),
+    )
+    assert all(i.disabled_reason is None for i in by_name().values())
+
+
+def test_admin_level_chain_is_independent_of_order(tmp_path: Path) -> None:
+    files = {
+        "a": package(tmp_path, "a", built_against_spine=None, namespaces=["BR-A@1"]),
+        "b": package(tmp_path, "b", built_against_spine=None, namespaces=["BR-B1@1", "BR-B2@2"]),
+        "c": package(tmp_path, "c", built_against_spine=None, namespaces=["BR-C@2"]),
+    }
+    outcomes: set[tuple[tuple[str, bool], ...]] = set()
+    for order in itertools.permutations(files):
+        _providers._set_registry({name: files[name] for name in order})
+        outcomes.add(tuple((n, i.disabled_reason is None) for n, i in sorted(by_name().items())))
+    _providers._set_registry(None)
+    assert outcomes == {(("a", False), ("b", False), ("c", False))}
+
+
+def test_null_admin_level_systems_are_unaffected(tmp_path: Path, registry: Use) -> None:
+    registry(
+        mundi=spine(tmp_path),
+        a=package(tmp_path, "a", namespaces=["BR-A", "BR-A9@2"]),
+        b=package(tmp_path, "b", namespaces=["BR-B", "BR-B9@3"]),
+        c=package(tmp_path, "c", namespaces=["BR-C9@3"]),
+    )
+    info = by_name()
+    assert info["a"].disabled_reason is None
+    assert info["b"].disabled_reason is None
+    assert info["c"].disabled_reason is None
+
+
+def test_admin_level_beside_the_spine_is_fine(tmp_path: Path, registry: Use) -> None:
+    registry(
+        mundi=spine(tmp_path, namespaces=["BR-ISO@2"]),
+        a=package(tmp_path, "a", namespaces=["BR-A@2"]),
+    )
+    info = by_name()
+    assert info["a"].disabled_reason is None
     assert info["mundi"].disabled_reason is None
 
 
