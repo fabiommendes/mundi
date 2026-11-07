@@ -15,6 +15,7 @@ jobs:
         python-version: ["3.12", "3.14"]
     steps:
       - uses: actions/checkout@v4
+      # python-version sets UV_PYTHON, which wins over the root .python-version (3.12).
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python-version }}

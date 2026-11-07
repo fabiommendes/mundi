@@ -15,6 +15,7 @@ step uv run ruff check
 step uv run ruff format --check
 step uv run pyright
 step uv run pytest
+grep -q '>>>' README.md || { echo 'README has no doctest examples'; exit 1; }
 step uv run python -m doctest README.md
 
 # Data checks from ADR 0001 that do not exist yet (they arrive with M1 and M2):
