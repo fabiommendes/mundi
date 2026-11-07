@@ -38,3 +38,9 @@ mundi-data/build/
 .base-ast-cache/
 .venv/
 *.pyc
+
+# .claude: sandbox placeholders and local state; only settings.json and skills are tracked
+/.claude/*
+!/.claude/settings.json
+!/.claude/skills/
+/.r2/
