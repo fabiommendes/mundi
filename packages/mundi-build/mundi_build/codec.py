@@ -31,7 +31,7 @@ import math
 import os
 import re
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +49,7 @@ __all__ = [
     "encode",
     "read_table",
     "scale_column",
+    "to_float64",
     "write_table",
 ]
 
@@ -490,6 +491,36 @@ def decode(data: bytes, schema: TableSchema) -> pd.DataFrame:
         }
     )
     return frame
+
+
+def to_float64(
+    values: Sequence[float] | np.ndarray[Any, Any],
+    na: Sequence[bool] | np.ndarray[Any, Any] | None = None,
+) -> pd.arrays.FloatingArray:
+    """Turn computed ``float64`` data into a ``Float64`` array, refusing NaN.
+
+    ``values`` is numpy ``float64`` data (for example the result of a numpy division);
+    ``na`` is an optional boolean mask of the positions that are missing. Pandas >= 3
+    turns a NaN inside a ``Float64`` array into NA, which would make a ``0/0`` look
+    like a missing value (ADR 0007), so a build step computes in numpy and passes the
+    result through this function: it raises ``ValueError`` (with the first row) if any
+    value that is not masked is NaN. The values under the mask are ignored and stored
+    as missing. ``inf`` and ``-inf`` pass.
+    """
+    data = np.array(values, dtype=np.float64, copy=True)
+    if data.ndim != 1:
+        raise ValueError(f"expected one-dimensional data, got {data.ndim} dimensions")
+    mask = np.zeros(data.shape, dtype=bool) if na is None else np.asarray(na, dtype=bool)
+    if mask.shape != data.shape:
+        raise ValueError(f"mask has shape {mask.shape}, values have shape {data.shape}")
+    bad = np.flatnonzero(np.isnan(data) & ~mask)
+    if bad.size:
+        raise ValueError(
+            f"NaN at row {int(bad[0])} ({bad.size} in all): a computed 0/0 or inf - inf; "
+            "use a mask for missing values"
+        )
+    data[mask] = 0.0
+    return pd.arrays.FloatingArray(data, mask.copy())
 
 
 # ------------------------------------------------------------------ partitions
