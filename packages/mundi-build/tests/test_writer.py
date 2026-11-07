@@ -1,0 +1,594 @@
+"""Tests for the SQLite writer and the ``_mundi_*`` metadata tables."""
+
+import hashlib
+import json
+import sqlite3
+import subprocess
+import sys
+import textwrap
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import pytest
+from mundi_build.schema import ColumnSpec, FrameBins, TableSchema, string_dtype
+from mundi_build.writer import (
+    SCHEMA_VERSION,
+    LoadedTables,
+    NamespaceSpec,
+    PackageMeta,
+    ProvRecord,
+    RelationSpec,
+    TableInput,
+    WriterError,
+    build,
+    load_tables,
+    open_built,
+    read_meta,
+)
+
+TESTS_DIR = Path(__file__).parent
+EPOCH = 1_700_000_000
+EPOCH_ISO = "2023-11-14T22:13:20Z"
+
+META = PackageMeta(
+    package="mundi-data-test",
+    provider="test",
+    data_version="2026.11.0",
+    built_against={"mundi-spine": "2026.11.0"},
+    built_against_spine="2026.11.0",
+    edge_hash=None,
+)
+SOURCES: list[dict[str, Any]] = [
+    {
+        "source_id": "src-a",
+        "publisher": "Pub",
+        "dataset": "Data",
+        "revision": "r1",
+        "url": "https://example.org/a.csv",
+        "license": "CC BY 4.0",
+        "attribution": "Pub, Data",
+        "license_status": "attribution-required",
+        "retrieved": "2026-01-02",
+        "sha256": "ab" * 32,
+        "encoding": "utf-8",
+        "separator": ",",
+        "quoting": "minimal",
+    },
+]
+PROV = [
+    ProvRecord(1, "src-a", "2020-01-01", "observed"),
+    ProvRecord(2, "src-a", "2025-01-01", "derived:carry"),
+]
+
+COLUMNS = (
+    ColumnSpec("id", "string", nullable=False),
+    ColumnSpec("year", "Int64", nullable=False),
+    ColumnSpec("big", "Int64", unit="persons"),
+    ColumnSpec("ratio", "Float64", doc="A ratio."),
+    ColumnSpec("flag", "boolean"),
+    ColumnSpec("kind", "category", levels=("a", "b")),
+    ColumnSpec("day", "date"),
+    ColumnSpec("geom", "wkb"),
+    ColumnSpec("name", "string"),
+)
+SCHEMA = TableSchema(
+    "obs",
+    ("id", "year"),
+    COLUMNS,
+    kind="frame",
+    bins=FrameBins((0, 5, 10), True),
+    fill_policy="carry",
+    mixed_ref=True,
+    overlap_basis="claimant",
+    territory_basis="current",
+)
+KIND = SCHEMA.column("kind").pandas_dtype()
+
+
+def make_frame(n: int = 3) -> pd.DataFrame:
+    """A frame for ``SCHEMA`` with ``n`` unique rows, deliberately out of key order."""
+    return pd.DataFrame(
+        {
+            "id": pd.Series([f"R{(i * 7919) % n:06d}" for i in range(n)], dtype=string_dtype()),
+            "year": pd.Series([2020] * n, dtype="Int64"),
+            "big": pd.Series([2**53 + i for i in range(n)], dtype="Int64"),
+            "ratio": pd.Series([i / 3 for i in range(n)], dtype="Float64"),
+            "flag": pd.Series([i % 2 == 0 for i in range(n)], dtype="boolean"),
+            "kind": pd.Series([("a", "b")[i % 2] for i in range(n)], dtype=KIND),  # pyright: ignore[reportArgumentType]
+            "day": pd.to_datetime(["2020-02-29"] * n).astype("datetime64[s]"),
+            "geom": pd.Series([bytes([i % 256, 1, 2]) for i in range(n)], dtype=object),
+            "name": pd.Series([f"n{i}" for i in range(n)], dtype=string_dtype()),
+            "_prov": pd.Series([1 + i % 2 for i in range(n)], dtype="Int64"),
+        }
+    )
+
+
+def kwargs(n: int = 3, **extra: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "meta": META,
+        "tables": [TableInput(SCHEMA, make_frame(n))],
+        "sources": SOURCES,
+        "prov": PROV,
+        "namespaces": [NamespaceSpec("BR", "ibge", "numeric", "test", 1)],
+        "relations": [RelationSpec("default", "partition")],
+        "refs": ["BR", "AR"],
+        "source_date_epoch": EPOCH,
+    }
+    base.update(extra)
+    return base
+
+
+def count(path: Path) -> tuple[Any, ...]:
+    with open_built(path) as con:
+        return con.execute("select count(*) from obs").fetchone()
+
+
+# ------------------------------------------------------------------ byte identity
+
+CHILD = textwrap.dedent(
+    """
+    import datetime, sys, time
+    from pathlib import Path
+    sys.path.insert(0, {tests!r})
+    import test_writer as t
+    from mundi_build import writer
+
+    out, epoch, clock, mode = Path(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
+    n = int(sys.argv[5])
+
+    time.time = lambda: clock
+    time.time_ns = lambda: int(clock * 1e9)
+
+    class FakeDT(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls.fromtimestamp(clock, tz)
+
+        @classmethod
+        def utcnow(cls):
+            return cls.fromtimestamp(clock)
+
+        @classmethod
+        def today(cls):
+            return cls.fromtimestamp(clock)
+
+    datetime.datetime = FakeDT
+    if mode == "kill":
+        orig = writer._insert_table
+
+        def hook(con, table):
+            orig(con, table)
+            print("READY", flush=True)
+            time.sleep(120)
+
+        writer._insert_table = hook
+    writer.build(out, **t.kwargs(n, source_date_epoch=epoch))
+    """
+).format(tests=str(TESTS_DIR))
+
+
+def run_child(
+    script: Path, out: Path, epoch: int, clock: float, mode: str = "build", n: int = 3
+) -> subprocess.Popen[str]:
+    args = [sys.executable, str(script), str(out), str(epoch), str(clock), mode, str(n)]
+    return subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+
+@pytest.fixture
+def child_script(tmp_path: Path) -> Path:
+    script = tmp_path / "child_build.py"
+    script.write_text(CHILD)
+    return script
+
+
+def test_byte_identity_with_a_different_process_clock(tmp_path: Path, child_script: Path) -> None:
+    a, b = tmp_path / "a" / "data.sqlite", tmp_path / "b" / "data.sqlite"
+    for out, clock in ((a, 1.0e9), (b, 2.0e9)):
+        proc = run_child(child_script, out, EPOCH, clock)
+        _, err = proc.communicate(timeout=120)
+        assert proc.returncode == 0, err
+    assert a.read_bytes() == b.read_bytes()
+    assert read_meta(a)["build_time"] == EPOCH_ISO
+
+
+def test_other_epoch_changes_only_build_time(tmp_path: Path) -> None:
+    a = build(tmp_path / "a.sqlite", **kwargs())
+    b = build(tmp_path / "b.sqlite", **kwargs(source_date_epoch=EPOCH + 86400))
+    meta_a, meta_b = read_meta(a), read_meta(b)
+    assert meta_a.pop("build_time") != meta_b.pop("build_time")
+    assert meta_a == meta_b
+    dumps: list[list[str]] = []
+    for path in (a, b):
+        with open_built(path) as con:
+            dumps.append([line for line in con.iterdump() if "build_time" not in line])
+    assert dumps[0] == dumps[1]
+
+
+def test_epoch_from_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    path = build(tmp_path / "e.sqlite", **kwargs(source_date_epoch=None))
+    assert read_meta(path)["build_time"] == EPOCH_ISO
+
+
+def test_missing_epoch_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    with pytest.raises(WriterError, match="SOURCE_DATE_EPOCH"):
+        build(tmp_path / "e.sqlite", **kwargs(source_date_epoch=None))
+    assert not (tmp_path / "e.sqlite").exists()
+    assert not (tmp_path / "e.sqlite.tmp").exists()
+
+
+# ------------------------------------------------------------------- killed build
+
+
+def test_killed_build_leaves_published_file_intact(tmp_path: Path, child_script: Path) -> None:
+    out = tmp_path / "pkg" / "data.sqlite"
+    tmp = out.with_name("data.sqlite.tmp")
+
+    def kill_midway(epoch: int) -> None:
+        proc = run_child(child_script, out, epoch, 5.0, mode="kill", n=3000)
+        assert proc.stdout is not None and proc.stderr is not None
+        ready = proc.stdout.readline().strip()
+        if ready != "READY":
+            proc.wait(timeout=60)
+            pytest.fail(f"child did not reach the write phase: {proc.stderr.read()}")
+        proc.kill()
+        proc.wait(timeout=60)
+        proc.stdout.close()
+        proc.stderr.close()
+
+    # first build, killed mid-write: nothing is published
+    kill_midway(EPOCH)
+    assert not out.exists()
+    assert tmp.exists()
+
+    # the next build overwrites the leftover and publishes
+    build(out, **kwargs(50))
+    first = out.read_bytes()
+    assert not tmp.exists()
+    assert count(out) == (50,)
+
+    # a rebuild killed mid-write: the published bytes stay those of the previous version
+    kill_midway(EPOCH + 1)
+    assert out.read_bytes() == first
+    assert tmp.exists()
+    with open_built(out) as con:
+        assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+    assert count(out) == (50,)
+
+    build(out, **kwargs(60))
+    assert not tmp.exists()
+    assert count(out) == (60,)
+
+
+def test_failed_build_leaves_published_file_and_no_tmp(tmp_path: Path) -> None:
+    out = build(tmp_path / "data.sqlite", **kwargs())
+    before = out.read_bytes()
+    bad = make_frame().assign(_prov=pd.Series([1, 1, 99], dtype="Int64"))
+    with pytest.raises(WriterError):
+        build(out, **kwargs(tables=[TableInput(SCHEMA, bad)]))
+    assert out.read_bytes() == before
+    assert not out.with_name("data.sqlite.tmp").exists()
+
+
+# --------------------------------------------------------------------- inode test
+
+
+def test_in_place_rewrite_breaks_an_immutable_reader(tmp_path: Path) -> None:
+    """Negative control (raw sqlite3, not the writer): why the writer never rewrites."""
+    path = tmp_path / "live.sqlite"
+    w = sqlite3.connect(path)
+    w.execute("create table region(id text primary key, name text)")
+    old_rows = [(f"BR-{i:07}", "x" * 50) for i in range(20000)]
+    w.executemany("insert into region values(?,?)", old_rows)
+    w.commit()
+    w.close()
+    reader = sqlite3.connect(f"{path.as_uri()}?mode=ro&immutable=1", uri=True)
+    assert reader.execute("select count(*) from region").fetchone() == (20000,)
+
+    w = sqlite3.connect(path, isolation_level=None)
+    w.execute("delete from region where id < 'BR-0010000'")
+    w.execute("vacuum")
+    w.execute("begin")
+    new_rows = [(f"AR-{i:07}", "y" * 80) for i in range(30000)]
+    w.executemany("insert into region values(?,?)", new_rows)
+    w.execute("commit")
+    w.close()
+    expected = {
+        "select count(*) from region": (40000,),
+        "select name from region where id='BR-0015000'": ("x" * 50,),
+        "select count(*) from region where id like 'AR-%'": (30000,),
+    }
+    fresh = sqlite3.connect(path)
+    for query, answer in expected.items():
+        assert fresh.execute(query).fetchone() == answer
+    broken = 0
+    for query, answer in expected.items():
+        try:
+            if reader.execute(query).fetchone() != answer:
+                broken += 1
+        except sqlite3.DatabaseError:
+            broken += 1
+    assert broken > 0, "the in-place rewrite should give stale answers or 'malformed'"
+
+
+def test_rebuild_changes_the_inode_and_old_readers_stay_consistent(tmp_path: Path) -> None:
+    out = build(tmp_path / "data.sqlite", **kwargs(500))
+    inode = out.stat().st_ino
+    old = open_built(out)
+    assert old.execute("select count(*) from obs").fetchone() == (500,)
+
+    build(out, **kwargs(900, source_date_epoch=EPOCH + 1))
+    assert out.stat().st_ino != inode
+    assert old.execute("select count(*) from obs").fetchone() == (500,)
+    assert old.execute("pragma integrity_check").fetchone() == ("ok",)
+    assert old.execute(
+        "select build_time from (select value as build_time from _mundi_meta"
+        " where key = 'build_time')"
+    ).fetchone() == (EPOCH_ISO,)
+    assert read_meta(out)["build_time"] != EPOCH_ISO
+    assert count(out) == (900,)
+    old.close()
+
+
+# --------------------------------------------------------------- metadata tables
+
+
+def test_meta_keys_and_values(tmp_path: Path) -> None:
+    root = tmp_path / "in"
+    (root / "sub").mkdir(parents=True)
+    (root / "z.csv").write_bytes(b"zz")
+    (root / "sub" / "a.csv").write_bytes(b"abc\n")
+    path = build(
+        tmp_path / "data.sqlite",
+        **kwargs(
+            inputs=[root / "z.csv", root / "sub" / "a.csv"],
+            input_root=root,
+            meta=PackageMeta("p", "prov", "2026.11.0", {"x": "1"}, None, "ff" * 8),
+        ),
+    )
+    meta = read_meta(path)
+    assert list(meta) == sorted(
+        [
+            "package",
+            "provider",
+            "data_version",
+            "schema_version",
+            "built_against",
+            "built_against_spine",
+            "edge_hash",
+            "inputs",
+            "build_time",
+            "writer",
+        ]
+    )
+    assert meta["schema_version"] == SCHEMA_VERSION == 1
+    assert meta["built_against"] == {"x": "1"}
+    assert meta["built_against_spine"] is None
+    assert meta["edge_hash"] == "ff" * 8
+    inputs = meta["inputs"]
+    assert inputs == [
+        {"path": "sub/a.csv", "size": 4, "sha256": hashlib.sha256(b"abc\n").hexdigest()},
+        {"path": "z.csv", "size": 2, "sha256": hashlib.sha256(b"zz").hexdigest()},
+    ]
+    assert str(meta["writer"]).startswith("mundi-build ")
+    assert meta["build_time"] == EPOCH_ISO
+    with open_built(path) as con:
+        raw = dict(con.execute("select key, value from _mundi_meta").fetchall())
+    assert raw["built_against_spine"] == "null"
+    assert raw["schema_version"] == "1"
+
+
+def test_columns_sources_prov_and_friends(tmp_path: Path) -> None:
+    dropped = pd.DataFrame(
+        {"source_id": ["src-a"], "row": [4], "reason": ["no id"], "raw": ["x,y"]}
+    )
+    path = build(tmp_path / "data.sqlite", **kwargs(dropped=dropped))
+    with open_built(path) as con:
+        rows = con.execute(
+            "select table_name, column_name, dtype, nullable, kind, universe, unit, doc, levels,"
+            " fill_policy, mixed_source, mixed_ref, overlap_basis, territory_basis, bins"
+            " from _mundi_columns order by rowid"
+        ).fetchall()
+        assert sorted(r[1] for r in rows) == sorted(c.name for c in COLUMNS)
+        by_name = {r[1]: r for r in rows}
+        assert by_name["id"][3] == 0 and by_name["big"][3] == 1
+        assert by_name["big"][6] == "persons" and by_name["ratio"][7] == "A ratio."
+        assert json.loads(by_name["kind"][8]) == ["a", "b"] and by_name["id"][8] is None
+        bins = '{"edges":[0,5,10],"open_last":true}'
+        for row in rows:
+            assert row[0] == "obs" and row[4] == "frame" and row[5] == "region"
+            assert row[9:] == ("carry", 0, 1, "claimant", "current", bins)
+        src = con.execute("select * from _mundi_sources").fetchall()
+        assert src == [tuple(SOURCES[0].values())]
+        assert con.execute("select * from _mundi_prov order by prov").fetchall() == [
+            (1, "src-a", "2020-01-01", "observed"),
+            (2, "src-a", "2025-01-01", "derived:carry"),
+        ]
+        assert con.execute("select * from _mundi_namespaces").fetchall() == [
+            ("BR", "ibge", "numeric", "test", 1, 0)
+        ]
+        assert con.execute("select * from _mundi_relations").fetchall() == [
+            ("default", "partition")
+        ]
+        assert con.execute("select id from _mundi_refs order by id").fetchall() == [
+            ("AR",),
+            ("BR",),
+        ]
+        assert con.execute("select * from _mundi_dropped").fetchall() == [
+            ("src-a", 4, "no id", "x,y")
+        ]
+        assert con.execute("pragma foreign_key_check").fetchall() == []
+        assert con.execute("pragma journal_mode").fetchone() == ("delete",)
+        assert con.execute("select count(*) from sqlite_stat1").fetchone()[0] > 0
+        ddl = con.execute("select sql from sqlite_master where name='obs'").fetchone()[0]
+        assert "WITHOUT ROWID" in ddl and "REFERENCES _mundi_prov(prov)" in ddl
+        ids = [r[0] for r in con.execute("select id from obs")]
+        assert ids == sorted(ids)
+        info = con.execute("pragma table_info(obs)").fetchall()
+        assert [r[1] for r in info] == [c.name for c in COLUMNS] + ["_prov"]
+
+
+def test_empty_optional_tables_still_exist(tmp_path: Path) -> None:
+    path = build(
+        tmp_path / "data.sqlite",
+        meta=META,
+        tables=[],
+        sources=[],
+        prov=[],
+        source_date_epoch=EPOCH,
+    )
+    with open_built(path) as con:
+        names = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
+        assert {
+            "_mundi_meta",
+            "_mundi_columns",
+            "_mundi_sources",
+            "_mundi_prov",
+            "_mundi_namespaces",
+            "_mundi_relations",
+            "_mundi_refs",
+            "_mundi_dropped",
+        } <= names
+        assert con.execute("select count(*) from _mundi_dropped").fetchone() == (0,)
+
+
+# --------------------------------------------------------------- dtype round trip
+
+
+def test_dtype_round_trip(tmp_path: Path) -> None:
+    frame = pd.DataFrame(
+        {
+            "id": pd.Series(["b", "a", "c"], dtype=string_dtype()),
+            "year": pd.Series([2021, 2020, 2022], dtype="Int64"),
+            "big": pd.Series([2**63 - 1, 2**53 + 1, None], dtype="Int64"),
+            "ratio": pd.Series([None, 1.5, float("inf")], dtype="Float64"),
+            "flag": pd.Series([True, False, None], dtype="boolean"),
+            "kind": pd.Series(["b", None, "a"], dtype=KIND),  # pyright: ignore[reportArgumentType]
+            "day": pd.Series(np.array(["2020-02-29", "NaT", "0999-01-05"], dtype="datetime64[s]")),
+            "geom": pd.Series([b"\x01\x00\xff", None, b""], dtype=object),
+            "name": pd.Series([None, "ç", "x"], dtype=string_dtype()),
+            "_prov": pd.Series([1, 2, 1], dtype="Int64"),
+        }
+    )
+    path = build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(SCHEMA, frame)]))
+    with open_built(path) as con:
+        rows = con.execute(
+            "select id, year, big, typeof(big), ratio, typeof(ratio), flag, typeof(flag),"
+            " kind, day, typeof(day), geom, typeof(geom), name, typeof(name), _prov from obs"
+        ).fetchall()
+    # primary key order: (a, 2020), (b, 2021), (c, 2022); the bytes come back as bytes
+    # and every NA as NULL.
+    assert rows == [
+        ("a", 2020, 2**53 + 1, "integer", 1.5, "real", 0, "integer")
+        + (None, None, "null", None, "null", "ç", "text", 2),
+        ("b", 2021, 2**63 - 1, "integer", None, "null", 1, "integer")
+        + ("b", "2020-02-29", "text", b"\x01\x00\xff", "blob", None, "null", 1),
+        ("c", 2022, None, "null", float("inf"), "real", None, "null")
+        + ("a", "0999-01-05", "text", b"", "blob", "x", "text", 1),
+    ]
+
+
+def test_na_is_null_and_nan_is_refused(tmp_path: Path) -> None:
+    # SQLite turns a bound NaN into NULL, so NA and NaN would be indistinguishable.
+    # The writer refuses NaN instead of silently turning it into NA.
+    values = np.array([1.0, np.nan, 0.0])
+    nan_array = pd.arrays.FloatingArray(values, np.array([False, False, True]))
+    nan = make_frame().assign(ratio=pd.Series(nan_array))
+    assert nan["ratio"].isna().tolist() == [False, False, True]  # NaN is a value, NA is not
+    with pytest.raises(WriterError, match="NaN"):
+        build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(SCHEMA, nan)]))
+    assert not (tmp_path / "d.sqlite").exists()
+    na = make_frame().assign(ratio=pd.Series([1.0, None, 2.0], dtype="Float64"))
+    path = build(tmp_path / "ok.sqlite", **kwargs(tables=[TableInput(SCHEMA, na)]))
+    with open_built(path) as con:
+        assert con.execute("select count(*) from obs where ratio is null").fetchone() == (1,)
+
+
+# ------------------------------------------------------------------ failing builds
+
+
+def test_unknown_prov_fails(tmp_path: Path) -> None:
+    frame = make_frame().assign(_prov=pd.Series([1, 2, 3], dtype="Int64"))
+    with pytest.raises(WriterError, match=r"_prov values \[3\]"):
+        build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(SCHEMA, frame)]))
+    assert not (tmp_path / "d.sqlite").exists()
+
+
+def test_duplicate_primary_key_fails(tmp_path: Path) -> None:
+    frame = make_frame()
+    frame = pd.concat([frame, frame.iloc[[0]]], ignore_index=True)
+    with pytest.raises(WriterError, match="duplicate primary key"):
+        build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(SCHEMA, frame)]))
+    assert not (tmp_path / "d.sqlite").exists()
+
+
+def test_wrong_dtype_columns_and_nulls_fail(tmp_path: Path) -> None:
+    out = tmp_path / "d.sqlite"
+    frame = make_frame().astype({"big": "Float64"})
+    with pytest.raises(WriterError, match="dtype"):
+        build(out, **kwargs(tables=[TableInput(SCHEMA, frame)]))
+    frame = make_frame().drop(columns="_prov")
+    with pytest.raises(WriterError, match="columns"):
+        build(out, **kwargs(tables=[TableInput(SCHEMA, frame)]))
+    frame = make_frame().assign(year=pd.Series([2020, None, 2022], dtype="Int64"))
+    with pytest.raises(WriterError, match="non-nullable"):
+        build(out, **kwargs(tables=[TableInput(SCHEMA, frame)]))
+
+
+def test_bad_prov_records_fail(tmp_path: Path) -> None:
+    with pytest.raises(WriterError, match="unknown source_id"):
+        build(tmp_path / "d.sqlite", **kwargs(prov=[ProvRecord(1, "nope", "2020", "observed")]))
+    with pytest.raises(WriterError, match="invalid method"):
+        build(tmp_path / "d.sqlite", **kwargs(prov=[ProvRecord(1, "src-a", "2020", "guessed")]))
+
+
+# ------------------------------------------------------------------ load_tables
+
+
+def write_pop(tmp_path: Path, *, with_prov: bool = True) -> None:
+    (tmp_path / "pop.schema.toml").write_text(
+        'primary_key = ["id"]\n[[columns]]\nname = "id"\ndtype = "string"\nnullable = false\n'
+        '[[columns]]\nname = "n"\ndtype = "Int64"\n'
+    )
+    (tmp_path / "pop.csv").write_text("id,n,_prov\nb,2,2\na,\\N,1\n")
+    if with_prov:
+        (tmp_path / "_prov.csv").write_text(
+            "prov,source_id,ref,method\n2,src-a,2025-01-01,derived:carry\n1,src-a,2020-01-01,observed\n"
+        )
+
+
+def test_load_tables_reads_schema_csv_and_prov(tmp_path: Path) -> None:
+    write_pop(tmp_path)
+    loaded = load_tables(tmp_path, tmp_path)
+    assert isinstance(loaded, LoadedTables)
+    (table,) = loaded.tables
+    assert table.schema.name == "pop"
+    assert table.frame["id"].tolist() == ["a", "b"]
+    assert table.frame["n"].isna().tolist() == [True, False]
+    assert table.frame["_prov"].tolist() == [1, 2]
+    assert loaded.prov == PROV
+    path = build(
+        tmp_path / "out" / "data.sqlite",
+        meta=META,
+        tables=loaded.tables,
+        prov=loaded.prov,
+        sources=SOURCES,
+        source_date_epoch=EPOCH,
+    )
+    with open_built(path) as con:
+        assert con.execute("select id, n, _prov from pop order by id").fetchall() == [
+            ("a", None, 1),
+            ("b", 2, 2),
+        ]
+
+
+def test_load_tables_requires_prov_csv(tmp_path: Path) -> None:
+    write_pop(tmp_path, with_prov=False)
+    with pytest.raises(WriterError, match="_prov.csv"):
+        load_tables(tmp_path, tmp_path)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert load_tables(empty, empty) == LoadedTables([], [])
