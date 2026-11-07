@@ -1,0 +1,327 @@
+"""Table schemas: the ``<table>.schema.toml`` loader (ADR 0004, ADR 0007).
+
+A schema file looks like this::
+
+    kind = "frame"               # "table" (default) or "frame"
+    universe = "region"          # "region" (default) or "historic"
+    primary_key = ["id", "year"]
+    partition_by = "year:10"     # optional: "<int column>:<width>" or a column name
+    fill_policy = "none"         # optional
+    mixed_source = false         # optional
+    mixed_ref = false            # optional
+
+    [bins]                       # required for frames, forbidden for tables
+    edges = [0, 5, 10]
+    open_last = true
+
+    [[columns]]
+    name = "id"
+    dtype = "string"
+    nullable = false             # optional, default true
+    unit = "persons"             # optional
+    doc = "Region id."           # optional
+    levels = ["a", "b"]          # category only
+    scale = 1000                 # optional, Int64 only: multiplier for scale_column
+
+The table name is the file name without ``.schema.toml``.
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+import unicodedata
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+__all__ = [
+    "ALLOWED_DTYPES",
+    "SQLITE_TYPES",
+    "ColumnSpec",
+    "FrameBins",
+    "SchemaError",
+    "TableSchema",
+    "load_schema",
+]
+
+ALLOWED_DTYPES = ("Int64", "Float64", "string", "boolean", "category", "date", "wkb")
+
+SQLITE_TYPES: dict[str, str] = {
+    "Int64": "INTEGER",
+    "Float64": "REAL",
+    "string": "TEXT",
+    "boolean": "INTEGER",
+    "category": "TEXT",
+    "date": "TEXT",
+    "wkb": "BLOB",
+}
+"""dtype to SQLite storage class. ``date`` is stored as ISO text (``YYYY-MM-DD``)."""
+
+_OPERATORS = ("eq", "ne", "gt", "ge", "lt", "le", "in", "isnull")
+_IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
+_SUFFIX = ".schema.toml"
+
+
+class SchemaError(ValueError):
+    """A schema is malformed or uses a banned dtype."""
+
+
+def _identifier(value: str, what: str) -> None:
+    if not _IDENT.match(value):
+        raise SchemaError(f"{what} {value!r} must be an ASCII identifier")
+
+
+@dataclass(frozen=True)
+class ColumnSpec:
+    """One column: dtype, nullability, unit, doc, category levels and scale factor."""
+
+    name: str
+    dtype: str
+    nullable: bool = True
+    unit: str | None = None
+    doc: str = ""
+    levels: tuple[str, ...] = ()
+    scale: int | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise SchemaError(f"column name must be a string, got {self.name!r}")
+        _identifier(self.name, "column name")
+        if "__" in self.name:
+            raise SchemaError(f"column name {self.name!r} must not contain '__'")
+        if self.name in _OPERATORS:
+            raise SchemaError(f"column name {self.name!r} is a query operator")
+        if self.dtype not in ALLOWED_DTYPES:
+            raise SchemaError(
+                f"column {self.name!r}: dtype {self.dtype!r} is not allowed "
+                f"(allowed: {', '.join(ALLOWED_DTYPES)})"
+            )
+        if self.dtype == "category":
+            if not self.levels:
+                raise SchemaError(f"column {self.name!r}: category needs levels")
+            if len(set(self.levels)) != len(self.levels):
+                raise SchemaError(f"column {self.name!r}: duplicate levels")
+            for level in self.levels:
+                if not isinstance(level, str) or not level:  # pyright: ignore[reportUnnecessaryIsInstance]
+                    raise SchemaError(f"column {self.name!r}: levels must be non-empty strings")
+                if unicodedata.normalize("NFC", level) != level:
+                    raise SchemaError(f"column {self.name!r}: level {level!r} is not NFC")
+        elif self.levels:
+            raise SchemaError(f"column {self.name!r}: only category columns have levels")
+        if self.scale is not None:
+            if self.dtype != "Int64":
+                raise SchemaError(f"column {self.name!r}: scale needs dtype Int64")
+            if isinstance(self.scale, bool) or not isinstance(self.scale, int) or self.scale < 1:  # pyright: ignore[reportUnnecessaryIsInstance]
+                raise SchemaError(f"column {self.name!r}: scale must be a positive integer")
+
+    def pandas_dtype(self) -> object:
+        """The exact pandas dtype object for this column."""
+        match self.dtype:
+            case "Int64":
+                return pd.Int64Dtype()
+            case "Float64":
+                return pd.Float64Dtype()
+            case "string":
+                return _string_dtype()
+            case "boolean":
+                return pd.BooleanDtype()
+            case "category":
+                return pd.CategoricalDtype(list(self.levels), ordered=False)
+            case "date":
+                return pd.api.types.pandas_dtype("datetime64[s]")
+            case _:  # wkb: Python ``bytes`` in an object column
+                return pd.api.types.pandas_dtype("object")
+
+
+def _string_dtype() -> pd.StringDtype:
+    """``StringDtype("python", na_value=pd.NA)``, also on pandas 2.2 (ADR 0002)."""
+    try:
+        return pd.StringDtype("python", na_value=pd.NA)  # pyright: ignore[reportCallIssue]
+    except TypeError:  # pandas 2.2: the python-storage dtype already uses pd.NA
+        return pd.StringDtype("python")
+
+
+@dataclass(frozen=True)
+class FrameBins:
+    """Bin edges of a frame and whether the last bin is open (``100+``)."""
+
+    edges: tuple[int, ...]
+    open_last: bool
+
+    def __post_init__(self) -> None:
+        if len(self.edges) < 2:
+            raise SchemaError("bins: need at least two edges")
+        if any(isinstance(e, bool) or not isinstance(e, int) for e in self.edges):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise SchemaError("bins: edges must be integers")
+        if self.edges[0] < 0 or any(a >= b for a, b in zip(self.edges, self.edges[1:])):
+            raise SchemaError("bins: edges must be non-negative and strictly increasing")
+
+
+@dataclass(frozen=True)
+class TableSchema:
+    """Schema of one committed table."""
+
+    name: str
+    primary_key: tuple[str, ...]
+    columns: tuple[ColumnSpec, ...]
+    kind: str = "table"
+    universe: str = "region"
+    bins: FrameBins | None = None
+    partition_by: str | None = None
+    fill_policy: str = "none"
+    mixed_source: bool = False
+    mixed_ref: bool = False
+
+    def __post_init__(self) -> None:
+        _identifier(self.name, "table name")
+        if not self.columns:
+            raise SchemaError(f"table {self.name!r}: no columns")
+        names = [c.name for c in self.columns]
+        if len(set(names)) != len(names):
+            raise SchemaError(f"table {self.name!r}: duplicate column names")
+        if not self.primary_key:
+            raise SchemaError(f"table {self.name!r}: empty primary_key")
+        if len(set(self.primary_key)) != len(self.primary_key):
+            raise SchemaError(f"table {self.name!r}: duplicate primary_key columns")
+        for key in self.primary_key:
+            if key not in names:
+                raise SchemaError(f"table {self.name!r}: primary_key column {key!r} not found")
+        if self.kind not in ("table", "frame"):
+            raise SchemaError(f"table {self.name!r}: kind must be 'table' or 'frame'")
+        if self.universe not in ("region", "historic"):
+            raise SchemaError(f"table {self.name!r}: universe must be 'region' or 'historic'")
+        if self.kind == "frame" and self.bins is None:
+            raise SchemaError(f"table {self.name!r}: a frame must declare bins")
+        if self.kind == "table" and self.bins is not None:
+            raise SchemaError(f"table {self.name!r}: only frames declare bins")
+        if not self.fill_policy:
+            raise SchemaError(f"table {self.name!r}: empty fill_policy")
+        if self.partition_by is not None:
+            column, _, width = self.partition_by.partition(":")
+            if column not in names:
+                raise SchemaError(f"table {self.name!r}: partition_by column {column!r} not found")
+            if ":" in self.partition_by:
+                if self.column(column).dtype != "Int64":
+                    raise SchemaError(f"table {self.name!r}: 'col:width' needs an Int64 column")
+                if not width.isascii() or not width.isdigit() or int(width) < 1:
+                    raise SchemaError(
+                        f"table {self.name!r}: partition width must be a positive integer"
+                    )
+
+    def column(self, name: str) -> ColumnSpec:
+        """The column named ``name``; raises ``KeyError`` if absent."""
+        for spec in self.columns:
+            if spec.name == name:
+                return spec
+        raise KeyError(name)
+
+    def pandas_dtypes(self) -> dict[str, object]:
+        """Column name to the exact pandas dtype object, in column order."""
+        return {c.name: c.pandas_dtype() for c in self.columns}
+
+
+_TOP_KEYS = {
+    "name", "kind", "universe", "primary_key", "partition_by", "fill_policy",
+    "mixed_source", "mixed_ref", "bins", "columns",
+}  # fmt: skip
+_COLUMN_KEYS = {"name", "dtype", "nullable", "unit", "doc", "levels", "scale"}
+_BINS_KEYS = {"edges", "open_last"}
+
+
+def _check_keys(table: dict[str, Any], allowed: set[str], where: str) -> None:
+    extra = sorted(set(table) - allowed)
+    if extra:
+        raise SchemaError(f"{where}: unknown keys {extra}")
+
+
+def _typed(table: dict[str, Any], key: str, kind: type, default: Any, where: str) -> Any:
+    value = table.get(key, default)
+    if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
+        raise SchemaError(f"{where}: {key!r} must be {kind.__name__}, got {value!r}")
+    return value
+
+
+def _str_list(value: Any, key: str, where: str) -> tuple[str, ...]:
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):  # pyright: ignore[reportUnknownVariableType]
+        raise SchemaError(f"{where}: {key!r} must be a list of strings")
+    return tuple(value)  # pyright: ignore[reportUnknownArgumentType]
+
+
+def _load_column(raw: Any, where: str) -> ColumnSpec:
+    if not isinstance(raw, dict):
+        raise SchemaError(f"{where}: each column must be a table")
+    raw = dict(raw)  # pyright: ignore[reportUnknownArgumentType]
+    _check_keys(raw, _COLUMN_KEYS, where)
+    name = _typed(raw, "name", str, None, where)
+    where = f"{where}, column {name!r}"
+    scale = _typed(raw, "scale", int, None, where) if "scale" in raw else None
+    return ColumnSpec(
+        name=name,
+        dtype=_typed(raw, "dtype", str, None, where),
+        nullable=_typed(raw, "nullable", bool, True, where),
+        unit=_typed(raw, "unit", str, None, where) if "unit" in raw else None,
+        doc=_typed(raw, "doc", str, "", where),
+        levels=_str_list(raw.get("levels", []), "levels", where),
+        scale=scale,
+    )
+
+
+def load_schema(path: Path) -> TableSchema:
+    """Read and validate ``<table>.schema.toml``.
+
+    Raises ``SchemaError`` on malformed TOML, unknown keys, banned dtypes (unsigned
+    and narrow integers, anything outside ``ALLOWED_DTYPES``), unknown primary key
+    columns, column names containing ``__`` or equal to an operator, and frames
+    without bins.
+    """
+    path = Path(path)
+    if not path.name.endswith(_SUFFIX):
+        raise SchemaError(f"{path}: schema files are named '<table>{_SUFFIX}'")
+    table_name = path.name[: -len(_SUFFIX)]
+    where = str(path)
+    try:
+        with path.open("rb") as handle:
+            raw = tomllib.load(handle)
+    except tomllib.TOMLDecodeError as exc:
+        raise SchemaError(f"{where}: invalid TOML: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise SchemaError(f"{where}: not UTF-8: {exc}") from exc
+    _check_keys(raw, _TOP_KEYS, where)
+    declared = raw.get("name", table_name)
+    if declared != table_name:
+        raise SchemaError(f"{where}: name {declared!r} does not match the file name")
+    bins = None
+    if "bins" in raw:
+        raw_bins = raw["bins"]
+        if not isinstance(raw_bins, dict):
+            raise SchemaError(f"{where}: 'bins' must be a table")
+        raw_bins = dict(raw_bins)  # pyright: ignore[reportUnknownArgumentType]
+        _check_keys(raw_bins, _BINS_KEYS, f"{where}, bins")
+        edges = raw_bins.get("edges")
+        if not isinstance(edges, list):
+            raise SchemaError(f"{where}: bins.edges must be a list of integers")
+        bins = FrameBins(
+            edges=tuple(edges),  # pyright: ignore[reportUnknownArgumentType]
+            open_last=_typed(raw_bins, "open_last", bool, None, f"{where}, bins"),
+        )
+    raw_columns = raw.get("columns")
+    if not isinstance(raw_columns, list) or not raw_columns:
+        raise SchemaError(f"{where}: needs a non-empty [[columns]] array")
+    partition_by = raw.get("partition_by")
+    if partition_by is not None:
+        partition_by = _typed(raw, "partition_by", str, None, where)
+    return TableSchema(
+        name=table_name,
+        primary_key=_str_list(raw.get("primary_key"), "primary_key", where),
+        columns=tuple(_load_column(c, where) for c in raw_columns),  # pyright: ignore[reportUnknownVariableType]
+        kind=_typed(raw, "kind", str, "table", where),
+        universe=_typed(raw, "universe", str, "region", where),
+        bins=bins,
+        partition_by=partition_by,
+        fill_policy=_typed(raw, "fill_policy", str, "none", where),
+        mixed_source=_typed(raw, "mixed_source", bool, False, where),
+        mixed_ref=_typed(raw, "mixed_ref", bool, False, where),
+    )
