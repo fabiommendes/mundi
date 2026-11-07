@@ -169,7 +169,7 @@ def test_literal_backslash_n_is_not_na() -> None:
 
 def test_special_characters_exact_bytes() -> None:
     schema = TableSchema("s", ("id",), (ColumnSpec("id", "string"), ColumnSpec("s", "string")))
-    texts = ["line1\nline2", "a,b", 'say "hi"', " lead", "cr\rlf\r\nend", "tab\t", "ünï😀"]
+    texts = ["line1\nline2", "a,b", 'say "hi"', " lead", "cr\rlf\r\nend", "ünï😀"]
     df = prov(pd.DataFrame(
         {"id": pd.array([str(i) for i in range(len(texts))], dtype=STRING),
          "s": pd.array(texts, dtype=STRING)}
@@ -181,8 +181,7 @@ def test_special_characters_exact_bytes() -> None:
         b'1,"a,b",1\n'
         b'2,"say ""hi""",1\n'
         b"3, lead,1\n"
-        b"4,cr\\rlf\\r\\nend,1\n"
-        b"5,tab\t,1\n" + "6,ünï😀,1\n".encode()
+        b"4,cr\\rlf\\r\\nend,1\n" + "5,ünï😀,1\n".encode()
     )
     assert b"\r" not in data
     assert decode(data, schema)["s"].tolist() == texts
@@ -241,6 +240,50 @@ def test_empty_string_rejected_with_table_row_column() -> None:
     assert "table 'city', row 2, column 'name'" in str(info.value)
     with pytest.raises(CodecError, match="empty string"):
         decode(b"id,name,_prov\na,,1\n", schema)
+
+
+CONTROLS = ["\x00", "\x01", "\t", "\x0b", "\x0c", "\x1b", "\x1f", "\x7f", "\x80", "\x85", "\x9f"]
+
+
+@pytest.mark.parametrize("char", CONTROLS)
+def test_control_characters_rejected_with_table_row_column(char: str) -> None:
+    schema = TableSchema(
+        "city", ("id",), (ColumnSpec("id", "string"), ColumnSpec("name", "string"))
+    )
+    df = prov(
+        pd.DataFrame(
+            {
+                "id": pd.array(["a", "b"], dtype=STRING),
+                "name": pd.array(["x", f"y{char}z"], dtype=STRING),
+            }
+        )
+    )
+    with pytest.raises(CodecError, match="control character") as info:
+        encode(df, schema)
+    assert (info.value.table, info.value.row, info.value.column) == ("city", 1, "name")
+    assert "table 'city', row 1, column 'name'" in str(info.value)
+    with pytest.raises(CodecError, match="control character") as info:
+        decode(f"id,name,_prov\na,x,1\nb,y{char}z,1\n".encode(), schema)
+    assert (info.value.table, info.value.row, info.value.column) == ("city", 1, "name")
+
+
+def test_control_characters_rejected_in_category_cells() -> None:
+    schema = TableSchema(
+        "t", ("id",), (ColumnSpec("id", "string"), ColumnSpec("c", "category", levels=("a",)))
+    )
+    with pytest.raises(CodecError, match="control character"):
+        decode(b"id,c,_prov\nx,a\x00,1\n", schema)
+
+
+def test_cr_lf_stay_escaped_and_other_text_is_accepted() -> None:
+    schema = TableSchema("t", ("id",), (ColumnSpec("id", "string"), ColumnSpec("v", "string")))
+    text = "line1\r\nline2   é   \U0001f600"
+    df = prov(
+        pd.DataFrame({"id": pd.array(["a"], dtype=STRING), "v": pd.array([text], dtype=STRING)})
+    )
+    data = encode(df, schema)
+    assert b"line1\\r\\nline2" in data
+    assert decode(data, schema)["v"].tolist() == [text]
 
 
 def test_boolean_and_category() -> None:

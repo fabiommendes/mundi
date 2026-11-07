@@ -49,6 +49,7 @@ __all__ = [
     "FrameBins",
     "SchemaError",
     "TableSchema",
+    "find_control_character",
     "load_schema",
     "string_dtype",
 ]
@@ -73,6 +74,7 @@ PROV_COLUMN = "_prov"
 PROV_TABLE = "_prov"
 """Name of the committed provenance table (``_prov.csv``)."""
 
+_CONTROL_RE = re.compile("[\x00-\x09\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 _NON_KEY_DTYPES = ("Float64", "wkb")
 _OVERLAP_BASES = ("claimant", "listed", None)
 _TERRITORY_BASES = ("current", "as_reported", None)
@@ -82,6 +84,18 @@ _SUFFIX = ".schema.toml"
 
 class SchemaError(ValueError):
     """A schema is malformed or uses a banned dtype."""
+
+
+def find_control_character(text: str) -> str | None:
+    """Describe the first control character of ``text``, or ``None`` if it has none.
+
+    Refused: the C0 controls (U+0000..U+001F, tab included), DEL and the C1 controls
+    (U+0080..U+009F). CR and LF are the exception: the codec escapes them (ADR 0004).
+    """
+    found = _CONTROL_RE.search(text)
+    if found is None:
+        return None
+    return f"control character U+{ord(found.group()):04X} at position {found.start()}"
 
 
 def _identifier(value: str, what: str) -> None:
@@ -125,6 +139,9 @@ class ColumnSpec:
                     raise SchemaError(f"column {self.name!r}: levels must be non-empty strings")
                 if unicodedata.normalize("NFC", level) != level:
                     raise SchemaError(f"column {self.name!r}: level {level!r} is not NFC")
+                control = find_control_character(level)
+                if control is not None:
+                    raise SchemaError(f"column {self.name!r}: level {level!r} has a {control}")
         elif self.levels:
             raise SchemaError(f"column {self.name!r}: only category columns have levels")
         if self.scale is not None:

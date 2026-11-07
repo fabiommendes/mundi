@@ -186,6 +186,17 @@ def test_rejects_bad_category_levels() -> None:
         ColumnSpec("c", "category", levels=("São",))
 
 
+@pytest.mark.parametrize("char", ["\x00", "\t", "\x1f", "\x7f", "\x80", "\x9f"])
+def test_rejects_control_characters_in_levels(char: str) -> None:
+    with pytest.raises(SchemaError, match="control character"):
+        ColumnSpec("c", "category", levels=("ok", f"a{char}b"))
+
+
+def test_accepts_cr_lf_and_printable_unicode_in_levels() -> None:
+    spec = ColumnSpec("c", "category", levels=("a\nb", "a\r\nb", "São", " "))
+    assert len(spec.levels) == 4
+
+
 def test_rejects_scale_on_non_integer() -> None:
     with pytest.raises(SchemaError, match="Int64"):
         ColumnSpec("c", "Float64", scale=1000)

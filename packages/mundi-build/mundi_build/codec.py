@@ -12,8 +12,9 @@ File format, one record per line:
   as ``\\\\N``.
 - ``Int64`` is integer text, ``Float64`` is ``repr`` (``inf`` and ``-inf`` are
   allowed; NaN is refused, since SQLite cannot store it), ``boolean`` is ``true``/``false``, ``date`` is ISO ``YYYY-MM-DD``, ``wkb`` is
-  lowercase hex, ``category`` and ``string`` are text. Empty strings and non-NFC
-  strings are refused.
+  lowercase hex, ``category`` and ``string`` are text. Empty strings, non-NFC
+  strings and control characters (C0 including tab, DEL, C1; CR and LF are escaped
+  instead) are refused.
 
 Rows in error messages are 0-based positions among the data rows.
 """
@@ -35,7 +36,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mundi_build.schema import TableSchema
+from mundi_build.schema import TableSchema, find_control_character
 
 __all__ = [
     "NA_TOKEN",
@@ -126,6 +127,9 @@ def _format_string(value: object) -> str:
         raise ValueError("empty string (use a missing value instead)")
     if unicodedata.normalize("NFC", value) != value:
         raise ValueError(f"string {value!r} is not NFC-normalized")
+    control = find_control_character(value)
+    if control is not None:
+        raise ValueError(f"string {value!r} has a {control}")
     try:
         value.encode("utf-8")
     except UnicodeEncodeError as exc:
@@ -261,6 +265,9 @@ def _parse_text(text: str) -> str:
         raise ValueError("empty string")
     if unicodedata.normalize("NFC", value) != value:
         raise ValueError(f"string {value!r} is not NFC-normalized")
+    control = find_control_character(value)
+    if control is not None:
+        raise ValueError(f"string {value!r} has a {control}")
     return value
 
 
