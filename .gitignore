@@ -44,3 +44,11 @@ mundi-data/build/
 !/.claude/settings.json
 !/.claude/skills/
 /.r2/
+
+# build artifacts and caches
+packages/*/**/data.sqlite
+*.sqlite.tmp
+.cache/
+dist/
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,3 @@
+packages/**/data/**/*.csv text eol=lf
+packages/**/data/**/*.toml text eol=lf
+*.schema.toml text eol=lf
