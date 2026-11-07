@@ -1,0 +1,11 @@
+{
+  "População": "population",
+  "Área da unidade territorial": "area",
+  "Densidade demográfica": "demographic_density",
+  "Código do Município": "code",
+  "Prefeito": "mayor",
+  "População estimada": "projected_population",
+  "Gentílico": "ethnic",
+  "Bioma": "biome",
+  "Sistema costeiro-marinho": "marine_system"
+}
