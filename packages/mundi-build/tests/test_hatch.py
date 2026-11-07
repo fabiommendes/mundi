@@ -332,11 +332,10 @@ def test_hatchling_editable_build_writes_into_the_source_tree(
 # -------------------------------------------------------------------- build time
 
 
-def test_missing_source_date_epoch_outside_git_fails(
+def test_a_wheel_build_without_source_date_epoch_fails(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
-    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
     with pytest.raises(PackageError, match="SOURCE_DATE_EPOCH"):
         build_package(project, output=tmp_path / "out" / "data.sqlite")
     assert not (tmp_path / "out").exists()
@@ -345,8 +344,7 @@ def test_missing_source_date_epoch_outside_git_fails(
         build_package(project, output=tmp_path / "out" / "data.sqlite")
 
 
-@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
-def test_build_time_falls_back_to_the_last_commit_time(
+def test_the_build_time_ignores_git_history(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
@@ -361,13 +359,23 @@ def test_build_time_falls_back_to_the_last_commit_time(
     identity = ["-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false"]
     for args in (["init", "-q"], ["add", "."], [*identity, "commit", "-q", "-m", "data"]):
         subprocess.run(["git", *args], cwd=project, env=git_env, check=True, capture_output=True)
-    unrelated = project / "README.txt"
-    unrelated.write_text("later\n")
-    later = {**git_env, "GIT_COMMITTER_DATE": f"{EPOCH + 999} +0000"}
-    for args in (["add", "."], [*identity, "commit", "-q", "-m", "docs"]):
-        subprocess.run(["git", *args], cwd=project, env=later, check=True, capture_output=True)
-    out = build_package(project, output=tmp_path / "out" / "data.sqlite")
-    assert read_meta(out)["build_time"] == EPOCH_ISO  # the docs commit does not count
+    with pytest.raises(PackageError, match="SOURCE_DATE_EPOCH"):
+        build_package(project, output=tmp_path / "out" / "data.sqlite")
+    built = build_package(project, editable=True)
+    assert read_meta(built)["build_time"] == "1970-01-01T00:00:00Z"
+
+
+def test_an_editable_build_without_source_date_epoch_uses_epoch_zero(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    clockless = {k: v for k, v in env.items() if k != "SOURCE_DATE_EPOCH"}
+    result = run_hatchling("build_editable", project, tmp_path / "dist", clockless)
+    assert result.returncode == 0, result.stderr
+    target = project / IMPORT_PACKAGE / "data.sqlite"
+    assert read_meta(target)["build_time"] == "1970-01-01T00:00:00Z"
+    failed = run_hatchling("build_wheel", project, tmp_path / "dist2", clockless)
+    assert failed.returncode != 0
+    assert "SOURCE_DATE_EPOCH" in failed.stderr
 
 
 # ------------------------------------------------------------------------ config
@@ -544,7 +552,6 @@ def test_wheel_from_an_sdist_needs_source_date_epoch(
     assert not any(n.endswith((".sqlite", ".tmp")) for n in names)
     (root,) = (d for d in unpacked.iterdir() if d.name != SPINE.name)
     no_clock = {k: v for k, v in env.items() if k != "SOURCE_DATE_EPOCH"}
-    no_clock["GIT_CEILING_DIRECTORIES"] = str(tmp_path)
     failed = run_hatchling("build_wheel", root, tmp_path / "w1", no_clock)
     assert failed.returncode != 0
     assert "SOURCE_DATE_EPOCH" in failed.stderr
@@ -633,6 +640,17 @@ def test_bad_spine_root_config_fails(project: Path, old: str, new: str, message:
     edit_config(project, old, new)
     with pytest.raises(PackageError, match=message):
         read_config(project)
+
+
+def test_the_spine_may_not_set_spine_version(tmp_path: Path) -> None:
+    spine = copy_project(tmp_path / "spine", source=SPINE)
+    edit_config(
+        spine,
+        'sources = "build/sources.toml"\n',
+        'sources = "build/sources.toml"\nspine_version = "2026.11.0"\n',
+    )
+    with pytest.raises(PackageError, match="the spine itself"):
+        read_config(spine)
 
 
 def test_spine_root_needs_spine_version(project: Path) -> None:

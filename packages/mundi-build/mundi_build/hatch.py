@@ -77,10 +77,11 @@ Validation. ``build_package`` runs read config, ``load_tables``, ``validate``,
 Warnings (``not_checked``) are emitted as ``MundiBuildWarning`` through
 ``warnings.warn``, so hatch shows them. ``spine=True`` when ``provider == "mundi"``.
 
-``SOURCE_DATE_EPOCH`` sets the build time. Without it, the hook uses the commit time of
-the last commit touching the schema, data and sources paths. It never reads the wall
-clock, so building from an sdist (no git history) needs ``SOURCE_DATE_EPOCH`` in the
-environment. Wheel builds write ``data.sqlite`` into a temporary directory and add it to
+``SOURCE_DATE_EPOCH`` sets the build time. Wheel builds require it and fail without it;
+the build reads neither git history (a shallow clone and a full checkout would give
+different wheels) nor the clock. An editable build uses it when set and otherwise the
+fixed epoch 0 (``1970-01-01T00:00:00Z``): it runs on every ``uv sync`` and is never
+distributed. Wheel builds write ``data.sqlite`` into a temporary directory and add it to
 the wheel at ``<import_package>/data.sqlite``; editable builds publish it into the source
 tree through the writer (temporary file plus ``os.replace``, ADR 0003). Both always
 rebuild.
@@ -115,7 +116,6 @@ import hashlib
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 import tomllib
 import warnings
@@ -359,7 +359,7 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
         raise PackageError(f"import package directory {config.import_package!r} not found")
     inputs = _input_files(config)
     _refuse_crlf(config, inputs)
-    epoch = _source_date_epoch(config)
+    epoch = _source_date_epoch(editable=editable)
     loaded = writer.load_tables(config.schema_dir, config.data_dir)
     sources = [source_record(e) for e in load_sources(config.sources)] if config.sources else []
     meta = writer.PackageMeta(
@@ -464,37 +464,25 @@ def _refuse_crlf(config: PackageConfig, inputs: list[Path]) -> None:
             )
 
 
-def _source_date_epoch(config: PackageConfig) -> int:
-    """``SOURCE_DATE_EPOCH``, else the last commit time of the input paths. Never the clock."""
+def _source_date_epoch(*, editable: bool) -> int:
+    """``SOURCE_DATE_EPOCH``; without it, 0 for an editable build and an error otherwise.
+
+    No git subprocess and no clock: a commit time differs between a shallow CI clone and
+    a full checkout, so the same sources would give different wheels. An editable build
+    runs on every ``uv sync`` and is never distributed, so a fixed epoch is enough.
+    """
     text = os.environ.get("SOURCE_DATE_EPOCH")
     if text:
         try:
             return int(text)
         except ValueError as exc:
             raise PackageError(f"SOURCE_DATE_EPOCH must be an integer, got {text!r}") from exc
-    paths = {config.schema_dir, config.data_dir}
-    if config.sources is not None:
-        paths.add(config.sources)
-    relative = sorted(p.relative_to(config.root).as_posix() or "." for p in paths)
-    message = (
-        "no build time: set SOURCE_DATE_EPOCH, or build inside a git checkout whose history "
-        f"has a commit touching {', '.join(relative)} (the build never reads the clock)"
+    if editable:
+        return 0
+    raise PackageError(
+        "no build time: set SOURCE_DATE_EPOCH for a wheel build (the build reads neither "
+        "git history nor the clock)"
     )
-    try:
-        result = subprocess.run(
-            ["git", "log", "-1", "--format=%ct", "--", *relative],
-            cwd=config.root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    except OSError as exc:
-        raise PackageError(f"{message}; git failed: {exc}") from exc
-    stamp = result.stdout.strip()
-    if result.returncode != 0 or not stamp.isdigit():
-        detail = result.stderr.strip()
-        raise PackageError(message + (f"; git said: {detail}" if detail else ""))
-    return int(stamp)
 
 
 # ------------------------------------------------------------------------- hooks
