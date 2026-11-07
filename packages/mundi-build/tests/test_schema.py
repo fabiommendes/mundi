@@ -86,6 +86,26 @@ def test_defaults(tmp_path: Path) -> None:
     assert not schema.mixed_source and not schema.mixed_ref
 
 
+def test_overlap_and_territory_basis(tmp_path: Path) -> None:
+    extra = 'overlap_basis = "claimant"\nterritory_basis = "as_reported"'
+    schema = load_schema(write(tmp_path, table(extra)))
+    assert (schema.overlap_basis, schema.territory_basis) == ("claimant", "as_reported")
+    plain = load_schema(write(tmp_path, table()))
+    assert plain.overlap_basis is None and plain.territory_basis is None
+
+
+@pytest.mark.parametrize("key", ["overlap_basis", "territory_basis"])
+def test_basis_rejects_unknown_value(tmp_path: Path, key: str) -> None:
+    with pytest.raises(SchemaError, match=key):
+        load_schema(write(tmp_path, table(f'{key} = "bogus"')))
+
+
+def test_prov_is_a_reserved_column_name(tmp_path: Path) -> None:
+    columns = ID_COLUMN + '\n[[columns]]\nname = "_prov"\ndtype = "Int64"\n'
+    with pytest.raises(SchemaError, match="_prov"):
+        load_schema(write(tmp_path, table(columns=columns)))
+
+
 def test_pandas_dtypes_are_exact(tmp_path: Path) -> None:
     dtypes = load_schema(write(tmp_path, GOOD)).pandas_dtypes()
     string = dtypes["id"]

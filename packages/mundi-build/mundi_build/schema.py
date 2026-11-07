@@ -9,6 +9,8 @@ A schema file looks like this::
     fill_policy = "none"         # optional
     mixed_source = false         # optional
     mixed_ref = false            # optional
+    overlap_basis = "claimant"   # optional: "claimant" or "listed" (ADR 0011)
+    territory_basis = "current"  # optional: "current" or "as_reported" (ADR 0005)
 
     [bins]                       # required for frames, forbidden for tables
     edges = [0, 5, 10]
@@ -62,6 +64,8 @@ SQLITE_TYPES: dict[str, str] = {
 """dtype to SQLite storage class. ``date`` is stored as ISO text (``YYYY-MM-DD``)."""
 
 _OPERATORS = ("eq", "ne", "gt", "ge", "lt", "le", "in", "isnull")
+_OVERLAP_BASES = ("claimant", "listed", None)
+_TERRITORY_BASES = ("current", "as_reported", None)
 _IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
 _SUFFIX = ".schema.toml"
 
@@ -175,6 +179,8 @@ class TableSchema:
     fill_policy: str = "none"
     mixed_source: bool = False
     mixed_ref: bool = False
+    overlap_basis: str | None = None
+    territory_basis: str | None = None
 
     def __post_init__(self) -> None:
         _identifier(self.name, "table name")
@@ -200,6 +206,14 @@ class TableSchema:
             raise SchemaError(f"table {self.name!r}: only frames declare bins")
         if not self.fill_policy:
             raise SchemaError(f"table {self.name!r}: empty fill_policy")
+        if self.overlap_basis not in _OVERLAP_BASES:
+            raise SchemaError(
+                f"table {self.name!r}: overlap_basis must be one of {_OVERLAP_BASES[:2]}"
+            )
+        if self.territory_basis not in _TERRITORY_BASES:
+            raise SchemaError(
+                f"table {self.name!r}: territory_basis must be one of {_TERRITORY_BASES[:2]}"
+            )
         if self.partition_by is not None:
             column, _, width = self.partition_by.partition(":")
             if column not in names:
@@ -226,7 +240,7 @@ class TableSchema:
 
 _TOP_KEYS = {
     "name", "kind", "universe", "primary_key", "partition_by", "fill_policy",
-    "mixed_source", "mixed_ref", "bins", "columns",
+    "mixed_source", "mixed_ref", "overlap_basis", "territory_basis", "bins", "columns",
 }  # fmt: skip
 _COLUMN_KEYS = {"name", "dtype", "nullable", "unit", "doc", "levels", "scale"}
 _BINS_KEYS = {"edges", "open_last"}
@@ -311,6 +325,12 @@ def load_schema(path: Path) -> TableSchema:
     raw_columns = raw.get("columns")
     if not isinstance(raw_columns, list) or not raw_columns:
         raise SchemaError(f"{where}: needs a non-empty [[columns]] array")
+    overlap_basis = (
+        _typed(raw, "overlap_basis", str, None, where) if "overlap_basis" in raw else None
+    )
+    territory_basis = (
+        _typed(raw, "territory_basis", str, None, where) if "territory_basis" in raw else None
+    )
     partition_by = raw.get("partition_by")
     if partition_by is not None:
         partition_by = _typed(raw, "partition_by", str, None, where)
@@ -325,4 +345,6 @@ def load_schema(path: Path) -> TableSchema:
         fill_policy=_typed(raw, "fill_policy", str, "none", where),
         mixed_source=_typed(raw, "mixed_source", bool, False, where),
         mixed_ref=_typed(raw, "mixed_ref", bool, False, where),
+        overlap_basis=overlap_basis,
+        territory_basis=territory_basis,
     )
