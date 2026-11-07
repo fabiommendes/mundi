@@ -4,7 +4,6 @@ __pycache__
 dist/
 notebooks/.ipynb_checkpoints/
 Untitled.ipynb
-cache
 
 # docker-compose
 docker-compose*
@@ -18,8 +17,9 @@ docker-compose*
 htmlcov/
 data/_tmp/
 data/*/processed/
-build/
-mundi-data/build/
+# legacy 0.x build output only; packages/*/build/sources.toml is versioned (ADR 0012)
+/legacy/**/build/
+/build/
 
 # sandbox placeholder dotfiles in this folder (not part of the project)
 /.bash_profile
