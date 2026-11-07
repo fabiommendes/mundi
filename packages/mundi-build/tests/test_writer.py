@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import sqlite3
 import subprocess
@@ -1248,3 +1249,14 @@ def test_bytes_do_not_depend_on_the_order_of_tables_and_dropped_rows(tmp_path: P
         ("src-a", 2, "b", "y"),
         ("src-a", 3, "r", "x"),
     ]
+
+
+def test_negative_zero_is_stored_as_positive_zero(tmp_path: Path) -> None:
+    frame = make_frame().assign(ratio=pd.Series([-0.0, 0.0, -1.5], dtype="Float64"))
+    path = build(tmp_path / "d.sqlite", **kwargs(tables=[TableInput(SCHEMA, frame)]))
+    with open_built(path) as con:
+        got = [r[0] for r in con.execute("select ratio from obs order by id")]
+    assert sorted(got) == [-1.5, 0.0, 0.0]
+    assert all(math.copysign(1.0, v) == 1.0 for v in got if v == 0.0)
+    prepared = writer._to_sql("obs", SCHEMA.column("ratio"), pd.Series(frame["ratio"]))  # pyright: ignore[reportPrivateUsage]
+    assert [math.copysign(1.0, v) for v in prepared] == [1.0, 1.0, -1.0]

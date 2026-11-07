@@ -608,6 +608,7 @@ def _to_sql(table: str, spec: ColumnSpec, series: pd.Series) -> list[Any]:  # py
             floats = series.to_numpy(dtype="float64", na_value=0.0)
             if np.isnan(floats[~missing]).any():
                 raise WriterError(f"{where}: NaN cannot be stored in SQLite (it would become NULL)")
+            floats[floats == 0.0] = 0.0  # -0.0 -> 0.0, as the codec does (SQLite drops the sign)
             values = floats.tolist()
         case "boolean":
             values = series.to_numpy(dtype=bool, na_value=False).astype("int64").tolist()

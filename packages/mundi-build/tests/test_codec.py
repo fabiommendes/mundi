@@ -132,13 +132,24 @@ def test_float_edge_values_exact_bytes() -> None:
     values = [-0.0, math.inf, 5e-324, 0.1 + 0.2, -math.inf, 1e22, 1e-5, 123456789.125]
     data = encode(float_frame(values), FLOATS)
     assert data == (
-        b"id,x,_prov\nr0,-0.0,1\nr1,inf,1\nr2,5e-324,1\nr3,0.30000000000000004,1\n"
+        b"id,x,_prov\nr0,0.0,1\nr1,inf,1\nr2,5e-324,1\nr3,0.30000000000000004,1\n"
         b"r4,-inf,1\nr5,1e+22,1\nr6,1e-05,1\nr7,123456789.125,1\n"
     )
     back = decode(data, FLOATS)["x"].tolist()
-    assert back == values
-    assert math.copysign(1.0, back[0]) == -1.0
+    assert back == values  # -0.0 == 0.0
+    assert math.copysign(1.0, back[0]) == 1.0  # the sign is gone: SQLite drops it too
     assert back[2] == 5e-324
+
+
+def test_negative_zero_is_normalized_in_encode_and_decode(tmp_path: Path) -> None:
+    data = encode(float_frame([-0.0, 0.0]), FLOATS)
+    assert data == b"id,x,_prov\nr0,0.0,1\nr1,0.0,1\n"
+    back = decode(b"id,x,_prov\nr0,-0.0,1\n", FLOATS)["x"].tolist()
+    assert math.copysign(1.0, back[0]) == 1.0
+    # a committed "-0.0" is not canonical: the byte round trip refuses it
+    path = write_file(tmp_path, b"id,x,_prov\nr0,-0.0,1\n")
+    with pytest.raises(CodecError, match="canonical"):
+        check_roundtrip(path, FLOATS)
 
 
 def test_float_nan_is_refused_and_na_is_kept() -> None:

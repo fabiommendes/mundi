@@ -11,8 +11,9 @@ File format, one record per line:
   The NA token is the two characters ``\\N``, so the literal string ``\\N`` is stored
   as ``\\\\N``.
 - ``Int64`` is integer text, ``Float64`` is ``repr`` (``inf`` and ``-inf`` are
-  allowed; NaN is refused, since SQLite cannot store it), ``boolean`` is ``true``/``false``, ``date`` is ISO ``YYYY-MM-DD``, ``wkb`` is
-  lowercase hex, ``category`` and ``string`` are text. Empty strings, non-NFC
+  allowed; NaN is refused, since SQLite cannot store it; ``-0.0`` is normalized to
+  ``0.0`` because SQLite reads it back that way), ``boolean`` is ``true``/``false``,
+  ``date`` is ISO ``YYYY-MM-DD``, ``wkb`` is lowercase hex, ``category`` and ``string`` are text. Empty strings, non-NFC
   strings and control characters (C0 including tab, DEL, C1; CR and LF are escaped
   instead) are refused.
 
@@ -177,6 +178,8 @@ def _format_float(value: object) -> str:
         raise ValueError("NaN is not allowed (SQLite cannot store it); use a missing value")
     if math.isinf(number):
         return "inf" if number > 0 else "-inf"
+    if number == 0.0:
+        return "0.0"  # -0.0 is normalized: SQLite reads it back as 0.0
     return repr(number)
 
 
@@ -235,7 +238,7 @@ def _parse_float(text: str) -> float:
     number = float(text)
     if math.isinf(number):
         raise ValueError(f"float {text!r} overflows")
-    return number
+    return 0.0 if number == 0.0 else number  # -0.0 is normalized to 0.0
 
 
 def _parse_int(text: str) -> int:
