@@ -26,7 +26,6 @@ import hashlib
 import io
 import os
 import re
-import shutil
 import tempfile
 import tomllib
 import urllib.request
@@ -63,6 +62,8 @@ _SCHEMES = {
 }
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 _SHA_PREFIX_LEN = 12
+_CACHE_MARKER = ".mundi-cache"
+_CACHED_NAME_RE = re.compile(r"[0-9a-f]{12}-.+")
 _TIMEOUT = 60
 _CHUNK = 1 << 20
 _SNIFF_BYTES = 1 << 16
@@ -225,7 +226,9 @@ def fetch(entry: SourceEntry, provider: str) -> Path:
     """
     _check_provider(provider)
     filename = _filename(entry)
-    target = cache_dir() / provider / f"{entry.sha256[:_SHA_PREFIX_LEN]}-{filename}"
+    root = cache_dir()
+    _ensure_root(root)
+    target = root / provider / f"{entry.sha256[:_SHA_PREFIX_LEN]}-{filename}"
     if target.is_file():
         actual = _sha256_of(target)
         if actual != entry.sha256:
@@ -238,7 +241,7 @@ def fetch(entry: SourceEntry, provider: str) -> Path:
             f"The file must have sha256 {entry.sha256}."
         )
     target.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=".part-", dir=target.parent)
+    fd, tmp_name = tempfile.mkstemp(prefix=f"{target.name}.", suffix=".tmp", dir=target.parent)
     tmp = Path(tmp_name)
     try:
         digest = hashlib.sha256()
@@ -372,14 +375,74 @@ def source_record(entry: SourceEntry, path: str | Path, sniffed: SniffResult) ->
     }
 
 
+def _ensure_root(root: Path) -> None:
+    """Create the cache root and its marker, unless the root already holds foreign files."""
+    try:
+        if root.exists() and any(root.iterdir()) and not (root / _CACHE_MARKER).exists():
+            return  # not ours: clean_cache will refuse it
+        root.mkdir(parents=True, exist_ok=True)
+        try:
+            with (root / _CACHE_MARKER).open("x", encoding="utf-8") as handle:
+                handle.write("Downloaded-sources cache of mundi-build; `cache clean` removes it.\n")
+        except FileExistsError:
+            pass
+    except OSError as exc:
+        raise SourceError(f"{root}: cannot prepare the cache directory: {exc}") from exc
+
+
+def _check_clean_root(root: Path) -> None:
+    resolved = root.resolve()
+    if resolved in (Path("/"), Path.home().resolve()):
+        raise SourceError(f"refusing to clean {root}")
+    cwd = Path.cwd().resolve()
+    if cwd == resolved or resolved in cwd.parents:
+        raise SourceError(f"refusing to clean {root}: it is or contains the current directory")
+    if not (root / _CACHE_MARKER).is_file():
+        raise SourceError(
+            f"refusing to clean {root}: it has no {_CACHE_MARKER} marker, so mundi-build did "
+            f"not create it. If it is a mundi cache, create the marker file by hand."
+        )
+    if os.path.lexists(root / ".git"):
+        raise SourceError(f"refusing to clean {root}: it contains a .git entry")
+
+
+def _clean_provider(folder: Path) -> None:
+    """Delete the files ``fetch`` creates in ``folder``, then the folder if it is empty."""
+    for item in folder.iterdir():
+        if _CACHED_NAME_RE.fullmatch(item.name) and (item.is_symlink() or item.is_file()):
+            item.unlink()
+    try:
+        folder.rmdir()
+    except OSError:
+        pass  # holds files the cache did not create: keep them
+
+
 def clean_cache(provider: str | None = None) -> None:
-    """Remove the whole cache, or only ``provider``'s folder. Missing folders are fine."""
+    """Remove what ``fetch`` created in the cache, or only ``provider``'s part of it.
+
+    Only the root marked by ``fetch`` (``.mundi-cache``) is touched. Deleted are the files
+    ``<provider>/<12-hex>-*`` (with their ``.tmp`` and ``.bad-*`` siblings), then the
+    provider folders left empty and, for a full clean, the marker and the root when empty.
+    Anything else in the tree is kept. A missing root is fine. ``SourceError`` for a root
+    without the marker, a root that is or contains the working directory, or one that
+    contains a ``.git`` entry.
+    """
     root = cache_dir()
-    if provider is None:
-        if root.resolve() in (Path("/"), Path.home().resolve()):
-            raise SourceError(f"refusing to clean {root}")
-        target = root
-    else:
+    if provider is not None:
         _check_provider(provider)
-        target = root / provider
-    shutil.rmtree(target, ignore_errors=True)
+    if not root.exists():
+        return
+    _check_clean_root(root)
+    try:
+        folders = [root / provider] if provider else sorted(p for p in root.iterdir() if p.is_dir())
+        for folder in folders:
+            if folder.is_dir() and not folder.is_symlink():
+                _clean_provider(folder)
+        if provider is None:
+            (root / _CACHE_MARKER).unlink(missing_ok=True)
+            try:
+                root.rmdir()
+            except OSError:
+                pass
+    except OSError as exc:
+        raise SourceError(f"{root}: cannot clean the cache: {exc}") from exc

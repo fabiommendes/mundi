@@ -387,27 +387,117 @@ def test_source_record_fields(server: Callable[[str], str]) -> None:
 # clean
 
 
+def make_cache(root: Path) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    (root / ".mundi-cache").write_text("marker\n", encoding="utf-8")
+
+
+def test_fetch_writes_the_marker_at_the_cache_root(
+    server: Callable[[str], str], cache: Path
+) -> None:
+    sources.fetch(entry(server("/demo.csv")), "prov")
+    assert (cache / ".mundi-cache").is_file()
+
+
 def test_clean_cache_provider_and_all(cache: Path) -> None:
+    make_cache(cache)
     for provider in ("a", "b"):
         (cache / provider).mkdir(parents=True)
-        (cache / provider / "f").write_bytes(b"x")
+        (cache / provider / f"{'0' * 12}-f.csv").write_bytes(b"x")
     sources.clean_cache("a")
     assert not (cache / "a").exists()
-    assert (cache / "b" / "f").exists()
+    assert (cache / "b" / f"{'0' * 12}-f.csv").exists()
     sources.clean_cache()
     assert not cache.exists()
     sources.clean_cache()  # idempotent
 
 
+def test_clean_cache_deletes_only_what_the_cache_creates(
+    server: Callable[[str], str], cache: Path
+) -> None:
+    item = entry(server("/demo.csv"))
+    path = sources.fetch(item, "prov")
+    (path.parent / f"{path.name}.bad-{'f' * 12}").write_bytes(b"corrupt")
+    (path.parent / f"{path.name}.123.tmp").write_bytes(b"partial")
+    (path.parent / "notes.txt").write_text("mine")
+    (cache / "other").mkdir()
+    (cache / "other" / f"{'a' * 12}-x.csv").write_bytes(b"x")
+    sources.clean_cache()
+    assert sorted(p.name for p in cache.rglob("*")) == ["notes.txt", "prov"]
+    assert (cache / "prov" / "notes.txt").read_text() == "mine"
+
+
+def test_clean_cache_refuses_a_root_without_the_marker(cache: Path) -> None:
+    cache.mkdir()
+    (cache / "keep.py").write_text("x")
+    with pytest.raises(SourceError, match=r"\.mundi-cache"):
+        sources.clean_cache()
+    with pytest.raises(SourceError, match=r"\.mundi-cache"):
+        sources.clean_cache("prov")
+    assert (cache / "keep.py").exists()
+
+
+def test_fetch_does_not_claim_a_foreign_directory(
+    server: Callable[[str], str], cache: Path
+) -> None:
+    cache.mkdir()
+    (cache / "keep.py").write_text("x")
+    sources.fetch(entry(server("/demo.csv")), "prov")
+    assert not (cache / ".mundi-cache").exists()
+    with pytest.raises(SourceError):
+        sources.clean_cache()
+    assert (cache / "keep.py").exists()
+
+
+def test_clean_cache_working_directory_regression(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # The issue's reproduction: MUNDI_CACHE_DIR=".", cwd holds keep.py.
+    work = tmp_path / "p2"
+    work.mkdir()
+    (work / "keep.py").write_text("x")
+    monkeypatch.chdir(work)
+    monkeypatch.setenv("MUNDI_CACHE_DIR", ".")
+    with pytest.raises(SourceError):
+        sources.clean_cache()
+    assert (work / "keep.py").exists()
+
+
+def test_clean_cache_refuses_the_working_directory_even_with_a_marker(
+    monkeypatch: pytest.MonkeyPatch, cache: Path
+) -> None:
+    make_cache(cache)
+    (cache / "keep.py").write_text("x")
+    monkeypatch.chdir(cache)
+    with pytest.raises(SourceError, match="current directory"):
+        sources.clean_cache()
+    sub = cache / "sub"
+    sub.mkdir()
+    monkeypatch.chdir(sub)  # the root contains the cwd
+    with pytest.raises(SourceError, match="current directory"):
+        sources.clean_cache()
+    assert (cache / "keep.py").exists()
+
+
+def test_clean_cache_refuses_a_root_with_a_git_entry(cache: Path) -> None:
+    make_cache(cache)
+    (cache / ".git").mkdir()
+    with pytest.raises(SourceError, match=r"\.git"):
+        sources.clean_cache()
+    assert (cache / ".git").exists()
+
+
 def test_clean_cache_refuses_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("MUNDI_CACHE_DIR", str(tmp_path))
+    make_cache(tmp_path)
     with pytest.raises(SourceError, match="refusing"):
         sources.clean_cache()
 
 
 def test_cli_cache_clean(cache: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    (cache / "a").mkdir(parents=True)
+    make_cache(cache)
+    (cache / "a").mkdir()
     assert main(["cache", "clean", "--provider", "a"]) == 0
     assert not (cache / "a").exists()
     assert "cleaned" in capsys.readouterr().out
