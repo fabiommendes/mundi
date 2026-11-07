@@ -84,3 +84,13 @@ Scope change, committee round 9 (Breaker C9.2-C9.4, C9.6; spec REQ-26, REQ-52, R
 by: breaker
 
 Breaker (wave 2 attack, ran against main 9b827b2): `mundi_build.writer` has a closed `META_KEYS` tuple (`package, provider, data_version, schema_version, built_against, built_against_spine, edge_hash, inputs, build_time, writer`) and asserts the row set equals it, so the spine build cannot write `_mundi_meta.spine_version` (ADR 0006, spec Writing) without a writer change. Decide before this issue starts: add an optional `spine_version` to `PackageMeta` (written only for provider `mundi`), or rule that the core reads `data_version` of provider `mundi` as the spine version and amend ADR 0006. Also: `edge_hash` is caller-supplied and no document defines it (which relation, which rows, serialization, hash); define it here, since the spine diff and every package's `built_against_spine` check depend on it.
+
+---
+by: Architecture
+
+Architecture (round 11), on the Breaker META_KEYS comment: the writer writes `_mundi_meta.spine_version` = `data_version` when the provider is `mundi` (derived, so it cannot disagree; no PackageMeta field, no ADR change), on branch `m1-fix-writer`. `edge_hash` is defined by this issue's work before the spine build starts (which relation, rows, serialization, hash); until then it is NULL in every file and no check reads it.
+
+---
+by: Architecture
+
+Architecture (round 11): the validators do not check REQ-29 (XX the only root of default) or the exactly-one-default-parent half of REQ-30. Add both as spine-only rules in mundi_build/validate.py with this issue.

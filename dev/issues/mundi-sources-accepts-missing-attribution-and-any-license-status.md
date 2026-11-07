@@ -22,3 +22,8 @@ Consequence: a DATASUS or `wesp` source with a typo ships without its `restricte
 Violates: ADR 0007 (`_mundi_sources` has `attribution`, "the exact text the licence requires", and `license_status` in `open`, `attribution-required`, `restricted-risk`).
 
 Direction: refuse unknown keys and missing `source_id`, `publisher`, `dataset`, `url`, `license`, `license_status`, `retrieved`, `sha256`; check `license_status` against the three levels; require a non-empty `attribution` unless `license_status = open`. Either in `build` or as a named check in the validators issue.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: build() validates each source dict with the same rules and constants as sources.load_sources (unknown keys, required fields, the three license_status levels, attribution for attribution-required). One place enforces it for every caller; the validators do not repeat it.

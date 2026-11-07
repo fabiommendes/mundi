@@ -25,3 +25,8 @@ TZ, `PYTHONHASHSEED`, `LC_ALL` and input-file order and mtime do not change the 
 Violates: ADR 0004, reproducible builds (byte identity is checked by `r2 check`; it holds only if every caller sorts).
 
 Direction: sort `tables` by SQLite name inside `build`, and sort `_mundi_dropped` rows by `(source_id, row, reason, raw)` (or give it a key).
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: build() sorts tables by SQLite name and _mundi_dropped rows by (source_id, row, reason, raw).

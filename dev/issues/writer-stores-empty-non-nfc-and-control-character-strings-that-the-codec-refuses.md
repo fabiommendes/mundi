@@ -27,3 +27,8 @@ The same applies to `category` values only through levels (checked by the dtype)
 Violates: ADR 0004 (no empty strings, NFC only, the round 11 control-character rule); the issue's "tables created from a schema.toml through the codec's schema objects" (same rules on both paths).
 
 Direction: run the codec's per-value validation (`_format_string` or a shared `validate_frame(df, schema)`) inside `writer._prepare`, so the SQLite file can never hold a value the committed CSV could not.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: one shared per-value string rule, called by both the codec and writer._prepare.

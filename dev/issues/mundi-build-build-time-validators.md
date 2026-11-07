@@ -51,3 +51,21 @@ Scope change, committee round 9 (Breaker C9.1, C9.2, C9.5, C9.6):
 by: Architecture
 
 Round 11 (Architecture): launched on branch `m1-validators`. Decisions: validation is a separate call before `build()` (the writer stays write-only); `validate(loaded, *, meta, known_ids, known_namespaces, known_relations, reserved_tags, dropped, dropped_thresholds, spine) -> Report(errors, warnings, level_coverage)` with stable rule ids; tables found by committed name (`region`, `relation`, `aliases`); a column is additive iff its table declares `sum_children(...)`; `foreign_key_check` stays in the writer. The fill engine (AT-42) moved to the new issue `mundi-build-build-time-fill-policies-sum-children`.
+
+---
+by: Architecture
+
+Round 11 (Architecture): `m1-validators` accepted (c74b9bb, ea01046; check.sh 333 passed, pandas 2.2.3 330 passed, re-run by Architecture). Accepted deviations: the extra `known_tables` argument (spine and dependency `region`/`relation` frames, needed for REQ-56 levels, overlap pairs and reachability); the extra rules `alias_owner`, `relation_cycle`, `namespace_region_type`, `namespace_region_mismatch`, `continent_complete`, `foreign_key` (country_id only); a source with no threshold tolerates 0 dropped rows; 'current' means valid_to is null. Not covered, moved to the spine issue: REQ-29 (XX is the only root of default) and REQ-30 (exactly one default parent for every region except XX, continents, M49 areas and NA-level subdivisions). Follow-up branch `m1-wire-validate`: call validate() from hatch.build_package.
+
+---
+by: breaker
+
+Breaker, before implementation (fixtures in `$TMPDIR/w3/v_attack.py`; acceptance criteria unless marked "decide"):
+1. **REQ-30 says "No relation has a cycle"; the brief says "no cycles in default".** Check every partition, package relations included (fixture V5: `BR-CIR:1` ↔ `BR-CIR:2` in a package partition).
+2. Use iterative traversal: a legal 3000-deep chain must not raise `RecursionError` (V6).
+3. **Decide:** REQ-26 is checked per package against the spine (REQ-56), so two packages that each add level 2 for BR pass alone and double-cover together (V4). Either `verify()` runs REQ-26 over all enabled providers, or one code system per (country, admin_level) is enforced at import.
+4. **Decide:** does `level_coverage` list the leaves of countries with no level k at all (JP at level 2: 47 prefectures; AQ: AQ itself)? AT-22 only says they pass. `cover=True` answers differ.
+5. **Decide:** C9.5 "both sides carry values in a column": per (year, `_source`, `_ref`) or per column? Per column flags a historic table with `RS-KM` values in 2005 and `XK` in 2020. And with `spine=None` the overlap and reachability checks must fail or report "not checked", never pass silently.
+6. Ids: `re` `\d` matches Arabic-Indic and fullwidth digits; `BR-MUN:٥٣٠٠١٠٨` and `BR-MUN:５３００１０８` must fail G1 (use `re.ASCII` or `[0-9]`). Also lower case, 6 digits, trailing space or newline.
+7. REQ-55 reachability through an overlay only fails (V7). `sum_children(continent)` and `sum_children(<undeclared>)` fail (V9). A source with every row dropped gives a threshold error, not `ZeroDivisionError` (V10).
+8. **Decide (spec gap):** a current region whose only partition parent is retired (V13). The FK rule allows retired endpoints, so nothing fails today.

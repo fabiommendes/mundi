@@ -21,3 +21,8 @@ Impact is small (a sign that only shows in `1/x` or `math.copysign`), but it bre
 Violates: ADR 0004 (one value, two representations) in spirit.
 
 Direction: normalize `-0.0` to `0.0` in the codec (encode and decode) and the writer, or refuse it; pick one and pin it in a test.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: normalize -0.0 to 0.0 in codec encode and decode and in the writer; a committed -0.0 then fails the byte round-trip check.

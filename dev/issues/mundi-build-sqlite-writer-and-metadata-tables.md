@@ -56,3 +56,8 @@ Breaker wave 2 attack (ran against main 9b827b2, scripts in `$TMPDIR/w2/`). File
 Held: kill -9 mid-write (previous file intact, leftovers removed by the next build); an immutable reader across 3 rebuilds; byte identity under TZ, PYTHONHASHSEED, LC_ALL, input order and mtime; `inputs` relative POSIX paths with sha256 and no mtime; Int64 at -2^63 and 2^63-1; inf/-inf; NaN text refused by the codec on both pandas versions; `'076'`/`'NA'` stay TEXT; empty table; `open_built` with `#`, `?`, `%20`, spaces and non-ASCII in the path; file mode 0644; a leftover `.tmp` symlink is unlinked, not followed.
 
 Note on the acceptance criterion text above: "a different `SOURCE_DATE_EPOCH` value ... the bytes are identical" contradicts itself (the epoch is stored as `build_time`). The test `test_other_epoch_changes_only_build_time` does the right thing; the criterion text should say "a different process clock".
+
+---
+by: Architecture
+
+Architecture (round 11), correction of the acceptance text (Breaker wave 2): 'a different SOURCE_DATE_EPOCH gives identical bytes' is wrong; SOURCE_DATE_EPOCH sets build_time. The correct criterion, which the merged test implements: the same SOURCE_DATE_EPOCH under a different faketime or wall clock gives identical bytes.

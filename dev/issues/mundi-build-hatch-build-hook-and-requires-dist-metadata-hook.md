@@ -37,3 +37,18 @@ Integrator items folded into this issue (committee round 10). They are shared-fi
 by: Architecture
 
 Round 11 (Architecture): launched on branch `m1-hatch-hooks`. Decisions: `build_package(root, *, editable, output)` is the single package pipeline (load, validate, build) and the hook only calls it; config in `[tool.mundi]`; `data_version` = project version; `Requires-Dist: mundi-spine>=` and `built_against_spine` both come from `[tool.mundi] spine_version`, so they cannot disagree; SOURCE_DATE_EPOCH from env, else the last git commit time of the inputs, else fail; the wheel build never writes into the source tree. Validation is wired when `m1-validators` lands (whichever branch merges second). One isolated commit touches `packages/mundi-build/pyproject.toml` and `uv.lock` (hatchling dependency, plugin entry point, `[project.scripts]`) for the integrator to cherry-pick.
+
+---
+by: Architecture
+
+Round 11 (Architecture): `m1-hatch-hooks` accepted (7ee86a1 shared-file commit, e80818a hooks; check.sh 295 passed, pandas 2.2.3 292 passed, re-run by Architecture). Follow-ups for the branch that wires `validate()` into `build_package`: (1) refuse `mundi-spine` in `[tool.mundi.built_against]` unless it equals `spine_version`, so `_mundi_meta` has one spine version. (2) Found by running: an isolated `uv build` outside the workspace fails because `mundi-build` is not on PyPI (`build-system.requires`). Data packages must therefore be released as wheels built in the workspace; their sdists cannot build anywhere else, and anyone who registers the name `mundi-build` on PyPI would have their code run by those sdist builds. Decision needed at M2 release time (wheel-only uploads or reserving the name).
+
+---
+by: breaker
+
+Breaker, before implementation (scripts in `$TMPDIR/w3/h_attack.py`, run with the venv `$TMPDIR/w3/hv`; acceptance criteria):
+1. **Plain hatchling ships everything in the import package** (ran on a dummy package): `data.sqlite.tmp`, `data.sqlite.tmp-journal` left by a killed build, and the committed `data/*.csv` all land in the wheel. ADR 0003 skips the staleness check on wheels *because* wheels carry no inputs, and the CSVs double the size against the 25 MiB budget. Exclude them explicitly and test the wheel listing.
+2. **`prepare_metadata_for_build_wheel` runs before any build hook** (pip and uv call it first). A metadata hook that reads `built_against_spine` from the built `data.sqlite` sees no file on a clean tree, or a stale one. Derive `Requires-Dist` from a committed input (the pinned spine version the build reads) and assert it equals the built file's value; test that `prepare_metadata` on a clean tree and the final wheel agree.
+3. **`uv build` builds the wheel from the sdist**, where `.git` does not exist, so "fall back to the last git commit time" cannot work there. Without `SOURCE_DATE_EPOCH` it must fail loudly, or the sdist must carry the commit time in a generated file. Never the clock.
+4. The brief's "always rebuilds, and fails when a committed input differs from the recorded inputs hash" contradicts itself: a rebuild records the new hashes. Say what is compared with what (for example the CSVs against `inputs` of the previously built file, in editable mode only).
+5. A CRLF checkout of a CSV fails with a codec error naming the file. A package with `built_against_spine = None` (the spine itself) gets no `mundi-spine>=None` and no self-dependency. Two concurrent editable rebuilds hit the open race issue (`concurrent-builds-of-one-output-...`).

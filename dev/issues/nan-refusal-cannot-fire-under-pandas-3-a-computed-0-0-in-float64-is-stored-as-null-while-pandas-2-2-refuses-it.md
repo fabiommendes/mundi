@@ -26,3 +26,8 @@ Result: the same build script succeeds on pandas 3.1 and fails on 2.2; on 3.1 a 
 Violates: ADR 0007, "Float64 values are finite numbers, inf/-inf or NA; NaN is refused by the codec and the writer"; ADR 0004 reproducible builds (output depends on the pandas version).
 
 Direction (committee decision): either (a) amend ADR 0007 to say NaN cannot be represented in pandas >= 3 nullable floats and require build steps that divide to compute in numpy `float64` and check `np.isnan` before casting to `Float64` (a helper in `mundi_build`), or (b) pin the build environment to one pandas major and state it. The writer alone cannot detect it.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. The policy is committee question D1 (pending). The branch only adds a helper that turns numpy float64 into Float64 and raises on NaN, which every outcome needs. Architecture position: agree with option (a), against (b).

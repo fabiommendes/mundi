@@ -25,3 +25,8 @@ Result, same for sleeps of 0.05 s and 1.0 s: A rc 0, B rc 1, and the published `
 Violates: ADR 0003, writer side (`.tmp` plus `os.replace`; a published path is never opened for writing); the `build` docstring ("A failed or killed build leaves `output` untouched").
 
 Direction: create the temporary file with a unique name in the target directory (`tempfile.mkstemp(dir=output.parent, prefix=output.name + ".", suffix=".tmp")`), never unlink a temporary file this build did not create, and clean stale ones by pattern plus a lock. Or hold an `fcntl` lock on `<output>.lock` for the whole build and fail with "another build is running".
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: a unique temporary name per build (mkstemp in the target directory); a build never unlinks a temporary file it did not create; no lock file (Windows). Concurrent builds each publish a complete file; the last publish wins.

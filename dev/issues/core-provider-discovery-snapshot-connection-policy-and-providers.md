@@ -47,3 +47,18 @@ Dependencies, committee round 9: this issue depends on `mundi-build-sqlite-write
 by: Architecture
 
 Round 11 (Architecture): launched on branch `m1-discovery`. Decisions: the provider with id `mundi` is the spine and is never disabled; without it, packages that set `built_against_spine` are disabled with reason; CalVer compared as a numeric tuple; test override through `MUNDI_PROVIDERS_PATH`, which replaces entry-point discovery; `mundi/errors.py` gets REQ-60 classes plus `ProviderDisabled` and `MundiStaleDataWarning`; the core never imports `mundi_build`.
+
+---
+by: Architecture
+
+Round 11 (Architecture): `m1-discovery` accepted (1de72f5, 2d3a196, b5be6e2; check.sh 316 passed, pandas 2.2.3 50 passed, test_providers stable over 3 reruns, all re-run by Architecture; the core does not import mundi_build). Notes for later waves: the spine version is the `data_version` of provider `mundi` (consistent with the writer writing `spine_version = data_version`); `MUNDI_PROVIDERS_PATH` takes `provider=path` pairs; a deleted committed input in an editable checkout gives no staleness warning (accepted for M1; verify covers it); `_providers.py` may split its checks into a module if it grows.
+
+---
+by: breaker
+
+Breaker, before implementation (attack scripts ready in `$TMPDIR/w3/d_attack.py`; acceptance criteria):
+1. **`importlib.resources.files(pkg)` runs the data package's `__init__.py`** (ran, `$TMPDIR/w3/p2_probe.py`: `find_spec` returns the location without executing; `resources.files` prints from `__init__`). ADR 0007 says both "read with importlib.resources" and "No code from a data package runs". Locate `data.sqlite` with `importlib.util.find_spec(name).submodule_search_locations` (top-level packages only; a dotted value imports its parent) or from the distribution's file list, never by importing. Test: a provider whose `__init__` raises, calls `sys.exit(3)`, prints, or writes a marker file; `import mundi` and `providers()` work, the marker is absent, the provider is disabled with a reason.
+2. **`snapshot_id = hash(provider, data_version, st_ino)` collides on ext4** (ran, `$TMPDIR/w3/d_inode_reuse.py` against the merged writer): six rebuilds in a directory under `/home` alternate between two inode numbers (14732588, 14732589, 14732588, ...), so two editable rebuilds with the same `data_version` give the same id for different content. On tmpfs the numbers do not repeat. Add `st_mtime_ns` and `st_size` (or a content digest from `_mundi_meta.inputs`) to the hash.
+3. **CalVer compare**: `built_against_spine` "2026.9.0" against spine "2026.11.0" must enable, "2026.12.0" must disable; "2026.11" equals "2026.11.0". A string compare gets the first case wrong. The core has no `packaging` dependency, so parse integers explicitly.
+4. **`spine_version` cannot be written by the writer today** (comment on the spine issue): decide where the core reads it before coding the check.
+5. Pin: a triangle of overlaps (a~b on one prefix, b~c on another) disables the same set for every entry-point order; the same provider id shipped by two distributions (spec silent; propose both disabled); a truncated file is disabled at snapshot, not "malformed" at first query; re-running the refs check after `close()` does not hit "database already attached"; `close()` racing 8 query threads never crashes the process.

@@ -27,3 +27,8 @@ No file is corrupted (the build aborts before `os.replace`); the defect is late 
 Violates: ADR 0007 (build-time checks are fatal and explicit); the writer contract that inconsistent inputs raise `WriterError`.
 
 Direction: in `TableSchema`, compare column names and table names case-insensitively and refuse the `sqlite_` prefix; in `build`, compare `sqlite_name(...).lower()`; wrap `sqlite3.Error` and `OSError` from the connect/write phase into `WriterError` with the path.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: table names match [a-z][a-z0-9_]* and never start with sqlite_; column names unique case-insensitively and never sqlite_*; SQLite-name collisions compared case-insensitively; sqlite3/OS errors wrapped in WriterError with the path.
