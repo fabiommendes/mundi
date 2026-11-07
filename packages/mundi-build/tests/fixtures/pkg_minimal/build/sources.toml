@@ -1,0 +1,10 @@
+[[source]]
+name = "minimal-manual"
+publisher = "Fixture Org"
+dataset = "Minimal items"
+url = "https://example.org/fixture/minimal-items.pdf"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+retrieved = "2026-01-02"
+license = "CC0 1.0"
+license_status = "open"
+kind = "manual"
