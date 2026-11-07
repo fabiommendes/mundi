@@ -1,0 +1,171 @@
+---
+type: note
+status: open
+kind: research
+tags: [committee, sources]
+created: 2026-11-07
+creator: breaker
+---
+
+# Source facts for the spine and M2-M3 providers
+
+Verified on 2026-11-07 by the Breaker member. Every URL below was actually fetched, unless marked "not fetched" or "denied". Scratch copies are in `$TMPDIR/ibge`. Nothing was committed.
+
+## 1. IBGE code systems
+
+Fetched:
+- `https://servicodados.ibge.gov.br/api/v1/localidades/{regioes,estados,mesorregioes,microrregioes,regioes-intermediarias,regioes-imediatas,municipios,distritos,subdistritos}`: HTTP 200 for all nine.
+- `https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/`: directory listing with DTB years 1940..2025. Downloaded `DTB_2017.zip`..`DTB_2025.zip` (including `DTB_2019_v2.zip` and `DTB_2020_v2.zip`).
+- `https://www.ibge.gov.br/.../23701-divisao-territorial-brasileira.html`: HTTP 403, a Cloudflare "Just a moment" challenge. The DTB landing page is not reachable from a script; geoftp is.
+
+| Level | Proposed tag | Official code | Count (API, 2026-11-07) | Embeds parent prefix? |
+|---|---|---|---|---|
+| Major region | `BR-RGN` | 1 digit (1 Norte .. 5 Centro-Oeste; Sul = 4) | 5 | n/a |
+| State (UF) | ISO `BR-SP`; IBGE code is an alternate | 2 digits (`35`) | 27 | first digit = region (0 violations) |
+| Meso-region | `BR-MESO` | 4 digits = UF(2) + 2 | 137 | UF yes (0 violations) |
+| Micro-region | `BR-MICRO` | 5 digits = UF(2) + 3 | 558 | UF yes; meso **no** (554 of 558 do not start with their meso code) |
+| Intermediate region | `BR-RGINT` | 4 digits = UF(2) + 2 | 133 | UF yes |
+| Immediate region | `BR-RGI` | 6 digits = UF(2) + 4 | 510 | UF yes; intermediate **no** (510 of 510) |
+| Municipality | `BR-MUN` | 7 digits = UF(2) + 4 + check digit | 5571 | UF yes; micro and immediate **no** |
+| District | `BR-DIST` | 9 digits = municipality(7) + 2 | 10751 | municipality yes (0 violations) |
+| Subdistrict | `BR-SUBDIST` | 11 digits = district(9) + 2 | 646 | district yes (0 violations) |
+
+- Meso and intermediate codes collide: 122 of the 137 meso codes are also intermediate-region codes (e.g. `1101` = meso "Madeira-Guaporé" and intermediate "Porto Velho"). Separate tags are required. **Confirmed.**
+- Only the UF is a reliable prefix. A micro-region, immediate region or municipality code does not contain its regional parent, so `parent_id` must come from the source and can never be derived from the code. **Confirmed.**
+- Root cause of F1: the DTB column "Microrregião Geográfica" is 3 digits, and the official id is UF + those 3 digits (`11006`). The legacy script built `UF + meso(2) + micro(2)` (`110206`), a 6-digit id IBGE never issued. That is what collided with the 6-digit municipality codes. **Confirmed** (the API ids against the legacy CSV columns).
+- Meso/micro "abolished in 2017": **contradicted as worded.** IBGE published the new intermediate/immediate division in 2017, but the DTB files show:
+  - DTB 2017 and 2018: meso and micro columns only.
+  - DTB 2019 to DTB 2022: both systems side by side.
+  - DTB 2023, 2024 and 2025: intermediate and immediate only; meso and micro are gone.
+  - The localidades API still serves meso and micro (137/558), and still links every municipality to one, except `5101837` Boa Esperança do Norte (first in DTB 2024), which has an immediate region (`510008`) but no micro-region.
+  - Defensible `valid_to` values for meso/micro: 2022-12-31 (last DTB that carries them). The 2017 date is when the replacement was published, not when the old system stopped being maintained.
+- Municipality count: DTB 2022 and 2023 have 5570; DTB 2024 and 2025 have 5571 (`5101837` Boa Esperança do Norte, MT). The repo's `divisao-do-territorio-distritos.csv` has 5570 municipalities and 10496 districts, against 10751 districts in the API today. **Confirmed.**
+- DTB cadence: yearly, with "DATA BASE: 31/12/<year>" in the header, a "novos e extintos" districts/subdistricts sheet per year, and occasional in-year re-releases (`DTB_2019_v2.zip`, `DTB_2020_v2.zip`). Format: `.xls` and `.ods` inside a zip, with 6 title rows before the header. **Confirmed.**
+- DATASUS 6-digit code = the first 6 digits of the IBGE 7-digit code:
+  - The 6-digit prefixes of all 5571 codes are unique, so the mapping is one to one. **Confirmed.**
+  - Check digit algorithm: not documented in anything I fetched. **Unverified.** The commonly cited mod-10 rule (weights 1,2,1,2,1,2, sum the digits of each product, DV = (10 - sum mod 10) mod 10) reproduces 5562 of 5571 codes. Nine codes do not follow it: 2201919, 2201988, 2202251, 2611533, 3117836, 3152131, 4305871, 5203939, 5203962. **Ran.**
+  - Consequence: `BR-MUN6:` aliases must come from the code table (truncation of known 7-digit codes). Computing a check digit to go from 6 to 7 digits gives a wrong code for those 9 municipalities.
+
+## 2. SUS health regions (CIR) and health macro-regions
+
+Fetched by a research subagent; I spot-checked code reuse myself in the downloaded snapshots.
+- `ftp://ftp.datasus.gov.br/territorio/` (subdirs `tabelas/`, `conversoes/`, `doc/`, `mapas/`).
+- `ftp://ftp.datasus.gov.br/territorio/tabelas/2026/06-base_territorial_jun26.zip`, plus the 2015 and 2023 snapshots.
+- `ftp://ftp.datasus.gov.br/territorio/doc/bases_territoriais.pdf`.
+- `http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sih/cnv/nibr.def` (200).
+- `https://datasus.saude.gov.br/transferencia-de-arquivos/`.
+- `https://tabnet.datasus.gov.br/tabdata/` returned 403. SAGE and dados.gov.br are JS apps with nothing usable by script.
+
+Findings:
+- **Official source: confirmed.** The Ministério da Saúde "Base Territorial" (DATASUS FTP) has:
+  - `tb_regsaud` with `CO_REGSAUD`: 5 characters, `uu` + 3.
+  - `tb_macsaud` with `CO_MACSAUD`: 4 characters, `uu` + 2.
+  - The link tables `rl_municip_regsaud`, `rl_municip_macsaud` and `rl_regsaud_macsaud`.
+  - `tb_municip`, with `CO_MUNICIP` (6 digits) and `CO_MUNICDV` (7 digits).
+  - Per `bases_territoriais.pdf`, health regions are the CIR territories defined by the CIBs (Decreto 7.508/2011), and macro-regions are CIB groupings of health regions. TabNet uses the same codes (e.g. `1101 MACRORREGIONAL II (CACOAL)`).
+- **Official macro-region codes exist: confirmed.** Examples: `3101` SUL (MG), `3116` SUDOESTE (MG), `1102` MACRORREGIAO I - PORTO VELHO (RO). The jun26 base has 121 active macros. This contradicts the legacy note "there is no official code" and the ADR 0005 plan to mint `BR-MACSUS` in `ids.csv`.
+- **N4 re-checked against the official tables:**
+  - `11003` Central (RO) is officially split between `1101` and `1102`, so a region → macro edge is not a partition. Confirmed.
+  - `31093` Piumhi (now in `3116` only) and `31095` Serro (now in `3104` only) are no longer split; the legacy CSV is an older snapshot.
+- **Codes are reused: confirmed (ran).**
+  - `23011` was "11ª Região Sobral" in 2015 and 2023, and is "5ª RS Sobral - CE" in jun26, after Ceará regrouped into 5 regions.
+  - Retired CE codes (`23002`–`23022`) remain in `tb_regsaud` with status `S`/ATIVO, but no municipality points to them. The status column does not reveal retirement.
+  - Macro codes keep their number while their contents change (Piumhi moved from `3101` to `3116`). Ceará retired `2301`–`2305` and created `2306`–`2310` with the same names.
+  - So N3 is real here: "authority code verbatim" and "never reused" collide. They need `~YYYY` disambiguation, and retirement must be inferred from the link tables, not from `CO_STATUS`.
+- **Format:**
+  - CSV, DBF, fixed-width TXT and XML, plus layout files.
+  - Not stable across releases: encoding (ISO-8859-1 in 2015, cp1252-like in 2023, UTF-8 in 2026), separator (`,` vs `;` within one release) and quoting all change, and a header (`CO_MACRORREGIONAL`) differs from its layout file.
+  - The link tables contain placeholders: `uu0000` "município ignorado", `uu000` regions, and `1190 REGIAO NAO DEFINIDA`.
+- **Cadence:** irregular (2024 monthly, 2025 six releases, 2026 three so far). Old snapshots stay online, so a release can be pinned by sha256.
+- **License: unverified.** The only statement found is on the DATASUS site: "Licença Creative Commons Atribuição-SemDerivações 3.0 Não Adaptada" (CC BY-ND 3.0) for site content. If it applies to the FTP files, "NoDerivatives" conflicts with shipping processed data. Nothing found states an open-data license for the files themselves.
+
+## 3. BR municipal population projection (Freire, Gonzaga, Queiroz 2019)
+
+Fetched by a research subagent:
+- `https://demografiaufrn.net/projecao-populacional/`
+- `https://demografiaufrn.net/laboratorios/lepp/`
+- `https://revistarelap.org/index.php/relap/article/view/51`
+- `https://rebep.org.br/revista/article/view/2705`
+- `https://ftp.ibge.gov.br/Projecao_da_Populacao/Projecao_da_Populacao_2024/` (and `projecoes_2024_tab2_grupo_quinquenal.xlsx`)
+- `https://ftp.ibge.gov.br/Estimativas_de_Populacao/Estimativas_2026/`
+- SIDRA API `https://servicodados.ibge.gov.br/api/v3/agregados/{7358,6579,9514}/metadados`
+- `https://sidra.ibge.gov.br/tabela/9514`
+- `www.ibge.gov.br`, `agenciadenoticias.ibge.gov.br` and `biblioteca.ibge.gov.br`: **denied** by a Cloudflare challenge (HTTP 403).
+
+Findings:
+- **Provenance: confirmed.** LEPP (Laboratório de Estimativas e Projeções Populacionais), PPGDem/UFRN, in the "Brasil 3 Tempos" project (SAE/PR, UNDP, IPC-IG). Method paper: Freire, Gonzaga & Gomes (2019), RELAP 14(26), doi:10.31406/relap2020.v14.i1.n26.6. Download only after filling a registration Google Form. The file format behind the form was not checked.
+- **License: none stated (confirmed absence).** No license or terms of use appear on the page; the form exists "for security and control of how this data will be used". The RELAP article is CC BY-NC 4.0, which covers the paper, not the data. Redistributing processed data has no stated legal basis without written permission from LEPP.
+- **Coverage (ran on the repo file):**
+  - 2010–2030 annual, 5570 municipalities, sexes `f`/`m`, 233,940 rows.
+  - 19 five-year bins `0..90`, where `90` is open-ended (`total` equals the sum of the bins within 5).
+  - The legacy `95 = 100 = 0` padding is misleading.
+- **Accuracy:** the 2022 total in the projection is 214.8M, while Census 2022 (SIDRA 9514, fetched) counted 203,080,756, so the projection is +5.8% high. For 2025 it gives 219.0M, against IBGE's estimate of 213,421,037 (SIDRA 6579).
+- **Newer LEPP edition:** municipal estimates and projections by sex only, without age, 2010–2070 (REBEP 2026), behind the same form.
+- **Official IBGE replacements:**
+  - Projeções da População, 2024 revision: Brazil, regions and UFs only, by sex and age (single years and 5-year bins up to 90+), 2000–2070, xlsx/ods. **Confirmed.**
+  - Estimativas da População (SIDRA 6579): municipal totals only, annual 2001–2026, 5571 municipalities in 2026. **Confirmed.**
+  - Censo 2022 (SIDRA 9514): municipal population by sex and age (single years and 5-year bins up to 100+), 2022 only. **Confirmed.**
+  - IBGE does not publish municipal projections or estimates by age and sex (only table 6579 is listed under estimates). **Confirmed, per the SIDRA catalogue.**
+  - IBGE terms of use: **unverified** (host denied). The FTP index says "Todos os arquivos aqui disponíveis são públicos", which is not a license.
+
+## 4. UN WPP 2024 and WESP
+
+Fetched by a research subagent:
+- `https://population.un.org/wpp/assets/downloads.json`. The page `https://population.un.org/wpp/downloads` is a JavaScript app and returns 404 to curl.
+- `WPP2024_PopulationByAge5GroupSex_Medium.csv.gz` (downloaded, measured, deleted).
+- `https://creativecommons.org/licenses/by/3.0/igo/`
+- `https://desapublications.un.org/publications/world-economic-situation-and-prospects-2026` and the PDF `https://desapublications.un.org/file/21554/download`.
+- `https://www.un.org/en/about-us/terms-of-use` and `https://www.un.org/en/about-us/copyright`.
+- `https://data.un.org/Host.aspx?Content=UNdataUse`.
+- `policy.desa.un.org`: CloudFront 403 (the site blocks bots; not our sandbox).
+
+WPP 2024:
+- **License: CC BY 3.0 IGO, confirmed** (footer of every file entry). Redistributing processed values is allowed with attribution and the license notice.
+- **Format:** xlsx and `.csv.gz`. There is no separate 1950–2023 file for 5-year age groups; you filter `WPP2024_PopulationByAge5GroupSex_Medium.csv.gz` (1950–2100) on `Time <= 2023`. **Confirmed.**
+- **Columns:** include `LocID` (M49), `ISO3_code`, `ISO2_code`, `LocTypeName`, `AgeGrpStart`, `PopMale`, `PopFemale`, `PopTotal`. Values are in thousands with decimals (China 2023 = 1,422,584.932), and the file starts with a UTF-8 BOM. **Confirmed.**
+- **Size (measured):**
+  - Full file: 29.9 MB gzipped, 190.1 MB uncompressed, 1,759,905 rows.
+  - Filtered to `LocTypeName == "Country/Area"` and 1950–2023: 368,298 rows = 237 locations × 74 years × 21 age groups (0–4 … 95–99, 100+).
+  - With the columns `LocID, ISO3, ISO2, Time, AgeGrpStart, PopMale, PopFemale`, that is 11.7 MiB as CSV (3.1 MiB gzipped).
+  - It fits the 50 MB per provider budget, but exceeds the 10 MB per file limit, so it is partitioned (`year:10`).
+  - Wide on bins per ADR 0004 (one row per id × year × sex with 21 bin columns), it is about 35k rows, which is smaller.
+- **Release schedule:** a 19 Jan 2026 interim update corrects Togo only. The next WPP release is scheduled for 11 July 2027. **Confirmed.**
+
+WESP:
+- **Latest edition:** WESP 2026 (January 2026). Its statistical annex (pp. 147–153) still publishes the classifications:
+  - A developed, B economies in transition, C developing by region;
+  - D fuel exporters;
+  - E income groups by per-capita GNI (as at 1 July 2025);
+  - F LDC (44), G SIDS, H LLDC (32);
+  - I ISO codes.
+  - **Confirmed.**
+- **Format:** PDF only. No machine-readable file found, so the provider must transcribe the tables into a committed CSV, with the edition and page cited.
+- **License:** "Copyright © United Nations, 2026. All rights reserved". Not CC. The generic un.org terms forbid redistribution and derivative works except where specific terms apply. Group lists are facts and the risk is low, but no license explicitly allows shipping them. **Confirmed (the statement); legal reading unverified.**
+- **Against the repo's WESP 2020 copy (`packages/pycountry_un`):**
+  - All groups still exist. "North America" is now "Northern America".
+  - The UK is in "Other Europe" and the EU is listed as 27. Korea is in "Developed Asia and Pacific". Ethiopia and Venezuela are unclassified by income.
+  - The repo lacks fuel exporters, SIDS and LLDC.
+  - Repo bugs: `KOR` and `HKG` are in no set, and `eu13` carries `eu15`'s name.
+  - Whether WESP 2020 had a HIPC table: **unverified**.
+
+## Facts that change an ADR as written
+
+- **ADR 0005 (id grammar):**
+  - "IBGE meso and micro-regions ship retired at 2017-12-31" is contradicted. They were published in DTB through 2022 and dropped in DTB 2023. Use `valid_to = 2022-12-31`, or record both dates.
+  - "`BR-CIR` and `BR-MACSUS` stay minted in `ids.csv` until a source is cited": the source is now cited (DATASUS Base Territorial), so use the official `CO_REGSAUD`/`CO_MACSAUD` codes.
+  - The `~YYYY` reuse rule is needed in practice: `23011` was reused, and macro codes keep their number while their contents change.
+  - Add the subdistrict level (11 digits).
+  - Note that only the UF is embedded as a prefix; parents must come from the source.
+  - The code lengths in the ADR are confirmed.
+- **ADR 0011 (hierarchies):** `municipality → CIR` and `municipality → MACSUS` as two separate partitions is confirmed by the official link tables. The builder must drop the placeholder rows (`uu0000` "ignorado" municipalities, `uu000` regions, `1190 REGIAO NAO DEFINIDA`) and infer retirement from the link tables, not from `CO_STATUS`.
+- **ADR 0008 (providers) and ADR 0013 (M3):**
+  - `freire2019` has no stated license and no scriptable download (a registration form).
+  - Its numbers are +5.8% off the 2022 Census.
+  - Shipping it needs written permission from LEPP. Without it, replace it with IBGE sources: SIDRA 6579 for municipal totals and SIDRA 9514 for the 2022 age/sex structure, each its own provider (`ibge_est`, `censo2022`, or similar).
+  - Also: there are 5571 municipalities since DTB 2024.
+- **ADR 0012 (sources cache):**
+  - `www.ibge.gov.br` sits behind a Cloudflare challenge, so build inputs must use `geoftp.ibge.gov.br`, `ftp.ibge.gov.br` and the `servicodados` API.
+  - DATASUS is FTP only, and its files change encoding and separator between releases. The SUS reader must sniff both, and the sha256 pin is per release.
+  - Freire cannot be fetched by `mundi-build` at all.
+- **ADR 0013 (M3 acceptance):** "meso and micro-regions retired at 2017-12-31" has the same error as ADR 0005. The `cnes`/SUS provider license (CC BY-ND site statement) must be cleared before M3 ships.
+- **ADR 0013 (M2):** WESP has no machine-readable source and is "all rights reserved", so M2's `wesp` is a hand transcription of the PDF annex, and its license status must be stated in `_mundi_sources`. WPP is clear (CC BY 3.0 IGO).
