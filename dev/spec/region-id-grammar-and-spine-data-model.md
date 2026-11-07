@@ -1,6 +1,6 @@
 ---
 type: spec
-status: draft
+status: active
 tags: [phase-1, m1, spine, ids]
 relatedTo: [0005-region-id-grammar-and-stability-code-system-tags-append-only-ids-retire-never-delete, 0006-mundi-spine-is-its-own-distribution-with-its-own-version, 0011-hierarchies-admin-levels-and-build-time-fill-policies, phase-1-structure-of-the-mundi-monorepo]
 created: 2026-11-07
