@@ -27,3 +27,18 @@ Expected:
 - `fill_policy` matches `none` or `sum_children(<identifier>)`;
 - `universe = "historic"` requires an `Int64` column `year` in the primary key;
 - a frame declares which columns are its bin columns, one per bin (or a naming rule), checked against `edges` and `open_last`. Otherwise C0004.1 ("joining frames with different edges is an error") has nothing reliable to compare.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): batch C, branch `m1-fix-codec`, one implementer, in `schema.py`, `codec.py` (and `writer.py` for the spec alignment issue). Merges before the validators and discovery start.
+
+---
+by: Architecture
+
+Design (Architecture, round 11): (1) `fill_policy` must match `none` or `sum_children(<relation>)` with `<relation>` matching `[a-z][a-z0-9_]*`; `TableSchema` exposes the parsed relation. That the relation is a partition is a validator check (it needs `relations.csv`). (2) `universe = "historic"` requires a non-nullable `Int64` column `year` in the primary key. (3) Frames list their bin columns explicitly: `bins.columns = [...]`, `len(edges) - 1 + open_last` names, each an existing non-key `Int64` or `Float64` column, in edge order. `_mundi_columns.bins` JSON carries `columns` too.
+
+---
+by: Architecture
+
+Fixed on branch `m1-fix-codec` (737173c..d95e04b); reviewed and accepted by Architecture, round 11 (check.sh 227 passed; pandas 2.2.3 224 passed). Close on merge.

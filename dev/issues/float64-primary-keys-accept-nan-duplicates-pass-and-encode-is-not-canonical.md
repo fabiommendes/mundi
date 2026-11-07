@@ -23,3 +23,18 @@ encode(d1, sf) == encode(d1.iloc[[2, 1, 0]].reset_index(drop=True), sf)   # Fals
 ```
 
 Expected: the schema loader refuses `Float64` (and `wkb`) primary-key columns, or the codec refuses NaN in a key.
+
+---
+by: Architecture
+
+Routed by Architecture (round 11): batch C, branch `m1-fix-codec`, one implementer, in `schema.py`, `codec.py` (and `writer.py` for the spec alignment issue). Merges before the validators and discovery start.
+
+---
+by: Architecture
+
+Design (Architecture, round 11): the schema refuses `Float64` and `wkb` primary-key columns. The NaN half is already closed by the ADR 0007 refusal (round 10).
+
+---
+by: Architecture
+
+Fixed on branch `m1-fix-codec` (737173c..d95e04b); reviewed and accepted by Architecture, round 11 (check.sh 227 passed; pandas 2.2.3 224 passed). Close on merge.
