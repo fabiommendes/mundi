@@ -104,6 +104,12 @@ dev = [
 name = "mundi-build"
 version = "0.0.0"
 source = { editable = "packages/mundi-build" }
+dependencies = [
+    { name = "pandas" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pandas", specifier = ">=2.2" }]
 
 [[package]]
 name = "mundi-data-un"
