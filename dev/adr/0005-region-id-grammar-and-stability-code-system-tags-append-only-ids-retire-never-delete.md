@@ -12,6 +12,8 @@ Source: RFC D4.3, revision 2 R1/R4, revision 3 S3, revision 4 N1, N3, N4, N8, N9
 
 Amended in committee round 5 (Breaker B8, B10; IBGE code lengths verified).
 
+Amended in committee round 7 (Breaker C0005.1-C0005.7; round 7 rules B1 and B3).
+
 ## Context
 
 In the legacy build, 6-digit IBGE city codes and the ids built for micro-regions share `BR-<digits>`, which leaves 5502 orphan `sus_region` rows (F1). `BR-SUS` ids are numbered by alphabetical order, so they shift whenever the source is revised (F10). ISO reuses codes (CS), recodes regions (France 2016), and gives some entities two codes (PR and US-PR, N1). Brazilian municipalities and meso/micro-regions change over time (F16).
@@ -29,18 +31,31 @@ In the legacy build, 6-digit IBGE city codes and the ids built for micro-regions
   - ISO 3166-2 verbatim for subdivisions. The bare `CC-<suffix>` form is reserved for these.
   - ISO 3166-3 four-letter codes for withdrawn countries (`CSHH`).
   - `X??` for continents, kept from 0.x.
-  - `<scope>-<SYSTEM>:<code>[~YYYY]` for every other code system. Examples: `BR-MUN:5300108`, `BR-DIST:...`, `BR-RGINT:`, `BR-RGI:`, `BR-MESO:`, `BR-MICRO:`, `BR-CIR:`, `BR-MACSUS:`, `XX-M49:419`, `XX-WESP:LDC`.
+  - `<scope>-<SYSTEM>:<code>[~YYYY]` for every other code system. Examples: `BR-MUN:5300108`, `BR-DIST:530010805`, `BR-SUBDIST:...` (11 digits), `BR-RGINT:`, `BR-RGI:`, `BR-MESO:`, `BR-MICRO:`, `BR-CIR:` (DATASUS `CO_REGSAUD`, 5 digits), `BR-MACSUS:` (DATASUS `CO_MACSAUD`, 4 digits), `XX-M49:419`, `XX-WESP:LDC`.
 - A namespace is a literal prefix plus a fixed shape (character class and length range). Two namespaces overlap only when their prefixes are equal. Each code system is its own namespace, even inside one provider.
-- Codes are the issuing authority's codes, verbatim, when a source is cited. Otherwise they are minted in a committed `ids.csv` that only grows (N4: `BR-MACSUS` until a source is cited). An id is never derived from row order.
+- Codes are the issuing authority's codes, verbatim, when a source is cited. Otherwise they are minted in a committed `ids.csv` that only grows. Only the WESP group short codes and the continents are minted; `BR-CIR` and `BR-MACSUS` use the DATASUS Base Territorial codes (C0005.2). An id is never derived from row order. Only the UF is a reliable prefix of a Brazilian code: micro, immediate and municipality codes do not embed their regional parent, so `parent_id` always comes from the source (C0005.3).
 - Never delete, retire. Every build compares each code system with the previous release:
   - A removed code stays as a region with `valid_to`.
-  - A code that now names another entity fails the build until it is disambiguated with `~YYYY` and the old entity is retired (N3).
+  - A code that now names another entity fails the build until it is disambiguated with `~YYYY` and the old entity is retired (N3). For an areal unit outside ISO, the entity is its member set in the source's link table: a changed member set is a new entity (`~YYYY`, the old one retired), and a changed name with the same member set is a `former_name`. DATASUS `23011` ("11ª Região Sobral" to "5ª RS Sobral", different members) and macro `3101` (Piumhi moved out) are the regression tests (C0005.6).
+  - For DATASUS, retirement is inferred from the link tables (a code no municipality points to), never from `CO_STATUS`, which still says `S`/ATIVO for retired codes (C0005.7).
   - A renamed region keeps its id, and the old name becomes a `former_name` alias (N8).
   - A changed `default` parent goes into `_mundi_edge_changes` (N9).
-- `region` has `valid_from` and `valid_to`. Default queries see only regions valid today. IBGE meso and micro-regions ship retired at 2017-12-31.
-- One canonical id per entity. An ISO 3166-2 code for an entity that also has an ISO 3166-1 code becomes an `iso3166_2_dual` alias. The link to its sovereign country goes through the `sovereignty` overlay (N1). Every route to the entity resolves to the canonical id: `US-PR`, `US/PR` and `United States/Puerto Rico` all give `PR`, and the same holds for HK, MO, TW, AW, CW, SX, GU, VI and AS (B8).
-- pycountry keeps no subdivision history, so `mundi-spine` holds a hand-curated `former_codes.csv`, with a cited source per row (ISO 3166 newsletters or the OBP change log). It starts with IN-OR, IN-UT, IN-CT, IN-TG, ZA-GT and ZA-NL, which Natural Earth 1:50m still uses. Data packages map old codes through it and never add aliases of their own (B10).
-- Brazilian code lengths per level, verified against the IBGE localidades API on 2026-11-07: macro-region 1 (`BR-RGN:4` is Sul), meso 4, micro 5, intermediate 4, immediate 6, municipality 7, district 9. Meso and intermediate regions share the 4-digit length (5301 in both), so each needs its own tag. `BR-CIR` and `BR-MACSUS` stay minted in `ids.csv` until a source is cited.
+- `region` has `valid_from` and `valid_to`. Default queries see only regions valid today. IBGE meso and micro-regions ship retired with `valid_to = 2022-12-31`: DTB 2019-2022 still carries them and DTB 2023 is the first without them, although the replacement was published in 2017 (C0005.1).
+- One canonical id per entity. An ISO 3166-2 code for an entity that also has an ISO 3166-1 code becomes an `iso3166_2_dual` alias. The link to its sovereign country goes through the `sovereignty` overlay (N1). Every route to the entity resolves to the canonical id: `US-PR`, `US/PR` and `United States/Puerto Rico` all give `PR` (B8).
+- Dual identities, the closed list (verified in pycountry 26.2.16; round 7 rule B3). An ISO 3166-1 entry whose whole territory is also one ISO 3166-2 subdivision of a sovereign:
+  - US: AS (US-AS), GU (US-GU), MP (US-MP), PR (US-PR), UM (US-UM), VI (US-VI);
+  - CN: HK (CN-HK), MO (CN-MO), TW (CN-TW);
+  - NL: AW (NL-AW), CW (NL-CW), SX (NL-SX);
+  - FI: AX (FI-01);
+  - FR: GF (FR-973), GP (FR-971), MQ (FR-972), RE (FR-974), YT (FR-976), BL (FR-BL), MF (FR-MF), PM (FR-PM), WF (FR-WF), PF (FR-PF), NC (FR-NC), TF (FR-TF).
+  The ISO 3166-1 entity is the canonical id and a child of its continent in `default`; the ISO 3166-2 code is its `iso3166_2_dual` alias; the sovereign links to it through `sovereignty`. Partial overlaps are not duals: SJ is NO-21 plus NO-22, and BQ is NL-BQ1 to NL-BQ3. Both sides stay as entities, the subdivisions are `default` children of SJ and BQ, and `sovereignty` links SJ to NO and BQ to NL. CP has no ISO 3166-1 assignment, so `FR-CP` (Clipperton, type Dependency) is an ordinary French subdivision. Adding to the list is a spine change reviewed against ISO 3166-1 remarks.
+- pycountry keeps no subdivision history, so `mundi-spine` holds a hand-curated `former_codes.csv`, with a cited source per row (ISO 3166 newsletters or the OBP change log). It starts with IN-OR, IN-UT, IN-CT, IN-TG, ZA-GT and ZA-NL, which Natural Earth 1:50m still uses. Data packages map old ISO codes through it (B10).
+- Brazilian code lengths per level, verified against the IBGE localidades API on 2026-11-07: macro-region 1 (`BR-RGN:4` is Sul), meso 4, micro 5, intermediate 4, immediate 6, municipality 7, district 9. Subdistrict 11 (district + 2). Meso and intermediate regions share the 4-digit length (5301 in both), so each needs its own tag.
+- Alias ownership (round 7 rule B1, C0005.5): an alias belongs to the provider that owns its target id.
+  - The spine owns every alias whose target is a spine id: `former_code`, `former_name`, `successor`, `iso3166_2_dual`, `legacy_0x`. Only the spine may create `iso3166_2_dual` and ISO `former_code` aliases.
+  - A data package may declare aliases only for ids inside its own namespaces, of kinds `alternate_code`, `former_name`, `successor` and `legacy_0x`. It never aliases a spine id.
+  - An alias string is unique across the spine and all enabled providers, and may not equal any id. A clash disables the providers involved, like a namespace overlap.
+- `BR-MUN6:` (the DATASUS 6-digit municipality code) is an `alternate_code` alias owned by `dtb`, built from the official table (DATASUS `tb_municip` `CO_MUNICIP`/`CO_MUNICDV`, or truncation of known 7-digit codes), never by computing a check digit. The mod-10 rule fails for 9 of 5571 codes (2201919, 2201988, 2202251, 2611533, 3117836, 3152131, 4305871, 5203939, 5203962), which are a regression test (C0005.4).
 - Non-ISO entities with user-assigned codes (`XK` Kosovo) form a closed list in the spine. Packages never mint country-level ids (N11).
 - 0.x ids resolve as `legacy_0x` aliases only where the mapping is one-to-one. The alphabetical `BR-SUS:<uf><nn>` ids are not ported.
 

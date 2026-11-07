@@ -12,6 +12,8 @@ Source: RFC D7, revision 3 S8, coordinator rulings on Q1, Q2, Q5 and Q6.
 
 Amended in committee round 5 (Breaker B6, B10, B11, B12, B13).
 
+Amended in committee round 7 (Breaker C0013.1-C0013.6; human decisions on PyPI and pycountry-un).
+
 ## Context
 
 The goals set by the human: a usable mundi; every data loader working; at least one new data source; geopandas with bundled free geography; the r2 scheme. Coordinator rulings: the Factbook stays as a static source built from the archived editions (it ended in Feb 2026); epidemic, pydemic and covid19 are out of scope.
@@ -36,16 +38,23 @@ Milestones, in order. Each one is done when `r2 check` passes with its acceptanc
   - WESP groups as relations and categorical columns.
   - WPP population and 5-year age distribution for an explicit reference year, plus a wide historic table.
   - Size re-measured against the budgets.
-- **M3, `mundi-data-ibge` (`dtb`) and `mundi-data-cnes`.** Acceptance criteria:
+  - `wesp` transcribed from the WESP 2026 annex, tables A-H, including fuel exporters, SIDS and LLDC. It fixes the bugs of the 2020 copy (`KOR` and `HKG` in no set; `eu13` named as `eu15`) and uses the 2026 names ("Northern America"). `wpp` cites WPP 2024 (CC BY 3.0 IGO) and its 19 Jan 2026 Togo correction (C0013.4).
+  - A release workflow publishes to PyPI with trusted publishing. The human maintains the existing PyPI project `mundi` (0.2.3) and authorizes it. `pycountry-un` stays on PyPI as it is, with no deprecation release (C0013.6, human decisions).
+- **M3, `mundi-data-ibge` (`dtb`, `ibgepop`, `censo2022`) and `mundi-data-datasus` (`susterr`).** Acceptance criteria:
   - official IBGE codes under the code-system tags;
   - minted `ids.csv` wherever no official source is cited;
   - no alphabetical 0.x ids;
-  - meso and micro-regions retired at 2017-12-31;
+  - meso and micro-regions retired with `valid_to = 2022-12-31` (C0013.1);
+  - 5571 municipalities, including `BR-MUN:5101837` (Boa Esperança do Norte), which has an immediate region and no micro-region;
+  - `BR-CIR` and `BR-MACSUS` with official DATASUS codes, with `23011` (new entity `~YYYY`) and the Piumhi macro move as regression tests (C0005.6);
+  - `BR-MUN6:` aliases built from the table, with the 9 check-digit exceptions as a test (C0005.4);
+  - DATASUS placeholder rows dropped into `_mundi_dropped` (C0011.2);
+  - the DATASUS CC BY-ND risk recorded in `_mundi_sources` (C0013.3);
   - zero orphans, with the F1 data as a regression test;
-  - the Freire et al. 2019 municipal projection ships as provider `freire2019` in `mundi-data-freire2019`, with normalized `_prov` (measured at 17.4 MiB, B6, B12).
+  - IBGE population from SIDRA 6579 (`ibgepop`) and Census 2022 by sex and age from SIDRA 9514 (`censo2022`), with normalized `_prov`, replacing the dropped `freire2019` (C0013.2, human licence ruling).
 - **M4, `mundi[geo]` and `mundi-data-naturalearth` (`naturalearth`).**
   - 1:50m only: admin-0 for the world (242 features) and admin-1 for the 9 countries NE covers at that scale (AU, BR, CA, US, CN, IN, ID, RU, ZA; 294 features), about 2.92 MiB (B11).
-  - A committed `ne_ids.csv` in which every feature is mapped or explicitly excluded; `-99` features map to `XK` and the like.
+  - A committed `ne_ids.csv` in which every feature is mapped or explicitly excluded. At 1:50m, 8 admin-0 features have `ISO_A2 = -99`. `ISO_A2_EH` resolves France and Norway and leaves 3 plus Kosovo (`XK`); each of the 3 is mapped or excluded explicitly. The 7 admin-1 features that miss ISO (the six former codes and `AU-X02~`) resolve through `former_codes.csv` or an explicit exclusion (C0013.5).
 - **M5, `mundi-data-worldbank` (`wdi`), the new source.** Most-recent-value columns declare `mixed_ref`.
 - **M6, `mundi-data-factbook` (`factbook`).** Static, built from the archived editions, with the edition recorded in `_mundi_sources.revision`.
 

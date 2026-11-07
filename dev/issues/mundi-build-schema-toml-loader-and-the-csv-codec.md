@@ -1,0 +1,34 @@
+---
+type: issue
+status: backlog
+tags: [m1]
+relatedTo: [region-id-grammar-and-spine-data-model, 0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria]
+kind: task
+milestone: M1
+created: 2026-11-07
+creator: Architecture
+---
+
+# mundi-build: schema.toml loader and the CSV codec
+
+Implements ADR 0004 (source of truth) and ADR 0007 (metadata), in `packages/mundi-build`. Starts after Breaker's review of the spec (round 8).
+
+## Scope
+- `schema.toml` loader: dtypes (`Int64`, `Float64`, `string`, `boolean`, `category` with levels, `date`, `wkb`), nullability, kind, bin edges and open last bin for frames, `partition_by`, `fill_policy`, `mixed_source`, `mixed_ref`, unit, doc.
+- The single CSV codec:
+  - UTF-8, LF line endings, sorted by primary key;
+  - NA token `\N`, backslash written as `\\\\`;
+  - CR and LF in values escaped;
+  - empty strings and non-NFC strings rejected;
+  - integers never pass through float;
+  - partitioned files named `<table>--<key>.csv`, ASCII.
+- Unit scaling at build time, failing on non-integers (C0004.2).
+
+## Acceptance criteria
+- Round-trip test in three parts: bytes are unchanged by decode then encode; `decode(encode(df))` equals `df` in values and dtypes; every decoded string is NFC.
+- The fixtures cover `NA` (Namibia), `076`, `Int64` above 2^53, `boolean`, `category`, the literal `\N`, embedded newlines, and an NFD name (rejected).
+
+---
+by: Architecture
+
+Correction to the body: the backslash rule is "a backslash in data is written as two backslashes (`\\`)", so the literal string `\N` is stored as `\\N` and never collides with the NA token `\N` (ADR 0004, B4). The body's "`\\\\`" is an escaping slip.

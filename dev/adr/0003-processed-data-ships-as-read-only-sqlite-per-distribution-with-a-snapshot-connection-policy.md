@@ -12,6 +12,8 @@ Source: RFC D3, revision 3 S2 (findings R2, R3, R4, R5, R14), the Breaker note F
 
 Amended in committee round 5 (Breaker B1, B2, B3).
 
+Amended in committee round 7 (Breaker C0003.1, C0007.1).
+
 ## Context
 
 The legacy runtime writes `~/.local/lib/mundi/db.sqlite3` and `db.h5`, shared by every environment and carrying no schema version. An old file breaks a newer core (F7). Imports are not atomic (F8).
@@ -46,7 +48,7 @@ ATTACH costs 0.03 ms, but the limit is 10 attached files and is compiled in. Rew
   - Linux and macOS on a local filesystem (ext4, xfs, btrfs, APFS, overlayfs) get the full guarantee: snapshots, plus rebuilds and upgrades under open readers.
   - Windows: reading is supported. Rebuilding (including the hook in an editable install) or upgrading while any process holds mundi is unsupported, so stop the readers first. The writer turns an `os.replace` failure into that advice.
   - NFS, SMB and other network filesystems: reading works. The snapshot guarantee does not hold, and upgrading under readers can raise ESTALE.
-- Editable installs: the core compares `_mundi_meta.inputs` with the committed inputs at snapshot time (size and mtime first, sha256 only when they differ) and warns when `data.sqlite` is stale (B3).
+- Editable installs: the core compares `_mundi_meta.inputs` with the committed inputs at snapshot time (size first, sha256 only when sizes match) and warns when `data.sqlite` is stale (B3). The check runs only when the committed inputs exist next to the package (an editable or workspace install). For a wheel install it is skipped silently, because wheels do not contain the CSV inputs (C0003.1, C0007.1).
 - Enrichment runs one query per provider and joins in pandas. Only filters that JOIN across more than 10 providers can reach the ATTACH limit, and they get an explicit error.
 - Zip installs are refused per provider with a clear reason. `mundi.close()` releases the snapshot.
 

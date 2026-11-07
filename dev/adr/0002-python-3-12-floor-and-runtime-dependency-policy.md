@@ -10,6 +10,8 @@ creator: Architecture
 
 Source: RFC D2, and the measurements in its Context section.
 
+Amended in committee round 7 (Breaker C0002.1, C0002.2).
+
 ## Context
 
 The legacy core needs Python 3.8 because of `sidekick`, which breaks on Python 3.10 and later. It also uses the SQLAlchemy 1.x API, HDF5 through `pd.HDFStore`, `pkg_resources` and `click` at runtime. The rewrite has no installed base to protect on old Pythons. The measured costs are: SQLAlchemy import 127 ms and 21 MiB installed; pyarrow 52 MiB wheel and 165 MiB installed; stdlib `sqlite3` import 3 ms.
@@ -27,7 +29,8 @@ The legacy core needs Python 3.8 because of `sidekick`, which breaks on Python 3
 - Data distributions have no runtime dependencies beyond `mundi-spine`/`mundi` version bounds.
 - Optional extra `mundi[geo]`: `geopandas>=1.0`, `shapely>=2`. Geometry is stored as WKB and decoded with `shapely.from_wkb`, so GDAL, pyogrio and pyarrow are not needed.
 - Build-only dependencies (pycountry, requests, ...) live in the workspace-internal `mundi-build` package and in the uv lock. They never enter a runtime wheel.
-- Adding a runtime dependency to `mundi` requires a new ADR.
+- Adding a runtime dependency to `mundi` requires a new ADR. `r2 check` compares `mundi`'s `[project.dependencies]` with an allowlist kept next to `scripts/check.sh` and fails on any difference (C0002.2).
+- The core always casts read results to the schema dtypes. `string` maps to `pd.StringDtype("python", na_value=pd.NA)` on every supported pandas, because pandas 3 gives `StringDtype(na_value=nan)` by default and pandas 2.2 gives `object` with `None`. A test asserts the dtypes and the NA marker on pandas 2.2 and on 3.x (C0002.1).
 
 ## Consequences
 

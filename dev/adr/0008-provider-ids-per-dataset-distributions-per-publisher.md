@@ -12,6 +12,8 @@ Source: RFC Q3, the coordinator's compromise, Breaker's three conditions (round 
 
 Amended in committee round 5 (Breaker B12, B14).
 
+Amended in committee round 7 (Breaker C0008.1, C0008.2, C0008.3; human licence rulings).
+
 ## Context
 
 Data has to be split into PyPI distributions, and qualified column names (`<provider>.<column>`) appear in user code. A per-publisher distribution (`mundi-data-un`) that later splits because of size or cadence (WPP every two years, WESP every year) must not rename columns (R12).
@@ -24,8 +26,10 @@ Data has to be split into PyPI distributions, and qualified column names (`<prov
 
 ## Decision
 
-- Provider ids are per dataset and fixed forever. They must be valid Python identifiers, may not contain `__` and may not equal a DSL operator name (B14). Initial ids: `mundi` (spine), `wpp`, `wesp`, `dtb` (IBGE territorial division), `cnes`, `freire2019` (Brazilian municipal population projection, Freire et al. 2019, B12), `naturalearth` (renamed from `ne`, which clashes with the operator `ne`, B14), `wdi`, `factbook`.
-- Distributions start per publisher. `mundi-data-un` ships `wpp` and `wesp`. `freire2019` ships alone as `mundi-data-freire2019`, because of its size (B12).
+- Provider ids are per dataset and fixed forever. They must be valid Python identifiers, may not contain `__` and may not equal a DSL operator name (B14). Initial ids: `mundi` (spine), `wpp`, `wesp`, `dtb` (IBGE territorial division), `ibgepop` (IBGE SIDRA table 6579, annual municipal population estimates), `censo2022` (IBGE SIDRA table 9514, Census 2022 by sex and age), `susterr` (DATASUS Base Territorial: codes and link tables only, municipality → CIR and municipality → MACSUS, no derived indicators), `cnes` (reserved, see below), `naturalearth` (renamed from `ne`, which clashes with the operator `ne`, B14), `wdi`, `factbook`.
+- Distributions start per publisher. `mundi-data-un` ships `wpp` and `wesp`. `mundi-data-ibge` ships `dtb`, `ibgepop` and `censo2022`. `mundi-data-datasus` ships `susterr` (C0008.1, C0008.2). `freire2019` is dropped by the human's licence ruling.
+- `cnes` stays reserved for CNES healthcare capacity. The human's ruling limits DATASUS material to codes and link tables, so `cnes` ships only if the human confirms that capacity counts are allowed.
+- `wesp` is a manual transcription of the WESP 2026 PDF annex (tables A-H), with attribution and `license_status = restricted-risk` (C0008.3, ADR 0007).
 - The core ships a static table of first-party provider ids and their distributions, so that an error can name the package to install (B14).
 - A provider lives in exactly one distribution at a time. Its id, namespaces and ids never change when it moves.
 - On a split, the old distribution name becomes a meta-package that depends on the new distributions, so an upgrade keeps every provider.

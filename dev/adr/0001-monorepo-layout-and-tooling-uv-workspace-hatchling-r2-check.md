@@ -12,6 +12,8 @@ Source: RFC `dev/rfc/phase-1-structure-of-the-mundi-monorepo.md`, D1, and revisi
 
 Amended in committee round 5 (Breaker B3, B5, B13).
 
+Amended in committee round 7 (Breaker C0001.1, C0001.2, C0001.3; download wording per Architecture).
+
 ## Context
 
 The repository holds the `mundi` core at the root and will hold one `mundi-data-*` distribution per provider group under `packages/`, all published to PyPI on their own. The legacy siblings imported under `packages/` (subtrees and plain copies) target the 2020 API or no API at all, and none declares an entry point. A data wheel has to contain a generated file (`data.sqlite`) that is not tracked in git. `r2 check` is the single command that says a change is done, and AGENTS.md left its definition to this ADR.
@@ -36,7 +38,10 @@ The repository holds the `mundi` core at the root and will hold one `mundi-data-
   - the data checks: build every package from its committed tables, run the byte round-trip of the CSV codec, run the reproducibility double build, run `mundi.verify()` across the workspace, and enforce the wheel installed-size budget.
 - `r2 check` rebuilds every package first and fails when a committed input differs from the hash recorded in `_mundi_meta.inputs` (B3). Doctests of the README run as part of it (B13).
 - `.gitattributes` sets `packages/**/data/**/*.csv` and `*.toml` to `text eol=lf`, so `core.autocrlf` never rewrites committed data (B5).
-- `r2 check` never downloads anything. CI runs it on the floor Python and on the newest Python.
+- `r2 check` never downloads data. With a cold cache, `uv sync` downloads the locked packages and pyright downloads its node runtime; with a warm cache it runs offline.
+- CI runs it on the floor Python and on the newest Python, and also with the lowest direct dependencies (`uv sync --resolution lowest-direct`, i.e. pandas 2.2) next to the newest (C0001.1).
+- The reproducibility double build runs on Linux CI only. libfaketime is a CI prerequisite. On macOS development the step is skipped with a message that names libfaketime and SIP (C0001.2).
+- Reproducibility means byte-identical output within one environment (same Python and SQLite versions), not across environments (C0001.3).
 
 ## Consequences
 

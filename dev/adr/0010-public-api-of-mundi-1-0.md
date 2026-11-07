@@ -12,6 +12,8 @@ Source: RFC D5, revision 2 R9, revision 3 S6, revision 4 N10. Breaker findings F
 
 Amended in committee round 5 (Breaker B7, B8, B9, B13, B15).
 
+Amended in committee round 7 (Breaker C0010.1-C0010.4; round 7 rule B2).
+
 ## Context
 
 The legacy `code()` resolves by substring match and row order: `code("Ira")` returns `AE`, and `code("Brazil/35")` returns a non-existent id (F2). Per-region attribute access is about 95 times slower than a batch read (F18). `hasattr` raises `ValueError` (F19). Names are not unique inside a country (5473 in Brazil), and accent folding merges distinct names (R9, R10).
@@ -35,16 +37,16 @@ For `code()` paths:
 - Filter DSL operators form a closed set: `eq ne gt ge lt le in isnull`, with no chaining. `regions(valid_at=...)` reaches retired regions.
 - `code()` accepts:
   - an id;
-  - ISO alpha-2, alpha-3 and numeric codes, and M49;
+  - ISO alpha-2, alpha-3 and numeric codes, and M49 codes. Numeric codes are accepted as strings of 1 to 3 digits, zero-padded to 3, or as integers: `code("076")`, `code("76")` and `code(76)` all give `BR` (C0010.4);
   - an alias, which always resolves to the canonical id (`US-PR` and `US/PR` give `PR`, B8);
-  - a single untyped name, which resolves only the world, continents, M49 areas and countries. A subdivision always needs its country in front: `code("Niger")` is the country, `code("Nigeria/Niger")` is the state (B7);
+  - a single untyped name, which resolves only the world, continents, M49 areas and countries. A subdivision always needs its country in front: `code("Niger")` is the country, `code("Nigeria/Niger")` is the state (B7). When the name matches several of these spine types, a fixed precedence decides: country, then continent, then M49 area, then world (round 7 rule B2). So `code("Antarctica")` gives `AQ`, `code("Africa")` gives `XAF`, and the M49 area is reached by code (`code("002")`, `code("XX-M49:002")`) or by a typed head (`code("M49:Africa")`). Two matches of the same type still raise `AmbiguousRegion`. The precedence reads only the spine, so installing packages never changes it;
   - a path (option (b), B9 grammar):
     ```
     path := head ("/" seg)*
-    head := world | continent | M49 area | country   (name, code or alias)
+    head := [SYSTEM ":"] name | code | alias   (world, continent, M49 area or country; precedence as above when untyped)
     seg  := [SYSTEM ":"] name
     ```
-    An untyped `seg` may only name an ISO 3166-2 subdivision under the previous segment. Every segment below the spine must be typed, middle segments included: `Brazil/PI/MUN:Bom Jesus/DIST:Bom Jesus`. Each typed segment resolves among the descendants of the previous one, through a partition relation in which that system appears. An ambiguous segment raises with the candidates.
+    An untyped `seg` may only name an ISO 3166-2 subdivision among the ISO descendants of the previous segment, at any depth, so `France/Ain` (parent FR-ARA) and `France/Bas-Rhin` (under FR-6AE, under FR-GES) resolve; an ambiguous name still raises (C0010.1). Every segment below the spine must be typed, middle segments included: `Brazil/PI/MUN:Bom Jesus/DIST:Bom Jesus`. Each typed segment resolves among the descendants of the previous one, through a partition relation in which that system appears. An ambiguous segment raises with the candidates.
   An untyped segment below the spine raises an error that hints at the systems where the name exists. With a type, a provider that is not installed raises an error naming its distribution. Untyped answers come from the spine only, so they do not change when packages are installed. There is no type preference.
 - Name matching runs in this order:
   1. exact match on `casefold(NFC(name))`, which is accent-sensitive;
@@ -56,7 +58,8 @@ For `code()` paths:
   - non-`str` ids raise `TypeError`;
   - the result is reindexed to the input order, with duplicates kept and NA where there is no value.
   `RegionSet` and the accessor call it once per call. `Region.__getitem__` is a single indexed lookup. `RegionSet.prefetch(cols)` serves loops.
-- An unknown attribute raises `AttributeError`. A missing value is `None` on a `Region` and `pd.NA` in frames.
+- An unknown attribute raises `AttributeError`. A missing value is `None` on a `Region` and `pd.NA` in frames, which holds because of the explicit dtype casts in ADR 0002 (C0002.1, C0010.2).
+- `providers()` returns, per provider, the licence, `attribution` and `license_status` from `_mundi_sources`, so users can meet attribution duties (C0010.3).
 - `RegionSet.aggregate(col, weights=...)` replaces the `pop-sum` and `pop-mean` modes.
 
 ## Consequences

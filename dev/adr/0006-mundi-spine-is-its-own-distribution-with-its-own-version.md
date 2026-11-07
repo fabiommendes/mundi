@@ -10,6 +10,8 @@ creator: Architecture
 
 Source: revision 3 O1-O4, revision 4 N9 (Breaker objection on D4.4, closed).
 
+Amended in committee round 7 (Breaker C0006.1, C0006.2, C0006.3).
+
 ## Context
 
 As long as the identity spine shipped inside the core wheel, a core release could change the spine without the resolver noticing. A data package built against one spine could then load against another (R1). Official codes can disappear upstream (N9).
@@ -30,7 +32,9 @@ As long as the identity spine shipped inside the core wheel, a core release coul
   - Missing ids disable the package, and the reason lists them.
   - Retired ids give a warning that names their successors.
   - Changed edges under aggregated regions give a warning.
-- `_mundi_aliases` only grows. Its kinds are `successor`, `former_code`, `former_name`, `iso3166_2_dual` and `legacy_0x`.
+- `_mundi_aliases` only grows. Its kinds are `successor`, `former_code`, `former_name`, `iso3166_2_dual`, `legacy_0x` and `alternate_code` (C0006.3). Ownership follows the target id (ADR 0005, rule B1).
+- A hatchling metadata hook generates `Requires-Dist: mundi-spine>=<built_against_spine>` from the built file, and `r2 check` asserts that the two agree (C0006.1).
+- A spine release that raises its `schema_version` declares `Requires-Dist: mundi>=<first core that reads it>`. The core never drops support for a spine `schema_version` within a major (C0006.2).
 - A spine refresh (for example a new iso-codes release) needs no core release, and a core release does not change the spine.
 
 ## Consequences

@@ -12,9 +12,11 @@ Source: RFC D4.1, revision 2 R8, revision 3 S4 (findings F6, R7).
 
 Amended in committee round 5 (Breaker B12, B14).
 
+Amended in committee round 7 (Breaker C0009.1, C0009.2).
+
 ## Context
 
-Several providers export the same concept: `population` from `wpp` and `dtb`, `income_group` from `wesp` and `wdi`. Implicit precedence (install order, "more specific wins", a config file) makes the same line of code return different numbers on two machines, which is F5 moved to runtime. An error on ambiguity means installing a package can break code that uses short names (R7). In the kwargs DSL, `regions(un.x=...)` is not valid Python.
+Several providers export the same concept: `population` from `wpp` and `ibgepop`, `income_group` from `wesp` and `wdi`. Implicit precedence (install order, "more specific wins", a config file) makes the same line of code return different numbers on two machines, which is F5 moved to runtime. An error on ambiguity means installing a package can break code that uses short names (R7). In the kwargs DSL, `regions(un.x=...)` is not valid Python.
 
 ## Options considered
 
@@ -34,7 +36,7 @@ Several providers export the same concept: `population` from `wpp` and `dtb`, `i
 - Column names and provider ids may not contain `__` and may not equal an operator name. The build checks both (B14).
 - A qualified name whose provider is not installed raises an error that names the distribution to install (from the core's first-party table) or says "no provider 'x' installed", never "unknown column" (B14).
 - Examples in the documentation and the README use qualified names (`wpp__population__gt`) or `bind`. `population` becomes ambiguous once WDI is installed in M5 (B12).
-- DSL syntax is `provider__column[__operator]`, parsed from the right. The last segment is an operator when it is in the closed set. The first segment is a provider when it matches an installed provider id. The dict form `**{"wpp.population__gt": n}` is equivalent.
+- DSL syntax is `provider__column[__operator]`, parsed from the right. The last segment is an operator when it is in the closed set. The first segment is a provider when it matches an installed provider id or an id in the core's first-party table, so `wdi__population__gt` without WDI installed gives the "install mundi-data-worldbank" error, not a column lookup (C0009.2). The dict form `**{"wpp.population__gt": n}` is equivalent.
 
 ## Consequences
 

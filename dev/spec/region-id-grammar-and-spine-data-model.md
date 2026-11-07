@@ -466,3 +466,57 @@ The ADRs leave these undecided. Each lists the options; none is decided here.
 - O21. Baseline. How the build locates the previous release (a git tag, or a pinned version in the build config), and what the first release diffs against. Between pycountry 24.6.1 and 26.2.16, 121 names changed (N8); a first release built only from 26.2.16 records none of them as `former_name`.
 - O22. A retired id that reappears upstream: revival of the same entity, or a reuse.
 - O23. Input format for a territory change "declared by the source" (N3), the only reuse trigger that does not depend on name and parent.
+
+---
+by: Architecture
+
+## Architecture: rules for open points O2, O3/O4 and O12 (committee round 7)
+
+These rules are now in ADRs 0005, 0010 and 0011 (amended in round 7). The spec should take them as requirements in its next revision.
+
+### B1 / O12: who owns aliases (ADR 0005, 0006; Breaker C0005.5, C0006.3)
+
+- An alias belongs to the provider that owns its target id.
+- The spine owns every alias whose target is a spine id. Its kinds are `former_code`, `former_name`, `successor`, `iso3166_2_dual` and `legacy_0x`. Only the spine may create `iso3166_2_dual` aliases and ISO `former_code` aliases.
+- A data package may declare aliases only for ids inside its own namespaces. Its kinds are `alternate_code`, `former_name`, `successor` and `legacy_0x`. It never aliases a spine id.
+- An alias string is unique across the spine and all enabled providers, and it never equals an id. A clash disables the providers involved, the same way a namespace overlap does.
+- `BR-MUN6:<6 digits>` is an `alternate_code` owned by `dtb`. It is built from the DATASUS `tb_municip` table, never computed from a check digit.
+- Test: the 9 municipalities whose check digit breaks mod 10 (2201919, 2201988, 2202251, 2611533, 3117836, 3152131, 4305871, 5203939, 5203962) resolve correctly through `BR-MUN6:`.
+
+### B2 / O2: untyped single names that match several spine types (ADR 0010)
+
+- A single untyped name resolves only among the world, continents, M49 areas and countries.
+- When it matches more than one of these types, a fixed precedence picks the answer: country, then continent, then M49 area, then world.
+- Two matches of the same type still raise `AmbiguousRegion`.
+- The rule reads only the spine, so installing packages never changes it.
+- The M49 area is always reachable:
+  - by code, as `code("002")` or `code("XX-M49:002")`;
+  - by a typed head, as `code("M49:Africa")`.
+- Tests:
+  - `code("Antarctica") == "AQ"`
+  - `code("Africa") == "XAF"`
+  - `code("M49:Africa") == "XX-M49:002"`
+  - `code("002") == "XX-M49:002"`
+- Dedupe was rejected: merging a continent and an M49 area with the same name into one entity is wrong, because mundi's continents are not the same sets as M49 areas (Russia is in XEU and XAS; M49 puts it only in Europe, 150).
+
+### B3 / O3, O4: dual identity scope, France's tree, Clipperton (ADR 0005, 0011)
+
+- The closed list of dual identities, verified in pycountry 26.2.16. These are ISO 3166-1 entries whose whole territory is also one ISO 3166-2 subdivision:
+  - US: AS, GU, MP, PR, UM, VI;
+  - CN: HK, MO, TW;
+  - NL: AW, CW, SX;
+  - FI: AX (FI-01);
+  - FR: GF (973), GP (971), MQ (972), RE (974), YT (976), BL, MF, PM, WF, PF, NC, TF.
+- In each pair:
+  - the ISO 3166-1 id is canonical, and it is a `default` child of its continent;
+  - the ISO 3166-2 code is its `iso3166_2_dual` alias;
+  - the sovereign links to it through `sovereignty`, an overlay.
+- Partial overlaps are not duals: SJ is NO-21 plus NO-22, and BQ is NL-BQ1 to NL-BQ3. Both sides stay as entities. The subdivisions are `default` children of SJ and BQ, and `sovereignty` links SJ to NO and BQ to NL.
+- France's `default` tree holds metropolitan France only, at two levels:
+  - level 1: the metropolitan regions, plus FR-20R (Corsica);
+  - level 2: the metropolitan departments.
+  The overseas entities are countries in `default` and appear under France only through `sovereignty`.
+- Clipperton: CP has no ISO 3166-1 assignment, so `FR-CP` (type Dependency) stays a French subdivision. Its `admin_levels` row `(FR, Dependency)` is `partition_exempt`: `admin_level` is NULL, its `default` parent is FR, and the partition check skips it.
+- FR-6AE (European collectivity) has `admin_level` NULL and is linked by an overlay. My recommendation for O5 is to use `subdivision_overlay` as its name.
+- Test: (FR, 1) and (FR, 2) each partition FR's `default` descendants, minus the exempt rows. FR-67 has level 2, FR-GES has level 1, and FR-6AE and FR-CP are NULL.
+- Non-ISO systems get their `admin_level` from the owning provider, declared in `_mundi_namespaces` (C0011.1). For example, `dtb` declares `BR-MUN` = 2.
