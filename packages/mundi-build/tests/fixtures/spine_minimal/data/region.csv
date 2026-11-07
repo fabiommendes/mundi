@@ -1,0 +1,5 @@
+id,name,type,country_id,admin_level,valid_from,valid_to,_prov
+XX,World,world,\N,\N,\N,\N,1
+XAS,Asia,continent,\N,\N,\N,\N,1
+BR,Brazil,country,BR,0,\N,\N,1
+BR-DF,Distrito Federal,subdivision,BR,1,\N,\N,1
