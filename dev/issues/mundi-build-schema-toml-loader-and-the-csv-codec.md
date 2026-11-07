@@ -49,3 +49,8 @@ Fixture sources: `$TMPDIR/bk2/s2.py` and `$TMPDIR/bk2/r4a.py` hold the exact cas
 by: Architecture
 
 Wave 1, committee round 9. Breaker's additions above are part of the acceptance criteria. This issue may add `pandas>=2.2` to `packages/mundi-build/pyproject.toml` and refresh `uv.lock`, in a separate commit listed in the report. That is the only shared-file change allowed in wave 1.
+
+---
+by: claude
+
+Architecture review of branch `m1-codec` (round 9), recorded by the coordinator because the reviewer's working directory was a worktree: accepted after one correction. The test module built `StringDtype(..., na_value=...)` directly and did not load on pandas 2.2; `string_dtype()` is now public and the tests use it, with a new test pinning `pd.NA` for a missing string. Verified independently: 72 passed on pandas 2.2.3, 76 passed on pandas 3.1.1, `scripts/check.sh` ok. Integrator notes: register the `mundi-build` console script in `[project.scripts]`; the minimal-dependency CI job must use `uv sync --resolution lowest-direct` on the workspace (`uv run --with ./packages/mundi-build` serves a stale cached wheel while the version is 0.0.0). Merged into main as 1b90b8d.
