@@ -329,3 +329,283 @@ downloads and never writes.
   settles? Proposed: internal.
 - Q6 (human). Are the old `epidemic`/`pydemic`/covid19 plugins in or out of
   the goal "every data-loader plugin working"? Proposed: out.
+
+---
+by: Architecture
+
+## Revision 2 (Architecture): answers to Breaker's counterexamples
+
+`r2 rfc` has no edit command, so this comment holds the revised and added
+sections. Where it conflicts with the body above, this comment wins. Finding
+numbers (Fn) refer to `dev/notes/counterexamples-any-mundi-design-must-survive.md`.
+The coordinator's provisional rulings are applied: Q1 (a), Q2 (a), Q5 no,
+Q6 out (epidemic/pydemic/covid19 are deleted with the legacy packages).
+
+### What changed in the existing decisions
+
+- D4.3 changed (F1, F10). Municipalities are no longer `BR-<7 digits>`. Every
+  non-ISO code system gets an explicit system tag (R1 below).
+- D4.1 changed (F6). A namespace conflict between two packages disables those
+  packages instead of failing at load. `import mundi` never fails because of
+  installed data (R8).
+- D5 changed (F11). `level` is dropped from the contract and replaced by
+  `admin_level` (R6).
+- D4 extended (F4, F5, F9, F15, F17). The `_mundi_*` metadata tables, per-row
+  provenance and the allowed dtypes grow as described in R2 to R5.
+- D3, D6 and D7 are unchanged. F7 and F8 are answered by D3 as written
+  (R7 only states it).
+
+### R1. Region id grammar and stability (F1, F10, F16)
+
+Grammar, checked by a single regex in the core:
+
+```
+id        := world | iso2 | iso3166_2 | iso3166_3 | systemid | legacy_x
+world     := "XX"
+iso2      := [A-Z]{2}                    ISO 3166-1 alpha-2, current entries
+iso3166_2 := iso2 "-" [A-Z0-9]{1,3}      ISO 3166-2, verbatim (BR-DF, FR-IDF)
+iso3166_3 := [A-Z]{4}                    ISO 3166-3 withdrawn names (CSHH, CSXX, ANHH)
+systemid  := scope "-" SYSTEM ":" code   any other code system
+scope     := iso2 | "XX"
+SYSTEM    := [A-Z][A-Z0-9]{1,7}          registered code system
+code      := the issuing authority's code, verbatim
+legacy_x  := "X" [A-Z]{2}                continents kept from 0.x (XAF, XEU, ...)
+```
+
+- A bare suffix after `CC-` is reserved for ISO 3166-2. Nothing else may use it.
+- Each code system is registered once, in `_mundi_namespaces`, by the package
+  that owns it. The row gives the system tag, the scope, the issuing
+  authority, a regex for `code`, and the region type it identifies. Brazilian
+  systems use IBGE's and DATASUS's official codes, one tag per level, because
+  IBGE code lengths repeat across levels (meso and intermediate regions both
+  have 4 digits):
+
+| region | id example | code |
+|---|---|---|
+| macro-region (Norte..Centro-Oeste) | `BR-RGN:4` (Sul) | IBGE 1 digit |
+| municipality | `BR-MUN:5300108` | IBGE 7 digits |
+| district | `BR-DIST:530010805` | IBGE 9 digits |
+| intermediate / immediate region (2017) | `BR-RGINT:5301`, `BR-RGI:530001` | IBGE 4 / 6 digits |
+| meso / micro-region (retired 2017, R4) | `BR-MESO:5301`, `BR-MICRO:53001` | IBGE 4 / 5 digits |
+| health region / health macro-region | `BR-CIR:53001`, `BR-MACSUS:5301` | DATASUS official codes |
+| UN M49 area | `XX-M49:419` | M49 3 digits |
+| UN WESP group | `XX-WESP:LDC` | short code from the R1 mapping file |
+
+- This fixes F1 by construction. `BR-MICRO:...` and a 6-digit DATASUS
+  municipality code cannot collide, because a 6-digit DATASUS code is not an
+  id at all. It is an alias (`BR-MUN6:530010` resolves to `BR-MUN:5300108`
+  through the alias table in R3). Also, `numeric_code` stops being a column
+  shared across systems: the code is part of the id.
+- Stability (F10). An id is either the issuing authority's code, verbatim, or
+  a row of a committed, append-only mapping file `ids.csv` in the owning
+  package (for systems with no official code, e.g. WESP groups,
+  continents). The build fails if a row of the previous release's `ids.csv`
+  was removed or changed. No id is derived from row order, position or
+  alphabetical rank. An id is never reused for another entity. A retired
+  entity keeps its id and gets `valid_to` (R4).
+- 0.x compatibility. The 0.x ids (`BR-5300108`, `BR-SUS:3101`) resolve through
+  `code()` as declared aliases where the mapping is one to one. Where it is
+  not (the alphabetical `BR-SUS:<uf><nn>`), they do not resolve. A
+  silent wrong answer is worse than a `LookupError`.
+
+### R2. Provenance, reference date and revision of every value (F4, F5, F14, F17)
+
+- `_mundi_sources`: one row per upstream dataset: `source_id`, publisher,
+  dataset, `revision` (the publisher's edition, e.g. `WPP 2019 rev. 1`), URL,
+  license, retrieval date, and sha256 of each raw file.
+- Per-row provenance is mandatory. Every data table has two system columns,
+  `_source` (an FK to `_mundi_sources.source_id`) and `_ref` (the reference
+  date, ISO `YYYY` or `YYYY-MM-DD`), plus `_method` (`observed`,
+  `projected`, `estimated`, or `derived:<policy>`, see R5). The registry does
+  not export them as user columns. `mundi.provenance(col, regions)` returns
+  them.
+- A column may mix sources or reference dates across regions only if its
+  `_mundi_columns` row says `mixed_provenance = true`. The default is false,
+  and the build fails if the rows of a column carry more than one
+  `(_source, _ref)` pair. This puts the case of F5 (a country from WPP,
+  municipalities from IBGE) in one of two legal shapes: two columns in two
+  providers (`un.population`, `ibge.population`), or one column explicitly
+  marked mixed, in which case the invariant "parent equals the sum of its
+  children" is checked only within one `_source`.
+- No wall clock in a build (F4). A REGION-universe value is "the value for
+  reference date R from source S". R is a constant in the package's build
+  config (`reference_year = 2020`), never `datetime.now()`. `mundi-build`
+  fails a build that reads the clock, enforced by a test that runs every
+  build under a frozen, far-future clock and compares the output.
+- Cross-provider precedence is not resolved at runtime (unchanged D4.2).
+  Inside one package, merging two sources into one column is a declared
+  build step, resolved cell by cell, with the winner recorded in `_source`
+  (F14). It is never resolved by chunk order.
+- Package and version per table (F17). `_mundi_meta` holds `package`,
+  `data_version`, `schema_version`, and `built_against` (R3). With the
+  sources table, this answers "which package@version produced this value"
+  through `mundi.providers()`.
+
+### R3. Referential integrity at build time and at import (F1, F3, F15, F17)
+
+SQLite does not check cross-file references, and the core does not trust
+it to check same-file ones either.
+
+- Hermetic builds (F15). A package build reads the identity spine and its
+  declared dependencies from their committed CSV at a pinned data version,
+  never from the builder's installed mundi or database. The versions and the
+  content hash of each go into `_mundi_meta.built_against`. Third-party
+  libraries used by a build (pycountry, for example) are pinned in the
+  workspace lock.
+- Build-time checks in `mundi-build` (fatal):
+  - primary keys are unique;
+  - every id matches the R1 grammar, and lies in a namespace the package owns
+    or is a known id of the spine or of a declared dependency;
+  - every `parent_id`, `region_m2m` endpoint and data-table id resolves in
+    that same set (F1: 5502 orphans would fail here);
+  - the `default` hierarchy has no cycles;
+  - dtypes and nullability match `_mundi_columns`;
+  - no source row is silently dropped: rows without an id go to a
+    `_mundi_dropped` table with the reason, and the build fails above a
+    threshold declared per source (F16: "Channel Islands");
+  - the declared invariants of the package pass, e.g. every country has a
+    continent and every continent has children (F3), and parent equals the
+    sum of its children for additive columns within one source (F5);
+  - `PRAGMA foreign_key_check` passes inside the file.
+  - Every reader in `mundi-build` uses `keep_default_na=False` and explicit
+    dtypes (F3). The `NA` string is data.
+- Import-time checks in the core. These are cheap, done once per process,
+  with no table scans:
+  - `schema_version` is supported;
+  - the installed spine data version is at least the `built_against` version.
+    Ids are append-only (R1), so a newer spine is a superset and stays
+    compatible;
+  - namespaces do not overlap across installed packages.
+  - A failure disables that package. `import mundi` still works, the
+    package shows as disabled with its reason in `mundi.providers()`, and
+    using any of its columns raises an error that carries the same reason
+    (F6, F17).
+- `mundi.verify()` runs the full cross-package scan on demand. `r2 check`
+  runs it over the whole workspace.
+
+### R4. Validity periods and territory basis (F16)
+
+- `region` gets nullable `valid_from` and `valid_to` dates. Ids are never
+  reused (R1). Withdrawn countries use ISO 3166-3 codes (`CSHH`
+  Czechoslovakia, `CSXX` Serbia and Montenegro), so ISO's reuse of `CS` does
+  not reach mundi.
+- Default queries (`regions()`, `code()`) see regions valid today. Retired
+  regions are reachable by explicit id and with `regions(valid_at=...)`.
+- IBGE meso and micro-regions ship as retired regions (`valid_to =
+  2017-12-31`), because old data is keyed by them. Immediate and intermediate
+  regions are the current layers.
+- Each HISTORIC column declares `territory_basis`: `current` (the publisher
+  restates history on today's borders, as WPP does for SD) or `as_reported`.
+  Mixing the two bases in one column is a build error.
+- Not in phase 1: the hierarchy as it was in a past year (a parent edge with
+  a validity period). The hierarchy spec takes this up; until then, edges
+  describe the current territory.
+
+### R5. Dtypes and fill policies (F9, F13)
+
+- Allowed dtypes in `_mundi_columns`: `Int64`, `Float64`, `string`,
+  `boolean`, `category` (levels listed in the schema), `date`, and `wkb`
+  for geometry. Counts are `Int64`. Unsigned and narrow integer types are
+  not part of the contract, and sentinel values are banned: missing is
+  NULL, read back as `pd.NA` (F9).
+- Fill policies are build-time only and live in `mundi-build`. The runtime
+  never fills. Each column declares `fill_policy` in `_mundi_columns`:
+  `none` (default) or `sum_children(relation)`. A filled cell gets
+  `_method = derived:sum_children` and the `_source` of its children.
+  - A parent is filled only when every child in that relation has a
+    value from the same `_source`. Otherwise the parent stays NULL; a
+    partial sum is never written.
+  - A parent that already has a value is never overwritten. If it
+    disagrees with the sum, the additivity invariant in R3 reports it.
+  - `sum_children` is legal only over a relation declared as a partition
+    (R6).
+  - Each policy has a test with a hand-written expected output (F13: today
+    every policy is a no-op or raises).
+
+### R6. Levels and hierarchies across countries (F11, F12)
+
+- `level` (a depth that changes when a country has an optional middle layer)
+  leaves the contract. `admin_level` replaces it: 0 for countries, 1 for
+  ISO 3166-2 first-order subdivisions, 2 for the next administrative order
+  (municipalities in BR, counties in US). It is NULL for non-administrative
+  regions (statistical, health and UN groups). So `regions(admin_level=1,
+  country="BR")` returns the states, the same as for the US (F11).
+- `subtype` values come from a closed vocabulary in the spine, checked at
+  build time. This fixes `US-CA.subtype == "federal_district"`.
+- Each `region_m2m` relation is a complete hierarchy, never a list of
+  exceptions (F12). `continent` lists every country's continents, primary
+  included. Its row in `_mundi_relations` declares whether it is a
+  `partition` (each child has one parent at each level) or an `overlay`
+  (a DAG: Russia is in Europe and in Asia). Aggregating an additive column
+  over an overlay raises an error. `default` is the administrative
+  partition.
+- The rest of the hierarchy semantics (deep traversal, ordering of
+  relations, temporal edges) goes to the hierarchy spec in M1. That spec must
+  keep these rules.
+
+### R7. Database location, schema version, atomic writes (F7, F8)
+
+Answered by D3, unchanged: the runtime reads only the read-only SQLite files
+inside installed wheels, one set per environment.
+
+- The new core never opens `~/.local/lib/mundi`, so an old 0.x database
+  cannot affect it (F7).
+- `schema_version` lives in every file and is checked at import (R3).
+- `mundi-build` writes to a temporary file in the same directory and
+  publishes it with `os.replace`. A killed build leaves the previous file
+  intact (F8).
+- A reader that has a file open while pip replaces the wheel has the same
+  exposure as any Python module during an upgrade. This is accepted, not
+  solved.
+- `lru_cache` keys include the provider set's data versions, so caches are
+  dropped when the installed data changes (F20).
+
+### R8. Column namespace and precedence (F6), D4.1 restated
+
+- Qualified names `<provider>.<column>` always work.
+- A short name works when exactly one enabled provider exports it. When
+  several do, using it raises an error that lists the qualified names.
+  Installing a package never breaks `import mundi`, only the use of a
+  short name that has become ambiguous.
+- Added: an explicit user alias, `mundi.alias(population="un.population")`,
+  set per process. It is the only way to pick a provider without the
+  qualified name, and it is visible in code. No precedence is derived from
+  installation.
+
+### R9. Batch-first read path (F18, F19)
+
+- Every read goes through one primitive: `select(columns, ids) ->
+  DataFrame`. It issues one SQL statement per provider table, binding the
+  ids with `json_each` (6 ms for 5000 ids in the benchmark). `RegionSet`
+  attribute access, `to_dataframe` and the `.mundi` accessor call it once
+  per call, never once per region.
+- `Region.__getitem__` is `select([col], [self.id])`, a single indexed
+  lookup on a connection cached per process (0.004 ms warm in the
+  benchmark). A Python loop over 5570 regions doing `r.population` costs
+  about 5570 lookups, roughly 20-50 ms, against 6.7 s in the legacy SQLAlchemy
+  path. The documentation still points loops at `RegionSet`.
+- `RegionSet.prefetch(cols)` fills the per-region value caches in one
+  `select`, for code that must iterate.
+- An unknown attribute raises `AttributeError`, so `getattr` defaults and
+  `hasattr` work (F19). A missing value is `None` on a `Region` and `pd.NA`
+  in frames, the same for every kind of column.
+
+### Committee positions on Q3 and Q4
+
+- Q3, package granularity. Position: one package per publisher, split when a
+  wheel exceeds the 20 MB budget or when two datasets need different
+  dependency pins. Rationale: the R1 namespace and the `_mundi_sources`
+  table both attach to the publisher, not the dataset, so a publisher
+  package keeps one owner per namespace. Per-dataset packages would make
+  `mundi-data-un-wpp` and `mundi-data-un-wesp` negotiate who owns `XX-M49`.
+  The split rule caps the cost of the occasional big dataset (WPP historic),
+  and splitting later is cheap because qualified names use the provider id,
+  which the split keeps (`un`), not the distribution name.
+- Q4, ambiguous short names. Position: error on ambiguity plus the explicit
+  per-process alias (R8). Rationale: any implicit precedence (install order,
+  "more specific wins", a config file) makes the same line of code return
+  different numbers on two machines. That is exactly F5's silent
+  disagreement, moved from build time to runtime. An error that names the
+  candidates costs one edit, once, and the alias makes the choice explicit
+  without forcing qualified names everywhere. The breakage is confined to
+  using a short name, never `import mundi`.
