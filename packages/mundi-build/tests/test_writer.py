@@ -511,7 +511,7 @@ def test_meta_keys_and_values(tmp_path: Path) -> None:
     assert meta["build_time"] == EPOCH_ISO
     with open_built(path) as con:
         raw = dict(con.execute("select key, value from _mundi_meta").fetchall())
-    assert raw["built_against_spine"] == "null"
+    assert raw["built_against_spine"] is None
     assert raw["schema_version"] == "1"
 
 
@@ -953,9 +953,13 @@ def test_wrong_dtype_columns_and_nulls_fail(tmp_path: Path) -> None:
 
 def test_bad_prov_records_fail(tmp_path: Path) -> None:
     with pytest.raises(WriterError, match="unknown source_id"):
-        build(tmp_path / "d.sqlite", **kwargs(prov=[ProvRecord(1, "nope", "2020", "observed")]))
+        build(
+            tmp_path / "d.sqlite", **kwargs(prov=[ProvRecord(1, "nope", "2020-01-01", "observed")])
+        )
     with pytest.raises(WriterError, match="invalid method"):
-        build(tmp_path / "d.sqlite", **kwargs(prov=[ProvRecord(1, "src-a", "2020", "guessed")]))
+        build(
+            tmp_path / "d.sqlite", **kwargs(prov=[ProvRecord(1, "src-a", "2020-01-01", "guessed")])
+        )
 
 
 # ------------------------------------------------------------------ load_tables
@@ -1293,3 +1297,44 @@ def test_build_applies_the_load_sources_rules(
 ) -> None:
     with pytest.raises(WriterError, match=match):
         build(tmp_path / "d.sqlite", **kwargs(sources=[source(**changes)]))
+
+
+def test_nullable_meta_keys_are_sql_null_and_the_string_null_round_trips(tmp_path: Path) -> None:
+    meta = PackageMeta("p", "prov", "2026.11.0", {}, None, None)
+    path = build(tmp_path / "a.sqlite", **kwargs(meta=meta))
+    with open_built(path) as con:
+        nulls = con.execute("select key from _mundi_meta where value is null order by 1").fetchall()
+    assert nulls == [("built_against_spine",), ("edge_hash",)]
+    meta = PackageMeta("p", "prov", "2026.11.0", {}, "null", "null")
+    literal = read_meta(build(tmp_path / "b.sqlite", **kwargs(meta=meta)))
+    assert literal["built_against_spine"] == "null"
+    assert literal["edge_hash"] == "null"
+
+
+def test_relative_and_symlinked_input_paths_are_resolved(tmp_path: Path) -> None:
+    root = tmp_path / "pkg"
+    (root / "data").mkdir(parents=True)
+    (root / "data" / "obs.csv").write_bytes(b"abc")
+    link = tmp_path / "pkglink"
+    link.symlink_to(root)
+    expected = [{"path": "data/obs.csv", "size": 3, "sha256": hashlib.sha256(b"abc").hexdigest()}]
+    for index, (inputs, input_root) in enumerate(
+        [
+            ([Path("data/obs.csv")], root),
+            ([root / "data" / "obs.csv"], link),
+            ([link / "data" / "obs.csv"], root),
+        ]
+    ):
+        out = build(tmp_path / f"o{index}.sqlite", **kwargs(inputs=inputs, input_root=input_root))
+        assert read_meta(out)["inputs"] == expected
+    with pytest.raises(WriterError, match="not inside input_root"):
+        build(tmp_path / "x.sqlite", **kwargs(inputs=[Path("../x.csv")], input_root=root))
+
+
+def test_prov_triples_are_unique_and_refs_are_iso_dates(tmp_path: Path) -> None:
+    twin = [*PROV, ProvRecord(3, "src-a", "2020-01-01", "observed")]
+    with pytest.raises(WriterError, match="repeats"):
+        build(tmp_path / "d.sqlite", **kwargs(prov=twin))
+    for ref in ("last tuesday", "2020", "20200101", "2020-13-01", "2020-1-1"):
+        with pytest.raises(WriterError, match="ref"):
+            build(tmp_path / "d.sqlite", **kwargs(prov=[ProvRecord(1, "src-a", ref, "observed")]))

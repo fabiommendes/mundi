@@ -82,7 +82,6 @@ META_KEYS = (
 )
 _SPINE_PROVIDER = "mundi"
 _JSON_META_KEYS = ("built_against", "inputs")
-_NULLABLE_TEXT_META_KEYS = ("built_against_spine", "edge_hash")
 _SOURCE_FIELDS = (
     "source_id",
     "publisher",
@@ -287,7 +286,7 @@ def read_meta(path: Path) -> dict[str, object]:
     """Return ``_mundi_meta`` decoded.
 
     ``schema_version`` is an ``int``; ``built_against`` and ``inputs`` are parsed JSON;
-    ``built_against_spine`` and ``edge_hash`` are text or ``None``; the other keys stay
+    ``built_against_spine`` and ``edge_hash`` are text or ``None`` (SQL NULL); the other keys stay
     text. ``spine_version`` is present only for provider ``mundi`` (the spine), where
     ``build`` sets it to ``data_version`` (ADR 0006).
     """
@@ -302,8 +301,6 @@ def read_meta(path: Path) -> dict[str, object]:
             meta[key] = int(value)
         elif key in _JSON_META_KEYS:
             meta[key] = json.loads(value)
-        elif key in _NULLABLE_TEXT_META_KEYS:
-            meta[key] = None if value == "null" else value
         else:
             meta[key] = value
     return meta
@@ -403,7 +400,7 @@ def _write(
     con: sqlite3.Connection,
     *,
     tables: list[_Prepared],
-    meta_rows: list[tuple[str, str]],
+    meta_rows: list[tuple[str, str | None]],
     sources: Sequence[dict[str, Any]],
     prov: Sequence[ProvRecord],
     namespace_rows: list[tuple[Any, ...]],
@@ -513,6 +510,7 @@ def _check_prov(prov: Sequence[ProvRecord], sources: Sequence[dict[str, Any]]) -
             raise WriterError(f"duplicate source_id {source_id!r}")
         source_ids.add(source_id)
     ids: set[int] = set()
+    triples: dict[tuple[str, str, str], int] = {}
     for record in prov:
         if isinstance(record.prov, bool) or not isinstance(record.prov, int):  # pyright: ignore[reportUnnecessaryIsInstance]
             raise WriterError(f"prov id must be an integer, got {record.prov!r}")
@@ -526,6 +524,18 @@ def _check_prov(prov: Sequence[ProvRecord], sources: Sequence[dict[str, Any]]) -
             method.startswith("derived:") and len(method) > len("derived:")
         ):
             raise WriterError(f"prov {record.prov}: invalid method {method!r}")
+        if not isinstance(record.ref, str) or not _ISO_DATE.fullmatch(record.ref):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise WriterError(f"prov {record.prov}: ref must be an ISO date YYYY-MM-DD")
+        try:
+            dt.date.fromisoformat(record.ref)
+        except ValueError as exc:
+            raise WriterError(f"prov {record.prov}: ref {record.ref!r} is not a date") from exc
+        triple = (record.source_id, record.ref, method)
+        if triple in triples:
+            raise WriterError(
+                f"prov {record.prov} repeats (source_id, ref, method) {triple} of prov {triples[triple]}"
+            )
+        triples[triple] = record.prov
     return ids
 
 
@@ -624,13 +634,18 @@ def _writer_version() -> str:
         return "unknown"
 
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
 def _input_records(inputs: Sequence[Path], root: Path | None) -> list[dict[str, object]]:
     records: dict[str, dict[str, object]] = {}
+    base = Path(root).resolve() if root is not None else None
     for item in inputs:
         path = Path(item)
-        if root is not None:
+        if base is not None:
+            path = (base / path).resolve()  # a relative input is relative to input_root
             try:
-                rel = path.relative_to(root)
+                rel = path.relative_to(base)
             except ValueError as exc:
                 raise WriterError(f"input {path} is not inside input_root {root}") from exc
         else:
@@ -650,18 +665,16 @@ def _input_records(inputs: Sequence[Path], root: Path | None) -> list[dict[str, 
 
 def _meta_rows(
     meta: PackageMeta, epoch: int, inputs: list[dict[str, object]]
-) -> list[tuple[str, str]]:
+) -> list[tuple[str, str | None]]:
     build_time = dt.datetime.fromtimestamp(epoch, dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    values = {
+    values: dict[str, str | None] = {
         "package": meta.package,
         "provider": meta.provider,
         "data_version": meta.data_version,
         "schema_version": str(SCHEMA_VERSION),
         "built_against": _json(dict(meta.built_against)),
-        "built_against_spine": "null"
-        if meta.built_against_spine is None
-        else meta.built_against_spine,
-        "edge_hash": "null" if meta.edge_hash is None else meta.edge_hash,
+        "built_against_spine": meta.built_against_spine,
+        "edge_hash": meta.edge_hash,
         "inputs": _json(inputs),
         "build_time": build_time,
         "writer": f"mundi-build {_writer_version()}",
@@ -798,7 +811,7 @@ def _dropped_rows(dropped: pd.DataFrame | None) -> list[tuple[Any, ...]]:
 # --------------------------------------------------------------------------- DDL
 
 _METADATA_DDL = (
-    "CREATE TABLE _mundi_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    "CREATE TABLE _mundi_meta (key TEXT PRIMARY KEY, value TEXT)",
     """CREATE TABLE _mundi_columns (
         table_name TEXT NOT NULL, column_name TEXT NOT NULL, dtype TEXT NOT NULL,
         nullable INTEGER NOT NULL, kind TEXT NOT NULL, universe TEXT NOT NULL,
