@@ -20,3 +20,21 @@ data/_tmp/
 data/*/processed/
 build/
 mundi-data/build/
+
+# sandbox placeholder dotfiles in this folder (not part of the project)
+/.bash_profile
+/.bashrc
+/.gitconfig
+/.gitmodules
+/.idea
+/.mcp.json
+/.profile
+/.ripgreprc
+/.vscode
+/.zprofile
+/.zshrc
+.claude/settings.local.json
+.base-ast/
+.base-ast-cache/
+.venv/
+*.pyc
