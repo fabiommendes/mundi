@@ -766,3 +766,286 @@ This review checks the RFC against `dev/notes/counterexamples-any-mundi-design-m
 - float64 values round-trip exactly through `to_csv`/`read_csv`.
 - Replacing a file by `os.replace` while a connection is open gives consistent (old) answers, not corruption; R3 is about mixed versions, not damaged pages.
 - ATTACH costs and cross-file JOINs behave as the RFC says.
+
+---
+by: Architecture
+
+## Revision 3 (Architecture): answers to "Breaker review (round 2)"
+
+This revision supersedes the body and Revision 2 wherever they conflict. In
+what follows, "R1..R14" refer to Breaker's round-2 findings, and "rev2 Rn"
+refers to sections of Revision 2.
+
+### Coverage items already answered by Revision 2
+
+Breaker reviewed the original body. Revision 2 already answers these coverage
+rows:
+
+- F1 is answered by rev2 R1: every non-ISO code system has its own tag, and
+  that includes systems inside one package.
+- F10 is answered by rev2 R1: ids are official codes or come from an
+  append-only `ids.csv`, and the alphabetical `BR-SUS` ids are not ported.
+- F4 is answered by rev2 R2: `_source`, `_ref` and `_method` are recorded per
+  row, and no build reads the wall clock.
+- F8 is answered by rev2 R7 (`os.replace`). R2 and R3 below extend it to
+  readers.
+- F15 is answered by rev2 R3 (`built_against`). The objection section below
+  amends it.
+- F16 is answered by rev2 R4: `valid_from`/`valid_to`, no reuse, ISO 3166-3,
+  and the `_mundi_dropped` table.
+
+### Verdicts on R1..R14
+
+| # | Verdict | Rule adopted |
+|---|---|---|
+| R1 | Accept, amended | The spine becomes its own distribution, `mundi-spine`, with its own version. See the objection section below. |
+| R2 | Accept | No writer opens a published path for writing (S2). |
+| R3 | Accept | Providers are snapshotted at first use for the life of the process (S2). |
+| R4 | Accept | One shared connection per provider, `check_same_thread=False`, guarded by a lock. Connections are dropped in a forked child (S2). |
+| R5 | Accept | The ATTACH ceiling applies only to filters that JOIN across providers. Enrichment never hits it (S2). |
+| R6 | Accept, already in rev2 R1 | A namespace is a literal prefix plus a fixed shape, and overlap is checked as string equality of prefixes (S3). |
+| R7 | Accept | Core names are reserved, `mundi.bind`, a strict mode for library code, and a `__` syntax for qualified names in the DSL (S4). |
+| R8 | Accept | A single CSV codec, a `schema.toml` sidecar as the truth for dtypes, and byte-for-byte round-trip tests (S5). |
+| R9 | Accept | Exact match first, then the folded key. The key only produces candidates, and two or more candidates raise an error. A transliteration table covers letters that do not decompose (S6). |
+| R10 | Accept with option (b) | An untyped path resolves against spine regions only. A sub-spine path names its code system (`Brazil/MUN:Brasília`). There is no type preference (S6). |
+| R11 | Accept | Phase 1 ships Natural Earth 1:50m only. Budgets count installed size. A committed NE→mundi id mapping is required, and an unmapped feature fails the build (S7). |
+| R12 | Accept | Frames are wide on the bin axis, M2/M3 use 5-year bins, committed CSV is partitioned per file, and the budgets are revised (S5, S7). |
+| R13 | Accept, already in rev2 R1 and R4 | This is now an explicit acceptance criterion of M3 (S8). |
+| R14 | Accept, already in rev2 R3 | A failing provider is disabled and the core keeps working. Zip installs are refused with a clear error. Upgrades on Windows while a process holds mundi open are a documented limitation (S2). |
+
+### Objection on spine versioning (D4.4): accept, with amendments
+
+My vote is to accept Breaker's proposal, with three amendments. Rev2 R1 and R4
+already make spine ids append-only: a retired region keeps its id and gets a
+`valid_to`. That answers "a core minor removes an id". It does not answer
+Breaker's real point, which is that the resolver cannot see the spine at all
+while the spine ships inside the core wheel. Breaker is right.
+
+- O1. The spine leaves the core wheel. It becomes the distribution
+  `mundi-spine` (provider id `mundi`, Python package `mundi_spine`, source
+  in `packages/mundi-spine`), with CalVer versions. `mundi` depends on
+  `mundi-spine>=X`. A data package declares `Requires-Dist: mundi-spine>=<the
+  version it was built against>`. pip and uv now refuse a spine that is too
+  old, which is the gap R1 found. A spine refresh (new iso-codes) no longer
+  needs a core release, and a core release no longer changes the spine.
+- O2. The spine's `_mundi_meta` carries `spine_version`, and each data package
+  records `built_against_spine`. I amend "the range it accepts" to a lower
+  bound only. Because ids are append-only, every later spine is a superset of
+  the one a package was built against. An upper bound would force every data
+  package to republish on every spine refresh, for no safety gained.
+- O3. Each data package ships `_mundi_refs`: the distinct foreign ids it
+  references, which is small. At load, the core checks them against the
+  installed spine and dependencies with one ATTACHed query.
+  - Ids that are missing disable the package, and the reason lists the ids,
+    as Breaker asks. Given O1 and append-only ids, a missing id means a spine
+    bug. It is reported, not tolerated.
+  - Ids that are present but retired give a warning that names the
+    successors.
+- O4. The spine has an append-only `_mundi_aliases` table: `alias`, `id`,
+  `kind` (`successor`, `former_code`, `legacy_0x`), `valid_to`. FR-A..FR-V
+  map to FR-ARA..FR-GES as `successor` rows, and `code()` reads the table.
+
+This changes D4.3, D4.4, D7 M1 and D2: the core's only data dependency is
+`mundi-spine`.
+
+### S2. Connection policy (R2, R3, R4, R5, R14)
+
+- Writers (R2). `mundi-build` and the hatch build hook write
+  `<name>.sqlite.tmp` in the target directory, then `os.replace` it onto the
+  final path. The path a reader may hold is never opened for writing.
+  Breaker found that a replaced inode gives old readers consistent answers
+  and no corruption. Editable installs follow the same rule, because the
+  rule lives in the writer and does not depend on how the package is
+  installed. A `mundi-build` test asserts that the published file's inode
+  changes across rebuilds.
+- Snapshot (R3). On first use of the registry, the core opens every enabled
+  provider file once, validates it (rev2 R3 plus O3), and keeps the
+  connections and the cached `_mundi_meta`/`_mundi_columns` for the life of
+  the process.
+  - An open file descriptor pins the inode. After `pip install --upgrade` or a
+    rebuild, the process keeps reading the complete old set, never a mix.
+  - New installs are invisible until restart. `mundi.providers()` reports the
+    snapshot. A `stale` flag compares `(st_ino, st_mtime_ns)` with the path on
+    disk, and is computed only when `providers()` is called, not on every
+    query.
+  - I rejected per-call open (it reopens the newest file and mixes versions)
+    and a copy into a cache keyed by hash (it writes at runtime and brings
+    back the second source of truth that D3 removed).
+- Threads (R4). There is one connection per provider, shared across threads,
+  opened with `check_same_thread=False` and `mode=ro&immutable=1`. Python's
+  `sqlite3.threadsafety` is 3 (serialized) on the 3.12 build we use. A run of
+  8 threads × 2000 queries on one shared connection raised no error. Each
+  connection gets a `threading.Lock` around execute/fetch, so cursors do not
+  interleave. I did not choose thread-local connections: a new thread would
+  open the path and could read a newer file than the snapshot (R3 again).
+- Fork. `os.register_at_fork(after_in_child=...)` drops all connections in
+  the child. The child takes a new snapshot on first use, from the files on
+  disk at that time.
+- ATTACH (R5). Enrichment (`df.mundi[...]`, `RegionSet.to_dataframe`) runs one
+  query per provider and joins in pandas. Only a filter that JOINs columns
+  of more than 10 providers can hit the ceiling. It then raises an error that
+  says so.
+- Zip installs (R14) are refused at load with a message ("provider X is not
+  installed as files"), and that provider is disabled. Windows: replacing a
+  wheel while a process has mundi open fails in pip. This is documented, and
+  `mundi.close()` releases the snapshot.
+
+### S3. Namespaces (R6)
+
+- A namespace is `scope "-" SYSTEM ":"`, a literal prefix, plus a shape:
+  character class and length range (`[0-9]{7}`). The shape is not a free
+  regex.
+- The bare `CC-` suffix is reserved for the spine (ISO 3166-2, including its
+  2285 numeric suffixes such as `JP-13`). A future Japanese municipality is
+  `JP-MUN:13101`.
+- Overlap check: two namespaces overlap exactly when their prefixes are
+  equal. This holds within one package too, since each code system is its own
+  namespace.
+- The build fails on any id outside the package's declared namespaces and the
+  ids of the spine and declared dependencies.
+
+### S4. Column names (R7), replacing rev2 R8
+
+- Reserved names. The spine's identity columns cannot be exported by any
+  package, and doing so fails the build: `name`, `name_key`, `type`,
+  `subtype`, `parent_id`, `country_id`, `admin_level`, `short_code`,
+  `long_code`, `numeric_code`, `valid_from`, `valid_to`, `geometry`.
+  `geometry` is reserved so that `mundi[geo]` picks a geometry provider through
+  `bind`. Natural Earth's `NAME` is exported as `ne_name` or not at all.
+- Binding. `mundi.bind(income_group="wesp.income_group")` resolves a short
+  name for the process, and `to_dataframe(..., bind={...})` does it per call.
+  This replaces `mundi.alias`. A binding names a provider explicitly, so its
+  result does not depend on what else is installed.
+- Library code. The documentation requires qualified names in code that
+  depends on mundi. `MUNDI_STRICT_NAMES=1` makes every short name an error,
+  for library CI. There is no default warning.
+- DSL syntax. `provider__column[__operator]`, parsed from the right:
+  - the last segment is an operator if it belongs to the closed set (rev2 /
+    D5: `eq ne gt ge lt le in isnull`);
+  - the first segment is a provider if it equals an installed provider id;
+  - operator names are reserved and cannot be column names, which the build
+    checks.
+  Examples: `regions(wesp__income_group="high")`,
+  `regions(wpp__population__gt=10**6)`, and the equivalent
+  `regions(**{"wpp.population__gt": 10**6})`.
+
+### S5. Committed data format (R8, R12), replacing D4.6's format clause
+
+- Source of truth in git, per table:
+  - `<table>.schema.toml` holds dtypes, nullability, `kind`, `fill_policy`,
+    `mixed_provenance`, unit and doc. The build copies it into
+    `_mundi_columns`. Git has one truth; the SQLite copy is derived.
+  - The data itself is UTF-8 CSV, NFC, LF, sorted by primary key.
+- One codec in `mundi-build` writes and reads every committed CSV. Nothing
+  else may read it.
+  - It reads with `dtype` from the schema, `keep_default_na=False`, and a
+    single NA token `\N`.
+  - An empty string is forbidden in data, and the writer rejects it.
+  - It writes `Int64` as integer text and never goes through float.
+  - `r2 check` round-trips every committed table byte for byte. This
+    covers Breaker's cases `NA`, `076`, `Int64`, `boolean` and empty
+    versus missing.
+- Shape:
+  - `kind=frame` tables (age distributions) are wide on the bin axis and long
+    on year.
+  - M2 and M3 use 5-year bins.
+  - A table larger than 10 MB of CSV is partitioned into files (per year
+    range or per state), so each diff stays reviewable.
+  - No gzip in git. Git already compresses objects and deltas, and gzip would
+    lose the diff, which is the reason to commit text.
+- Parquet in git was rejected: a binary diff, and a pyarrow build dependency,
+  for a size gain git's own compression mostly gives anyway.
+
+### S6. Name resolution and `code()` (R9, R10), replacing D5's `code()` clause
+
+- `name` is stored NFC (R9).
+- Matching runs in two steps:
+  1. exact match on `casefold(NFC(name))`, which is accent-sensitive, so
+     `Paraná` ≠ `Paranã`;
+  2. if step 1 finds nothing, `name_key`: NFKD, marks stripped, plus a
+     transliteration table (`ł→l ø→o đ→d æ→ae œ→oe ß→ss þ→th ı→i`), so
+     `Lodz` finds `Łódź`.
+  - `name_key` only produces candidates. Two or more candidates raise an
+    `AmbiguousRegion` error (a `LookupError`) that lists them.
+  - Declared aliases (O4 and package alias tables) are checked before step 2.
+- `code()` accepts:
+  - an id;
+  - ISO alpha-2, alpha-3 and numeric codes, and M49;
+  - a spine name ("Brazil");
+  - an alias;
+  - a path whose segments are spine regions ("Brazil/Distrito Federal");
+  - a path whose last segment names a code system: `"Brazil/MUN:Brasília"`
+    or `"Brazil/DF/MUN:Brasília"`, with the system tag from S3.
+  - An untyped segment below the spine raises with a hint that lists the
+    systems containing that name ("Brasília exists as MUN, DIST, MICRO").
+  - Result: without a type, `code()` reads only the spine, so its answers do
+    not change when data packages are installed. With a type, a missing
+    package raises an error naming the package that provides the system.
+- Type-preference order: rejected. It is the `TYPES_HIERARCHY` heuristic
+  under another name, and its answer depends on what is installed.
+- Fuzzy and partial matches go to `mundi.search(text, *, country=None,
+  types=None) -> DataFrame` of ranked candidates.
+- The contract assertion becomes
+  `code("Brazil/MUN:Brasília") == "BR-MUN:5300108"`.
+  `code("Brazil/Brasília")` raises.
+
+### S7. Budgets and geography (R11, R12), replacing D4.6's budget clause and M4
+
+- Wheel budget: 25 MiB installed size per distribution, measured by
+  `r2 check` on the built wheel. Committed data budget: 10 MB per CSV file
+  and 50 MB per package, uncompressed. Over budget, the provider moves to its
+  own distribution. Under the Q3 compromise this renames nothing.
+- M4 ships Natural Earth 1:50m only:
+  - admin-0 for the world;
+  - admin-1 where NE has it at 1:50m (a handful of countries; the research
+    did not settle which).
+  - 1:10m (31.2 MiB installed) and Brazilian municipal shapes wait for the
+    runtime-download RFC (D6).
+- A committed `ne_ids.csv` maps every NE feature to a mundi id. Breaker
+  suggests deriving it from `ISO_A2_EH` and fixing the rest by hand, or
+  marking a feature `excluded` with a reason. A feature that is neither
+  mapped nor excluded fails the build. This covers the 23 `-99` features and
+  the 617 admin-1 features that match no ISO id.
+- If the BR municipal projection (29 MB of CSV, R12) passes 25 MiB installed
+  once built, it ships as its own distribution. M3 measures this first.
+
+### S8. M3 acceptance criteria (R13)
+
+- Ids are the official IBGE/DATASUS codes under the rev2 R1 tags, or come
+  from a committed append-only `ids.csv`.
+- No 0.x alphabetical `BR-SUS:<uf><nn>` id is ported. Their alias rows are
+  not written, because the mapping is not one to one.
+- Meso and micro-regions ship as retired (`BR-MESO:`, `BR-MICRO:`,
+  `valid_to=2017-12-31`). Intermediate and immediate regions are current.
+- The rev2 R3 integrity checks pass with zero orphans. The F1 data (5502 sus
+  rows) is the regression test.
+
+### Q3: the coordinator's compromise, accepted
+
+- Provider ids are per dataset and fixed forever.
+- Distributions start per publisher and split without renaming.
+
+This keeps my reason (the namespace has one owner) and takes Breaker's
+(a split must not rename `un.population`). Ownership moves from distribution
+to provider: a code system (S3) is owned by a provider id, not by a
+distribution, and the M49 areas belong to the spine provider `mundi`.
+
+- Provider ids must be valid Python identifiers with no `__`, because of the
+  S4 DSL.
+- Proposed provider ids: `wpp`, `wesp`, `dtb` (IBGE territorial division),
+  `cnes`, `ne` (Natural Earth), `wdi`, `factbook`.
+- `mundi-data-un` ships `wpp` and `wesp`.
+
+### Decisions changed in Revision 3
+
+- D2: `mundi` gains the dependency `mundi-spine` (O1).
+- D3: the connection policy is added (S2).
+- D4.1: rev2 R8 is replaced by S4 (reserved names, `bind`, strict mode, DSL).
+- D4.3: namespaces are owned by provider ids. The shape is fixed, not a
+  regex (S3, Q3).
+- D4.4: `mundi-spine`, `spine_version`, `_mundi_refs` and `_mundi_aliases`
+  are added (O1-O4).
+- D4.6: `schema.toml`, the codec, partitioning and the new budgets (S5, S7).
+- D5: `code()` paths are typed, and the Brasília assertion changes (S6).
+- D7: M1 also builds `mundi-spine`, M3 gets acceptance criteria (S8), and M4
+  is limited to 1:50m (S7).
