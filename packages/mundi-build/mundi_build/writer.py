@@ -20,9 +20,10 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import sqlite3
 from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -32,8 +33,11 @@ import pandas as pd
 
 from mundi_build import codec
 from mundi_build.schema import (
+    BUILTIN_SCHEMAS,
+    CODE_SYSTEMS_SCHEMA,
     PROV_COLUMN,
     PROV_SCHEMA,
+    RELATIONS_SCHEMA,
     SQLITE_TYPES,
     ColumnSpec,
     TableSchema,
@@ -42,6 +46,7 @@ from mundi_build.schema import (
 
 __all__ = [
     "SCHEMA_VERSION",
+    "SQLITE_NAMES",
     "LoadedTables",
     "NamespaceSpec",
     "PackageMeta",
@@ -53,6 +58,7 @@ __all__ = [
     "load_tables",
     "open_built",
     "read_meta",
+    "sqlite_name",
 ]
 
 SCHEMA_VERSION = 1
@@ -90,7 +96,28 @@ _SOURCE_FIELDS = (
 _DROPPED_FIELDS = ("source_id", "row", "reason", "raw")
 _PROV_METHODS = ("observed", "projected", "estimated")
 _RELATION_KINDS = ("partition", "overlay")
+_SHAPE_CLASSES = ("digits", "upper", "upper_digits")
+_RELATION_NAME = re.compile(r"[a-z][a-z0-9_]*")
 _PAGE_SIZE = 4096
+
+SQLITE_NAMES: dict[str, str] = {
+    "relation": "region_m2m",
+    "aliases": "_mundi_aliases",
+    "territorial_overlaps": "_mundi_territorial_overlaps",
+    "edge_changes": "_mundi_edge_changes",
+    "reserved_tags": "_mundi_reserved_tags",
+}
+"""Committed table name to SQLite table name, for the contract tables that differ.
+
+Every other table keeps its name. ``code_systems`` and ``relations`` are not here:
+``build`` writes them from ``namespaces`` and ``relations`` into ``_mundi_namespaces``
+and ``_mundi_relations``.
+"""
+
+
+def sqlite_name(table: str) -> str:
+    """The SQLite table name of the committed table ``table`` (see ``SQLITE_NAMES``)."""
+    return SQLITE_NAMES.get(table, table)
 
 
 class WriterError(ValueError):
@@ -119,24 +146,49 @@ class ProvRecord:
     method: str
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NamespaceSpec:
-    """One ``_mundi_namespaces`` row."""
+    """One ``code_systems`` row, stored in ``_mundi_namespaces`` (spec Tables).
 
-    prefix: str
+    ``shape_class`` is ``digits``, ``upper`` or ``upper_digits``. ``build`` checks the
+    row: ``scope`` and ``system`` are not empty, ``min_len`` is at least 1 and not
+    above ``max_len``, ``shape_class``, ``min_len`` and ``max_len`` are null iff
+    ``head_only``, and ``region_type`` is null iff ``alias_only``. Cross-table rules
+    (reserved tags, the ``region_type`` vocabulary) belong to the validators.
+    """
+
+    scope: str
     system: str
-    shape: str
+    authority: str
     owner: str
-    admin_level: int | None
+    doc: str
+    shape_class: str | None = None
+    min_len: int | None = None
+    max_len: int | None = None
     alias_only: bool = False
+    typed_head: bool = False
+    head_only: bool = False
+    admin_level: int | None = None
+    region_type: str | None = None
+    source: str | None = None
+
+    @property
+    def prefix(self) -> str:
+        """The id prefix ``<scope>-<system>:``."""
+        return f"{self.scope}-{self.system}:"
 
 
 @dataclass(frozen=True)
 class RelationSpec:
-    """One ``_mundi_relations`` row. ``kind`` is ``partition`` or ``overlay``."""
+    """One ``relations`` row, stored in ``_mundi_relations``.
 
-    name: str
+    ``kind`` is ``partition`` or ``overlay``; ``relation`` matches ``[a-z][a-z0-9_]*``.
+    """
+
+    relation: str
     kind: str
+    owner: str
+    doc: str
 
 
 @dataclass(frozen=True)
@@ -152,10 +204,16 @@ class TableInput:
 
 @dataclass(frozen=True)
 class LoadedTables:
-    """The committed tables of a package and its provenance records."""
+    """The committed tables of a package, its provenance records and its registries.
+
+    The field names are the ``build`` keywords, so ``build(**fields)`` style calls stay
+    simple. ``namespaces`` and ``relations`` are empty when the CSV files are absent.
+    """
 
     tables: list[TableInput]
     prov: list[ProvRecord]
+    namespaces: list[NamespaceSpec] = field(default_factory=list[NamespaceSpec])
+    relations: list[RelationSpec] = field(default_factory=list[RelationSpec])
 
 
 def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
@@ -163,19 +221,34 @@ def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
 
     CSV files are read with ``codec.read_table``. The frames carry the ``_prov``
     column. ``_prov.csv`` (schema ``schema.PROV_SCHEMA``) gives the provenance
-    records; it must exist when any table does. Tables come sorted by name, records
-    by ``prov``. ``build(tables=loaded.tables, prov=loaded.prov, ...)`` works as is.
+    records; it must exist when any table does. ``code_systems.csv`` and
+    ``relations.csv`` (built-in schemas) give ``namespaces`` and ``relations`` when
+    present. Tables come sorted by name, records by ``prov``, registries by key.
+    ``build(tables=loaded.tables, prov=loaded.prov, namespaces=loaded.namespaces,
+    relations=loaded.relations, ...)`` works as is.
     """
     schema_dir, data_dir = Path(schema_dir), Path(data_dir)
     tables = [
         TableInput(schema, codec.read_table(schema, data_dir))
         for schema in (load_schema(p) for p in sorted(schema_dir.glob("*.schema.toml")))
     ]
+    namespaces: list[NamespaceSpec] = []
+    if (data_dir / f"{CODE_SYSTEMS_SCHEMA.name}.csv").is_file():
+        frame = codec.read_table(CODE_SYSTEMS_SCHEMA, data_dir)
+        namespaces = [
+            NamespaceSpec(**{k: _py(v) for k, v in row.items()}) for row in frame.to_dict("records")
+        ]
+    relations: list[RelationSpec] = []
+    if (data_dir / f"{RELATIONS_SCHEMA.name}.csv").is_file():
+        frame = codec.read_table(RELATIONS_SCHEMA, data_dir)
+        relations = [
+            RelationSpec(**{k: _py(v) for k, v in row.items()}) for row in frame.to_dict("records")
+        ]
     prov_path = data_dir / f"{PROV_SCHEMA.name}.csv"
     if not prov_path.is_file():
         if tables:
             raise WriterError(f"{prov_path} not found: every table row needs a _prov record")
-        return LoadedTables(tables, [])
+        return LoadedTables(tables, [], namespaces, relations)
     frame = codec.read_table(PROV_SCHEMA, data_dir)
     records = [
         ProvRecord(int(p), str(s), str(r), str(m))
@@ -187,7 +260,16 @@ def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
             strict=True,
         )
     ]
-    return LoadedTables(tables, records)
+    return LoadedTables(tables, records, namespaces, relations)
+
+
+def _py(value: object) -> Any:
+    """A cell as a plain Python value: NA becomes ``None``, numpy scalars unwrap."""
+    if value is None or value is pd.NA or (isinstance(value, float) and np.isnan(value)):
+        return None
+    if isinstance(value, np.generic):
+        return value.item()
+    return value
 
 
 def open_built(path: Path) -> sqlite3.Connection:
@@ -260,6 +342,14 @@ def build(
     names = [t.schema.name for t in tables]
     if len(set(names)) != len(names):
         raise WriterError("duplicate table names")
+    for name in names:
+        if name in BUILTIN_SCHEMAS:
+            raise WriterError(
+                f"table {name!r} is built in: pass it as prov, namespaces or relations"
+            )
+    stored = [sqlite_name(n) for n in names]
+    if len(set(stored)) != len(stored):
+        raise WriterError(f"two tables map to one SQLite table name: {sorted(stored)}")
     prepared = [_prepare(t, prov_ids) for t in tables]
     meta_rows = _meta_rows(meta, epoch, _input_records(inputs, input_root))
     namespace_rows = _namespace_rows(namespaces)
@@ -337,8 +427,10 @@ def _write(
             "INSERT INTO _mundi_prov VALUES (?,?,?,?)",
             [(p.prov, p.source_id, p.ref, p.method) for p in sorted(prov, key=lambda p: p.prov)],
         )
-        con.executemany("INSERT INTO _mundi_namespaces VALUES (?,?,?,?,?,?)", namespace_rows)
-        con.executemany("INSERT INTO _mundi_relations VALUES (?,?)", relation_rows)
+        con.executemany(
+            "INSERT INTO _mundi_namespaces VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", namespace_rows
+        )
+        con.executemany("INSERT INTO _mundi_relations VALUES (?,?,?,?)", relation_rows)
         con.executemany("INSERT INTO _mundi_refs VALUES (?)", ref_rows)
         con.executemany("INSERT INTO _mundi_dropped VALUES (?,?,?,?)", dropped_rows)
         for table in tables:
@@ -357,9 +449,10 @@ def _write(
 
 def _insert_table(con: sqlite3.Connection, table: _Prepared) -> None:
     """Create and fill one data table. Rows are already in primary-key order."""
+    name = sqlite_name(table.schema.name)
     con.execute(_table_ddl(table.schema))
     marks = ",".join("?" * (len(table.schema.columns) + 1))
-    con.executemany(f'INSERT INTO "{table.schema.name}" VALUES ({marks})', table.rows())
+    con.executemany(f'INSERT INTO "{name}" VALUES ({marks})', table.rows())
 
 
 # ------------------------------------------------------------------------ prepare
@@ -556,11 +649,17 @@ def _column_rows(schema: TableSchema) -> list[tuple[Any, ...]]:
     bins = (
         None
         if schema.bins is None
-        else _json({"edges": list(schema.bins.edges), "open_last": schema.bins.open_last})
+        else _json(
+            {
+                "edges": list(schema.bins.edges),
+                "open_last": schema.bins.open_last,
+                "columns": list(schema.bins.columns),
+            }
+        )
     )
     return [
         (
-            schema.name,
+            sqlite_name(schema.name),
             c.name,
             c.dtype,
             int(c.nullable),
@@ -580,24 +679,71 @@ def _column_rows(schema: TableSchema) -> list[tuple[Any, ...]]:
     ]
 
 
+def _check_namespace(n: NamespaceSpec) -> None:
+    where = f"namespace {n.prefix!r}"
+    if not n.scope:
+        raise WriterError(f"{where}: empty scope")
+    if not n.system:
+        raise WriterError(f"{where}: empty system")
+    if n.shape_class is not None and n.shape_class not in _SHAPE_CLASSES:
+        raise WriterError(f"{where}: shape_class must be one of {_SHAPE_CLASSES}")
+    shape = (n.shape_class, n.min_len, n.max_len)
+    if n.head_only and any(v is not None for v in shape):
+        raise WriterError(f"{where}: shape_class, min_len and max_len must be null if head_only")
+    if not n.head_only and any(v is None for v in shape):
+        raise WriterError(
+            f"{where}: shape_class, min_len and max_len are required unless head_only"
+        )
+    if n.min_len is not None and n.max_len is not None:
+        if n.min_len < 1:
+            raise WriterError(f"{where}: min_len must be at least 1, got {n.min_len}")
+        if n.min_len > n.max_len:
+            raise WriterError(f"{where}: min_len {n.min_len} is above max_len {n.max_len}")
+    if n.alias_only and n.region_type is not None:
+        raise WriterError(f"{where}: region_type must be null if alias_only")
+    if not n.alias_only and n.region_type is None:
+        raise WriterError(f"{where}: region_type is required unless alias_only")
+
+
 def _namespace_rows(namespaces: Sequence[NamespaceSpec]) -> list[tuple[Any, ...]]:
-    prefixes = [n.prefix for n in namespaces]
-    if len(set(prefixes)) != len(prefixes):
-        raise WriterError("duplicate namespace prefixes")
+    for n in namespaces:
+        _check_namespace(n)
+    keys = [(n.scope, n.system) for n in namespaces]
+    if len(set(keys)) != len(keys):
+        raise WriterError("duplicate namespaces (scope, system)")
     return [
-        (n.prefix, n.system, n.shape, n.owner, n.admin_level, int(n.alias_only))
-        for n in sorted(namespaces, key=lambda n: n.prefix)
+        (
+            n.scope,
+            n.system,
+            n.shape_class,
+            n.min_len,
+            n.max_len,
+            int(n.alias_only),
+            int(n.typed_head),
+            int(n.head_only),
+            n.admin_level,
+            n.region_type,
+            n.authority,
+            n.source,
+            n.owner,
+            n.doc,
+        )
+        for n in sorted(namespaces, key=lambda n: (n.scope, n.system))
     ]
 
 
 def _relation_rows(relations: Sequence[RelationSpec]) -> list[tuple[Any, ...]]:
-    names = [r.name for r in relations]
+    names = [r.relation for r in relations]
     if len(set(names)) != len(names):
         raise WriterError("duplicate relation names")
     for relation in relations:
+        if not _RELATION_NAME.fullmatch(relation.relation):
+            raise WriterError(f"relation {relation.relation!r}: name must match [a-z][a-z0-9_]*")
         if relation.kind not in _RELATION_KINDS:
-            raise WriterError(f"relation {relation.name!r}: kind must be partition or overlay")
-    return [(r.name, r.kind) for r in sorted(relations, key=lambda r: r.name)]
+            raise WriterError(f"relation {relation.relation!r}: kind must be partition or overlay")
+    return [
+        (r.relation, r.kind, r.owner, r.doc) for r in sorted(relations, key=lambda r: r.relation)
+    ]
 
 
 def _dropped_rows(dropped: pd.DataFrame | None) -> list[tuple[Any, ...]]:
@@ -639,9 +785,14 @@ _METADATA_DDL = (
         source_id TEXT NOT NULL REFERENCES _mundi_sources(source_id),
         ref TEXT NOT NULL, method TEXT NOT NULL)""",
     """CREATE TABLE _mundi_namespaces (
-        prefix TEXT PRIMARY KEY, system TEXT, shape TEXT, owner TEXT,
-        admin_level INTEGER, alias_only INTEGER)""",
-    "CREATE TABLE _mundi_relations (name TEXT PRIMARY KEY, kind TEXT)",
+        scope TEXT NOT NULL, system TEXT NOT NULL, shape_class TEXT,
+        min_len INTEGER, max_len INTEGER, alias_only INTEGER NOT NULL,
+        typed_head INTEGER NOT NULL, head_only INTEGER NOT NULL, admin_level INTEGER,
+        region_type TEXT, authority TEXT NOT NULL, source TEXT, owner TEXT NOT NULL,
+        doc TEXT NOT NULL, PRIMARY KEY (scope, system))""",
+    """CREATE TABLE _mundi_relations (
+        relation TEXT PRIMARY KEY, kind TEXT NOT NULL, owner TEXT NOT NULL,
+        doc TEXT NOT NULL)""",
     "CREATE TABLE _mundi_refs (id TEXT PRIMARY KEY)",
     "CREATE TABLE _mundi_dropped (source_id TEXT, row INTEGER, reason TEXT, raw TEXT)",
 )
@@ -654,7 +805,8 @@ def _table_ddl(schema: TableSchema) -> str:
     ]
     columns.append(f'"{PROV_COLUMN}" INTEGER NOT NULL REFERENCES _mundi_prov(prov)')
     key = ", ".join(f'"{k}"' for k in schema.primary_key)
-    return f'CREATE TABLE "{schema.name}" ({", ".join(columns)}, PRIMARY KEY ({key})) WITHOUT ROWID'
+    name = sqlite_name(schema.name)
+    return f'CREATE TABLE "{name}" ({", ".join(columns)}, PRIMARY KEY ({key})) WITHOUT ROWID'
 
 
 # ------------------------------------------------------------------ file handling

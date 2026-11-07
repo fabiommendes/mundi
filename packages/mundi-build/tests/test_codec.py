@@ -2,10 +2,12 @@
 
 import datetime as dt
 import math
+import os
 import unicodedata
 from collections.abc import Sequence
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import pytest
@@ -169,7 +171,7 @@ def test_literal_backslash_n_is_not_na() -> None:
 
 def test_special_characters_exact_bytes() -> None:
     schema = TableSchema("s", ("id",), (ColumnSpec("id", "string"), ColumnSpec("s", "string")))
-    texts = ["line1\nline2", "a,b", 'say "hi"', " lead", "cr\rlf\r\nend", "tab\t", "ünï😀"]
+    texts = ["line1\nline2", "a,b", 'say "hi"', " lead", "cr\rlf\r\nend", "ünï😀"]
     df = prov(pd.DataFrame(
         {"id": pd.array([str(i) for i in range(len(texts))], dtype=STRING),
          "s": pd.array(texts, dtype=STRING)}
@@ -181,8 +183,7 @@ def test_special_characters_exact_bytes() -> None:
         b'1,"a,b",1\n'
         b'2,"say ""hi""",1\n'
         b"3, lead,1\n"
-        b"4,cr\\rlf\\r\\nend,1\n"
-        b"5,tab\t,1\n" + "6,ünï😀,1\n".encode()
+        b"4,cr\\rlf\\r\\nend,1\n" + "5,ünï😀,1\n".encode()
     )
     assert b"\r" not in data
     assert decode(data, schema)["s"].tolist() == texts
@@ -241,6 +242,50 @@ def test_empty_string_rejected_with_table_row_column() -> None:
     assert "table 'city', row 2, column 'name'" in str(info.value)
     with pytest.raises(CodecError, match="empty string"):
         decode(b"id,name,_prov\na,,1\n", schema)
+
+
+CONTROLS = ["\x00", "\x01", "\t", "\x0b", "\x0c", "\x1b", "\x1f", "\x7f", "\x80", "\x85", "\x9f"]
+
+
+@pytest.mark.parametrize("char", CONTROLS)
+def test_control_characters_rejected_with_table_row_column(char: str) -> None:
+    schema = TableSchema(
+        "city", ("id",), (ColumnSpec("id", "string"), ColumnSpec("name", "string"))
+    )
+    df = prov(
+        pd.DataFrame(
+            {
+                "id": pd.array(["a", "b"], dtype=STRING),
+                "name": pd.array(["x", f"y{char}z"], dtype=STRING),
+            }
+        )
+    )
+    with pytest.raises(CodecError, match="control character") as info:
+        encode(df, schema)
+    assert (info.value.table, info.value.row, info.value.column) == ("city", 1, "name")
+    assert "table 'city', row 1, column 'name'" in str(info.value)
+    with pytest.raises(CodecError, match="control character") as info:
+        decode(f"id,name,_prov\na,x,1\nb,y{char}z,1\n".encode(), schema)
+    assert (info.value.table, info.value.row, info.value.column) == ("city", 1, "name")
+
+
+def test_control_characters_rejected_in_category_cells() -> None:
+    schema = TableSchema(
+        "t", ("id",), (ColumnSpec("id", "string"), ColumnSpec("c", "category", levels=("a",)))
+    )
+    with pytest.raises(CodecError, match="control character"):
+        decode(b"id,c,_prov\nx,a\x00,1\n", schema)
+
+
+def test_cr_lf_stay_escaped_and_other_text_is_accepted() -> None:
+    schema = TableSchema("t", ("id",), (ColumnSpec("id", "string"), ColumnSpec("v", "string")))
+    text = "line1\r\nline2   é   \U0001f600"
+    df = prov(
+        pd.DataFrame({"id": pd.array(["a"], dtype=STRING), "v": pd.array([text], dtype=STRING)})
+    )
+    data = encode(df, schema)
+    assert b"line1\\r\\nline2" in data
+    assert decode(data, schema)["v"].tolist() == [text]
 
 
 def test_boolean_and_category() -> None:
@@ -478,6 +523,82 @@ def test_read_table_errors(tmp_path: Path) -> None:
     (tmp_path / "pop--2000.csv").rename(tmp_path / "pop--1980.csv")
     with pytest.raises(CodecError, match="partition '2000'"):
         read_table(PARTITIONED, tmp_path)
+
+
+def test_empty_partitioned_table_is_a_header_only_file(tmp_path: Path) -> None:
+    empty = partition_frame().iloc[:0]
+    paths = write_table(empty, PARTITIONED, tmp_path)
+    assert [p.name for p in paths] == ["pop.csv"]
+    assert (tmp_path / "pop.csv").read_bytes() == b"state,year,n,_prov\n"
+    back = read_table(PARTITIONED, tmp_path)
+    assert len(back) == 0
+    assert dict(back.dtypes) == PARTITIONED.pandas_dtypes()
+    check_roundtrip(tmp_path / "pop.csv", PARTITIONED)
+
+
+def test_partitioned_table_becomes_empty_and_back(tmp_path: Path) -> None:
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    write_table(partition_frame().iloc[:0], PARTITIONED, tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["pop.csv"]
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "pop--1990.csv", "pop--2000.csv", "pop--2010.csv",
+    ]  # fmt: skip
+    assert len(read_table(PARTITIONED, tmp_path)) == 5
+
+
+def test_read_refuses_marker_and_partitions_together(tmp_path: Path) -> None:
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    (tmp_path / "pop.csv").write_bytes(b"state,year,n,_prov\n")
+    with pytest.raises(CodecError, match="both pop.csv and partition files"):
+        read_table(PARTITIONED, tmp_path)
+
+
+def test_read_refuses_a_marker_with_rows(tmp_path: Path) -> None:
+    (tmp_path / "pop.csv").write_bytes(b"state,year,n,_prov\nSP,2000,1,1\n")
+    with pytest.raises(CodecError, match="header-only"):
+        read_table(PARTITIONED, tmp_path)
+
+
+def test_empty_write_still_validates_columns(tmp_path: Path) -> None:
+    with pytest.raises(CodecError, match="do not match"):
+        write_table(pd.DataFrame({"state": []}), PARTITIONED, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_files_are_published_through_tmp_and_replace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    real = os.replace
+    calls: list[tuple[str, str]] = []
+
+    def spy(src: Any, dst: Any) -> None:
+        calls.append((Path(src).name, Path(dst).name))
+        assert Path(src).read_bytes()  # the tmp file is complete before publishing
+        real(src, dst)
+
+    monkeypatch.setattr(os, "replace", spy)
+    write_table(partition_frame().query("year >= 2000"), PARTITIONED, tmp_path)
+    assert calls == [("pop--2000.csv.tmp", "pop--2000.csv"), ("pop--2010.csv.tmp", "pop--2010.csv")]
+    assert not list(tmp_path.glob("*.tmp"))
+    assert before.keys() > {p.name for p in tmp_path.iterdir()}
+
+
+def test_crash_before_publishing_leaves_old_files_and_no_tmp(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_table(partition_frame(), PARTITIONED, tmp_path)
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+
+    def boom(src: Any, dst: Any) -> None:
+        raise OSError("disk gone")
+
+    monkeypatch.setattr(os, "replace", boom)
+    with pytest.raises(OSError, match="disk gone"):
+        write_table(partition_frame().query("year >= 2000"), PARTITIONED, tmp_path)
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
 
 
 def test_unpartitioned_write_and_read(tmp_path: Path) -> None:

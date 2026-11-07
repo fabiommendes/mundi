@@ -1,10 +1,15 @@
 """Tests for the schema.toml loader."""
 
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import pytest
 from mundi_build.schema import (
+    BUILTIN_SCHEMAS,
+    CODE_SYSTEMS_SCHEMA,
+    PROV_SCHEMA,
+    RELATIONS_SCHEMA,
     SQLITE_TYPES,
     ColumnSpec,
     FrameBins,
@@ -18,12 +23,13 @@ kind = "frame"
 universe = "historic"
 primary_key = ["id", "year"]
 partition_by = "year:10"
-fill_policy = "carry"
+fill_policy = "sum_children(default)"
 mixed_source = true
 
 [bins]
-edges = [0, 5, 10]
+edges = [0, 5]
 open_last = true
+columns = ["pop", "other"]
 
 [[columns]]
 name = "id"
@@ -41,6 +47,10 @@ name = "pop"
 dtype = "Int64"
 unit = "persons"
 scale = 1000
+
+[[columns]]
+name = "other"
+dtype = "Float64"
 
 [[columns]]
 name = "income"
@@ -67,9 +77,10 @@ def test_load_full_schema(tmp_path: Path) -> None:
     assert schema.kind == "frame"
     assert schema.universe == "historic"
     assert schema.primary_key == ("id", "year")
-    assert schema.bins == FrameBins(edges=(0, 5, 10), open_last=True)
+    assert schema.bins == FrameBins(edges=(0, 5), open_last=True, columns=("pop", "other"))
     assert schema.partition_by == "year:10"
-    assert schema.fill_policy == "carry"
+    assert schema.fill_policy == "sum_children(default)"
+    assert schema.fill_relation == "default"
     assert schema.mixed_source and not schema.mixed_ref
     assert schema.column("pop") == ColumnSpec(
         "pop", "Int64", nullable=True, unit="persons", scale=1000
@@ -114,7 +125,7 @@ def test_pandas_dtypes_are_exact(tmp_path: Path) -> None:
     assert string.na_value is pd.NA
     assert dtypes["year"] == pd.Int64Dtype()
     assert dtypes["income"] == pd.CategoricalDtype(["LMC", "UMC"])
-    assert list(dtypes) == ["id", "year", "pop", "income", "_prov"]
+    assert list(dtypes) == ["id", "year", "pop", "other", "income", "_prov"]
     assert dtypes["_prov"] == pd.Int64Dtype()
 
 
@@ -166,13 +177,13 @@ def test_rejects_frame_without_bins(tmp_path: Path) -> None:
 def test_rejects_bins_on_table() -> None:
     columns = (ColumnSpec("id", "string"),)
     with pytest.raises(SchemaError, match="only frames"):
-        TableSchema("t", ("id",), columns, bins=FrameBins((0, 5), False))
+        TableSchema("t", ("id",), columns, bins=FrameBins((0, 5), False, ("x",)))
 
 
 @pytest.mark.parametrize("edges", [(0,), (5, 0), (0, 0, 5), (-1, 5)])
 def test_rejects_bad_bin_edges(edges: tuple[int, ...]) -> None:
     with pytest.raises(SchemaError):
-        FrameBins(edges, False)
+        FrameBins(edges, False, ("a",) * (len(edges) - 1))
 
 
 def test_rejects_bad_category_levels() -> None:
@@ -184,6 +195,17 @@ def test_rejects_bad_category_levels() -> None:
         ColumnSpec("c", "category", levels=("a", "a"))
     with pytest.raises(SchemaError, match="NFC"):
         ColumnSpec("c", "category", levels=("São",))
+
+
+@pytest.mark.parametrize("char", ["\x00", "\t", "\x1f", "\x7f", "\x80", "\x9f"])
+def test_rejects_control_characters_in_levels(char: str) -> None:
+    with pytest.raises(SchemaError, match="control character"):
+        ColumnSpec("c", "category", levels=("ok", f"a{char}b"))
+
+
+def test_accepts_cr_lf_and_printable_unicode_in_levels() -> None:
+    spec = ColumnSpec("c", "category", levels=("a\nb", "a\r\nb", "São", " "))
+    assert len(spec.levels) == 4
 
 
 def test_rejects_scale_on_non_integer() -> None:
@@ -213,7 +235,7 @@ def test_rejects_malformed_files(tmp_path: Path) -> None:
     with pytest.raises(SchemaError, match="duplicate column"):
         load_schema(write(tmp_path, table(columns=ID_COLUMN * 2)))
     with pytest.raises(SchemaError, match="edges"):
-        text = 'kind = "frame"\n[bins]\nedges = [0, "x"]\nopen_last = false\n'
+        text = 'kind = "frame"\n[bins]\nedges = [0, "x"]\nopen_last = false\ncolumns = ["a"]\n'
         load_schema(write(tmp_path, 'primary_key = ["id"]\n' + text + ID_COLUMN))
 
 
@@ -222,6 +244,189 @@ def test_rejects_bad_partition_by(partition_by: str) -> None:
     columns = (ColumnSpec("id", "string"), ColumnSpec("year", "Int64"))
     with pytest.raises(SchemaError):
         TableSchema("t", ("id",), columns, partition_by=partition_by)
+
+
+@pytest.mark.parametrize("dtype", ["Float64", "wkb"])
+def test_rejects_float_and_wkb_primary_keys(dtype: str) -> None:
+    columns = (ColumnSpec("k", dtype, nullable=False), ColumnSpec("v", "Int64"))
+    with pytest.raises(SchemaError, match="cannot be keys"):
+        TableSchema("t", ("k",), columns)
+    with pytest.raises(SchemaError, match="cannot be keys"):
+        TableSchema("t", ("v", "k"), columns)
+
+
+@pytest.mark.parametrize("dtype", ["Int64", "string", "boolean", "date"])
+def test_accepts_other_primary_key_dtypes(dtype: str) -> None:
+    schema = TableSchema("t", ("k",), (ColumnSpec("k", dtype, nullable=False),))
+    assert schema.primary_key == ("k",)
+
+
+def simple(**kwargs: Any) -> TableSchema:
+    columns = (ColumnSpec("id", "string"), ColumnSpec("year", "Int64", nullable=False))
+    return TableSchema("t", kwargs.pop("primary_key", ("id",)), columns, **kwargs)
+
+
+@pytest.mark.parametrize("policy", ["bogus", "", "None", "sum_children", "sum_children()",
+                                    "sum_children(Default)", "sum_children(a-b)",
+                                    "sum_children(1a)", "sum_children(a) ", "sum_children(a)x"])  # fmt: skip
+def test_rejects_free_text_fill_policy(policy: str) -> None:
+    with pytest.raises(SchemaError, match="fill_policy"):
+        simple(fill_policy=policy)
+
+
+def test_fill_relation_is_parsed() -> None:
+    assert simple().fill_relation is None
+    assert simple(fill_policy="none").fill_relation is None
+    assert simple(fill_policy="sum_children(default)").fill_relation == "default"
+    assert simple(fill_policy="sum_children(m49_2)").fill_relation == "m49_2"
+
+
+@pytest.mark.parametrize(
+    "key", [("id",), ("year",), ("id", "year")], ids=["no year", "year only", "both"]
+)
+def test_historic_needs_a_year_key(key: tuple[str, ...]) -> None:
+    if "year" in key:
+        assert simple(universe="historic", primary_key=key).universe == "historic"
+    else:
+        with pytest.raises(SchemaError, match="historic"):
+            simple(universe="historic", primary_key=key)
+
+
+@pytest.mark.parametrize(
+    "year",
+    [ColumnSpec("year", "Int64"), ColumnSpec("year", "string", nullable=False)],
+    ids=["nullable", "not Int64"],
+)
+def test_historic_year_must_be_non_nullable_int64(year: ColumnSpec) -> None:
+    columns = (ColumnSpec("id", "string"), year)
+    with pytest.raises(SchemaError, match="year"):
+        TableSchema("t", ("id", "year"), columns, universe="historic")
+
+
+def frame_schema(bins: FrameBins) -> TableSchema:
+    columns = (
+        ColumnSpec("id", "string"),
+        ColumnSpec("a", "Int64"),
+        ColumnSpec("b", "Float64"),
+        ColumnSpec("s", "string"),
+    )
+    return TableSchema("t", ("id",), columns, kind="frame", bins=bins)
+
+
+def test_frame_bin_columns_are_checked_against_the_table() -> None:
+    ok = frame_schema(FrameBins((0, 5), False, ("a",)))
+    assert ok.bins is not None and ok.bins.columns == ("a",)
+    assert frame_schema(FrameBins((0, 5, 10), False, ("a", "b"))).bins is not None
+    for columns, match in [
+        (("a", "zzz"), "not found"),
+        (("a", "id"), "is a key"),
+        (("a", "s"), "Int64 or Float64"),
+    ]:
+        with pytest.raises(SchemaError, match=match):
+            frame_schema(FrameBins((0, 5, 10), False, columns))
+
+
+@pytest.mark.parametrize(
+    ("edges", "open_last", "columns"),
+    [((0, 5, 10), False, ("a",)), ((0, 5, 10), True, ("a", "b")), ((0, 5), False, ("a", "b")),
+     ((0, 5, 10), False, ("a", "a"))],
+)  # fmt: skip
+def test_rejects_bin_column_count_mismatch(
+    edges: tuple[int, ...], open_last: bool, columns: tuple[str, ...]
+) -> None:
+    with pytest.raises(SchemaError, match="bins"):
+        FrameBins(edges, open_last, columns)
+
+
+def test_open_last_adds_a_column() -> None:
+    assert FrameBins((0, 5, 10), True, ("a", "b", "c")).columns == ("a", "b", "c")
+
+
+FRAME_TOML = """
+kind = "frame"
+primary_key = ["id"]
+[bins]
+edges = [0, 5]
+open_last = true
+{columns}
+[[columns]]
+name = "id"
+dtype = "string"
+[[columns]]
+name = "a"
+dtype = "Int64"
+[[columns]]
+name = "b"
+dtype = "Int64"
+"""
+
+
+def test_toml_bins_columns(tmp_path: Path) -> None:
+    schema = load_schema(write(tmp_path, FRAME_TOML.format(columns='columns = ["a", "b"]')))
+    assert schema.bins == FrameBins((0, 5), True, ("a", "b"))
+    with pytest.raises(SchemaError, match="columns"):
+        load_schema(write(tmp_path, FRAME_TOML.format(columns="")))
+    with pytest.raises(SchemaError, match="not found"):
+        load_schema(write(tmp_path, FRAME_TOML.format(columns='columns = ["a", "zzz"]')))
+    with pytest.raises(SchemaError, match="need 2 columns"):
+        load_schema(write(tmp_path, FRAME_TOML.format(columns='columns = ["a"]')))
+
+
+def shape(schema: TableSchema) -> list[tuple[str, str, bool]]:
+    return [(c.name, c.dtype, c.nullable) for c in schema.columns]
+
+
+def test_code_systems_schema_matches_the_spec() -> None:
+    assert CODE_SYSTEMS_SCHEMA.primary_key == ("scope", "system")
+    assert shape(CODE_SYSTEMS_SCHEMA) == [
+        ("scope", "string", False),
+        ("system", "string", False),
+        ("shape_class", "category", True),
+        ("min_len", "Int64", True),
+        ("max_len", "Int64", True),
+        ("alias_only", "boolean", False),
+        ("typed_head", "boolean", False),
+        ("head_only", "boolean", False),
+        ("admin_level", "Int64", True),
+        ("region_type", "string", True),
+        ("authority", "string", False),
+        ("source", "string", True),
+        ("owner", "string", False),
+        ("doc", "string", False),
+    ]
+    assert CODE_SYSTEMS_SCHEMA.column("shape_class").levels == ("digits", "upper", "upper_digits")
+
+
+def test_relations_schema_matches_the_spec() -> None:
+    assert RELATIONS_SCHEMA.primary_key == ("relation",)
+    assert shape(RELATIONS_SCHEMA) == [
+        ("relation", "string", False),
+        ("kind", "category", False),
+        ("owner", "string", False),
+        ("doc", "string", False),
+    ]
+    assert RELATIONS_SCHEMA.column("kind").levels == ("partition", "overlay")
+
+
+def test_metadata_tables_have_no_prov_column_and_data_tables_do() -> None:
+    for schema in (PROV_SCHEMA, CODE_SYSTEMS_SCHEMA, RELATIONS_SCHEMA):
+        assert schema.storage_columns() == schema.columns
+        assert "_prov" not in schema.pandas_dtypes()
+        assert BUILTIN_SCHEMAS[schema.name] is schema
+    assert set(BUILTIN_SCHEMAS) == {"_prov", "code_systems", "relations"}
+    plain = simple()
+    assert [c.name for c in plain.storage_columns()][-1] == "_prov"
+
+
+@pytest.mark.parametrize("name", ["code_systems", "relations", "_prov"])
+def test_load_schema_refuses_builtin_table_names(tmp_path: Path, name: str) -> None:
+    with pytest.raises(SchemaError, match="built-in"):
+        load_schema(write(tmp_path, table(), name=f"{name}.schema.toml"))
+
+
+def test_load_schema_accepts_similar_names(tmp_path: Path) -> None:
+    for name in ("relation", "code_system", "relations2"):
+        assert load_schema(write(tmp_path, table(), name=f"{name}.schema.toml")).name == name
 
 
 def test_column_lookup() -> None:
