@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling", "mundi-build"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mundi-data-minimal"
+version = "2026.11.0"
+description = "Fixture data package for the mundi-build hatch hooks."
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["mundi_data_minimal"]
+dev-mode-dirs = ["."]
+
+[tool.hatch.build.hooks.mundi]
+
+[tool.hatch.metadata.hooks.mundi]
+
+[tool.mundi]
+provider = "minimal"
+import_package = "mundi_data_minimal"
+schema_dir = "schema"
+data_dir = "data"
+sources = "build/sources.toml"
+spine_version = "2026.11.0"
+dependencies = ["pandas>=2.2"]
+
+[tool.mundi.built_against]
+mundi-spine = "2026.11.0"
