@@ -42,3 +42,38 @@ packages = ["mundi"]
 
 [tool.hatch.build.targets.sdist]
 include = ["/mundi", "/README.md", "/LICENSE"]
+
+# Tool configuration. `legacy/` and the legacy `packages/*` directories are not
+# workspace members, so every tool below lists the members explicitly.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+include = [
+    "pyproject.toml",
+    "mundi/**/*.py",
+    "tests/**/*.py",
+    "packages/mundi-spine/**/*.py",
+    "packages/mundi-build/**/*.py",
+    "packages/mundi-data-un/**/*.py",
+]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+include = [
+    "mundi",
+    "tests",
+    "packages/mundi-spine",
+    "packages/mundi-build",
+    "packages/mundi-data-un",
+]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests",
+    "packages/mundi-spine/tests",
+    "packages/mundi-build/tests",
+    "packages/mundi-data-un/tests",
+]
+addopts = "--import-mode=importlib"
