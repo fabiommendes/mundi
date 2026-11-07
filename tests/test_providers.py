@@ -749,6 +749,49 @@ def test_absent_inputs_are_skipped_silently(tmp_path: Path, registry: Use) -> No
         assert reason("a") is None
 
 
+def test_deleted_input_warns_when_another_still_exists(tmp_path: Path, registry: Use) -> None:
+    root = tmp_path / "pkgroot"
+    (root / "data").mkdir(parents=True)
+    (root / "pyproject.toml").write_text("[project]\nname = 'x'\n")
+    first, second = root / "data" / "t--2010.csv", root / "data" / "t--2020.csv"
+    first.write_text("id,v\na,1\n")
+    second.write_text("id,v\na,2\n")
+    path = make_provider(
+        root, "a", data_version="2026.11.0", inputs=[first, second], input_root=root
+    )
+    registry(a=path)
+    first.unlink()
+    with pytest.warns(MundiStaleDataWarning, match=r"provider 'a'.*no longer exist.*t--2010\.csv"):
+        by_name()
+
+
+@pytest.mark.parametrize("name", ["new.csv", "new.schema.toml"])
+def test_added_input_file_warns(tmp_path: Path, registry: Use, name: str) -> None:
+    root, _ = editable(tmp_path, registry)
+    (root / "data" / name).write_text("x\n")
+    with pytest.warns(MundiStaleDataWarning, match=rf"provider 'a'.*not recorded.*data/{name}"):
+        by_name()
+
+
+def test_unrelated_added_file_is_silent(tmp_path: Path, registry: Use) -> None:
+    root, _ = editable(tmp_path, registry)
+    (root / "data" / "notes.txt").write_text("x\n")
+    (root / "other").mkdir()
+    (root / "other" / "new.csv").write_text("x\n")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert reason("a") is None
+
+
+def test_wheel_install_with_an_added_file_is_silent(tmp_path: Path, registry: Use) -> None:
+    root, csv = editable(tmp_path, registry)
+    (root / "data" / "extra.csv").write_text("x\n")
+    csv.unlink()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert reason("a") is None
+
+
 def test_no_package_root_is_skipped_silently(tmp_path: Path, registry: Use) -> None:
     _, csv = editable(tmp_path, registry)
     csv.write_text("changed\n")
