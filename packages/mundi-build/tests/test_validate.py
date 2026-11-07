@@ -92,6 +92,7 @@ RELATIONS = [
     RelationSpec("default", "partition", "mundi", "Administrative tree."),
     RelationSpec("continent", "overlay", "mundi", "Continents."),
     RelationSpec("territorial_overlap", "overlay", "mundi", "Overlaps."),
+    RelationSpec("cir", "partition", "test", "Health regions."),
 ]
 MUN = NamespaceSpec(
     scope="BR",
@@ -678,7 +679,10 @@ def test_dropped_fraction_within_the_threshold_only_warns() -> None:
     report = check(sixteen_rows(), dropped=dropped_frame(4), dropped_thresholds={"src-a": 0.1})
     assert not report.ok
     report = check(sixteen_rows(), dropped=dropped_frame(4), dropped_thresholds={"src-a": 0.2})
-    assert report.ok and [w.rule for w in report.warnings] == ["dropped_threshold"]
+    assert report.ok
+    assert [w.rule for w in report.warnings if w.rule == "dropped_threshold"] == [
+        "dropped_threshold"
+    ]
 
 
 def test_dropped_source_without_a_threshold_tolerates_nothing() -> None:
@@ -695,16 +699,16 @@ def test_dropped_threshold_outside_zero_one_is_refused() -> None:
 # ----------------------------------------------------------------------- REQ-26 partition
 
 
-def test_jp_like_one_level_passes_with_empty_coverage() -> None:
+def test_jp_like_one_level_passes_and_its_prefectures_cover_level_two() -> None:
     report = spine_check(JP, JP_LINKS)
     assert report.ok, report.errors
-    assert coverage(report) == []
+    assert coverage(report) == [("JP", 2, "JP-01"), ("JP", 2, "JP-02")]
 
 
-def test_aq_like_without_subdivisions_passes_with_empty_coverage() -> None:
+def test_aq_like_without_subdivisions_passes_and_covers_itself() -> None:
     report = spine_check([R("AQ", "country", "AQ", 0)], [])
     assert report.ok, report.errors
-    assert coverage(report) == []
+    assert coverage(report) == [("AQ", 1, "AQ"), ("AQ", 2, "AQ")]
 
 
 def test_be_like_leaf_exemption_yields_level_coverage() -> None:
@@ -942,3 +946,93 @@ def test_six_thousand_regions_and_fifty_thousand_rows_validate_quickly() -> None
     assert report.ok, report.errors[:3]
     assert elapsed < 2.0, f"validation took {elapsed:.2f}s"
     assert len(report.level_coverage) == 0
+
+
+# ------------------------------------------------- Breaker round: robustness and gaps
+
+
+def test_package_partition_cycle_fails() -> None:
+    a, b = "BR-MUN:1111111", "BR-MUN:2222222"
+    data = loaded(
+        regions(R(a, "municipality", "BR", 2), R(b, "municipality", "BR", 2)),
+        edges((a, b, "cir"), (b, a, "cir"), (a, "BR-DF", "default"), (b, "BR-DF", "default")),
+    )
+    assert finding(check(data), "relation_cycle", "relation").rows == (a, b)
+
+
+def test_deep_chains_do_not_hit_the_recursion_limit() -> None:
+    size = 3000
+    ids = [f"AA-{np.base_repr(n, 36).zfill(3)}" for n in range(size)]
+    rows = [R(i, "subdivision") for i in ids]
+    chain = [(ids[n], ids[n - 1], "default") for n in range(1, size)]
+    assert spine_check(rows, chain).ok
+    loop = [*chain, (ids[0], ids[-1], "default")]
+    cycle = finding(spine_check(rows, loop), "default_cycle")
+    assert len(cycle.rows) == 1000 and "3000 rows" in cycle.message
+    muns = [f"BR-MUN:{n:07d}" for n in range(size)]
+    package = loaded(
+        regions(*[R(m, "municipality", "BR", 2) for m in muns]),
+        edges(
+            (muns[0], "BR-DF", "cir"),
+            *[(muns[n], muns[n - 1], "cir") for n in range(1, size)],
+            *[(m, "BR-DF", "default") for m in muns],
+        ),
+    )
+    assert check(package).ok
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "BR-MUN:\u0665\u0663\u0660\u0660\u0661\u0660\u0668",  # Arabic-Indic digits
+        "BR-MUN:\uff15\uff13\uff10\uff10\uff11\uff10\uff18",  # fullwidth digits
+        "br-mun:5300108",
+        "BR-MUN:530010",
+        "BR-MUN:5300108 ",
+        "BR-MUN:5300108\n",
+        "BR-MUN:5300108~2031\n",
+    ],
+)
+def test_ids_are_ascii_and_exact(bad: str) -> None:
+    data = loaded(regions(R(bad, "municipality", "BR", 2)), edges((bad, "BR-DF", "default")))
+    assert rules(check(data)) & {"id_grammar", "id_namespace"}
+
+
+def test_missing_spine_tables_give_not_checked_warnings() -> None:
+    table = pop_table([(DF_MUN, 2020, 1)])
+    report = check(clean_package(table))
+    flagged = {w.rows[0] for w in report.warnings if w.rule == "not_checked"}
+    assert flagged == {"level_partition", "additivity_overlap"}
+    known = {
+        "region": regions(R("BR-DF", "subdivision", "BR", 1)).frame,
+        "relation": relation_frame(),
+    }
+    report = check(clean_package(table), known_tables=known)
+    assert not [w for w in report.warnings if w.rule == "not_checked"]
+    bare = check(clean_package(), known_ids=())
+    assert any(w.rows == ("reachability",) for w in bare.warnings)
+    assert not [w for w in spine_check(JP, JP_LINKS).warnings if w.rule == "not_checked"]
+
+
+def test_a_source_with_every_row_dropped_is_a_threshold_error() -> None:
+    report = check(loaded(), dropped=dropped_frame(3), dropped_thresholds={"src-a": 0.5})
+    found = finding(report, "dropped_threshold")
+    assert found.rows == ("src-a",) and "3 dropped of 3" in found.message
+
+
+def test_retired_parent_fails_for_a_current_child() -> None:
+    old, new = "BR-MUN:1111111", "BR-MUN:2222222"
+    data = loaded(
+        regions(R(old, "municipality", "BR", 2, retired=True), R(new, "municipality", "BR", 2)),
+        edges((old, "BR-DF", "default"), (new, old, "cir")),
+    )
+    assert finding(check(data), "retired_parent", "relation").rows == (new,)
+    fine = loaded(
+        regions(R(old, "municipality", "BR", 2, retired=True), R(new, "municipality", "BR", 2)),
+        edges((old, "BR-DF", "default"), (new, "BR-DF", "default")),
+    )
+    assert "retired_parent" not in rules(check(fine))
+
+
+def test_overlap_in_disjoint_years_passes_for_the_iso_region_too() -> None:
+    assert overlap_check(POP, [("RS-KM", 2005, 1), ("XK", 2020, 2)]).errors == []

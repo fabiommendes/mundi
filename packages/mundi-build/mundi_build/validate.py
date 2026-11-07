@@ -91,7 +91,7 @@ _G1 = (
     r"(?:XX|[A-Z]{2}|[A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{4}|X[A-Z]{2}"
     r"|[A-Z]{2}-[A-Z][A-Z0-9]{1,7}:[A-Z0-9]+(?:~[0-9]{4})?)"
 )
-_DISAMBIG = r"~[0-9]{4}$"
+_DISAMBIG = r"~[0-9]{4}\Z"
 _CLASSES = {"digits": "[0-9]", "upper": "[A-Z]", "upper_digits": "[A-Z0-9]"}
 _ISO_LEVELS = (1, 2)
 
@@ -240,27 +240,35 @@ def _empty_edges() -> pd.DataFrame:
     return pd.DataFrame({"child": np.array([], dtype=object), "parent": np.array([], dtype=object)})
 
 
-def _cyclic_edges(
-    child: np.ndarray[Any, Any], parent: np.ndarray[Any, Any]
-) -> np.ndarray[Any, Any]:
-    """Mask of the edges on a cycle or on a path between cycles.
+def _peel(nodes: set[Any], forward: dict[Any, list[Any]], back: dict[Any, list[Any]]) -> set[Any]:
+    """Remove, repeatedly, the nodes with no remaining predecessor (Kahn's algorithm)."""
+    indegree = {n: sum(1 for m in back.get(n, ()) if m in nodes) for n in nodes}
+    stack = [n for n, d in indegree.items() if d == 0]
+    gone: set[Any] = set()
+    while stack:
+        node = stack.pop()
+        gone.add(node)
+        for nxt in forward.get(node, ()):
+            if nxt in nodes and nxt not in gone:
+                indegree[nxt] -= 1
+                if indegree[nxt] == 0:
+                    stack.append(nxt)
+    return nodes - gone
 
-    Edges whose child is never a parent, or whose parent is never a child, are pruned
-    until none is left to prune. Self loops survive. Vectorized: one pass per level of
-    depth.
+
+def _cyclic_nodes(child: np.ndarray[Any, Any], parent: np.ndarray[Any, Any]) -> set[Any]:
+    """Nodes on a cycle or on a path between cycles (self loops included).
+
+    Iterative and linear: peel the nodes with no child, then those with no parent.
     """
-    codes, uniques = pd.factorize(np.concatenate([child, parent]))
-    count = len(child)
-    c, p = codes[:count], codes[count:]
-    alive = np.ones(count, dtype=bool)
-    size = len(uniques)
-    while True:
-        as_child = np.bincount(c[alive], minlength=size)
-        as_parent = np.bincount(p[alive], minlength=size)
-        prune = alive & ((as_parent[c] == 0) | (as_child[p] == 0))
-        if not prune.any():
-            return alive
-        alive &= ~prune
+    up: dict[Any, list[Any]] = {}
+    down: dict[Any, list[Any]] = {}
+    for c, p in zip(child.tolist(), parent.tolist(), strict=True):
+        up.setdefault(c, []).append(p)
+        down.setdefault(p, []).append(c)
+    nodes = set(up) | set(down)
+    nodes = _peel(nodes, up, down)
+    return _peel(nodes, down, up)
 
 
 # ----------------------------------------------------------------------------- context
@@ -427,6 +435,8 @@ class _Ctx:
         self.check_reachability()
         self.check_continents()
         self.check_fill_policies()
+        self.check_retired_parents()
+        self.check_context()
 
     # ---- ADR 0009, provider id
 
@@ -618,14 +628,14 @@ class _Ctx:
             edges = self.edges(name)
             if edges.empty:
                 continue
-            cyclic = _cyclic_edges(_obj(edges["child"]), _obj(edges["parent"]))
-            if cyclic.any():
+            cyclic = _cyclic_nodes(_obj(edges["child"]), _obj(edges["parent"]))
+            if cyclic:
                 rule = "default_cycle" if name == "default" else "relation_cycle"
                 self.fail(
                     rule,
                     "relation",
-                    sorted(set(edges["child"][cyclic])),
-                    f"relation {name!r} has a cycle (children on or between cycles)",
+                    sorted(cyclic),
+                    f"relation {name!r} has a cycle (nodes on or between cycles)",
                 )
             if self.kinds.get(name) == "partition":
                 many = _bools(edges["child"].duplicated(keep=False))
@@ -839,6 +849,7 @@ class _Ctx:
                 member = level == k
                 deep = level >= k
                 upper = level == k - 1
+                shallow = level < k
             below = np.bincount(parent_of[deep[child]], minlength=size)
             seen = member.astype(np.int64)
             for group in groups[1:]:
@@ -860,10 +871,8 @@ class _Ctx:
             }
             for text, mask in problems.items():
                 self.report_by_country(k, text, ids, country, mask & in_scope)
-            has_members = {c for c in country[member & in_scope]}
-            for position in np.flatnonzero(upper & (below == 0) & in_scope):
-                if country[position] in has_members:
-                    rows.append((str(country[position]), k, str(ids[position])))
+            for position in np.flatnonzero(leaf & shallow & (seen == 0) & in_scope):
+                rows.append((str(country[position]), k, str(ids[position])))
         return _coverage_frame(rows)
 
     def report_by_country(
@@ -887,22 +896,23 @@ class _Ctx:
 
     @staticmethod
     def depth_groups(parent: np.ndarray[Any, Any]) -> list[np.ndarray[Any, Any]] | None:
-        """Row positions grouped by depth in the forest, or ``None`` if it has a cycle."""
-        size = len(parent)
-        depth = np.zeros(size, dtype=np.int64)
-        pointer = parent.copy()
-        steps = 0
-        while True:
-            moving = pointer >= 0
-            if not moving.any():
-                break
-            steps += 1
-            if steps > size:
-                return None
-            depth[moving] += 1
-            pointer = np.where(moving, parent[np.where(moving, pointer, 0)], -1)
-        top = int(depth.max()) if size else 0
-        return [np.flatnonzero(depth == d) for d in range(top + 1)]
+        """Row positions grouped by depth in the forest, or ``None`` if it has a cycle.
+
+        Iterative and linear, so a very deep chain cannot hit the recursion limit.
+        """
+        up = parent.tolist()
+        kids: list[list[int]] = [[] for _ in up]
+        for node, above in enumerate(up):
+            if above >= 0:
+                kids[above].append(node)
+        frontier = [node for node, above in enumerate(up) if above < 0]
+        groups: list[np.ndarray[Any, Any]] = []
+        total = 0
+        while frontier:
+            groups.append(np.array(frontier, dtype=np.int64))
+            total += len(frontier)
+            frontier = [kid for node in frontier for kid in kids[node]]
+        return groups if total == len(up) else None
 
     def partial_levels(self) -> set[tuple[str, int]]:
         frame = self.table("partial_levels", ("country", "admin_level"))
@@ -925,15 +935,18 @@ class _Ctx:
         reached = set(self.known)
         if relation is not None:
             edges = relation[_bools(pd.Series(_obj(relation["relation"])).isin(_coll(partitions)))]
-            link: Any = pd.DataFrame(
-                {"child": _obj(edges["child"]), "parent": _obj(edges["parent"])}
-            ).dropna()
-            link = link[_bools(link["child"].isin(_coll(self.own_ids)))]
-            while True:
-                fresh = set(link["child"][_bools(link["parent"].isin(_coll(reached)))]) - reached
-                if not fresh:
-                    break
-                reached |= fresh
+            below: dict[Any, list[Any]] = {}
+            pairs = zip(_obj(edges["child"]).tolist(), _obj(edges["parent"]).tolist(), strict=True)
+            for c, p in pairs:
+                if isinstance(c, str) and isinstance(p, str) and c in self.own_ids:
+                    below.setdefault(p, []).append(c)
+            stack = [p for p in below if p in reached]
+            while stack:
+                for c in below[stack.pop()]:
+                    if c not in reached:
+                        reached.add(c)
+                        if c in below:
+                            stack.append(c)
         lost = sorted(self.own_ids - reached)
         if lost:
             self.fail(
@@ -942,6 +955,67 @@ class _Ctx:
                 lost,
                 "regions with no partition path to a spine region (REQ-55)",
             )
+
+    # ---- current regions under retired parents
+
+    def check_retired_parents(self) -> None:
+        """A current region may not have a retired parent in a partition."""
+        view = self.region_view()
+        if view is None:
+            return
+        retired = set(view["id"][~view["current"]])
+        if not retired:
+            return
+        current = set(view["id"][view["current"]])
+        for name, kind in sorted(self.kinds.items()):
+            if kind != "partition":
+                continue
+            edges = self.edges(name)
+            is_current = _bools(edges["child"].isin(_coll(current)))
+            bad = edges[is_current & _bools(edges["parent"].isin(_coll(retired)))]
+            if len(bad):
+                self.fail(
+                    "retired_parent",
+                    "relation",
+                    sorted(set(bad["child"])),
+                    f"current regions whose parent in partition {name!r} is retired",
+                )
+
+    # ---- checks that ran on incomplete context
+
+    def check_context(self) -> None:
+        """Warn, with rule ``not_checked``, about checks that ran on incomplete context."""
+        if self.spine:
+            return
+        if not self.known and self.own_ids:
+            self.warn(
+                "not_checked",
+                "region",
+                ("reachability",),
+                "no known ids were given: every region counts as unreachable from the spine",
+            )
+        if "region" not in self.known_tables and self.level_scope():
+            self.warn(
+                "not_checked",
+                "region",
+                ("level_partition",),
+                "known_tables has no spine region: REQ-26 ran on the package's regions only",
+            )
+        if "relation" not in self.known_tables:
+            needs = [
+                t
+                for t in self.data_tables()
+                if t.schema.fill_relation is not None
+                and t.schema.overlap_basis is None
+                and "id" in t.frame.columns
+            ]
+            if needs:
+                self.warn(
+                    "not_checked",
+                    needs[0].schema.name,
+                    ("additivity_overlap",),
+                    "known_tables has no spine relation: territorial_overlap pairs are unknown",
+                )
 
     # ---- REQ-31: continent completeness (spine)
 
