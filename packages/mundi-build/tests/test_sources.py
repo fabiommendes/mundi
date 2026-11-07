@@ -5,6 +5,8 @@ from __future__ import annotations
 import ftplib
 import hashlib
 import http.server
+import inspect
+import os
 import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -66,7 +68,15 @@ def server() -> Iterator[Callable[[str], str]]:
 
 
 def entry(url: str, sha256: str = PAYLOAD_SHA, kind: Any = "http") -> SourceEntry:
-    return SourceEntry(name="demo", url=url, sha256=sha256, license="CC0", kind=kind)
+    return SourceEntry(
+        name="demo",
+        url=url,
+        sha256=sha256,
+        license="CC0",
+        kind=kind,
+        retrieved="2026-11-07",
+        license_status="open",
+    )
 
 
 def write_toml(tmp_path: Path, body: str) -> Path:
@@ -81,6 +91,8 @@ name = "demo"
 url = "https://example.org/data/demo.csv"
 sha256 = "{PAYLOAD_SHA}"
 license = "CC0"
+license_status = "open"
+retrieved = "2026-11-07"
 kind = "http"
 publisher = "Example"
 """
@@ -355,33 +367,116 @@ def test_check_layout_reports_header_that_differs() -> None:
 # source_record
 
 
-def test_source_record_fields(server: Callable[[str], str]) -> None:
+def test_source_record_fields() -> None:
     item = SourceEntry(
         name="demo",
-        url=server("/demo.csv"),
+        url="https://example.org/demo.csv",
         sha256=PAYLOAD_SHA,
         license="CC BY 3.0 IGO",
         kind="http",
-        attribution="Credit",
+        retrieved="2026-11-07",
         license_status="attribution-required",
+        attribution="Credit",
         publisher="UN",
         dataset="WPP",
         revision="2024",
+        encoding="cp1252",
+        separator=";",
+        quoting="quoted",
     )
+    assert sources.source_record(item) == {
+        "source_id": "demo",
+        "publisher": "UN",
+        "dataset": "WPP",
+        "revision": "2024",
+        "url": item.url,
+        "license": "CC BY 3.0 IGO",
+        "attribution": "Credit",
+        "license_status": "attribution-required",
+        "retrieved": "2026-11-07",
+        "sha256": PAYLOAD_SHA,
+        "encoding": "cp1252",
+        "separator": ";",
+        "quoting": "quoted",
+    }
+
+
+def test_source_record_is_pure_and_ignores_file_times(
+    server: Callable[[str], str], cache: Path
+) -> None:
+    item = entry(server("/demo.csv"))
     path = sources.fetch(item, "prov")
-    record = sources.source_record(item, path, sources.sniff(path))
-    assert record["source_id"] == "demo"
-    assert record["publisher"] == "UN"
-    assert record["dataset"] == "WPP"
-    assert record["revision"] == "2024"
-    assert record["url"] == item.url
-    assert record["license"] == "CC BY 3.0 IGO"
-    assert record["attribution"] == "Credit"
-    assert record["license_status"] == "attribution-required"
-    assert record["sha256"] == PAYLOAD_SHA
-    assert record["encoding"] == "utf-8"
-    assert record["separator"] == ","
-    assert len(record["retrieved"]) == 10
+    before = sources.source_record(item)
+    os.utime(path, (0, 0))
+    path.unlink()  # no file at all: a wheel builds offline
+    assert sources.source_record(item) == before
+    assert before["retrieved"] == "2026-11-07"
+    assert before["encoding"] is None
+    assert list(inspect.signature(sources.source_record).parameters) == ["entry"]
+
+
+def test_load_sources_reads_retrieved_and_format(tmp_path: Path) -> None:
+    body = GOOD + 'encoding = "iso-8859-1"\nseparator = ";"\nquoting = "none"\n'
+    [loaded] = sources.load_sources(write_toml(tmp_path, body))
+    assert (loaded.retrieved, loaded.encoding, loaded.separator, loaded.quoting) == (
+        "2026-11-07",
+        "iso-8859-1",
+        ";",
+        "none",
+    )
+    bare = sources.load_sources(write_toml(tmp_path, GOOD))[0]
+    assert (bare.encoding, bare.separator, bare.quoting) == (None, None, None)
+
+
+def test_load_sources_accepts_an_unquoted_toml_date(tmp_path: Path) -> None:
+    body = GOOD.replace('retrieved = "2026-11-07"', "retrieved = 2026-11-07")
+    [loaded] = sources.load_sources(write_toml(tmp_path, body))
+    assert loaded.retrieved == "2026-11-07"
+
+
+@pytest.mark.parametrize(
+    "value", ['"yesterday"', '"2026-13-01"', '"20261107"', '"2026-11-07T10:00"']
+)
+def test_load_sources_rejects_a_bad_retrieved(tmp_path: Path, value: str) -> None:
+    body = GOOD.replace('retrieved = "2026-11-07"', f"retrieved = {value}")
+    with pytest.raises(SourceError, match="retrieved"):
+        sources.load_sources(write_toml(tmp_path, body))
+
+
+def test_load_sources_requires_retrieved_and_license_status(tmp_path: Path) -> None:
+    for key in ("retrieved", "license_status"):
+        lines = [x for x in GOOD.splitlines(keepends=True) if not x.startswith(key)]
+        with pytest.raises(SourceError, match=key):
+            sources.load_sources(write_toml(tmp_path, "".join(lines)))
+
+
+def test_load_sources_requires_attribution_when_the_licence_does(tmp_path: Path) -> None:
+    body = GOOD.replace('"open"', '"attribution-required"')
+    with pytest.raises(SourceError, match="attribution"):
+        sources.load_sources(write_toml(tmp_path, body))
+    [loaded] = sources.load_sources(write_toml(tmp_path, body + 'attribution = "Credit"\n'))
+    assert loaded.attribution == "Credit"
+
+
+@pytest.mark.parametrize(
+    "line", ['encoding = "utf-16"', 'separator = "\\t"', 'quoting = "maybe"', "separator = 1"]
+)
+def test_load_sources_rejects_formats_sniff_cannot_return(tmp_path: Path, line: str) -> None:
+    with pytest.raises(SourceError, match=line.split(" ")[0]):
+        sources.load_sources(write_toml(tmp_path, GOOD + line + "\n"))
+
+
+def test_sniff_toml_lines_roundtrips_through_load_sources(tmp_path: Path) -> None:
+    lines = sources.sniff_toml_lines(FIXTURES / "cp1252_quoted.csv")
+    assert lines == 'encoding = "cp1252"\nseparator = ","\nquoting = "quoted"'
+    [loaded] = sources.load_sources(write_toml(tmp_path, GOOD + lines + "\n"))
+    assert loaded.encoding == "cp1252"
+
+
+def test_cli_sources_sniff_prints_the_toml_lines(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["sources", "sniff", str(FIXTURES / "iso8859_semicolon.csv")]) == 0
+    assert capsys.readouterr().out == 'encoding = "iso-8859-1"\nseparator = ";"\nquoting = "none"\n'
+    assert main(["sources", "sniff", str(FIXTURES / "missing.csv")]) == 1
 
 
 # clean

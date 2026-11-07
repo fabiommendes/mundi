@@ -5,16 +5,26 @@ Only ``mundi-build`` downloads anything. Raw inputs are listed in a provider's
 with sniffed encoding and separator. This module produces the input for the
 ``_mundi_sources`` rows (ADR 0007); it does not write SQLite.
 
-A ``sources.toml`` file is an array of ``[[source]]`` tables::
+A ``sources.toml`` file is an array of ``[[source]]`` tables. Every value is reviewed
+text: nothing is read from the filesystem or the clock when the ``_mundi_sources`` rows
+are built, so a wheel builds offline and identically on every machine::
 
     [[source]]
     name = "wpp-2024"
     url = "https://example.org/wpp.csv"
     sha256 = "<64 hex digits>"
+    retrieved = "2026-11-07"                  # ISO date, updated with the hash
     license = "CC BY 3.0 IGO"
+    license_status = "attribution-required"   # "open", "attribution-required" or
+                                              # "restricted-risk"
+    attribution = "..."      # required when license_status is "attribution-required"
     kind = "http"            # "http", "ftp" or "manual"
-    license_status = "attribution-required"   # optional
-    attribution = "..."      # optional, plus publisher, dataset and revision
+    # optional: publisher, dataset, revision
+    # optional, for text sources, filled from `python -m mundi_build sources sniff FILE`
+    # when the hash is updated:
+    encoding = "utf-8"       # "utf-8", "cp1252" or "iso-8859-1"
+    separator = ","          # "," or ";"
+    quoting = "none"         # "none" or "quoted"
 """
 
 from __future__ import annotations
@@ -48,12 +58,17 @@ __all__ = [
     "fetch",
     "load_sources",
     "sniff",
+    "sniff_toml_lines",
     "source_record",
 ]
 
 Kind = Literal["http", "ftp", "manual"]
 _KINDS = ("http", "ftp", "manual")
 _LICENSE_STATUSES = ("open", "attribution-required", "restricted-risk")
+_ENCODINGS = ("utf-8", "cp1252", "iso-8859-1")
+_SEPARATORS = (",", ";")
+_QUOTINGS = ("none", "quoted")
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _IBGE_ALLOWED_HOSTS = ("geoftp.ibge.gov.br", "ftp.ibge.gov.br", "servicodados.ibge.gov.br")
 _SCHEMES = {
     "http": ("http", "https"),
@@ -94,11 +109,15 @@ class SourceEntry:
     sha256: str
     license: str
     kind: Kind
+    retrieved: str
+    license_status: str
     attribution: str | None = None
-    license_status: str | None = None
     publisher: str | None = None
     dataset: str | None = None
     revision: str | None = None
+    encoding: str | None = None
+    separator: str | None = None
+    quoting: str | None = None
 
 
 @dataclass(frozen=True)
@@ -126,7 +145,10 @@ def load_sources(path: str | Path) -> list[SourceEntry]:
     """Read and validate ``build/sources.toml``.
 
     Raises ``SourceError`` for a missing field, a malformed or missing sha256, an
-    unknown kind, a kind that does not match the URL scheme, a duplicate name or a
+    unknown kind, a kind that does not match the URL scheme, a duplicate name, a
+    ``retrieved`` that is not an ISO date, a missing or unknown ``license_status``,
+    a missing ``attribution`` for ``attribution-required``, an ``encoding``,
+    ``separator`` or ``quoting`` that ``sniff`` cannot return, or a
     ``www.ibge.gov.br`` URL.
     """
     path = Path(path)
@@ -157,12 +179,26 @@ def _parse_entry(path: Path, index: int, raw: Any) -> SourceEntry:
     unknown = sorted(set(raw) - known)
     if unknown:
         raise SourceError(f"{path}: source {label!r} has unknown keys: {', '.join(unknown)}")
-    for key in ("name", "url", "sha256", "license", "kind"):
+    if isinstance(raw.get("retrieved"), dt.date) and not isinstance(raw["retrieved"], dt.datetime):
+        raw = {**raw, "retrieved": raw["retrieved"].isoformat()}  # unquoted TOML date
+    for key in ("name", "url", "sha256", "license", "kind", "retrieved", "license_status"):
         if not isinstance(raw.get(key), str) or not raw[key]:
             raise SourceError(f"{path}: source {label!r} is missing required string {key!r}")
-    for key in ("attribution", "license_status", "publisher", "dataset", "revision"):
+    for key in ("attribution", "publisher", "dataset", "revision"):
         if key in raw and not isinstance(raw[key], str):
             raise SourceError(f"{path}: source {label!r}: {key!r} must be a string")
+    for key, allowed in (
+        ("encoding", _ENCODINGS),
+        ("separator", _SEPARATORS),
+        ("quoting", _QUOTINGS),
+    ):
+        if key in raw and raw[key] not in allowed:
+            raise SourceError(f"{path}: source {label!r}: {key} {raw[key]!r} not in {allowed}")
+    if not _valid_date(raw["retrieved"]):
+        raise SourceError(
+            f"{path}: source {label!r}: retrieved {raw['retrieved']!r} is not an ISO date "
+            f"(YYYY-MM-DD)"
+        )
     kind = raw["kind"]
     if kind not in _KINDS:
         raise SourceError(
@@ -170,10 +206,15 @@ def _parse_entry(path: Path, index: int, raw: Any) -> SourceEntry:
         )
     if not _SHA256_RE.fullmatch(raw["sha256"]):
         raise SourceError(f"{path}: source {label!r}: sha256 must be 64 lowercase hex digits")
-    status = raw.get("license_status")
-    if status is not None and status not in _LICENSE_STATUSES:
+    status = raw["license_status"]
+    if status not in _LICENSE_STATUSES:
         raise SourceError(
             f"{path}: source {label!r}: license_status {status!r} not in {_LICENSE_STATUSES}"
+        )
+    if status == "attribution-required" and not raw.get("attribution"):
+        raise SourceError(
+            f"{path}: source {label!r}: license_status 'attribution-required' needs a "
+            f"non-empty 'attribution'"
         )
     parts = urlsplit(raw["url"])
     if (parts.hostname or "").lower() == "www.ibge.gov.br":
@@ -186,6 +227,16 @@ def _parse_entry(path: Path, index: int, raw: Any) -> SourceEntry:
             f"{path}: source {label!r}: kind {kind!r} does not match URL scheme {parts.scheme!r}"
         )
     return SourceEntry(**raw)
+
+
+def _valid_date(text: str) -> bool:
+    if not _DATE_RE.fullmatch(text):
+        return False
+    try:
+        dt.date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
 
 
 def _filename(entry: SourceEntry) -> str:
@@ -351,13 +402,13 @@ def check_layout(path: str | Path, sniffed: SniffResult, expected: Sequence[str]
         )
 
 
-def source_record(entry: SourceEntry, path: str | Path, sniffed: SniffResult) -> dict[str, Any]:
-    """Return the fields of one ``_mundi_sources`` row (ADR 0007) for a fetched file.
+def source_record(entry: SourceEntry) -> dict[str, Any]:
+    """Return the fields of one ``_mundi_sources`` row (ADR 0007) for ``entry``.
 
-    ``retrieved`` is the UTC date of the cached file's mtime, so no clock is read.
-    The sniffed format is included for the build log.
+    A pure function of the ``sources.toml`` entry: it reads no file and no clock, so a
+    wheel builds offline and the row is the same on every machine. ``encoding``,
+    ``separator`` and ``quoting`` are ``None`` when the entry does not declare them.
     """
-    mtime = Path(path).stat().st_mtime
     return {
         "source_id": entry.name,
         "publisher": entry.publisher,
@@ -367,12 +418,23 @@ def source_record(entry: SourceEntry, path: str | Path, sniffed: SniffResult) ->
         "license": entry.license,
         "attribution": entry.attribution,
         "license_status": entry.license_status,
-        "retrieved": dt.datetime.fromtimestamp(mtime, dt.UTC).date().isoformat(),
+        "retrieved": entry.retrieved,
         "sha256": entry.sha256,
-        "encoding": sniffed.encoding,
-        "separator": sniffed.separator,
-        "quoting": sniffed.quoting,
+        "encoding": entry.encoding,
+        "separator": entry.separator,
+        "quoting": entry.quoting,
     }
+
+
+def sniff_toml_lines(path: str | Path) -> str:
+    """Return the ``encoding``, ``separator`` and ``quoting`` lines of ``path`` for pasting
+    into its ``sources.toml`` entry when the hash is updated."""
+    found = sniff(path)
+    return (
+        f'encoding = "{found.encoding}"\n'
+        f'separator = "{found.separator}"\n'
+        f'quoting = "{found.quoting}"'
+    )
 
 
 def _ensure_root(root: Path) -> None:

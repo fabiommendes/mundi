@@ -1,4 +1,9 @@
-"""Command line entry: ``python -m mundi_build cache clean [--provider NAME]``."""
+"""Command line entry.
+
+``python -m mundi_build cache clean [--provider NAME]`` empties the sources cache.
+``python -m mundi_build sources sniff FILE`` prints the ``encoding``, ``separator`` and
+``quoting`` lines to paste into the file's ``sources.toml`` entry.
+"""
 
 from __future__ import annotations
 
@@ -16,7 +21,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     actions = cache.add_subparsers(dest="action", required=True)
     clean = actions.add_parser("clean", help="remove cached sources")
     clean.add_argument("--provider", help="only remove this provider's folder")
+    listing = commands.add_parser("sources", help="help with sources.toml entries")
+    sub = listing.add_subparsers(dest="action", required=True)
+    sniff = sub.add_parser("sniff", help="print the sniffed format of a file as TOML lines")
+    sniff.add_argument("file", help="the downloaded text file")
     args = parser.parse_args(argv)
+    if args.command == "sources":
+        try:
+            print(sources.sniff_toml_lines(args.file))
+        except OSError as exc:
+            print(f"error: {exc}")
+            return 1
+        return 0
     try:
         sources.clean_cache(args.provider)
     except sources.SourceError as exc:
