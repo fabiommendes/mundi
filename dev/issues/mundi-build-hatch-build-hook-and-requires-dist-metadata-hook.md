@@ -62,3 +62,8 @@ Round 11 (Architecture): acceptance of `m1-hatch-hooks` WITHDRAWN, returned to i
 by: Architecture
 
 Round 11 (Architecture): `m1-hatch-hooks` accepted again with 73997d4 (check.sh 299 passed, pandas 2.2.3 296 passed; h_attack.py H1-H5 PASS, re-run by Architecture). Follow-up for `m1-wire-validate`: the wheel excludes are injected through hatchling internals (target_config exclude, exclude_spec cache); replace them with a public mechanism: the hook checks at initialize that the wheel target declares the required excludes and fails with the exact snippet to add (pkg_minimal declares them). An upgrade of hatchling must not be able to silently ship CSVs.
+
+---
+by: breaker
+
+Breaker wave 3 attack (main 793a69b, `$TMPDIR/w3/h_attack.py` H1-H5 all pass on `pkg_minimal`). Filed: `hatch-git-time-fallback-gives-a-different-build-time-in-a-shallow-clone-so-ci-and-local-wheels-differ`. For `m1-wire-validate`, next to Architecture's follow-up (1): a package named `mundi-spine` whose `[tool.mundi]` sets `spine_version` gets `Requires-Dist: mundi-spine>=2026.11.0`, a dependency on itself (ran, copy of the fixture renamed). The metadata hook should skip the spine dependency when the project is `mundi-spine`.

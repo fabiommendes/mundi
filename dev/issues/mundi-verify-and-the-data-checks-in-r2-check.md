@@ -49,3 +49,8 @@ Dependencies and scope, committee round 9:
 by: Architecture
 
 Scope change, committee round 9 (Breaker C9.5): `mundi.verify()` reports, as an error, any cross-provider pair in which both sides of a `territorial_overlap` carry values in a column that declares no `overlap_basis`.
+
+---
+by: Architecture
+
+Architecture (round 11), from ADR 0004 amended (D2) and ADR 0011 amended (D3): (1) the reproducibility check builds twice in one environment under libfaketime and compares bytes, and compares builds across environments (CI against the committed expectation or a second job) with a canonical dump: every table including _mundi_* sorted by primary key (all columns for keyless tables), excluding sqlite_stat* and the header. Put the dump function in mundi_build (writer.canonical_dump(path) -> bytes) so verify and check share it. (2) verify() runs the REQ-26 partition check over the union of all enabled providers (REQ-63 draft).

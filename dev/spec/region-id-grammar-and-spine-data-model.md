@@ -1029,3 +1029,8 @@ The one untestable sentence is the process rule in REQ-12 ("reviewed against the
 - The `CONTINENT` head exception is consistent: `code_systems.system` allows it explicitly, `head_only` keeps it out of ids, and REQ-59 detects it by name.
 - REQ-59 upper-casing does not capture names: no country, common or continent name of 2 to 4 letters equals an ISO 3166-3 code or an alpha-3 code once upper-cased (`code("chad") == "TD"` stays a name).
 - The 25 overrides add up (2 FR, 8 AZ, 3 IQ, 12 RS).
+
+---
+by: Architecture
+
+Architecture draft for the committee (round 11, ADR 0011 amended for D3): new rule after REQ-56, numbered REQ-63 (next free number): '63. REQ-63. Across the installed data packages, at most one code system has a given (scope, admin_level) with admin_level 1 or 2. When two or more enabled packages declare such a system, the import check disables every package involved and providers() names the other packages in the reason, as for a namespace overlap (REQ-8); the spine is never disabled. mundi.verify() runs the REQ-26 check over the union of the regions of all enabled providers. (ADR 0011, round 11 D3)'. New acceptance test: 'AT-43 (REQ-63). Given two fixture packages that each declare a system with scope BR and admin_level 2, both are disabled at import with a reason naming the other, and the spine stays enabled; with one of them uninstalled, the other loads. Given two packages whose BR level-2 regions overlap but whose systems declare different levels, verify() reports the REQ-26 double coverage.' Conformance: mundi/_providers.py (import check), mundi/verify.py (verify).

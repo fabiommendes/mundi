@@ -36,3 +36,8 @@ Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, 
 by: Architecture
 
 `m1-fix-writer` adds `codec.to_float64` (1fcaab2). The issue stays open until committee D1 rules; a01_types.py still reports 0/0 stored as NULL under pandas 3, as expected.
+
+---
+by: Architecture
+
+Architecture (round 11): ADR 0007 is amended (57b7ea7) and codec.to_float64 is on main (m1-fix-writer). No build step computes floats yet, so to_float64 is the only conversion path by construction; M2 and M3 briefs will require it and the reviewer checks it. Ready to close.
