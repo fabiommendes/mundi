@@ -10,6 +10,8 @@ creator: Architecture
 
 Source: RFC D5, revision 2 R9, revision 3 S6, revision 4 N10. Breaker findings F2, F18, F19, R9, R10.
 
+Amended in committee round 5 (Breaker B7, B8, B9, B13, B15).
+
 ## Context
 
 The legacy `code()` resolves by substring match and row order: `code("Ira")` returns `AE`, and `code("Brazil/35")` returns a non-existent id (F2). Per-region attribute access is about 95 times slower than a batch read (F18). `hasattr` raises `ValueError` (F19). Names are not unique inside a country (5473 in Brazil), and accent folding merges distinct names (R9, R10).
@@ -34,16 +36,21 @@ For `code()` paths:
 - `code()` accepts:
   - an id;
   - ISO alpha-2, alpha-3 and numeric codes, and M49;
-  - a spine name;
-  - an alias;
-  - a path made of spine regions;
-  - a path whose last segment is tagged with a code system (`"Brazil/MUN:Brasília"`). This is option (b).
-  An untyped segment below the spine raises an error that hints at the systems where the name exists. With a type, a provider that is not installed raises an error naming it. Untyped answers come from the spine only, so they do not change when packages are installed. There is no type preference.
+  - an alias, which always resolves to the canonical id (`US-PR` and `US/PR` give `PR`, B8);
+  - a single untyped name, which resolves only the world, continents, M49 areas and countries. A subdivision always needs its country in front: `code("Niger")` is the country, `code("Nigeria/Niger")` is the state (B7);
+  - a path (option (b), B9 grammar):
+    ```
+    path := head ("/" seg)*
+    head := world | continent | M49 area | country   (name, code or alias)
+    seg  := [SYSTEM ":"] name
+    ```
+    An untyped `seg` may only name an ISO 3166-2 subdivision under the previous segment. Every segment below the spine must be typed, middle segments included: `Brazil/PI/MUN:Bom Jesus/DIST:Bom Jesus`. Each typed segment resolves among the descendants of the previous one, through a partition relation in which that system appears. An ambiguous segment raises with the candidates.
+  An untyped segment below the spine raises an error that hints at the systems where the name exists. With a type, a provider that is not installed raises an error naming its distribution. Untyped answers come from the spine only, so they do not change when packages are installed. There is no type preference.
 - Name matching runs in this order:
   1. exact match on `casefold(NFC(name))`, which is accent-sensitive;
   2. declared aliases;
   3. `name_key` (NFKD, marks stripped, plus a transliteration table), which only yields candidates.
-  More than one candidate raises `AmbiguousRegion`, a `LookupError`. Fuzzy matching lives in `search()`, which returns ranked candidates.
+  More than one candidate raises `AmbiguousRegion`, a `LookupError`. Fuzzy matching lives in `search(text, *, country=None, types=None, providers=None)`. It returns candidates ordered by score descending, then `admin_level`, then id ascending, with a `provider` column. Its results depend on the installed providers, and its documentation says so. `code()` never calls `search()` (B15).
 - Reads go batch-first through one primitive, `select(cols, ids)`:
   - one statement per provider table, with ids bound through `json_each`;
   - non-`str` ids raise `TypeError`;
@@ -54,5 +61,6 @@ For `code()` paths:
 
 ## Consequences
 
-- Breaks 0.x: ids, `code("Brazil/Brasília")` (it now raises), and the removed functions.
+- Breaks 0.x: ids, `code("Brazil/Brasília")` (it now raises; the assertion in `tests/test_functions.py` becomes `code("Brazil/MUN:Brasília") == "BR-MUN:5300108"`), short `population` once several providers export it, and the removed functions.
+- The README is rewritten in M1 against this API, and its examples run as doctests in `r2 check` (B13).
 - Each of these rules gets a spec before M1 implementation. The spec carries Breaker's F2 cases as tests.

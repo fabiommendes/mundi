@@ -10,6 +10,8 @@ creator: Architecture
 
 Source: RFC `dev/rfc/phase-1-structure-of-the-mundi-monorepo.md`, D1, and revision 3 S7.
 
+Amended in committee round 5 (Breaker B3, B5, B13).
+
 ## Context
 
 The repository holds the `mundi` core at the root and will hold one `mundi-data-*` distribution per provider group under `packages/`, all published to PyPI on their own. The legacy siblings imported under `packages/` (subtrees and plain copies) target the 2020 API or no API at all, and none declares an entry point. A data wheel has to contain a generated file (`data.sqlite`) that is not tracked in git. `r2 check` is the single command that says a change is done, and AGENTS.md left its definition to this ADR.
@@ -32,6 +34,8 @@ The repository holds the `mundi` core at the root and will hold one `mundi-data-
   - `pyright`
   - `pytest` over `tests/` and `packages/*/tests/`
   - the data checks: build every package from its committed tables, run the byte round-trip of the CSV codec, run the reproducibility double build, run `mundi.verify()` across the workspace, and enforce the wheel installed-size budget.
+- `r2 check` rebuilds every package first and fails when a committed input differs from the hash recorded in `_mundi_meta.inputs` (B3). Doctests of the README run as part of it (B13).
+- `.gitattributes` sets `packages/**/data/**/*.csv` and `*.toml` to `text eol=lf`, so `core.autocrlf` never rewrites committed data (B5).
 - `r2 check` never downloads anything. CI runs it on the floor Python and on the newest Python.
 
 ## Consequences

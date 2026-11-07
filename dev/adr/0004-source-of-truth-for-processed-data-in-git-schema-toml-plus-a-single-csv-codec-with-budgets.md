@@ -10,6 +10,8 @@ creator: Architecture
 
 Source: RFC D4.6, revision 3 S5 and S7 (findings R8, R11, R12), revision 4 N5.
 
+Amended in committee round 5 (Breaker B4, B5, B6, B11, B16).
+
 ## Context
 
 Processed data must be reviewable and reproducible. Raw sources never enter git or a wheel (AGENTS.md). Default pandas CSV reading corrupts our data: `NA` (Namibia) is read as NaN, `076` becomes 76.0, `Int64` becomes float64, and empty and missing strings collapse into one (R8). The Brazilian municipal projection alone is 29 MB of CSV (R12). Natural Earth at 1:10m is 31.2 MiB installed (R11).
@@ -24,8 +26,15 @@ Processed data must be reviewable and reproducible. Raw sources never enter git 
 - For each table, git holds:
   - `<table>.schema.toml`: dtypes, nullability, kind, fill policy, provenance flags, unit and doc. It is the single truth for the schema, and `_mundi_columns` is derived from it.
   - The data as UTF-8 CSV, NFC-normalized, with LF line endings, sorted by primary key.
-- One codec in `mundi-build` writes and reads every committed CSV. It reads with the schema dtypes and `keep_default_na=False`. The NA token is `\N`. It refuses empty strings and never round-trips integers through float. `r2 check` round-trips every committed table byte for byte.
+- One codec in `mundi-build` writes and reads every committed CSV.
+  - It reads with the schema dtypes and `keep_default_na=False`.
+  - The NA token is `\N`. A backslash in data is written `\\`, so the literal string `\N` is `\\N` and never collides with NA (B4).
+  - CR and LF in values are escaped as `\r` and `\n`, so each record is one line (B5).
+  - It refuses empty strings, refuses strings that are not NFC (upstream text is normalized before writing, never silently by the codec), and never round-trips integers through float.
+  - `r2 check` checks every committed table three ways: bytes are unchanged by decode then encode; `decode(encode(df))` equals `df` in values and dtypes; every decoded string is NFC (B4).
+- Provenance is stored normalized in git as in the SQLite: a `_prov.csv` table plus an integer `_prov` column per row (B6, see ADR 0007).
 - Tables of kind `frame` are wide on the bin axis and long on year. M2 and M3 use 5-year age bins.
+- Partitioning uses a key declared in `schema.toml` (`partition_by = "year:10"` or a column such as `state`), never one derived from size. File names are ASCII, `<table>--<key>.csv`. Changing the key is a schema change (B16).
 - Budgets:
   - 10 MB per CSV file; larger tables are partitioned by year range or by state.
   - 50 MB of CSV per provider.
@@ -42,4 +51,5 @@ Processed data must be reviewable and reproducible. Raw sources never enter git 
 - A change to a figure shows up as a diff in review.
 - The repository grows with each data release. Git delta compression and the budgets bound the growth.
 - Releases do not depend on upstream availability. Re-processing upstream is a maintainer action, cached under the ADR on the source cache.
-- Natural Earth 1:10m and the Brazilian municipal shapes do not fit the budget in phase 1 and wait for a runtime-download RFC.
+- Natural Earth 1:10m and the Brazilian municipal shapes do not fit the budget in phase 1 and wait for a runtime-download RFC. Natural Earth admin-0 plus admin-1 at 1:50m takes 2.92 MiB (B11).
+- Measured against the budget: the BR municipal projection takes 16.99 MiB without provenance, 28.48 MiB with three text provenance columns, and 17.44 MiB with the normalized `_prov` (B6).

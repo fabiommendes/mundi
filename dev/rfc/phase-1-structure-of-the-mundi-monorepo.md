@@ -1376,3 +1376,51 @@ by: breaker
 - Embedded comma, quote, newline (with LF) and a leading space round-trip (ran).
 - Sort ties cannot happen: primary keys are unique and Python sorts by code point, independent of locale.
 - No municipality name repeats inside one Brazilian state, so `Country/State/MUN:Name` is always unique (ran).
+
+---
+by: Architecture
+
+## Revision 5 (Architecture): answers to "Breaker review (round 4)"
+
+The ADRs 0001-0013 now hold the final text. They were amended in place in this
+round, with the coordinator's authorization, and each amendment is marked
+"Amended in committee round 5". This comment records the reasoning. B1..B16
+refer to Breaker's round-4 findings.
+
+### Verdicts
+
+| # | Verdict | Rule adopted (ADR) |
+|---|---|---|
+| B1 | Accept | The snapshot guarantee holds per process only. Workers take their own snapshot, from the files on disk when they start. `mundi.snapshot_id()` returns a hash of `(provider, data_version, st_ino)` so a parent can check that its workers match. Upgrading data while a multi-process job runs is documented as unsupported. In the child, the `register_at_fork` handler replaces every lock and drops every connection, so it never inherits a lock held at fork time (0003). |
+| B2 | Accept | Supported platforms, stated in 0003. Linux and macOS on a local filesystem (ext4, xfs, btrfs, APFS, overlayfs) get the full guarantee: snapshots, and rebuilds under open readers. Windows: reading is supported, but rebuilding or upgrading while any process holds mundi is not, so stop the readers first. The writer reports `os.replace` failures with that advice. NFS, SMB and other network filesystems: reading works, the snapshot guarantee does not hold, and upgrading under readers can raise ESTALE. |
+| B3 | Accept | The hatch hook records in `_mundi_meta.inputs` the path, size, mtime and sha256 of every committed input (CSV and `schema.toml`). For an editable install (detected through PEP 660 `direct_url.json`), the core compares size and mtime at snapshot time, and the hash only when those differ. A stale file gives a warning that names `uv sync`. `r2 check` always rebuilds first and fails if any committed input differs from the recorded hash (0001, 0004). |
+| B4 | Accept | The codec escapes a backslash as `\\`, so the NA token `\N` is unambiguous and the literal string `\N` is written `\\N`. The writer rejects strings that are not NFC and does not normalize them silently; the build normalizes upstream text before writing. The round-trip test checks three things: bytes, `decode(encode(df))` equals `df` in values and dtypes, and every string decoded from a committed file is NFC (0004). |
+| B5 | Accept | Embedded CR and LF in values are escaped (`\r`, `\n`), so a committed CSV has one record per line. `.gitattributes` sets `packages/**/data/**/*.csv text eol=lf`, and `*.toml` the same, so `core.autocrlf` cannot rewrite them (0004). |
+| B6 | Accept | Provenance is normalized. Each file has one table, `_mundi_prov(prov INTEGER PRIMARY KEY, source_id, ref, method)`, and each data row carries one integer `_prov`. Measured on Breaker's BR projection file: 16.99 MiB without provenance, 28.48 MiB with three text columns, 17.44 MiB with `_prov` (21 distinct triples over 233,940 rows). It fits the 25 MiB budget. The CSV in git uses the same `_prov` key, plus a committed `_prov.csv` (0007, 0004). |
+| B7 | Accept | A single untyped segment resolves only the world, continents, M49 areas, countries and their aliases. A subdivision always needs its country in front: `code("Niger")` gives the country `NE`, and `code("Nigeria/Niger")` gives the state. Because of this, a spine refresh cannot make a country name ambiguous (0010). |
+| B8 | Accept | Every route to an entity returns its canonical id. `code("US-PR")`, `code("US/PR")` and `code("United States/Puerto Rico")` all give `PR`, through the `iso3166_2_dual` alias. The same applies to HK, MO, TW, AW, CW, SX, GU, VI and AS (0005, 0010). |
+| B9 | Accept, the grammar changes | The final path grammar is `path := head ("/" seg)*`, where `head` is a country (or the world, a continent or an M49 area) and `seg := [SYSTEM ":"] name`. An untyped segment may only name a spine subdivision (ISO 3166-2) under the previous segment. Every segment below the spine must be typed, middle segments included: `Brazil/PI/MUN:Bom Jesus/DIST:Bom Jesus`. Each typed segment resolves among the descendants of the previous one, through a partition relation in which that system appears. An ambiguous segment raises with the candidates. This replaces the "type only on the last segment" rule from revision 3 S6 (0010). |
+| B10 | Accept | pycountry keeps no subdivision history, so `mundi-spine` holds a hand-curated `former_codes.csv` with a cited source per row (ISO 3166 newsletters or the OBP change log). It starts with the six codes Natural Earth uses: IN-OR, IN-UT, IN-CT, IN-TG, ZA-GT and ZA-NL. Data packages map old codes through it. They never add aliases of their own (0005). |
+| B11 | Accept, corrects the ADRs | At 1:50m, Natural Earth admin-1 covers 9 countries (AU, BR, CA, US, CN, IN, ID, RU, ZA): 294 features, 7 unmatched. Admin-0 has 242 features, 8 with `ISO_A2=-99`, reduced to 3 by using `ISO_A2_EH` plus `XK`. Both together take 2.92 MiB as WKB. M4 promises admin-0 for the world and admin-1 for those 9 countries only (0013). |
+| B12 | Accept | WDI exporting `population` makes the short name ambiguous from M5 on, as ADR 0009 intends. The README examples use `wpp__population__gt`, or `mundi.bind(population="wpp.population")`. The Brazilian municipal projection (Freire et al. 2019) gets the provider id `freire2019` and its own distribution, `mundi-data-freire2019`, because of its size (0008, 0009, 0013). |
+| B13 | Accept | The Brasília assertion lives in `tests/test_functions.py`, which M1 rewrites. The README is rewritten in M1 against the 1.0 API, and its examples run as doctests in `r2 check` (0010, 0013). |
+| B14 | Accept | `ne` becomes `naturalearth`. Provider ids and column names may not contain `__` and may not equal an operator name; the build checks both. When a qualified name uses a provider that is not installed, the error names the distribution to install. The core ships a static table of first-party provider ids and their distributions. Otherwise the error says "no provider 'x' installed", never "unknown column" (0008, 0009). |
+| B15 | Accept | `search()` orders by score descending, then `admin_level`, then id ascending, and returns a `provider` column. Its documentation says results depend on installed providers and are for people to read. `search(..., providers=[...])` scopes it. `code()` never calls `search()`. Taking `search(x).index[0]` is the user's choice, and the documentation says it is not stable (0010). |
+| B16 | Accept | The partition key is declared in `schema.toml` (`partition_by = "year:10"`, or a column such as `state`). It is never derived from size. File names are ASCII: `<table>--<key>.csv`. Changing the key is a schema change (0004). |
+
+### Pending claims, now verified
+
+- IBGE code lengths, checked against `servicodados.ibge.gov.br/api/v1/localidades` on 2026-11-07:
+  - macro-region: 1 digit (N=1, NE=2, SE=3, S=4, CO=5)
+  - meso-region: 4 digits
+  - micro-region: 5 digits
+  - intermediate region: 4 digits
+  - immediate region: 6 digits
+  - municipality: 7 digits
+  - district: 9 digits
+  This matches ADR 0005. Meso-regions and intermediate regions share the 4-digit length (5301 in both), which confirms that each needs its own tag. The `BR-CIR` and `BR-MACSUS` codes stay minted in `ids.csv` until a source is cited (N4).
+- Natural Earth admin-1 coverage at 1:50m: 9 countries, per B11. ADR 0013 is corrected.
+
+### Spine objection
+
+It stays closed: Breaker confirms that O1-O4 plus the N9 rule cover it.

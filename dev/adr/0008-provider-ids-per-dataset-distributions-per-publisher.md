@@ -10,6 +10,8 @@ creator: Architecture
 
 Source: RFC Q3, the coordinator's compromise, Breaker's three conditions (round 3), revision 4.
 
+Amended in committee round 5 (Breaker B12, B14).
+
 ## Context
 
 Data has to be split into PyPI distributions, and qualified column names (`<provider>.<column>`) appear in user code. A per-publisher distribution (`mundi-data-un`) that later splits because of size or cadence (WPP every two years, WESP every year) must not rename columns (R12).
@@ -22,8 +24,9 @@ Data has to be split into PyPI distributions, and qualified column names (`<prov
 
 ## Decision
 
-- Provider ids are per dataset and fixed forever. They must be valid Python identifiers without `__`. Initial ids: `mundi` (spine), `wpp`, `wesp`, `dtb` (IBGE territorial division), `cnes`, `ne`, `wdi`, `factbook`.
-- Distributions start per publisher. `mundi-data-un` ships `wpp` and `wesp`.
+- Provider ids are per dataset and fixed forever. They must be valid Python identifiers, may not contain `__` and may not equal a DSL operator name (B14). Initial ids: `mundi` (spine), `wpp`, `wesp`, `dtb` (IBGE territorial division), `cnes`, `freire2019` (Brazilian municipal population projection, Freire et al. 2019, B12), `naturalearth` (renamed from `ne`, which clashes with the operator `ne`, B14), `wdi`, `factbook`.
+- Distributions start per publisher. `mundi-data-un` ships `wpp` and `wesp`. `freire2019` ships alone as `mundi-data-freire2019`, because of its size (B12).
+- The core ships a static table of first-party provider ids and their distributions, so that an error can name the package to install (B14).
 - A provider lives in exactly one distribution at a time. Its id, namespaces and ids never change when it moves.
 - On a split, the old distribution name becomes a meta-package that depends on the new distributions, so an upgrade keeps every provider.
 - Namespaces belong to a provider, never to a distribution.

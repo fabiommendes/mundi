@@ -10,6 +10,8 @@ creator: Architecture
 
 Source: RFC D4.3, revision 2 R1/R4, revision 3 S3, revision 4 N1, N3, N4, N8, N9, N11. Breaker findings F1, F2, F10, F16, R6, R13.
 
+Amended in committee round 5 (Breaker B8, B10; IBGE code lengths verified).
+
 ## Context
 
 In the legacy build, 6-digit IBGE city codes and the ids built for micro-regions share `BR-<digits>`, which leaves 5502 orphan `sus_region` rows (F1). `BR-SUS` ids are numbered by alphabetical order, so they shift whenever the source is revised (F10). ISO reuses codes (CS), recodes regions (France 2016), and gives some entities two codes (PR and US-PR, N1). Brazilian municipalities and meso/micro-regions change over time (F16).
@@ -36,7 +38,9 @@ In the legacy build, 6-digit IBGE city codes and the ids built for micro-regions
   - A renamed region keeps its id, and the old name becomes a `former_name` alias (N8).
   - A changed `default` parent goes into `_mundi_edge_changes` (N9).
 - `region` has `valid_from` and `valid_to`. Default queries see only regions valid today. IBGE meso and micro-regions ship retired at 2017-12-31.
-- One canonical id per entity. An ISO 3166-2 code for an entity that also has an ISO 3166-1 code becomes an `iso3166_2_dual` alias. The link to its sovereign country goes through the `sovereignty` overlay (N1).
+- One canonical id per entity. An ISO 3166-2 code for an entity that also has an ISO 3166-1 code becomes an `iso3166_2_dual` alias. The link to its sovereign country goes through the `sovereignty` overlay (N1). Every route to the entity resolves to the canonical id: `US-PR`, `US/PR` and `United States/Puerto Rico` all give `PR`, and the same holds for HK, MO, TW, AW, CW, SX, GU, VI and AS (B8).
+- pycountry keeps no subdivision history, so `mundi-spine` holds a hand-curated `former_codes.csv`, with a cited source per row (ISO 3166 newsletters or the OBP change log). It starts with IN-OR, IN-UT, IN-CT, IN-TG, ZA-GT and ZA-NL, which Natural Earth 1:50m still uses. Data packages map old codes through it and never add aliases of their own (B10).
+- Brazilian code lengths per level, verified against the IBGE localidades API on 2026-11-07: macro-region 1 (`BR-RGN:4` is Sul), meso 4, micro 5, intermediate 4, immediate 6, municipality 7, district 9. Meso and intermediate regions share the 4-digit length (5301 in both), so each needs its own tag. `BR-CIR` and `BR-MACSUS` stay minted in `ids.csv` until a source is cited.
 - Non-ISO entities with user-assigned codes (`XK` Kosovo) form a closed list in the spine. Packages never mint country-level ids (N11).
 - 0.x ids resolve as `legacy_0x` aliases only where the mapping is one-to-one. The alphabetical `BR-SUS:<uf><nn>` ids are not ported.
 

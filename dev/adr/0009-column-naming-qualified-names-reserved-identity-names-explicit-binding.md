@@ -10,6 +10,8 @@ creator: Architecture
 
 Source: RFC D4.1, revision 2 R8, revision 3 S4 (findings F6, R7).
 
+Amended in committee round 5 (Breaker B12, B14).
+
 ## Context
 
 Several providers export the same concept: `population` from `wpp` and `dtb`, `income_group` from `wesp` and `wdi`. Implicit precedence (install order, "more specific wins", a config file) makes the same line of code return different numbers on two machines, which is F5 moved to runtime. An error on ambiguity means installing a package can break code that uses short names (R7). In the kwargs DSL, `regions(un.x=...)` is not valid Python.
@@ -29,6 +31,9 @@ Several providers export the same concept: `population` from `wpp` and `dtb`, `i
   - for the whole process: `mundi.bind(income_group="wesp.income_group")`;
   - for one call: the `bind={...}` argument.
 - `MUNDI_STRICT_NAMES=1` turns every short name into an error, so libraries can use it in CI. The documentation requires qualified names in library code.
+- Column names and provider ids may not contain `__` and may not equal an operator name. The build checks both (B14).
+- A qualified name whose provider is not installed raises an error that names the distribution to install (from the core's first-party table) or says "no provider 'x' installed", never "unknown column" (B14).
+- Examples in the documentation and the README use qualified names (`wpp__population__gt`) or `bind`. `population` becomes ambiguous once WDI is installed in M5 (B12).
 - DSL syntax is `provider__column[__operator]`, parsed from the right. The last segment is an operator when it is in the closed set. The first segment is a provider when it matches an installed provider id. The dict form `**{"wpp.population__gt": n}` is equivalent.
 
 ## Consequences

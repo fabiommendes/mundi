@@ -10,6 +10,8 @@ creator: Architecture
 
 Source: RFC D3, revision 3 S2 (findings R2, R3, R4, R5, R14), the Breaker note F7/F8.
 
+Amended in committee round 5 (Breaker B1, B2, B3).
+
 ## Context
 
 The legacy runtime writes `~/.local/lib/mundi/db.sqlite3` and `db.h5`, shared by every environment and carrying no schema version. An old file breaks a newer core (F7). Imports are not atomic (F8).
@@ -38,14 +40,21 @@ ATTACH costs 0.03 ms, but the limit is 10 attached files and is compiled in. Rew
 - The core opens each file as `file:<path>?mode=ro&immutable=1` and never writes at runtime. The new core never opens `~/.local/lib/mundi`.
 - Writers (`mundi-build`, the hatch hook, editable installs) write `<name>.sqlite.tmp` and publish it with `os.replace`. A published path is never opened for writing.
 - Snapshot: on first use, the core opens and validates every enabled provider file once. It keeps the connections and the cached metadata for the life of the process. Open descriptors pin the old inodes, so after an upgrade the process keeps reading one consistent old set. `mundi.providers()` reports a `stale` flag, computed on request from `(st_ino, st_mtime_ns)`.
-- Threads: one connection per provider, shared, with `check_same_thread=False` and a lock around execute/fetch. `os.register_at_fork` drops the connections in a child, which takes a new snapshot.
+- Threads: one connection per provider, shared, with `check_same_thread=False` and a lock around execute/fetch.
+- Processes: the snapshot guarantee holds per process only. The `os.register_at_fork(after_in_child=...)` handler replaces every lock and drops every connection, so a child never inherits a lock held at fork time. Each child or spawned worker takes its own snapshot from the files on disk when it starts. `mundi.snapshot_id()` (a hash of provider, `data_version` and inode) lets a parent check that its workers match. Upgrading data during a multi-process job is unsupported (B1).
+- Supported platforms (B2):
+  - Linux and macOS on a local filesystem (ext4, xfs, btrfs, APFS, overlayfs) get the full guarantee: snapshots, plus rebuilds and upgrades under open readers.
+  - Windows: reading is supported. Rebuilding (including the hook in an editable install) or upgrading while any process holds mundi is unsupported, so stop the readers first. The writer turns an `os.replace` failure into that advice.
+  - NFS, SMB and other network filesystems: reading works. The snapshot guarantee does not hold, and upgrading under readers can raise ESTALE.
+- Editable installs: the core compares `_mundi_meta.inputs` with the committed inputs at snapshot time (size and mtime first, sha256 only when they differ) and warns when `data.sqlite` is stale (B3).
 - Enrichment runs one query per provider and joins in pandas. Only filters that JOIN across more than 10 providers can reach the ATTACH limit, and they get an explicit error.
-- Zip installs are refused per provider with a clear reason. On Windows, upgrading while a process holds mundi fails in pip. This is documented, and `mundi.close()` releases the snapshot.
+- Zip installs are refused per provider with a clear reason. `mundi.close()` releases the snapshot.
 
 ## Consequences
 
 - No runtime cache exists, so no cache invalidation exists either (F7, F8).
 - SQLite loses pandas dtypes. The schema stored in each file is the contract, and the core casts on read.
 - New installs are seen only after a restart.
+- The guarantee is narrower than "atomic everywhere": it is per process, and only on local POSIX filesystems.
 - Whole-table loads are slower than Parquet (52 ms against 3 ms). That is accepted, because they are not the hot path.
 - Long-format tables would be 2 to 4 times larger than wide ones (R12). Frames are therefore stored wide; see the ADR on the source of truth.
