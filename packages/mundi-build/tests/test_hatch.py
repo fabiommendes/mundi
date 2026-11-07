@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tomllib
 import zipfile
 from importlib.metadata import entry_points
@@ -456,3 +457,88 @@ def test_missing_tool_mundi_table_fails(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "1"\n')
     with pytest.raises(PackageError, match=r"\[tool.mundi\] table is missing"):
         read_config(tmp_path)
+
+
+# ------------------------------------------------- review fixes: contents and metadata
+
+
+def requires_dist(metadata: str) -> list[str]:
+    return sorted(
+        line.split(":", 1)[1].strip()
+        for line in metadata.splitlines()
+        if line.startswith("Requires-Dist:")
+    )
+
+
+def test_wheel_excludes_leftovers_and_inputs_from_the_import_package(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    package = project / IMPORT_PACKAGE
+    (package / "data.sqlite").write_bytes(b"stale build")
+    (package / "data.sqlite.tmp").write_bytes(b"killed build")
+    (package / "data.sqlite.tmp-journal").write_bytes(b"journal")
+    (package / "data.sqlite-journal").write_bytes(b"journal")
+    (package / "inner").mkdir()
+    (package / "inner" / "copy.csv").write_text("a\n")
+    (package / "inner" / "copy.schema.toml").write_text("x = 1\n")
+    (package / "helper.py").write_text('"""Kept."""\n')
+    wheel = build_wheel(project, tmp_path / "dist", env)
+    with zipfile.ZipFile(wheel) as archive:
+        members = archive.namelist()
+    assert sorted(n for n in members if n.startswith(IMPORT_PACKAGE + "/")) == [
+        f"{IMPORT_PACKAGE}/__init__.py",
+        DATA_MEMBER,
+        f"{IMPORT_PACKAGE}/helper.py",
+    ]
+    assert not [n for n in members if n.endswith((".csv", ".schema.toml", ".tmp", "-journal"))]
+    # The shipped data.sqlite is the fresh build, not the stale file.
+    assert read_meta(extract_data(wheel, tmp_path / "fresh.sqlite"))["build_time"] == EPOCH_ISO
+    check_metadata(wheel, root=project)
+
+
+def test_prepare_metadata_agrees_with_the_final_wheel(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    result = run_hatchling("prepare_metadata_for_build_wheel", project, tmp_path / "meta", env)
+    assert result.returncode == 0, result.stderr
+    dist_info = tmp_path / "meta" / result.stdout.strip().splitlines()[-1]
+    prepared = requires_dist((dist_info / "METADATA").read_text())
+    assert not (project / IMPORT_PACKAGE / "data.sqlite").exists()  # nothing was built
+    wheel = build_wheel(project, tmp_path / "dist", env)
+    assert prepared == requires_dist(wheel_metadata(wheel))
+    assert prepared == ["mundi-spine>=2026.11.0", "pandas>=2.2"]
+
+
+def test_wheel_from_an_sdist_needs_source_date_epoch(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    (project / IMPORT_PACKAGE / "data.sqlite.tmp").write_bytes(b"killed build")
+    result = run_hatchling("build_sdist", project, tmp_path / "sdist", env)
+    assert result.returncode == 0, result.stderr
+    archive_path = tmp_path / "sdist" / result.stdout.strip().splitlines()[-1]
+    unpacked = tmp_path / "unpacked"
+    with tarfile.open(archive_path) as tar:
+        names = tar.getnames()
+        tar.extractall(unpacked, filter="data")
+    assert any(n.endswith("data/items.csv") for n in names)
+    assert not any(n.endswith((".sqlite", ".tmp")) for n in names)
+    (root,) = unpacked.iterdir()
+    no_clock = {k: v for k, v in env.items() if k != "SOURCE_DATE_EPOCH"}
+    no_clock["GIT_CEILING_DIRECTORIES"] = str(tmp_path)
+    failed = run_hatchling("build_wheel", root, tmp_path / "w1", no_clock)
+    assert failed.returncode != 0
+    assert "SOURCE_DATE_EPOCH" in failed.stderr
+    wheel = build_wheel(root, tmp_path / "w2", env)
+    check_metadata(wheel, root=root)
+    direct = build_wheel(project, tmp_path / "w3", env)
+    assert (
+        extract_data(wheel, tmp_path / "a.sqlite").read_bytes()
+        == extract_data(direct, tmp_path / "b.sqlite").read_bytes()
+    )
+
+
+def test_a_crlf_csv_fails_naming_the_file(project: Path, tmp_path: Path) -> None:
+    csv = project / "data" / "items.csv"
+    csv.write_bytes(csv.read_bytes().replace(b"\n", b"\r\n"))
+    with pytest.raises(PackageError, match=r"data/items\.csv: found CR"):
+        build_package(project, output=tmp_path / "data.sqlite")

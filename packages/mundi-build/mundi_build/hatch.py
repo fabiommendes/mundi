@@ -50,6 +50,19 @@ environment. Wheel builds write ``data.sqlite`` into a temporary directory and a
 the wheel at ``<import_package>/data.sqlite``; editable builds publish it into the source
 tree through the writer (temporary file plus ``os.replace``, ADR 0003). Both always
 rebuild.
+
+What is compared with what: the build never compares anything. It always rebuilds, and
+the hashes it records in ``_mundi_meta.inputs`` are those of the files it just read. The
+comparison is ``check_metadata(wheel, root=...)``, which checks the committed files in
+``root`` (file set, size, sha256) against the ``inputs`` recorded in the built file, and
+the wheel ``Requires-Dist`` against ``built_against_spine``. A CSV with CRLF line endings
+(a ``core.autocrlf`` checkout) fails the build with an error naming the file.
+
+The wheel ships only the freshly built ``data.sqlite``. The build hook excludes from the
+import package everything that plain hatchling would otherwise add: ``*.csv``,
+``*.schema.toml``, ``*.tmp``, ``*-journal`` and any ``data.sqlite`` in the source tree.
+The sdist drops the last three. ``prepare_metadata_for_build_wheel`` runs before any build
+hook, so ``Requires-Dist`` comes from ``pyproject.toml`` alone, never from the built file.
 """
 
 from __future__ import annotations
@@ -104,6 +117,8 @@ _KEYS = {
     "built_against",
     "dependencies",
 }
+_LEFTOVERS = ("data.sqlite", "**/*.tmp", "**/*-journal")
+_INPUTS = ("**/*.csv", "**/*.schema.toml")
 _DEFAULT_DATA_DIR = "data"
 _DEFAULT_SOURCES = "build/sources.toml"
 
@@ -265,6 +280,7 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
     if not (config.root / config.import_package).is_dir():
         raise PackageError(f"import package directory {config.import_package!r} not found")
     inputs = _input_files(config)
+    _refuse_crlf(config, inputs)
     epoch = _source_date_epoch(config)
     loaded = writer.load_tables(config.schema_dir, config.data_dir)
     sources = [source_record(e) for e in load_sources(config.sources)] if config.sources else []
@@ -301,6 +317,16 @@ def _input_files(config: PackageConfig) -> list[Path]:
     if config.sources is not None:
         found.add(config.sources)
     return sorted(found)
+
+
+def _refuse_crlf(config: PackageConfig, inputs: list[Path]) -> None:
+    for path in inputs:
+        if path.suffix == ".csv" and b"\r" in path.read_bytes():
+            raise PackageError(
+                f"{path.relative_to(config.root).as_posix()}: found CR characters, so the file "
+                "has CRLF line endings (a checkout with core.autocrlf). Fix .gitattributes "
+                "(`*.csv text eol=lf`) and check the file out again"
+            )
 
 
 def _source_date_epoch(config: PackageConfig) -> int:
@@ -349,9 +375,13 @@ class MundiBuildHook(BuildHookInterface[Any]):
         self._scratch: Path | None = None
 
     def initialize(self, version: str, build_data: dict[str, Any]) -> None:
+        config = read_config(Path(self.root))
+        if self.target_name == "sdist":
+            self._exclude(config.import_package, _LEFTOVERS)
+            return
         if self.target_name != "wheel":
             return
-        config = read_config(Path(self.root))
+        self._exclude(config.import_package, _LEFTOVERS + _INPUTS)
         if version == "editable":
             _build(config, editable=True, output=None)
             return
@@ -362,6 +392,13 @@ class MundiBuildHook(BuildHookInterface[Any]):
             self._cleanup()
             raise
         build_data["force_include"][str(built)] = f"{config.import_package}/{DATA_FILE}"
+
+    def _exclude(self, import_package: str, patterns: tuple[str, ...]) -> None:
+        """Add patterns, scoped to the import package, to the target's excludes."""
+        target = self.build_config.target_config
+        existing = target.get("exclude", self.build_config.build_config.get("exclude", []))
+        target["exclude"] = [*existing, *(f"/{import_package}/{p}" for p in patterns)]
+        self.build_config.__dict__.pop("exclude_spec", None)  # a cached_property
 
     def finalize(self, version: str, build_data: dict[str, Any], artifact_path: str) -> None:
         self._cleanup()
