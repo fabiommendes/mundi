@@ -29,10 +29,11 @@ Homepage = "https://github.com/pydemic/mundi"
 geo = ["geopandas>=1.0", "shapely>=2"]
 
 [dependency-groups]
-dev = ["ruff", "pyright", "pytest"]
+dev = ["ruff>=0.8", "pyright>=1.1.390", "pytest>=8", "mundi-build"]
 
 [tool.uv.sources]
 mundi-spine = { workspace = true }
+mundi-build = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/mundi-spine", "packages/mundi-build", "packages/mundi-data-un"]
@@ -57,6 +58,25 @@ include = [
     "packages/mundi-build/**/*.py",
     "packages/mundi-data-un/**/*.py",
 ]
+
+[tool.ruff.lint]
+extend-select = ["TID251"]
+
+# ADR 0007: builds are hermetic and never read the clock. Timestamps come from
+# SOURCE_DATE_EPOCH or the pinned `retrieved` date in sources.toml.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"time.time".msg = "Builds never read the clock (ADR 0007); use SOURCE_DATE_EPOCH."
+"time.time_ns".msg = "Builds never read the clock (ADR 0007); use SOURCE_DATE_EPOCH."
+"time.localtime".msg = "Builds never read the clock (ADR 0007); use SOURCE_DATE_EPOCH."
+"time.gmtime".msg = "Builds never read the clock (ADR 0007); use SOURCE_DATE_EPOCH."
+"datetime.datetime.now".msg = "Builds never read the clock (ADR 0007); use SOURCE_DATE_EPOCH."
+"datetime.datetime.utcnow".msg = "Builds never read the clock (ADR 0007); use SOURCE_DATE_EPOCH."
+"datetime.datetime.today".msg = "Builds never read the clock (ADR 0007); use SOURCE_DATE_EPOCH."
+"datetime.date.today".msg = "Builds never read the clock (ADR 0007); use SOURCE_DATE_EPOCH."
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["TID251"]
+"packages/*/tests/**" = ["TID251"]
 
 [tool.pyright]
 pythonVersion = "3.12"

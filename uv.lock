@@ -95,6 +95,7 @@ geo = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "mundi-build" },
     { name = "pyright" },
     { name = "pytest" },
     { name = "ruff" },
@@ -111,9 +112,10 @@ provides-extras = ["geo"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "pyright" },
-    { name = "pytest" },
-    { name = "ruff" },
+    { name = "mundi-build", editable = "packages/mundi-build" },
+    { name = "pyright", specifier = ">=1.1.390" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.8" },
 ]
 
 [[package]]

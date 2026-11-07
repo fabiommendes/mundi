@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  # ADR 0004/0007: builds are reproducible; the only timestamp comes from here.
+  SOURCE_DATE_EPOCH: "1767225600"
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -22,3 +26,19 @@ jobs:
           enable-cache: true
       - name: Check
         run: sh scripts/check.sh
+
+  # The declared floors (pandas>=2.2, hatchling>=1.21) are tested, not assumed.
+  minimal-deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Resolve the lowest direct dependencies
+        run: uv lock --resolution lowest-direct --upgrade
+      - name: Test
+        run: |
+          uv sync --all-packages
+          uv run pytest -q
