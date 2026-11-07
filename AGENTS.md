@@ -16,9 +16,11 @@ in Portuguese (pt-BR).
 
 ## Commands
 
-- `r2 check`: the one command that says a change is done (tests, lint, types),
-  declared as `[commands.check]` in `r2.toml`. Not configured yet: the
-  committee defines it with the first ADR on tooling.
+- `r2 check`: the one command that says a change is done, declared as
+  `[commands.check]` in `r2.toml`. It runs `scripts/check.sh`: `uv sync --locked`,
+  `ruff check`, `ruff format --check`, `pyright`, `pytest` and the README
+  doctests. CI runs the same script on Python 3.12 and 3.14. It never downloads
+  data (a cold cache may download tools such as pyright's node runtime).
 
 ## Rules
 

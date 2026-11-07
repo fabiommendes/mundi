@@ -33,3 +33,5 @@ AF  5673000.0  5416000.0  5192000.0  ...  5000.0  1000.0  0.0
 AG     7000.0     7000.0     7000.0  ...     0.0     0.0  0.0
 AI        NaN        NaN        NaN  ...     NaN     NaN  NaN
 ...
+
+.. note:: The data files of this package (CSV, pickles, SQLite, JSON) are no longer tracked. They live in git history at commit ``dd6e9ae`` and earlier.

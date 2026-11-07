@@ -9,3 +9,7 @@
 # [web.robot]
 # body = "astromech"            # astromech, boxbot, ball, hal, bmo, cyclops
 # colors = ["blue", "yellow"]   # blue, red, purple, yellow, green, grey
+
+[commands.check]
+run = "sh scripts/check.sh"
+help = "Tests, lint, types: the one command that says a change is done."

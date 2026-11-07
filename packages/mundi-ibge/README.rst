@@ -22,3 +22,5 @@ demography data.
 >>> br.demography.get()
 ...
 
+
+.. note:: The data files of this package (CSV, pickles, SQLite, JSON) are no longer tracked. They live in git history at commit ``dd6e9ae`` and earlier.

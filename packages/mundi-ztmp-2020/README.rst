@@ -147,3 +147,5 @@ regions with the following structure:
 +---------------+-------------------------------------------------------------------------------------------+
 | region        | Region of the globe according to UN's classification.                                     |
 +---------------+-------------------------------------------------------------------------------------------+
+
+.. note:: The data files of this package (CSV, pickles, SQLite, JSON) are no longer tracked. They live in git history at commit ``dd6e9ae`` and earlier.
