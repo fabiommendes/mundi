@@ -224,6 +224,21 @@ def test_rejects_bad_partition_by(partition_by: str) -> None:
         TableSchema("t", ("id",), columns, partition_by=partition_by)
 
 
+@pytest.mark.parametrize("dtype", ["Float64", "wkb"])
+def test_rejects_float_and_wkb_primary_keys(dtype: str) -> None:
+    columns = (ColumnSpec("k", dtype, nullable=False), ColumnSpec("v", "Int64"))
+    with pytest.raises(SchemaError, match="cannot be keys"):
+        TableSchema("t", ("k",), columns)
+    with pytest.raises(SchemaError, match="cannot be keys"):
+        TableSchema("t", ("v", "k"), columns)
+
+
+@pytest.mark.parametrize("dtype", ["Int64", "string", "boolean", "date"])
+def test_accepts_other_primary_key_dtypes(dtype: str) -> None:
+    schema = TableSchema("t", ("k",), (ColumnSpec("k", dtype, nullable=False),))
+    assert schema.primary_key == ("k",)
+
+
 def test_column_lookup() -> None:
     schema = TableSchema("t", ("id",), (ColumnSpec("id", "string"),))
     with pytest.raises(KeyError):

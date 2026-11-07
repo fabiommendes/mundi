@@ -73,6 +73,7 @@ PROV_COLUMN = "_prov"
 PROV_TABLE = "_prov"
 """Name of the committed provenance table (``_prov.csv``)."""
 
+_NON_KEY_DTYPES = ("Float64", "wkb")
 _OVERLAP_BASES = ("claimant", "listed", None)
 _TERRITORY_BASES = ("current", "as_reported", None)
 _IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
@@ -212,6 +213,11 @@ class TableSchema:
         for key in self.primary_key:
             if key not in names:
                 raise SchemaError(f"table {self.name!r}: primary_key column {key!r} not found")
+            if self.column(key).dtype in _NON_KEY_DTYPES:
+                raise SchemaError(
+                    f"table {self.name!r}: primary_key column {key!r} has dtype "
+                    f"{self.column(key).dtype} (Float64 and wkb cannot be keys)"
+                )
         if self.kind not in ("table", "frame"):
             raise SchemaError(f"table {self.name!r}: kind must be 'table' or 'frame'")
         if self.universe not in ("region", "historic"):
