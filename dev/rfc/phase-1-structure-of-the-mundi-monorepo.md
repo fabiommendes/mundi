@@ -609,3 +609,160 @@ inside installed wheels, one set per environment.
   candidates costs one edit, once, and the alias makes the choice explicit
   without forcing qualified names everywhere. The breakage is confined to
   using a short name, never `import mundi`.
+
+---
+by: breaker
+
+## Breaker review (round 2)
+
+This review checks the RFC against `dev/notes/counterexamples-any-mundi-design-must-survive.md` (F1..F20 below refer to that note). New findings are R1..R14. "Ran" means executed with Python 3.12.13 / SQLite 3.53.1 / pandas 3.1.1 in a scratch venv, or against the legacy scratch build in `/tmp/claude-1000/breaker`. "Traced" means followed by hand.
+
+### Coverage of the must-answer items
+
+| Item | Verdict | Where |
+|---|---|---|
+| F1 ids from different code systems collide | Partial | D4.3 scopes namespaces per package. It says nothing about two code systems inside one package (IBGE 6-digit city codes vs 6-digit micro-region ids, both under `BR-`), nor about how overlap between patterns is decided (R6). |
+| F10 ids derived from ordering, never reused | Silent | D4.3 even keeps `BR-SUS:<n>` as its example, and those are the ids numbered alphabetically today. |
+| F4 reference year of "current" values | Silent | `_mundi_columns` has dtype, unit and doc, but no reference period. `_mundi_sources` is per raw file, not per column. |
+| F5 mixed sources in one column | Answered | D4.1 qualified names, and D4.2 says no runtime merge. Consistency inside a build-time composite is left to the package; acceptable. |
+| F6 column collisions across packages | Answered in principle | D4.1. See R7 for the attack on the ambiguity rule. |
+| F7 shared database, no schema version | Answered | D3(a): the runtime never writes, and `schema_version` lives in `_mundi_meta`. |
+| F8 atomic swap | Partial | It is delegated to pip/uv, which are not atomic within a running process, and in-place rebuilds corrupt open readers (R2, R3). |
+| F15 hermetic builds | Partial | D6 pins raw inputs by sha256, and uv.lock pins pycountry. It does not say which region set a package was built against. |
+| F16 regions change over time | Silent | No validity periods, no rule against reusing an id, no manifest of rows dropped for lack of an id. |
+| F17 package@version provenance | Answered | `_mundi_meta`, `providers()`, and no merged database. The remaining gap is the in-process mixed state in R3. |
+
+### Findings
+
+**R1. The core spine is versioned only as core code, so a core minor release can break an installed data package (high)**
+- Affected Scope: D4.3, D4.4, M1.
+- Scenario: `mundi-data-naturalearth 2026.11.0` (admin-1 geometry keyed by ISO 3166-2 ids) declares `Requires-Dist: mundi>=1.0,<2`. Core 1.3 refreshes its spine from a newer iso-codes release that retires subdivision codes. Real precedents: the 2016 French region recode (FR-A..FR-V replaced by FR-ARA, FR-GES...), and the legacy `blacklist = {"BR-FN"}` in `XX/region/prepare.py`. The pycountry snapshot also has 2285 numeric-suffix subdivision codes in 81 countries, which churn more often.
+- Result: the resolver accepts the pair, since the range is satisfied. At load, rows reference ids the spine no longer has: D4.3 says that is a load error, or they become orphans. A user with a pinned data package and an unpinned core gets a different region set than the package was validated against.
+- Confirmed by: traced.
+- Direction: give the spine its own version (`spine_version` in the core's `_mundi_meta`). Each package records the spine version it was built against and the range it accepts. The core checks this at load and reports the specific missing ids, not a generic failure. Spine changes that remove or recode ids get a policy (a deprecation alias table that only grows).
+
+**R2. An in-place rebuild under an `immutable=1` reader gives silent stale answers and then "malformed" (high)**
+- Affected Scope: D3 (`immutable=1`), D1 (editable workspace installs with a hatch build hook writing `data.sqlite`).
+- Scenario: a notebook holds a connection opened as `file:data.sqlite?mode=ro&immutable=1`. `uv sync` / the build hook rewrites the same path in place: delete rows, VACUUM, insert 30k rows.
+- Result: `select count(*)` still returns the old 20000. `select name ... where id='BR-0015000'` raises `DatabaseError: database disk image is malformed`. A count over the new rows returns 0. No error points at the cause.
+- Confirmed by: ran.
+- Direction: writers never write the final path. They build `data.sqlite.tmp` and `os.replace` it (a new inode, so old readers keep a consistent file). Make this a requirement of the `mundi-build` writer and the hatch hook.
+
+**R3. A `pip install --upgrade` during a session leaves one process reading two versions (medium)**
+- Affected Scope: D3, D4.4, `providers()`.
+- Scenario: with mundi imported, the user upgrades `mundi-data-ibge` (replaced by a new inode). The core already holds the old connection, and connections to packages not yet touched open lazily against the new files.
+- Result: the old connection keeps returning `v=1` while a fresh connection to the same path returns `v=5`. Mixing the cached `_mundi_columns` of old files with new files of other packages gives answers from a combination no one tested. `providers()` reports whatever was read first.
+- Confirmed by: ran (replacement of a file with an open connection). The cross-package mix is traced.
+- Direction: at first use, open and validate all providers, snapshot their `_mundi_meta`, and keep that snapshot for the life of the process. Or re-check file identity (inode/mtime) before each query and raise "provider changed on disk, restart". Pick one and specify it.
+
+**R4. Connections are per thread in Python's `sqlite3` (medium)**
+- Affected Scope: D3 ("one connection per package").
+- Scenario: the core opens connections on the main thread, and the user then calls `region("BR").population` from a `ThreadPoolExecutor` (Dask, Jupyter widgets, web servers).
+- Result: `ProgrammingError: SQLite objects created in a thread can only be used in that same thread`.
+- Confirmed by: ran.
+- Direction: either thread-local connections, or `check_same_thread=False`, which is safe for immutable read-only files. Also state the behavior after `fork`.
+
+**R5. The ATTACH ceiling is 10 attached plus main, compiled in (low)**
+- Affected Scope: D3 M1 mitigation.
+- Scenario: 11 package files. Attaching the 11th raises `OperationalError: too many attached databases - max 10`. `setlimit(SQLITE_LIMIT_ATTACHED, 50)` stays at 10.
+- Result: this matches the RFC. It only matters for filters that JOIN across more than 10 providers. Enrichment (`df.mundi[[...12 columns from 12 providers]]`) needs no JOIN.
+- Confirmed by: ran.
+- Direction: state that the limit applies only to cross-provider filters. Enrichment runs one query per provider and joins in pandas, so `df.mundi[...]` never hits it.
+
+**R6. Namespace patterns overlap with the ISO spine, and pattern overlap is not decidable as written (medium)**
+- Affected Scope: D4.3.
+- Scenario: a future Japanese package adds municipalities as `JP-<5 digits>`, while the spine holds `JP-01`..`JP-47`; a pattern like `JP-\d+` overlaps the spine. Inside `mundi-data-ibge`, `BR-<6 digits>` (micro-regions, if kept) and the 6-digit DATASUS city codes collide (F1: 5502 orphan rows and 68 wrong rows in the legacy build).
+- Result: with regex "id patterns", overlap detection between two arbitrary patterns is not a simple test. Collisions inside one package are not covered at all.
+- Confirmed by: ran (2285 numeric ISO codes; F1 data), traced (overlap).
+- Direction: a namespace is a literal prefix plus a fixed shape (e.g. `BR-` + exactly 7 digits, `BR-SUS:` + digits). Overlap is then checked by comparing strings. Each code system a package uses gets its own namespace. The build fails on any id outside the declared ones.
+
+**R7. D4.1 "error on ambiguity" means installing a package can break working code; precedence is worse (medium, the D4 attack)**
+- Affected Scope: D4.1, Q4.
+- Scenarios (traced):
+  - (a) M2 ships `un.income_group`, and user code says `regions(type="country").to_dataframe(["income_group"])`. M5 ships `worldbank.income_group` (UN WESP itself borrows World Bank income groups, so the name collision is real). After `pip install mundi-data-worldbank`, the user's code raises. That can happen through a transitive dependency the user never chose.
+  - (b) Natural Earth carries a `NAME` field. If `naturalearth.name` is exported, `region.name` itself becomes ambiguous, and every repr breaks.
+  - (c) Under precedence instead, (a) silently swaps one classification for the other.
+- Result: error is non-monotonic but loud. Precedence is non-monotonic and silent. Error is the lesser evil, but not enough on its own.
+- Direction: keep the error and add three rules.
+  1. Core identity columns (`name`, `type`, `parent_id`, `level`...) are reserved; a package exporting one fails the build.
+  2. An explicit binding in user code (`mundi.bind(income_group="un.income_group")`, or per call) resolves the ambiguity. It does not depend on what is installed, so the RFC's objection to "user configuration" does not apply to it.
+  3. Library code that depends on mundi must use qualified names (documented; the core can warn when a short name is used from a non-`__main__` module).
+- Also specify how a qualified name is written in the kwargs DSL: `regions(un.income_group="x")` is not valid Python, so it has to be `regions(**{"un.income_group": "x"})` or a `__`-separated form. The latter must not clash with operator suffixes.
+
+**R8. Committed CSV is not round-trip safe with default readers (medium)**
+- Affected Scope: D4.6.
+- Scenario: write a frame with id `NA` (Namibia), numeric_code `"076"`, `uint8` level, `Int64` population, `boolean`, `category`, an empty-string name and a missing name, then read it back with `read_csv`.
+- Result:
+  - index `[nan, 'BR', ...]`: Namibia is lost, the same bug as F3.
+  - `numeric_code` becomes `[516.0, 76.0, ...]`.
+  - dtypes become `float64` / `int64` / `float64` / `object` / `str`.
+  - With `keep_default_na=False`, `''` and missing both read as `''`.
+  - `Int64` values above 2^53 would lose precision through float64.
+  - float64 itself round-trips.
+- Confirmed by: ran.
+- Direction: one CSV codec in `mundi-build`, used both to write and to read the committed CSV. It reads with dtypes from `_mundi_columns` and `keep_default_na=False`, uses one explicit NA token, forbids empty strings in data, and normalizes text to NFC on write. A test round-trips every committed table byte for byte.
+
+**R9. `name_key` folding merges distinct names and misses others (medium)**
+- Affected Scope: D3 M4 mitigation, D5 `code()`.
+- Scenario: NFKD + casefold + strip combining marks, applied to the legacy region table.
+- Result:
+  - 36 groups of distinct Brazilian names collapse into one key: `Paraná`/`Paranã`, `Franca`/`França`, `Iporá`/`Iporã`, `Restinga Sêca`/`Restinga Seca`, `Centro-Oeste`/`Centro-oeste`.
+  - Letters that do not decompose keep their mark: `Łódź`→`łodz`, `Ørsta`→`ørsta`, `Đà Nẵng`→`đa nang`, so `Lodz` and `Koge` do not match.
+  - NFC vs NFD `São Paulo` differ in raw bytes (10 vs 11) but match by key, so the raw `name` column needs NFC enforcement.
+- Confirmed by: ran.
+- Direction: `name_key` only finds candidates; it never identifies a region by itself. A key with more than one region is an ambiguity error. Add a small transliteration table (ł, ø, đ, æ, ß...), or rely on declared aliases.
+
+**R10. Strict `code()` cannot keep today's path contract without the fuzzy heuristic coming back (medium)**
+- Affected Scope: D5 `code()` / `mundi.search`.
+- Scenario: `tests/test_functions.py` asserts `code("Brazil/Brasília") == "BR-5300108"`.
+- Result: three rows have that exact name: `BR-530101` (micro-region), `BR-5300108` (city), `BR-530010805` (district). In the legacy table, 5473 names inside BR are not unique, mostly a municipality and its seat district. A strict rule must raise on almost every municipality path. The only way to return the city is the `TYPES_HIERARCHY` preference, which is the same heuristic, so fuzziness comes back into `code()`. The answer also depends on what is installed: with the core alone, `Brazil/Brasília` raises; with ibge installed, it resolves.
+- Confirmed by: ran.
+- Direction: `code()` resolves ids, ISO/M49 codes and spine names only, plus declared aliases. Paths below the spine require an explicit type (`"Brazil/city:Brasília"`) or go through `search()`, which returns candidates. Drop the Brasília assertion from the contract, or state the type-preference rule as a written, tested rule instead of an implicit fallback.
+
+**R11. Geometry at 1:10m fits the wheel only alone, and 13% of admin-1 does not join to ISO ids (medium)**
+- Affected Scope: D2 `mundi[geo]`, D4.6 budget, M4.
+- Scenario: Natural Earth 1:10m admin-0 (258 features) + admin-1 (4596 features), 1.84M coordinates, stored as `shapely.to_wkb` in SQLite.
+- Result:
+  - The file is 31.2 MiB installed and 17.5 MiB deflated in the wheel. That is under the 20 MB wheel budget only with nothing else in the package, and the budget does not say whether it counts the wheel or the installed size.
+  - 23 admin-0 features have `ISO_A2 = -99`, among them France, Norway and Kosovo.
+  - 617 of 4596 admin-1 features carry an `iso_3166_2` value outside the ISO set (`KE-700`, `PS-GZZ`, `-99-X16~`).
+- Confirmed by: ran (GeoJSON from the natural-earth-vector repo, scratch only).
+- Direction: ship 1:50m by default, as the RFC already leans. Define the budget as installed size. Commit a NE→mundi id mapping table, validated in the build (use `ISO_A2_EH` and fix the rest by hand), and fail on unmapped features rather than drop them.
+
+**R12. Long historic tables are about 4x wide, and the CSV budget breaks at M3 already (medium)**
+- Affected Scope: D3 M5, D4.6 budgets, M2, M3.
+- Scenario: real WPP 2019 extract (5-year age bins, both sexes combined, 1950-2020, 14,271 country-years).
+- Result:
+  - Wide: 1.2 MiB SQLite / 0.5 MiB in wheel / 1.9 MiB CSV.
+  - Long: 5.0 / 1.7 / 5.4 MiB.
+  - Scaled to sex × 2 and to 2100: long CSV ≈ 23 MiB, at the edge of 25 MB; single-year ages would be about 5x that.
+  - Independently, the BR municipal projection the old pipeline used (2010-2030, the first M3 table) is 29.0 MB of uncompressed CSV. It exceeds the 25 MB budget before anything else is added.
+- Confirmed by: ran.
+- Direction: frames (`kind=frame`) are stored wide. Decide now whether committed CSV may be gzip-compressed (it loses the reviewable diff) or the budget is per table. Restrict M2/M3 to 5-year bins.
+
+**R13. Synthetic ids and the 6/7-digit mix survive into D4.3's examples (medium)**
+- Affected Scope: D4.3, M3.
+- Scenario: `BR-SUS:<n>` today is `uf + position of the name in alphabetical order` (F10). The RFC does not mention whether meso/micro-regions are kept (IBGE retired them in 2017), and they are where the 6-digit collision lives.
+- Result: M3 will port the old prepare scripts with these ids unless the RFC forbids it.
+- Confirmed by: traced.
+- Direction: M3 acceptance requires source-given ids or a committed mapping table that only grows, a referential-integrity check, and an explicit decision on meso/micro (drop them, or put them under their own prefix).
+
+**R14. One bad package makes the whole core fail to load (low)**
+- Affected Scope: D4.3 ("load error"), D4.4.
+- Scenario: two installed packages claim overlapping namespaces, or one has an unknown `schema_version`.
+- Result: as written, `import mundi` (or the first query) fails for everything, even code that only uses the core spine. Also, `importlib.resources.files()` under a zip import returns a Traversable that is not a filesystem path, and sqlite needs a real path; `as_file` extracts the file (31 MiB for geometry) to a temp dir per process. On Windows, an open handle blocks pip from replacing the file during an upgrade (traced, not run).
+- Confirmed by: traced.
+- Direction: a failing provider is excluded with a warning and listed by `providers()` with the reason. The core and the healthy providers keep working. Document zip imports and Windows upgrades as unsupported, or handle them.
+
+### Positions on the open questions
+
+- Q3 (per publisher vs per dataset): per dataset for the provider namespace. The RFC's own rule "split when a wheel goes over budget" is foreseeable for WPP (R12). A split would rename `un.population` to something else and break user code. WESP (annual) and WPP (biennial) also have different cadences. Several datasets can still share one package if the provider names stay per dataset.
+- Q4 (error vs precedence): error, plus reserved core names, plus explicit binding, plus a qualified-name syntax for the DSL (R7). Against precedence.
+- Q5 (publish `mundi-build` now): no. Agreed.
+
+### Attacks that found nothing
+
+- SQLite in a read-only site-packages: not re-run; the RFC's M2 measurement covers it.
+- float64 values round-trip exactly through `to_csv`/`read_csv`.
+- Replacing a file by `os.replace` while a connection is open gives consistent (old) answers, not corruption; R3 is about mixed versions, not damaged pages.
+- ATTACH costs and cross-file JOINs behave as the RFC says.
