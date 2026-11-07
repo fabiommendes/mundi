@@ -45,6 +45,7 @@ __all__ = [
     "SchemaError",
     "TableSchema",
     "load_schema",
+    "string_dtype",
 ]
 
 ALLOWED_DTYPES = ("Int64", "Float64", "string", "boolean", "category", "date", "wkb")
@@ -125,7 +126,7 @@ class ColumnSpec:
             case "Float64":
                 return pd.Float64Dtype()
             case "string":
-                return _string_dtype()
+                return string_dtype()
             case "boolean":
                 return pd.BooleanDtype()
             case "category":
@@ -136,7 +137,7 @@ class ColumnSpec:
                 return pd.api.types.pandas_dtype("object")
 
 
-def _string_dtype() -> pd.StringDtype:
+def string_dtype() -> pd.StringDtype:
     """``StringDtype("python", na_value=pd.NA)``, also on pandas 2.2 (ADR 0002)."""
     try:
         return pd.StringDtype("python", na_value=pd.NA)  # pyright: ignore[reportCallIssue]

@@ -19,10 +19,10 @@ from mundi_build.codec import (
     scale_column,
     write_table,
 )
-from mundi_build.schema import ColumnSpec, TableSchema
+from mundi_build.schema import ColumnSpec, TableSchema, string_dtype
 
 NFD_SAO = unicodedata.normalize("NFD", "São")
-STRING = pd.StringDtype("python", na_value=pd.NA)
+STRING = string_dtype()
 
 COUNTRY = TableSchema(
     name="country",
@@ -73,6 +73,14 @@ def test_decode_keeps_na_and_leading_zeros() -> None:
     assert frame["name"].iloc[3] is pd.NA
     assert dict(frame.dtypes) == COUNTRY.pandas_dtypes()
     assert frame["pop"].iloc[3] == 7_794_328_161
+
+
+def test_missing_string_decodes_to_pd_na() -> None:
+    schema = TableSchema("s", ("id",), (ColumnSpec("id", "string"), ColumnSpec("s", "string")))
+    frame = decode(b"id,s\na,\\N\nb,x\n", schema)
+    assert frame["s"].iloc[0] is pd.NA
+    assert frame["s"].dtype == string_dtype()
+    assert frame["s"].dtype.na_value is pd.NA  # pyright: ignore[reportAttributeAccessIssue]
 
 
 def test_int64_above_2_pow_53_and_extremes() -> None:
