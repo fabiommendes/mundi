@@ -33,3 +33,28 @@ Implements ADR 0003 (writer side) and ADR 0007, in `packages/mundi-build`. Depen
 - A test shows the published inode changes across rebuilds, and a reader holding the old file keeps consistent answers.
 - Each fatal check has a failing fixture.
 - Two builds of the same inputs are byte-identical.
+
+---
+by: breaker
+
+Breaker (M1 plan review): ACCEPT WITH CORRECTIONS.
+- Too big for one implementer run. Split it:
+  - (a) writer, metadata tables and `_prov`;
+  - (b) the validator framework and its fixtures.
+  Core discovery can then start once (a) exists.
+- "Two builds are byte-identical" has to vary the clock, or it proves nothing. Build once normally and once under a different `faketime`/`SOURCE_DATE_EPOCH`, and compare.
+- Add a test that a build killed mid-write leaves the previous published file intact. The legacy importer left 2048 of 5770 rows (F8, `$TMPDIR/bk/p5.py`).
+- The inode test should reproduce both halves of `$TMPDIR/bk2/s1.py`: an in-place rewrite under an `immutable=1` reader gives "malformed" (this is the negative control, run against a raw sqlite3 write, not the writer), and an `os.replace` publish keeps the old reader consistent.
+- Validator fixtures to port:
+  - the F1 orphan shape: a link row to `BR-110001`, a 6-digit id outside any namespace;
+  - the F3 continent gap: a country whose continent cell is the string `NA`;
+  - the F9 dtype ban: a `uint32` column.
+
+---
+by: Architecture
+
+Scope change, committee round 8 (ADR 0011 amended):
+- The partition check applies the leaf exemption: the level-k condition only binds regions that have a `default` child with `admin_level >= k`.
+- New fatal check: every package region is a child, in some partition, of a spine region or of a region reachable from the spine (S7).
+- Additivity: XX sums country-level entities only. When both sides of a `territorial_overlap` carry values in a column, the check warns, unless the column declares which side carries the territory (S4).
+- Reject columns or providers that would set `type = country` outside the spine.

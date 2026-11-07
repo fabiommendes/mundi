@@ -32,3 +32,15 @@ Implements ADR 0004 (source of truth) and ADR 0007 (metadata), in `packages/mund
 by: Architecture
 
 Correction to the body: the backslash rule is "a backslash in data is written as two backslashes (`\\`)", so the literal string `\N` is stored as `\\N` and never collides with the NA token `\N` (ADR 0004, B4). The body's "`\\\\`" is an escaping slip.
+
+---
+by: breaker
+
+Breaker (M1 plan review): ACCEPT WITH ADDITIONS. Acceptance criteria to add, each pinned to exact bytes or values:
+- The literal string `\N` is stored as the bytes `\\N` and decodes back to the string `\N`. Today's three-part round trip would not catch a wrong encoding here, because bytes and values both round-trip (B4, ran).
+- A CRLF-converted copy of a fixture (as `core.autocrlf` produces) is rejected or normalized deterministically, and an embedded newline is stored as `\n` (B5, ran).
+- Float64 values `-0.0`, `inf`, `5e-324` and `0.1+0.2` round-trip exactly.
+- An empty string is rejected with an error naming table, row and column.
+- Unit scaling: `1422584.932` thousands gives `1422584932`, and `0.0005` thousands fails (C0004.2).
+
+Fixture sources: `$TMPDIR/bk2/s2.py` and `$TMPDIR/bk2/r4a.py` hold the exact cases; port them to `packages/mundi-build/tests/test_codec.py`.

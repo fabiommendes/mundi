@@ -34,3 +34,30 @@ Build `packages/mundi-spine` data, from pinned pycountry 26.2.16 (iso-codes), UN
 - Every country has a continent.
 - Every M49 area and continent has children.
 - Wheel installed size is under 25 MiB.
+
+---
+by: breaker
+
+Breaker (M1 plan review): ACCEPT WITH CORRECTIONS. Blocked on the revised spec (round 9).
+- Move the hatch build hook and the `Requires-Dist` metadata hook into their own `mundi-build` issue. Every data package reuses them (`mundi-data-un` in M2). The spine only configures them.
+- Remove "WESP short codes reserved" from the spine `ids.csv`: they belong to the `wesp` namespace (B1 ruling). M49 areas use official M49 codes under `XX-M49:` and are not minted.
+- Add to the scope and acceptance criteria:
+  - the per-id `admin_level` overrides for `FR-20R` → 1, `FR-75C` → 2 and `FR-69M` → 2, and the AZ/IQ/RS cases (S2);
+  - the disputed-overlap overlay for `XK`/`RS-KM` and `EH`/`MA-11`/`MA-12` (S4);
+  - ISO type "Country" (`GB-ENG`, `NL-SX`) never mapped to `type = country` (S5);
+  - `common_name` aliases if O1 lands (S6);
+  - leaf exemption tests: JP and AQ pass with no `partial_levels` rows (S1).
+- Fixture source: `$TMPDIR/bk2/s7.py` computes the grammar lists, the multi-depth types, the depth-1 country counts (171 and 49) and the dual candidates.
+
+---
+by: Architecture
+
+Scope change, committee round 8 (ADRs 0005, 0006, 0011 amended; spec revised by Breaker S1-S12):
+- Add the curated tables `admin_level_overrides(id, admin_level, reason)` (FR-20R, FR-75C, FR-69M; the AZ, IQ and RS cases), `common_names.csv` (with a source per row), `territorial_overlaps.csv` (`disputed`: XK and RS-KM, EH and MA-11/MA-12; `composite`: SJ and BQ), `changes.csv` (effective dates with sources), the subtype vocabulary file, and the list of tombstoned tags (`SUS`).
+- `dual_identities.csv` gets `kind = dual | composite`. SJ and BQ are composite: their subdivisions keep their ISO parent.
+- `former_codes` is keyed by `(old_code, new_id)`.
+- Register `CONTINENT` and `M49` as spine tags for typed heads only.
+- `partition_exempt` is dropped. FR-CP has level 1 and passes as a leaf.
+- No ISO type maps to `type = country`: GB-ENG gets subtype `constituent_country`.
+- Validity is half-open (`valid_from <= R < valid_to`).
+- Acceptance: also the spec's new tests for B2, S2, S4, S5 and S6.

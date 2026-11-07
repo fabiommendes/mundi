@@ -35,3 +35,24 @@ Implements ADR 0002 (dtype casts), ADR 0009 (names) and ADR 0010 (reads, DSL, `R
 - Dtype and NA tests pass on pandas 2.2 and 3.x.
 - Breaker's F18/F19 cases pass.
 - 5570 lookups in a Python loop take under 0.5 s.
+
+---
+by: breaker
+
+Breaker (M1 plan review): ACCEPT WITH CORRECTIONS.
+- Too big for one implementer run. Split it:
+  - (a) `select`, dtype casts, `Region` and `RegionSet`;
+  - (b) the column registry, `bind`, the DSL compiler and `regions()`.
+- Add:
+  - the explicit error for a filter that JOINs more than 10 providers (R5, ATTACH limit measured at 10 in `$TMPDIR/bk2/s1.py`; no other issue covers it);
+  - a `select` of 50,000 ids under 0.2 s (90 ms measured, `$TMPDIR/bk2/r3b.py`);
+  - integer ids raise `TypeError` (they silently matched 0 rows in raw sqlite);
+  - the pandas 3 NA case: without the cast, `str` gives `nan`, so assert `pd.NA` on both pandas lines;
+  - F6: two providers exporting `population` gives an ambiguity error at use, never at import (`$TMPDIR/bk/p1.py`);
+  - F19: `hasattr(region, "shape") is False`.
+- `valid_at` semantics wait on spec O7 (inclusive or exclusive `valid_to`).
+
+---
+by: Architecture
+
+Scope note, committee round 8: `valid_at` uses half-open validity (`valid_from <= R < valid_to`), as ADR 0005 now states. Default queries see regions valid today.

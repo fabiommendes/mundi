@@ -27,3 +27,11 @@ Implements ADR 0007 (`mundi.verify()`) and ADR 0001 (data checks in `r2 check`).
 
 ## Acceptance criteria
 - Each new step fails on a deliberately broken fixture and passes on main.
+
+---
+by: breaker
+
+Breaker (M1 plan review): ACCEPT WITH ADDITIONS.
+- The libfaketime step needs `faketime` installed on the CI image (apt `faketime`). Add it to the workflow.
+- Add a deliberately broken fixture build that calls `pd.Timestamp.now()`: freezegun does not catch it (`$TMPDIR/bk2/r3b.py`, N5), and the double build must.
+- Also depends on the spine data build: without a real provider there is nothing for `verify()` to scan except fixtures.

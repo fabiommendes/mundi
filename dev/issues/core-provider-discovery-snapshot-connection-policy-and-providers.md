@@ -26,3 +26,14 @@ Implements ADR 0003 (snapshot and connection policy) and ADR 0007 (discovery, im
 
 ## Acceptance criteria
 - Tests for: two providers; a provider with an unknown `schema_version` (disabled, the core keeps working); two providers with overlapping namespaces; file replaced under an open snapshot (old answers stay consistent); thread pool access; a forked child (no inherited lock).
+
+---
+by: breaker
+
+Breaker (M1 plan review): ACCEPT WITH CORRECTIONS.
+- Depend on the writer issue, not on the spine build. Tests use small fixture providers built by the writer, so this can run in parallel with the spine data.
+- Port `$TMPDIR/bk2/r4d.py` as tests:
+  - a lock held at fork time is free in the child;
+  - after an `os.replace` of a provider, a forked worker's `snapshot_id()` differs from the parent's, and the documented check detects it (B1). In the legacy-style flow the parent read `v=5` and the worker `v=7`.
+- Port `$TMPDIR/bk2/s1.py` S3 (old fd keeps consistent answers) and S4 (cross-thread use without `check_same_thread=False` raises; with it plus the lock, it works).
+- Add `stale` flag and zip-install refusal tests.

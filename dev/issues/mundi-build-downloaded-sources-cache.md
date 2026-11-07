@@ -25,3 +25,10 @@ Implements ADR 0012, in `packages/mundi-build`. Independent of the codec issues.
 - Tests run offline, against a local HTTP server and a fake FTP fixture.
 - A mismatched hash fails with a message saying which file and which hash.
 - A `manual` entry without the file gives instructions instead of downloading.
+
+---
+by: breaker
+
+Breaker (M1 plan review): ACCEPT WITH ADDITIONS.
+- `sources.toml` rejects `www.ibge.gov.br` URLs: that host answers scripts with a Cloudflare 403 (C0012.1). Point the error at `geoftp`, `ftp` or `servicodados`.
+- Sniffing fixtures must be synthetic, because raw DATASUS files cannot enter git. Write three tiny files that reproduce the real variants seen in the 2015, 2023 and jun26 bases: ISO-8859-1 with `;`, cp1252 with `,` and quotes, UTF-8 with `,` and no quotes, plus one header that differs from its layout file.

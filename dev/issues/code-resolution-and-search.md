@@ -28,3 +28,34 @@ Implements ADR 0010 (`code()`, `search()`) and the spec's `code()` requirements 
 - Spec acceptance tests AT-1 to AT-10, AT-15 and AT-20 pass. The ones that need `dtb` data run against a test fixture provider until M3.
 - Breaker's F2 cases each give the correct id or a `LookupError`.
 - `code("Antarctica") == "AQ"`, `code("Africa") == "XAF"` and `code("M49:Africa") == "XX-M49:002"`.
+
+---
+by: breaker
+
+Breaker (M1 plan review): ACCEPT WITH CORRECTIONS.
+- The scope's precedence "country, continent, M49 area, world" contradicts the B2 ruling: M49 areas resolve only by code, and bare names use country > continent > world. Fix the scope, and assert `code("Africa") == "XAF"`, `code("Antarctica") == "AQ"` and `code("002") == "XX-M49:002"`.
+- The typed head `M49:Africa` needs an explicit line in ADR 0010; otherwise drop it from the acceptance criteria.
+- Pin AT-15 with equalities, not `!=` (S12).
+- Add case-folding tests once O17 closes (`code("br")`), and `code("Russia")` once O1 closes.
+- Regression list from the legacy build (`$TMPDIR/bk/p3.py`). Each 0.x input gets a pinned 1.0 result:
+  - `Brazil/Brasilia` raises `LookupError`;
+  - `Ira`, `United` and `Korea` raise;
+  - `Brazil/35` raises (untyped below spine);
+  - `XK` gives `XK`;
+  - `xeu` per O17;
+  - `Russia/Mosk` raises;
+  - `Democratic Republic of the Congo` per O1.
+- Name-matching cases from `$TMPDIR/bk2/s3.py`: `Paraná` exact beats `Paranã`; `Lodz` finds `Łódź` through the transliteration table.
+- The `dtb` fixture provider: build it with the writer from a tiny committed subset (Bom Jesus ×5 plus district `220190305`, Campo Grande `350950235`/`355030816`, the three Brasílias) taken from the IBGE API dump in `$TMPDIR/ibge`.
+
+---
+by: Architecture
+
+Scope change, committee round 8 (ADR 0010 amended):
+- Bare-name rule: M49 areas resolve only by code or by the `M49:` typed head. Among world, continents and countries, the precedence is country, then continent, then world. Two matches of the same type still raise. Tests: `code("Africa") == "XAF"`, `code("Antarctica") == "AQ"`, `code("CONTINENT:Antarctica") == "XAN"`, `code("M49:Africa") == "XX-M49:002"`.
+- Codes and tags are case-insensitive (`code("br") == "BR"`).
+- `common_name` aliases: Russia, Vietnam, Turkey, South Korea, Iran and Bolivia resolve.
+- A former code that was split, and any `successor`, raise `AmbiguousRegion` listing the candidates; they are never followed silently.
+- Error classes in `mundi.errors`: `RegionLookupError` (a `LookupError`), with subclasses `UnknownRegion`, `AmbiguousRegion`, `UntypedSegmentError`, `ProviderNotInstalled` and `LegacyIdError`. `code("BR-SUS:3101")` raises `LegacyIdError`.
+- The untyped-segment hint lists only systems that have a region valid today.
+- Typed segments resolve through any partition in which their system appears as a child, so `Brazil/CE/CIR:<name>` works against a fixture provider.
