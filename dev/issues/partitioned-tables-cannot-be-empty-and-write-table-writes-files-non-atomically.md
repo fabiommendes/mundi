@@ -1,0 +1,22 @@
+---
+type: issue
+status: backlog
+tags: [breaker, m1, wave1]
+kind: defect
+priority: low
+milestone: M1
+created: 2026-11-07
+creator: breaker
+---
+
+# partitioned tables cannot be empty, and write_table writes files non-atomically
+
+A partitioned table cannot be empty: `write_table` raises "cannot partition an empty table", and `read_table` raises "no partition files" when none exist. A table that legitimately becomes empty in a release (all rows retired into another table, or a provider dropping a dataset) cannot be represented. `write_table` also writes each file with `path.write_bytes`, so an interrupted run leaves a truncated CSV next to the new partitions. Traced: the stale files are removed only after all writes.
+
+```python
+write_table(empty_df, schema_with_partition_by_year_10, Path("d"))   # CodecError (ran)
+```
+
+Expected:
+- an empty partitioned table writes a single header-only `<table>.csv` marker (or zero files plus a manifest), and `read_table` returns an empty frame with the schema dtypes;
+- each file is written to `<name>.tmp` and published with `os.replace`, so a crash leaves either the old or the new file, never a truncated one.

@@ -25,3 +25,10 @@ Depends on: `mundi-build-sqlite-writer-and-metadata-tables`. Wave 3.
 - A fixture package under `packages/mundi-build/tests/fixtures/` builds a wheel that contains `data.sqlite`. The wheel's `Requires-Dist` matches `built_against_spine`.
 - Two wheel builds are byte-identical for `data.sqlite`.
 - An editable install rebuilds `data.sqlite` through the publish rule (`os.replace`).
+
+---
+by: Architecture
+
+Integrator items folded into this issue (committee round 10). They are shared-file changes, so the integrator applies them; the implementer lists the exact diff in the PR text:
+- `packages/mundi-build/pyproject.toml`: `[project.scripts] mundi-build = "mundi_build.__main__:main"`.
+- The CI workflow gets a minimal-dependencies job: `uv sync --all-packages --resolution lowest-direct`, then `sh scripts/check.sh` minus the sync step (ADR 0001 C0001.1). Never `uv run --with ./packages/...`, which serves a stale wheel while versions stay `0.0.0`.
