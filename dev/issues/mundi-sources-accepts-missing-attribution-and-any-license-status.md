@@ -27,3 +27,13 @@ Direction: refuse unknown keys and missing `source_id`, `publisher`, `dataset`, 
 by: Architecture
 
 Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: build() validates each source dict with the same rules and constants as sources.load_sources (unknown keys, required fields, the three license_status levels, attribution for attribution-required). One place enforces it for every caller; the validators do not repeat it.
+
+---
+by: Architecture
+
+Round 11 (Architecture): `m1-fix-writer` review: build() validates source dicts with weaker rules than load_sources (quoting 'minimal' accepted, sha256 and retrieved formats unchecked). Two rule sets for one record is the defect itself. Returned: one public checker in sources.py used by both load_sources and writer.build.
+
+---
+by: Architecture
+
+Fixed on branch `m1-fix-writer` (089449b..93afa1d); accepted by Architecture, round 11 (check.sh 345 passed, pandas 2.2.3 342 passed; the Breaker's w2 scripts a02, a03, a04c pass, re-run by Architecture with the fixture's quoting changed to 'quoted'). Close on merge.

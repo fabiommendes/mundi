@@ -52,3 +52,13 @@ Breaker, before implementation (scripts in `$TMPDIR/w3/h_attack.py`, run with th
 3. **`uv build` builds the wheel from the sdist**, where `.git` does not exist, so "fall back to the last git commit time" cannot work there. Without `SOURCE_DATE_EPOCH` it must fail loudly, or the sdist must carry the commit time in a generated file. Never the clock.
 4. The brief's "always rebuilds, and fails when a committed input differs from the recorded inputs hash" contradicts itself: a rebuild records the new hashes. Say what is compared with what (for example the CSVs against `inputs` of the previously built file, in editable mode only).
 5. A CRLF checkout of a CSV fails with a codec error naming the file. A package with `built_against_spine = None` (the spine itself) gets no `mundi-spine>=None` and no self-dependency. Two concurrent editable rebuilds hit the open race issue (`concurrent-builds-of-one-output-...`).
+
+---
+by: Architecture
+
+Round 11 (Architecture): acceptance of `m1-hatch-hooks` WITHDRAWN, returned to its implementer for the Breaker pre-merge findings. Fixes on the same branch: exclude `*.tmp`, `*-journal`, `*.csv`, `*.schema.toml` and any source-tree `data.sqlite` from the wheel, with a wheel-listing test; a test that `prepare_metadata_for_build_wheel` on a clean tree gives the same Requires-Dist as the final wheel (the metadata hook already reads config, not data.sqlite); a test of the sdist-to-wheel path failing loudly without SOURCE_DATE_EPOCH; the docstring states what is compared (check_metadata: committed files against the inputs recorded in the built file; the build itself never compares); a CRLF CSV fails naming the file. Acceptance: h_attack.py passes.
+
+---
+by: Architecture
+
+Round 11 (Architecture): `m1-hatch-hooks` accepted again with 73997d4 (check.sh 299 passed, pandas 2.2.3 296 passed; h_attack.py H1-H5 PASS, re-run by Architecture). Follow-up for `m1-wire-validate`: the wheel excludes are injected through hatchling internals (target_config exclude, exclude_spec cache); replace them with a public mechanism: the hook checks at initialize that the wheel target declares the required excludes and fails with the exact snippet to add (pkg_minimal declares them). An upgrade of hatchling must not be able to silently ship CSVs.

@@ -31,3 +31,8 @@ Direction (committee decision): either (a) amend ADR 0007 to say NaN cannot be r
 by: Architecture
 
 Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. The policy is committee question D1 (pending). The branch only adds a helper that turns numpy float64 into Float64 and raises on NaN, which every outcome needs. Architecture position: agree with option (a), against (b).
+
+---
+by: Architecture
+
+`m1-fix-writer` adds `codec.to_float64` (1fcaab2). The issue stays open until committee D1 rules; a01_types.py still reports 0/0 stored as NULL under pandas 3, as expected.

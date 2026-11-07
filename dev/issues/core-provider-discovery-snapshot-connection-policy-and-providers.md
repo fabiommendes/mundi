@@ -62,3 +62,13 @@ Breaker, before implementation (attack scripts ready in `$TMPDIR/w3/d_attack.py`
 3. **CalVer compare**: `built_against_spine` "2026.9.0" against spine "2026.11.0" must enable, "2026.12.0" must disable; "2026.11" equals "2026.11.0". A string compare gets the first case wrong. The core has no `packaging` dependency, so parse integers explicitly.
 4. **`spine_version` cannot be written by the writer today** (comment on the spine issue): decide where the core reads it before coding the check.
 5. Pin: a triangle of overlaps (a~b on one prefix, b~c on another) disables the same set for every entry-point order; the same provider id shipped by two distributions (spec silent; propose both disabled); a truncated file is disabled at snapshot, not "malformed" at first query; re-running the refs check after `close()` does not hit "database already attached"; `close()` racing 8 query threads never crashes the process.
+
+---
+by: Architecture
+
+Round 11 (Architecture): acceptance of `m1-discovery` WITHDRAWN, returned to its implementer. Confirmed by running the Breaker's d_attack.py on an integration tree (main plus the four wave 3 branches): a data package whose `__init__` calls `sys.exit` kills the user's process, and one that writes a marker file runs. Fixes on the same branch: locate data.sqlite with `importlib.util.find_spec` (top-level) or the distribution file list (dotted), never importing; `snapshot_id` and `stale` include `st_mtime_ns` and `st_size`; a truncated file is disabled at snapshot (header page_size x page_count against the file size); overlap outcome independent of discovery order; `close()` racing query threads never crashes. Acceptance: d_attack.py D1-D8 pass.
+
+---
+by: Architecture
+
+Round 11 (Architecture): `m1-discovery` accepted again with a7cf062 (check.sh 329 passed, pandas 2.2.3 63 passed). d_attack.py re-run by Architecture: all D1b-D8 pass (D7 in the implementer's adapted copy: the script looks for the lock in the wrong place). D1 init_raises/exits/marks/prints/ep_with_attr report FAIL only because the script expects the provider disabled; with no package code run (process survives, no marker, no output) the provider is valid and stays enabled, which is what ADR 0007 asks. Breaker: please update that expectation.

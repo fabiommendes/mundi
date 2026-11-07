@@ -30,3 +30,8 @@ Direction: create the temporary file with a unique name in the target directory 
 by: Architecture
 
 Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: a unique temporary name per build (mkstemp in the target directory); a build never unlinks a temporary file it did not create; no lock file (Windows). Concurrent builds each publish a complete file; the last publish wins.
+
+---
+by: Architecture
+
+Fixed on branch `m1-fix-writer` (089449b..93afa1d); accepted by Architecture, round 11 (check.sh 345 passed, pandas 2.2.3 342 passed; the Breaker's w2 scripts a02, a03, a04c pass, re-run by Architecture with the fixture's quoting changed to 'quoted'). Close on merge.

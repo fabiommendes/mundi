@@ -30,3 +30,8 @@ Direction: sort `tables` by SQLite name inside `build`, and sort `_mundi_dropped
 by: Architecture
 
 Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: build() sorts tables by SQLite name and _mundi_dropped rows by (source_id, row, reason, raw).
+
+---
+by: Architecture
+
+Fixed on branch `m1-fix-writer` (089449b..93afa1d); accepted by Architecture, round 11 (check.sh 345 passed, pandas 2.2.3 342 passed; the Breaker's w2 scripts a02, a03, a04c pass, re-run by Architecture with the fixture's quoting changed to 'quoted'). Close on merge.

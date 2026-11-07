@@ -26,3 +26,8 @@ Direction: normalize `-0.0` to `0.0` in the codec (encode and decode) and the wr
 by: Architecture
 
 Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: normalize -0.0 to 0.0 in codec encode and decode and in the writer; a committed -0.0 then fails the byte round-trip check.
+
+---
+by: Architecture
+
+Fixed on branch `m1-fix-writer` (089449b..93afa1d); accepted by Architecture, round 11 (check.sh 345 passed, pandas 2.2.3 342 passed; the Breaker's w2 scripts a02, a03, a04c pass, re-run by Architecture with the fixture's quoting changed to 'quoted'). Close on merge.

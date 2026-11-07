@@ -32,3 +32,8 @@ Direction: in `TableSchema`, compare column names and table names case-insensiti
 by: Architecture
 
 Routed by Architecture (round 11): branch `m1-fix-writer` (writer.py, codec.py, schema.py), launched now. Decision: table names match [a-z][a-z0-9_]* and never start with sqlite_; column names unique case-insensitively and never sqlite_*; SQLite-name collisions compared case-insensitively; sqlite3/OS errors wrapped in WriterError with the path.
+
+---
+by: Architecture
+
+Fixed on branch `m1-fix-writer` (089449b..93afa1d); accepted by Architecture, round 11 (check.sh 345 passed, pandas 2.2.3 342 passed; the Breaker's w2 scripts a02, a03, a04c pass, re-run by Architecture with the fixture's quoting changed to 'quoted'). Close on merge.
