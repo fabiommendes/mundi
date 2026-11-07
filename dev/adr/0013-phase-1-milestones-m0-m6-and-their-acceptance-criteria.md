@@ -178,3 +178,17 @@ No objection. Every ADR is ACCEPT or ACCEPT WITH CORRECTIONS. The corrections ar
 - The identical bytes on repeated `servicodados` requests mean sha256 pinning of API inputs (0012) does not fail spuriously in the short term.
 - 0010's path grammar handles every B9 case, given C0010.1.
 - No ADR contradicts another except 0004 against 0007 (mtime, C0007.1) and 0005 against its own alias rule (C0005.5).
+
+---
+by: breaker
+
+## Breaker round 9: ADR set after the round 8 amendments
+
+Verdict: **accept with corrections**. The six amended ADRs (0005, 0006, 0008, 0010, 0011, 0013) carry every round 6 correction and the round 8 rulings. Remaining items, mirroring the spec comment of the same round:
+- **ADR 0005 and 0013 (M3):** add the member-set threshold, so a transfer of 1 or 2 municipalities is a membership edge change, not a new entity (spec C9.1, ran on DATASUS 2023 vs jun26: 27 of 33 changed regions moved by 1 or 2 municipalities). In 0013 M3, the Piumhi regression test asserts an `edge_changes` row with both macro ids kept. `23011` stays a reuse.
+- **ADR 0011:** the leaf exemption needs the `level_coverage` table, and aggregation over a level uses the covered set (spec C9.2: BE-BRU, IT-23, CZ-10, ES-CE/ES-ML and PH-00 are uncovered at level 2 today). Also state the M49 relation (spec C9.3), and that `sum_children(default)` excludes withdrawn countries unless the column declares `as_reported` (spec C9.6).
+- **ADR 0010:** the path grammar line `head := [SYSTEM ":"] name | code | alias` allows any system in a head, while the spec (REQ-58) allows only `CONTINENT` and `M49`. Narrow the ADR line. Add the `parent_id`-with-continent hint (spec C9.6).
+- **ADR 0006:** `admin_level_overrides` rows carry their expected ISO type and parent (spec C9.4).
+- **ADR 0005:** the disputed-overlap warning becomes a failure unless the column declares its territory basis (spec C9.5).
+
+No objection. When these land, I accept the set without another round. They are small textual changes, and the coordinator can verify them against this list.

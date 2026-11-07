@@ -913,3 +913,107 @@ Verdict: **accept with corrections.** No objection. The grammar is sound. The pa
 by: breaker
 
 Erratum to the Breaker round 7 review, B3 position, composite cases: the sentence with a question mark reads, cleanly: NO-21/NO-22 keep their ISO parent NO and NL-BQ1..3 keep NL; a `composed_of` overlay links SJ to NO-21 and NO-22 and BQ to NL-BQ1..3; these rows go in `dual_identities.csv` with `kind = composite`, and additivity over XX counts the ISO 3166-1 side only.
+
+---
+by: breaker
+
+## Breaker round 9: confirmation pass on the revised spec
+
+"Ran" means executed against pycountry 26.2.16, against the DATASUS Base Territorial 2023 and jun26 link tables (scratch copies from round 5), or with the round 5 pycountry 24.6.1 vs 26.2.16 diff.
+
+Verdict: **accept with corrections** (C9.1–C9.6 below). Every S-finding is fixed, and every closed open point is testable. Two of the new rules create counterexamples that need a rule change: member-set identity has no threshold (C9.1), and the leaf exemption hides real coverage gaps (C9.2). One "can wait" point from my round 7 has to close now, because an M1 acceptance criterion depends on it (C9.3).
+
+### S-findings
+
+| | Status | Where |
+|---|---|---|
+| S1 | fixed | REQ-26 (c), AT-22. See C9.2 for the side effect. |
+| S2 | fixed | REQ-52 (25 overrides), AT-23. See C9.4 for drift. |
+| S3 | fixed as asked, but my direction was too strict | REQ-49, AT-28, AT-29. See C9.1. |
+| S4 | fixed | REQ-54, AT-24. See C9.5. |
+| S5 | fixed | REQ-53, AT-25. |
+| S6 | fixed | REQ-47, AT-26. |
+| S7 | fixed | REQ-55, AT-27. |
+| S8 | fixed | REQ-22, `edge_changes` with `relation`, `effective` and `date_precision`. |
+| S9 | fixed | Shapes table: meso/micro `2023-01-01`, CIR/MACSUS official DATASUS codes owned by `susterr`, `BR-SUBDIST` added. |
+| S10 | fixed | REQ-43, AT-30. |
+| S11 | fixed | REQ-45, AT-31. |
+| S12 | fixed | AT-2 now excludes retired `MICRO`, which is consistent with REQ-38; AT-12 uses `2299998` under PI; AT-15 pinned; REQ-2 reworded. |
+
+### Closed open points
+
+All are testable. Each has a rule plus an AT, or a direct assertion:
+- O1: REQ-47 and AT-26.
+- O2: REQ-57 and AT-21.
+- O3: REQ-12, 25 pairs.
+- O4: REQ-26 and AT-22.
+- O7: REQ-18 and AT-35.
+- O8: REQ-50, fixture-testable through `date_precision`.
+- O12: REQ-46 and AT-38.
+- O13: REQ-44 and AT-33.
+- O14: REQ-56 and AT-37.
+- O15: REQ-53 (109 ISO types in one file) and AT-25.
+- O16: REQ-38.
+- O17: REQ-59 and AT-32.
+- O20: REQ-60 and AT-33.
+- O21: REQ-51 and AT-36. I confirmed `CY-05` is "Baf" in 24.6.1 and "Pafos" in 26.2.16.
+
+The one untestable sentence is the process rule in REQ-12 ("reviewed against the ISO 3166-1 remarks"). That is acceptable.
+
+### Corrections
+
+**C9.1 (high). Member-set identity without a threshold turns every municipality transfer into a new id**
+- Affected Scope: REQ-49, AT-29, ADR 0005, ADR 0013 M3.
+- Scenario: compare the DATASUS link tables of 2023 and jun26.
+- Result:
+  - 33 health regions present in both changed their member set. 27 of them changed by only 1 or 2 municipalities (for example `15004` lost one, `22006` gained two).
+  - For macro-regions, 16 changed and 13 of those by 1 or 2.
+  - Under REQ-49, each of these is a reuse that needs a `~YYYY` id and retires the old one. That is about 40 id changes in three years, both sides of every transfer, for units users see as the same region.
+  - `3101` (MG Sul, well over a hundred municipalities) losing Piumhi is exactly such a case, and AT-29 makes it a reuse. My S3 direction caused this: I named Piumhi as a reuse example, and that was wrong. `23011` (Ceará regrouped from 22 regions to 5) is a real reuse.
+- Confirmed by: ran.
+- Direction: the identity rule gets a threshold. Same entity when at least 90% of the previous members remain and the new set is at most 10% larger (or Jaccard >= 0.8; pick one and state it). A same-entity membership change writes `edge_changes` rows for the moved municipalities, on the `municipality → CIR` / `municipality → MACSUS` relation, not on the region. REQ-22 currently writes only `relation = default`: extend it to every partition that the diff covers. AT-29 flips: Piumhi moving from `3101` to `3116` gives one `edge_changes` row for Piumhi, and both macro ids stay. AT-28 stays a reuse.
+
+**C9.2 (medium). The leaf exemption passes partitions that do not cover the country**
+- Affected Scope: REQ-26 (c), AT-22, `regions(admin_level=k)`, additivity and fill over levels.
+- Scenario: in pycountry 26.2.16, 12 countries have top-level subdivisions with ISO children next to top-level leaves:
+  - `BE-BRU` beside Flanders and Wallonia;
+  - `IT-23` Aosta Valley;
+  - `CZ-10` Prague;
+  - `ES-CE` and `ES-ML`;
+  - `PH-00` NCR;
+  - `FJ-R`, `GN-C`, `GW-BS`;
+  - in FR, `FR-CP`, plus the overseas entities, which are duals now;
+  - in AZ, IQ and RS, every region outside the overridden autonomous units.
+- Result: L(BE,2) is the 10 provinces and passes, yet it does not contain Brussels. `regions(admin_level=2, country="BE")` summed is Belgium minus about 1.2M people, and L(AZ,2) is Naxçıvan only. Nothing tells the user.
+- Confirmed by: ran.
+- Direction: the build writes a derived table `level_coverage(country, admin_level, leaf_id)` listing every exempted leaf that is needed to cover C at level k. `regions(admin_level=k, country=C, cover=True)` returns L(C,k) plus those leaves, which is a real partition. Additivity and `sum_children` over a level use the covered set. AT-22 adds `BE-BRU` in `level_coverage` for `(BE, 2)` and `IT-23` for `(IT, 2)`.
+
+**C9.3 (medium). O6 (the M49 relation) must close now**
+- Affected Scope: REQ-28, issue `spine-data-build-...`, REQ-29.
+- Result: the M1 spine issue's acceptance criterion says "every M49 area and continent has children". Under REQ-29, countries are `default` children of `XX` only, and the M49 relation is still undecided, so M49 areas have no children and the criterion cannot pass.
+- Direction: decide O6 now. One `m49` partition (each country under exactly one M49 intermediate region or sub-region, sub-regions under regions, regions under `XX-M49:001`) works: M49 is a true tree, and Cyprus is only in Western Asia. Add an AT, for example `XX-M49:002` has `XX-M49:015` among its children, and `BR` is under `XX-M49:005`.
+
+**C9.4 (low). Overrides can go stale on a spine refresh**
+- Affected Scope: REQ-52.
+- Scenario: a later iso-codes release reparents one of the 25 overridden ids, or changes its type (for example `RS-25` moved out of `RS-KM`).
+- Result: the override still applies because the id still exists, so the level silently stays 2. New children are caught by REQ-26 (a); changed ones are not.
+- Direction: each override row also records the expected `subdivision_type` and ISO parent, and the build fails when upstream differs. That forces a review.
+
+**C9.5 (low). The overlap warning can hide a real double count**
+- Affected Scope: REQ-54, last bullet.
+- Scenario: a provider ships `RS` including Kosovo and also ships `XK` (both at `admin_level` 0).
+- Result: XX additivity sums level 0, so Kosovo counts twice, and the check only warns. Warnings are not read in CI.
+- Direction: when both sides of a `disputed` overlap carry values and the column does not declare its territory basis, the build fails. The column fixes it by declaring `territory_basis` for disputed areas in `schema.toml`.
+
+**C9.6 (low). Countries under `XX` change two 0.x idioms, and historic fills can double count**
+- Affected Scope: REQ-29, REQ-18.
+- Results:
+  - `region("BR").parent` is `XX` (0.x and the old test say `XSA`), and `regions(parent_id="XSA")` silently returns an empty set. Make the `parent_id` filter with a continent id raise a hint ("continents are the `continent` overlay; use `continent=`"), and list the change in the README breaking changes.
+  - Withdrawn countries are also `default` children of `XX`, and current countries have NA `valid_from`. For a reference date before 1993, `CSHH`, `CZ` and `SK` are all valid. A `sum_children(default)` fill on `XX` would count Czechoslovakia twice whenever any provider carries `CSHH` values. Fill over `default` must exclude `withdrawn_country` unless the column declares `territory_basis = as_reported`.
+
+### Attacks on the new rules that found nothing
+
+- `common_names.csv` and pycountry common or official names do not collide between countries. Their only clashes are with subdivision names (Georgia, Niger, Mali, Luxembourg, Puerto Rico, ...), which REQ-37 excludes from single-name resolution.
+- The `CONTINENT` head exception is consistent: `code_systems.system` allows it explicitly, `head_only` keeps it out of ids, and REQ-59 detects it by name.
+- REQ-59 upper-casing does not capture names: no country, common or continent name of 2 to 4 letters equals an ISO 3166-3 code or an alpha-3 code once upper-cased (`code("chad") == "TD"` stays a name).
+- The 25 overrides add up (2 FR, 8 AZ, 3 IQ, 12 RS).
