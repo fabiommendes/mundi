@@ -239,7 +239,7 @@ def providers() -> list[ProviderInfo]:
                 path=p.path,
                 data_version=p.meta.get("data_version"),
                 schema_version=int(version) if version is not None and version.isdigit() else None,
-                built_against_spine=_nullable(p.meta.get("built_against_spine")),
+                built_against_spine=p.meta.get("built_against_spine"),
                 licenses=p.licenses,
                 stale=_is_stale(p),
                 disabled_reason=p.reason,
@@ -407,11 +407,14 @@ def _open(p: _Provider) -> None:
         p.stat = (st.st_ino, st.st_mtime_ns, st.st_size)
         _check_not_truncated(p.path, st.st_size)
         p.con = sqlite3.connect(_uri(p.path), uri=True, check_same_thread=False)
-        p.meta = {str(k): str(v) for k, v in p.run("SELECT key, value FROM _mundi_meta")}
+        rows = [(str(k), v) for k, v in p.run("SELECT key, value FROM _mundi_meta")]
+        # SQL NULL is an absent value (built_against_spine, edge_hash), the key stays present
+        p.meta = {k: str(v) for k, v in rows if v is not None}
     except (OSError, sqlite3.Error) as exc:
         p.disable(f"cannot read {p.path}: {exc}")
         return
-    missing = [k for k in _REQUIRED_META if k not in p.meta]
+    present = {k for k, _ in rows}
+    missing = [k for k in _REQUIRED_META if k not in present]
     if missing:
         p.disable(f"_mundi_meta lacks {', '.join(missing)}")
         return
@@ -486,7 +489,7 @@ def _check_spine(snap: dict[str, _Provider]) -> None:
     for p in snap.values():
         if p.provider == SPINE_PROVIDER or not p.enabled:
             continue
-        wanted = _nullable(p.meta.get("built_against_spine"))
+        wanted = p.meta.get("built_against_spine")
         if wanted is None:
             continue
         if spine is None:
@@ -674,10 +677,6 @@ def _sha256(path: Path) -> str:
         while chunk := handle.read(1 << 20):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def _nullable(value: str | None) -> str | None:
-    return None if value is None or value == "null" else value
 
 
 def _is_stale(p: _Provider) -> bool:
