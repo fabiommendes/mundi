@@ -14,6 +14,8 @@ Amended in committee round 5 (Breaker B7, B8, B9, B13, B15).
 
 Amended in committee round 7 (Breaker C0010.1-C0010.4; round 7 rule B2).
 
+Amended in committee round 8 (ruling on B2 with the vote recorded; spec O17, O20, S12).
+
 ## Context
 
 The legacy `code()` resolves by substring match and row order: `code("Ira")` returns `AE`, and `code("Brazil/35")` returns a non-existent id (F2). Per-region attribute access is about 95 times slower than a batch read (F18). `hasattr` raises `ValueError` (F19). Names are not unique inside a country (5473 in Brazil), and accent folding merges distinct names (R9, R10).
@@ -39,7 +41,8 @@ For `code()` paths:
   - an id;
   - ISO alpha-2, alpha-3 and numeric codes, and M49 codes. Numeric codes are accepted as strings of 1 to 3 digits, zero-padded to 3, or as integers: `code("076")`, `code("76")` and `code(76)` all give `BR` (C0010.4);
   - an alias, which always resolves to the canonical id (`US-PR` and `US/PR` give `PR`, B8);
-  - a single untyped name, which resolves only the world, continents, M49 areas and countries. A subdivision always needs its country in front: `code("Niger")` is the country, `code("Nigeria/Niger")` is the state (B7). When the name matches several of these spine types, a fixed precedence decides: country, then continent, then M49 area, then world (round 7 rule B2). So `code("Antarctica")` gives `AQ`, `code("Africa")` gives `XAF`, and the M49 area is reached by code (`code("002")`, `code("XX-M49:002")`) or by a typed head (`code("M49:Africa")`). Two matches of the same type still raise `AmbiguousRegion`. The precedence reads only the spine, so installing packages never changes it;
+  - a single untyped name, which resolves only the world, continents and countries (M49 areas only by code, see the bare-name rule below). A subdivision always needs its country in front: `code("Niger")` is the country, `code("Nigeria/Niger")` is the state (B7). Bare-name rule (round 8, B2): (i) M49 areas resolve only by code (`"002"`, `"XX-M49:002"`) or by the typed head `"M49:Africa"`, never by bare name; (ii) among the world, continents and countries, a bare name that matches several types resolves by the fixed precedence country, then continent, then world. It reads only the spine. Two matches of the same type still raise `AmbiguousRegion`. So `code("Africa") == "XAF"`, `code("Antarctica") == "AQ"`, `code("CONTINENT:Antarctica") == "XAN"`, `code("XAN") == "XAN"`, and `code("M49:Africa") == "XX-M49:002"`. `CONTINENT` and `M49` are spine tags for typed heads only; continent ids stay `X??`. Vote recorded: Architecture voted for a precedence over all four types, Breaker voted for raising on ambiguity, and the coordinator broke the 1-1 tie with this synthesis;
+  - codes and system tags are case-insensitive and are upper-cased before matching, so `code("br") == "BR"` and `code("br-mun:5300108") == "BR-MUN:5300108"`. Names keep the casefold rules (spec O17);
   - a path (option (b), B9 grammar):
     ```
     path := head ("/" seg)*
@@ -47,12 +50,12 @@ For `code()` paths:
     seg  := [SYSTEM ":"] name
     ```
     An untyped `seg` may only name an ISO 3166-2 subdivision among the ISO descendants of the previous segment, at any depth, so `France/Ain` (parent FR-ARA) and `France/Bas-Rhin` (under FR-6AE, under FR-GES) resolve; an ambiguous name still raises (C0010.1). Every segment below the spine must be typed, middle segments included: `Brazil/PI/MUN:Bom Jesus/DIST:Bom Jesus`. Each typed segment resolves among the descendants of the previous one, through a partition relation in which that system appears. An ambiguous segment raises with the candidates.
-  An untyped segment below the spine raises an error that hints at the systems where the name exists. With a type, a provider that is not installed raises an error naming its distribution. Untyped answers come from the spine only, so they do not change when packages are installed. There is no type preference.
+  An untyped segment below the spine raises an error that hints at the systems where the name exists. With a type, a provider that is not installed raises an error naming its distribution. Untyped answers come from the spine only, so they do not change when packages are installed. There is no type preference below the spine.
 - Name matching runs in this order:
   1. exact match on `casefold(NFC(name))`, which is accent-sensitive;
   2. declared aliases;
   3. `name_key` (NFKD, marks stripped, plus a transliteration table), which only yields candidates.
-  More than one candidate raises `AmbiguousRegion`, a `LookupError`. Fuzzy matching lives in `search(text, *, country=None, types=None, providers=None)`. It returns candidates ordered by score descending, then `admin_level`, then id ascending, with a `provider` column. Its results depend on the installed providers, and its documentation says so. `code()` never calls `search()` (B15).
+  More than one candidate raises `AmbiguousRegion`. Error classes live in `mundi.errors`, all subclasses of `LookupError` through `RegionLookupError`: `UnknownRegion`, `AmbiguousRegion` (carries the candidates), `UntypedSegmentError` (carries the systems where the name exists, counting only systems with a region valid today), `ProviderNotInstalled` (carries the distribution) and `LegacyIdError` (spec O20). Fuzzy matching lives in `search(text, *, country=None, types=None, providers=None)`. It returns candidates ordered by score descending, then `admin_level`, then id ascending, with a `provider` column. Its results depend on the installed providers, and its documentation says so. `code()` never calls `search()` (B15).
 - Reads go batch-first through one primitive, `select(cols, ids)`:
   - one statement per provider table, with ids bound through `json_each`;
   - non-`str` ids raise `TypeError`;

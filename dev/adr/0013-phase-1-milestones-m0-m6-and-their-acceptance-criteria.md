@@ -14,6 +14,8 @@ Amended in committee round 5 (Breaker B6, B10, B11, B12, B13).
 
 Amended in committee round 7 (Breaker C0013.1-C0013.6; human decisions on PyPI and pycountry-un).
 
+Amended in committee round 8 (spec O7, S7).
+
 ## Context
 
 The goals set by the human: a usable mundi; every data loader working; at least one new data source; geopandas with bundled free geography; the r2 scheme. Coordinator rulings: the Factbook stays as a static source built from the archived editions (it ended in Feb 2026); epidemic, pydemic and covid19 are out of scope.
@@ -44,7 +46,8 @@ Milestones, in order. Each one is done when `r2 check` passes with its acceptanc
   - official IBGE codes under the code-system tags;
   - minted `ids.csv` wherever no official source is cited;
   - no alphabetical 0.x ids;
-  - meso and micro-regions retired with `valid_to = 2022-12-31` (C0013.1);
+  - meso and micro-regions retired with `valid_to = 2023-01-01`, exclusive, i.e. last valid on 2022-12-31 (C0013.1, spec O7);
+  - `susterr` declares `CIR → UF` and `MACSUS → UF`, so `Brazil/CE/CIR:<name>` resolves (spec S7);
   - 5571 municipalities, including `BR-MUN:5101837` (Boa Esperança do Norte), which has an immediate region and no micro-region;
   - `BR-CIR` and `BR-MACSUS` with official DATASUS codes, with `23011` (new entity `~YYYY`) and the Piumhi macro move as regression tests (C0005.6);
   - `BR-MUN6:` aliases built from the table, with the 9 check-digit exceptions as a test (C0005.4);

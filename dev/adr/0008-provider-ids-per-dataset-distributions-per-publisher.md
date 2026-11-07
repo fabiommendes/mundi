@@ -14,6 +14,8 @@ Amended in committee round 5 (Breaker B12, B14).
 
 Amended in committee round 7 (Breaker C0008.1, C0008.2, C0008.3; human licence rulings).
 
+Amended in committee round 8 (spec O13).
+
 ## Context
 
 Data has to be split into PyPI distributions, and qualified column names (`<provider>.<column>`) appear in user code. A per-publisher distribution (`mundi-data-un`) that later splits because of size or cadence (WPP every two years, WESP every year) must not rename columns (R12).
@@ -30,7 +32,7 @@ Data has to be split into PyPI distributions, and qualified column names (`<prov
 - Distributions start per publisher. `mundi-data-un` ships `wpp` and `wesp`. `mundi-data-ibge` ships `dtb`, `ibgepop` and `censo2022`. `mundi-data-datasus` ships `susterr` (C0008.1, C0008.2). `freire2019` is dropped by the human's licence ruling.
 - `cnes` stays reserved for CNES healthcare capacity. The human's ruling limits DATASUS material to codes and link tables, so `cnes` ships only if the human confirms that capacity counts are allowed.
 - `wesp` is a manual transcription of the WESP 2026 PDF annex (tables A-H), with attribution and `license_status = restricted-risk` (C0008.3, ADR 0007).
-- The core ships a static table of first-party provider ids and their distributions, so that an error can name the package to install (B14).
+- The core ships a static table of first-party provider ids, their distributions and their code systems, so that an error can name the package to install (B14). The spine's `code_systems` lists only spine systems, and each package registers its own in `_mundi_namespaces` (spec O13, round 8).
 - A provider lives in exactly one distribution at a time. Its id, namespaces and ids never change when it moves.
 - On a split, the old distribution name becomes a meta-package that depends on the new distributions, so an upgrade keeps every provider.
 - Namespaces belong to a provider, never to a distribution.
