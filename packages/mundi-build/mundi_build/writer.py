@@ -556,7 +556,13 @@ def _column_rows(schema: TableSchema) -> list[tuple[Any, ...]]:
     bins = (
         None
         if schema.bins is None
-        else _json({"edges": list(schema.bins.edges), "open_last": schema.bins.open_last})
+        else _json(
+            {
+                "edges": list(schema.bins.edges),
+                "open_last": schema.bins.open_last,
+                "columns": list(schema.bins.columns),
+            }
+        )
     )
     return [
         (

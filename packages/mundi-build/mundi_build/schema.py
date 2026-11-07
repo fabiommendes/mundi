@@ -6,7 +6,7 @@ A schema file looks like this::
     universe = "region"          # "region" (default) or "historic"
     primary_key = ["id", "year"]
     partition_by = "year:10"     # optional: "<int column>:<width>" or a column name
-    fill_policy = "none"         # optional
+    fill_policy = "none"         # optional: "none" or "sum_children(<relation>)"
     mixed_source = false         # optional
     mixed_ref = false            # optional
     overlap_basis = "claimant"   # optional: "claimant" or "listed" (ADR 0011)
@@ -15,6 +15,7 @@ A schema file looks like this::
     [bins]                       # required for frames, forbidden for tables
     edges = [0, 5, 10]
     open_last = true
+    columns = ["pop_0_4", "pop_5_9", "pop_10_plus"]   # one per bin, in edge order
 
     [[columns]]
     name = "id"
@@ -25,7 +26,8 @@ A schema file looks like this::
     levels = ["a", "b"]          # category only
     scale = 1000                 # optional, Int64 only: multiplier for scale_column
 
-The table name is the file name without ``.schema.toml``.
+A ``historic`` universe needs a non-nullable ``Int64`` column ``year`` in the primary
+key. The table name is the file name without ``.schema.toml``.
 """
 
 from __future__ import annotations
@@ -75,6 +77,7 @@ PROV_TABLE = "_prov"
 """Name of the committed provenance table (``_prov.csv``)."""
 
 _CONTROL_RE = re.compile("[\x00-\x09\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+_FILL_POLICY = re.compile(r"none|sum_children\(([a-z][a-z0-9_]*)\)")
 _NON_KEY_DTYPES = ("Float64", "wkb")
 _OVERLAP_BASES = ("claimant", "listed", None)
 _TERRITORY_BASES = ("current", "as_reported", None)
@@ -179,10 +182,16 @@ def string_dtype() -> pd.StringDtype:
 
 @dataclass(frozen=True)
 class FrameBins:
-    """Bin edges of a frame and whether the last bin is open (``100+``)."""
+    """Bin edges of a frame, whether the last bin is open (``100+``) and the bin columns.
+
+    ``columns`` holds one column name per bin, in edge order: ``len(edges) - 1`` names,
+    plus one when ``open_last``. ``TableSchema`` checks that they exist and are
+    non-key ``Int64`` or ``Float64`` columns.
+    """
 
     edges: tuple[int, ...]
     open_last: bool
+    columns: tuple[str, ...]
 
     def __post_init__(self) -> None:
         if len(self.edges) < 2:
@@ -191,6 +200,16 @@ class FrameBins:
             raise SchemaError("bins: edges must be integers")
         if self.edges[0] < 0 or any(a >= b for a, b in zip(self.edges, self.edges[1:])):
             raise SchemaError("bins: edges must be non-negative and strictly increasing")
+        count = len(self.edges) - 1 + int(self.open_last)
+        if len(self.columns) != count:
+            raise SchemaError(
+                f"bins: {len(self.edges)} edges with open_last={self.open_last} need "
+                f"{count} columns, got {len(self.columns)}"
+            )
+        if any(not isinstance(c, str) for c in self.columns):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise SchemaError("bins: columns must be strings")
+        if len(set(self.columns)) != len(self.columns):
+            raise SchemaError("bins: duplicate columns")
 
 
 @dataclass(frozen=True)
@@ -243,8 +262,29 @@ class TableSchema:
             raise SchemaError(f"table {self.name!r}: a frame must declare bins")
         if self.kind == "table" and self.bins is not None:
             raise SchemaError(f"table {self.name!r}: only frames declare bins")
-        if not self.fill_policy:
-            raise SchemaError(f"table {self.name!r}: empty fill_policy")
+        if not _FILL_POLICY.fullmatch(self.fill_policy):
+            raise SchemaError(
+                f"table {self.name!r}: fill_policy {self.fill_policy!r} must be 'none' or "
+                "'sum_children(<relation>)' with a relation matching [a-z][a-z0-9_]*"
+            )
+        if self.universe == "historic":
+            if "year" not in self.primary_key:
+                raise SchemaError(f"table {self.name!r}: a historic table needs 'year' in its key")
+            year = self.column("year")
+            if year.dtype != "Int64" or year.nullable:
+                raise SchemaError(
+                    f"table {self.name!r}: 'year' must be a non-nullable Int64 column"
+                )
+        if self.bins is not None:
+            for column in self.bins.columns:
+                if column not in names:
+                    raise SchemaError(f"table {self.name!r}: bins column {column!r} not found")
+                if column in self.primary_key:
+                    raise SchemaError(f"table {self.name!r}: bins column {column!r} is a key")
+                if self.column(column).dtype not in ("Int64", "Float64"):
+                    raise SchemaError(
+                        f"table {self.name!r}: bins column {column!r} must be Int64 or Float64"
+                    )
         if self.overlap_basis not in _OVERLAP_BASES:
             raise SchemaError(
                 f"table {self.name!r}: overlap_basis must be one of {_OVERLAP_BASES[:2]}"
@@ -264,6 +304,12 @@ class TableSchema:
                     raise SchemaError(
                         f"table {self.name!r}: partition width must be a positive integer"
                     )
+
+    @property
+    def fill_relation(self) -> str | None:
+        """The relation of ``sum_children(<relation>)``, or ``None`` for ``none``."""
+        found = _FILL_POLICY.fullmatch(self.fill_policy)
+        return None if found is None else found.group(1)
 
     def storage_columns(self) -> tuple[ColumnSpec, ...]:
         """The declared columns plus the implicit trailing ``_prov`` (Int64, non-null).
@@ -306,7 +352,7 @@ _TOP_KEYS = {
     "mixed_source", "mixed_ref", "overlap_basis", "territory_basis", "bins", "columns",
 }  # fmt: skip
 _COLUMN_KEYS = {"name", "dtype", "nullable", "unit", "doc", "levels", "scale"}
-_BINS_KEYS = {"edges", "open_last"}
+_BINS_KEYS = {"edges", "open_last", "columns"}
 
 
 def _check_keys(table: dict[str, Any], allowed: set[str], where: str) -> None:
@@ -354,8 +400,9 @@ def load_schema(path: Path) -> TableSchema:
 
     Raises ``SchemaError`` on malformed TOML, unknown keys, banned dtypes (unsigned
     and narrow integers, anything outside ``ALLOWED_DTYPES``), unknown primary key
-    columns, column names containing ``__`` or equal to an operator, and frames
-    without bins.
+    columns, column names containing ``__`` or equal to an operator, a ``fill_policy``
+    that is not ``none`` or ``sum_children(<relation>)``, historic tables without a
+    ``year`` key, and frames without bins or with bins tied to no suitable column.
     """
     path = Path(path)
     if not path.name.endswith(_SUFFIX):
@@ -388,6 +435,7 @@ def load_schema(path: Path) -> TableSchema:
         bins = FrameBins(
             edges=tuple(edges),  # pyright: ignore[reportUnknownArgumentType]
             open_last=_typed(raw_bins, "open_last", bool, None, f"{where}, bins"),
+            columns=_str_list(raw_bins.get("columns"), "columns", f"{where}, bins"),
         )
     raw_columns = raw.get("columns")
     if not isinstance(raw_columns, list) or not raw_columns:

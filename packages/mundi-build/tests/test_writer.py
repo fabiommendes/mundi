@@ -78,8 +78,8 @@ SCHEMA = TableSchema(
     ("id", "year"),
     COLUMNS,
     kind="frame",
-    bins=FrameBins((0, 5, 10), True),
-    fill_policy="carry",
+    bins=FrameBins((0, 5), True, ("big", "ratio")),
+    fill_policy="sum_children(default)",
     mixed_ref=True,
     overlap_basis="claimant",
     territory_basis="current",
@@ -397,10 +397,10 @@ def test_columns_sources_prov_and_friends(tmp_path: Path) -> None:
         assert by_name["id"][3] == 0 and by_name["big"][3] == 1
         assert by_name["big"][6] == "persons" and by_name["ratio"][7] == "A ratio."
         assert json.loads(by_name["kind"][8]) == ["a", "b"] and by_name["id"][8] is None
-        bins = '{"edges":[0,5,10],"open_last":true}'
+        bins = '{"columns":["big","ratio"],"edges":[0,5],"open_last":true}'
         for row in rows:
             assert row[0] == "obs" and row[4] == "frame" and row[5] == "region"
-            assert row[9:] == ("carry", 0, 1, "claimant", "current", bins)
+            assert row[9:] == ("sum_children(default)", 0, 1, "claimant", "current", bins)
         src = con.execute("select * from _mundi_sources").fetchall()
         assert src == [tuple(SOURCES[0].values())]
         assert con.execute("select * from _mundi_prov order by prov").fetchall() == [
