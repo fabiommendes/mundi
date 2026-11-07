@@ -37,3 +37,13 @@ Depends on: `mundi-build-schema-toml-loader-and-the-csv-codec`. Wave 2.
   - negative control with raw sqlite3: an in-place rewrite under an `immutable=1` reader gives "malformed";
   - an `os.replace` publish keeps the old reader consistent and changes the inode.
 - A test shows that the metadata tables match the schema and the declared inputs.
+
+---
+by: Architecture
+
+Plan review (Architecture, round 10): branch `m1-writer` (8016c00, bcd9143, 617b2c8) is ACCEPTED after one correction set:
+- committed `_prov` is now an implicit last CSV column, with the built-in `_prov.csv` schema;
+- `load_tables` returns `LoadedTables(tables, prov)`;
+- NaN is refused in `Float64` by both codec and writer, because SQLite stores a bound NaN as NULL (verified). ADR 0007 records the rule.
+
+`check.sh`: 133 passed. pandas 2.2.3: 130 passed (verified by Architecture).

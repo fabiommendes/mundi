@@ -15,6 +15,8 @@ Amended in committee round 5 (Breaker B3, B6).
 
 Amended in committee round 7 (Breaker C0007.1, C0007.2, C0007.3).
 
+Amended in committee round 10 (NaN refused, wave 2 finding).
+
 ## Context
 
 Legacy plugins are discovered through hard imports plus a misspelled entry point group (`mundi_plugin` against `mundi_plugins`). Their builds read the installed database and the wall clock (F4, F15). Population mixes sources without saying so (F5). Fill policies are no-ops (F13). One bad package breaks `import mundi` (F6).
@@ -35,7 +37,7 @@ Legacy plugins are discovered through hard imports plus a misspelled entry point
 - Provenance per row is mandatory and stored normalized (B6). Each file has `_mundi_prov(prov INTEGER PRIMARY KEY, source_id, ref, method)`, where `ref` is the reference date and `method` is `observed`, `projected`, `estimated` or `derived:<policy>`. Every data row carries one integer `_prov`. Three text columns would push the BR municipal projection from 17.0 to 28.5 MiB; `_prov` keeps it at 17.4 MiB.
   - A column whose rows carry more than one source fails the build unless it declares `mixed_source`; the same goes for more than one reference date and `mixed_ref`.
   - `mundi.provenance(col, regions)` exposes all three columns.
-- Allowed dtypes: `Int64`, `Float64`, `string`, `boolean`, `category` (with declared levels), `date`, `wkb`. Counts are `Int64`. Unsigned types, narrow integers and sentinel values are banned (F9).
+- Allowed dtypes: `Int64`, `Float64`, `string`, `boolean`, `category` (with declared levels), `date`, `wkb`. Counts are `Int64`. Unsigned types, narrow integers and sentinel values are banned (F9). `Float64` values are finite numbers, `inf`/`-inf` or NA; NaN is refused by the codec and the writer, because SQLite stores a bound NaN as NULL and would erase the NA/NaN distinction (verified; committee round 10, wave 2 review).
 - Builds are hermetic. They read the spine and their dependencies from committed tables at pinned versions, never from an installed database. The reference date is an explicit input, and the banned-api lint forbids clock reads under `build/` (F4, N5).
 - Build-time checks are fatal:
   - unique keys;
