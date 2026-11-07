@@ -41,6 +41,9 @@ import pandas as pd
 
 __all__ = [
     "ALLOWED_DTYPES",
+    "PROV_COLUMN",
+    "PROV_SCHEMA",
+    "PROV_TABLE",
     "SQLITE_TYPES",
     "ColumnSpec",
     "FrameBins",
@@ -64,6 +67,12 @@ SQLITE_TYPES: dict[str, str] = {
 """dtype to SQLite storage class. ``date`` is stored as ISO text (``YYYY-MM-DD``)."""
 
 _OPERATORS = ("eq", "ne", "gt", "ge", "lt", "le", "in", "isnull")
+PROV_COLUMN = "_prov"
+"""Name of the implicit, reserved provenance column of every data table (ADR 0007)."""
+
+PROV_TABLE = "_prov"
+"""Name of the committed provenance table (``_prov.csv``)."""
+
 _OVERLAP_BASES = ("claimant", "listed", None)
 _TERRITORY_BASES = ("current", "as_reported", None)
 _IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
@@ -94,7 +103,8 @@ class ColumnSpec:
     def __post_init__(self) -> None:
         if not isinstance(self.name, str):  # pyright: ignore[reportUnnecessaryIsInstance]
             raise SchemaError(f"column name must be a string, got {self.name!r}")
-        _identifier(self.name, "column name")
+        if self.name != PROV_COLUMN:  # the implicit column is built in code only
+            _identifier(self.name, "column name")
         if "__" in self.name:
             raise SchemaError(f"column name {self.name!r} must not contain '__'")
         if self.name in _OPERATORS:
@@ -183,10 +193,16 @@ class TableSchema:
     territory_basis: str | None = None
 
     def __post_init__(self) -> None:
-        _identifier(self.name, "table name")
+        if self.name != PROV_TABLE:  # the built-in provenance table only
+            _identifier(self.name, "table name")
         if not self.columns:
             raise SchemaError(f"table {self.name!r}: no columns")
         names = [c.name for c in self.columns]
+        if PROV_COLUMN in names:
+            raise SchemaError(
+                f"table {self.name!r}: column name {PROV_COLUMN!r} is reserved "
+                "(every table has an implicit trailing _prov column)"
+            )
         if len(set(names)) != len(names):
             raise SchemaError(f"table {self.name!r}: duplicate column names")
         if not self.primary_key:
@@ -226,17 +242,41 @@ class TableSchema:
                         f"table {self.name!r}: partition width must be a positive integer"
                     )
 
+    def storage_columns(self) -> tuple[ColumnSpec, ...]:
+        """The declared columns plus the implicit trailing ``_prov`` (Int64, non-null).
+
+        This is the column list of the CSV file and of the SQLite table. The built-in
+        provenance table ``_prov`` has no ``_prov`` column of its own.
+        """
+        if self.name == PROV_TABLE:
+            return self.columns
+        return (*self.columns, _PROV_SPEC)
+
     def column(self, name: str) -> ColumnSpec:
-        """The column named ``name``; raises ``KeyError`` if absent."""
-        for spec in self.columns:
+        """The column named ``name`` (``_prov`` included); raises ``KeyError`` if absent."""
+        for spec in self.storage_columns():
             if spec.name == name:
                 return spec
         raise KeyError(name)
 
     def pandas_dtypes(self) -> dict[str, object]:
-        """Column name to the exact pandas dtype object, in column order."""
-        return {c.name: c.pandas_dtype() for c in self.columns}
+        """Column name to the exact pandas dtype object, in storage order (``_prov`` last)."""
+        return {c.name: c.pandas_dtype() for c in self.storage_columns()}
 
+
+_PROV_SPEC = ColumnSpec(PROV_COLUMN, "Int64", nullable=False, doc="Row provenance id.")
+
+PROV_SCHEMA = TableSchema(
+    name=PROV_TABLE,
+    primary_key=("prov",),
+    columns=(
+        ColumnSpec("prov", "Int64", nullable=False),
+        ColumnSpec("source_id", "string", nullable=False),
+        ColumnSpec("ref", "string", nullable=False),
+        ColumnSpec("method", "string", nullable=False),
+    ),
+)
+"""Schema of ``_prov.csv``: ``prov`` (key), ``source_id``, ``ref`` and ``method``."""
 
 _TOP_KEYS = {
     "name", "kind", "universe", "primary_key", "partition_by", "fill_policy",
@@ -271,6 +311,8 @@ def _load_column(raw: Any, where: str) -> ColumnSpec:
     raw = dict(raw)  # pyright: ignore[reportUnknownArgumentType]
     _check_keys(raw, _COLUMN_KEYS, where)
     name = _typed(raw, "name", str, None, where)
+    if name == PROV_COLUMN:
+        raise SchemaError(f"{where}: column name {PROV_COLUMN!r} is reserved")
     where = f"{where}, column {name!r}"
     scale = _typed(raw, "scale", int, None, where) if "scale" in raw else None
     return ColumnSpec(
@@ -296,6 +338,8 @@ def load_schema(path: Path) -> TableSchema:
     if not path.name.endswith(_SUFFIX):
         raise SchemaError(f"{path}: schema files are named '<table>{_SUFFIX}'")
     table_name = path.name[: -len(_SUFFIX)]
+    if table_name == PROV_TABLE:
+        raise SchemaError(f"{path}: {PROV_TABLE!r} is the built-in provenance table")
     where = str(path)
     try:
         with path.open("rb") as handle:

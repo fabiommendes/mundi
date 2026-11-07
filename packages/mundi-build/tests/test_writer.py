@@ -15,6 +15,7 @@ import pytest
 from mundi_build.schema import ColumnSpec, FrameBins, TableSchema, string_dtype
 from mundi_build.writer import (
     SCHEMA_VERSION,
+    LoadedTables,
     NamespaceSpec,
     PackageMeta,
     ProvRecord,
@@ -547,13 +548,47 @@ def test_bad_prov_records_fail(tmp_path: Path) -> None:
 # ------------------------------------------------------------------ load_tables
 
 
-def test_load_tables_reads_schema_and_csv(tmp_path: Path) -> None:
+def write_pop(tmp_path: Path, *, with_prov: bool = True) -> None:
     (tmp_path / "pop.schema.toml").write_text(
         'primary_key = ["id"]\n[[columns]]\nname = "id"\ndtype = "string"\nnullable = false\n'
         '[[columns]]\nname = "n"\ndtype = "Int64"\n'
     )
-    (tmp_path / "pop.csv").write_text("id,n\nb,2\na,\\N\n")
-    (loaded,) = load_tables(tmp_path, tmp_path)
-    assert loaded.schema.name == "pop"
-    assert loaded.frame["id"].tolist() == ["a", "b"]
-    assert loaded.frame["n"].isna().tolist() == [True, False]
+    (tmp_path / "pop.csv").write_text("id,n,_prov\nb,2,2\na,\\N,1\n")
+    if with_prov:
+        (tmp_path / "_prov.csv").write_text(
+            "prov,source_id,ref,method\n2,src-a,2025-01-01,derived:carry\n1,src-a,2020-01-01,observed\n"
+        )
+
+
+def test_load_tables_reads_schema_csv_and_prov(tmp_path: Path) -> None:
+    write_pop(tmp_path)
+    loaded = load_tables(tmp_path, tmp_path)
+    assert isinstance(loaded, LoadedTables)
+    (table,) = loaded.tables
+    assert table.schema.name == "pop"
+    assert table.frame["id"].tolist() == ["a", "b"]
+    assert table.frame["n"].isna().tolist() == [True, False]
+    assert table.frame["_prov"].tolist() == [1, 2]
+    assert loaded.prov == PROV
+    path = build(
+        tmp_path / "out" / "data.sqlite",
+        meta=META,
+        tables=loaded.tables,
+        prov=loaded.prov,
+        sources=SOURCES,
+        source_date_epoch=EPOCH,
+    )
+    with open_built(path) as con:
+        assert con.execute("select id, n, _prov from pop order by id").fetchall() == [
+            ("a", None, 1),
+            ("b", 2, 2),
+        ]
+
+
+def test_load_tables_requires_prov_csv(tmp_path: Path) -> None:
+    write_pop(tmp_path, with_prov=False)
+    with pytest.raises(WriterError, match="_prov.csv"):
+        load_tables(tmp_path, tmp_path)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert load_tables(empty, empty) == LoadedTables([], [])

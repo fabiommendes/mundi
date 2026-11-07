@@ -114,7 +114,8 @@ def test_pandas_dtypes_are_exact(tmp_path: Path) -> None:
     assert string.na_value is pd.NA
     assert dtypes["year"] == pd.Int64Dtype()
     assert dtypes["income"] == pd.CategoricalDtype(["LMC", "UMC"])
-    assert list(dtypes) == ["id", "year", "pop", "income"]
+    assert list(dtypes) == ["id", "year", "pop", "income", "_prov"]
+    assert dtypes["_prov"] == pd.Int64Dtype()
 
 
 def test_every_dtype_maps_to_sqlite() -> None:

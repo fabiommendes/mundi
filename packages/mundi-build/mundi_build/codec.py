@@ -2,15 +2,16 @@
 
 File format, one record per line:
 
-- UTF-8, LF line endings, one header row with the schema column names, rows sorted
+- UTF-8, LF line endings, one header row with the schema column names plus the
+  implicit trailing ``_prov`` column (``TableSchema.storage_columns``), rows sorted
   by primary key (Unicode code point order for strings).
 - Fields are quoted with ``"`` only when they contain ``,`` or ``"`` (the quote is
   doubled). This is what ``csv.QUOTE_MINIMAL`` does and it is deterministic.
 - Escapes inside values: ``\\`` for a backslash, ``\\r`` for CR, ``\\n`` for LF.
   The NA token is the two characters ``\\N``, so the literal string ``\\N`` is stored
   as ``\\\\N``.
-- ``Int64`` is integer text, ``Float64`` is ``repr`` (``nan``, ``inf``, ``-inf``),
-  ``boolean`` is ``true``/``false``, ``date`` is ISO ``YYYY-MM-DD``, ``wkb`` is
+- ``Int64`` is integer text, ``Float64`` is ``repr`` (``inf`` and ``-inf`` are
+  allowed; NaN is refused, since SQLite cannot store it), ``boolean`` is ``true``/``false``, ``date`` is ISO ``YYYY-MM-DD``, ``wkb`` is
   lowercase hex, ``category`` and ``string`` are text. Empty strings and non-NFC
   strings are refused.
 
@@ -157,7 +158,7 @@ def _format_float(value: object) -> str:
         raise TypeError(f"expected a number, got {type(value).__name__} {value!r}")
     number = float(value)
     if math.isnan(number):
-        return "nan"
+        raise ValueError("NaN is not allowed (SQLite cannot store it); use a missing value")
     if math.isinf(number):
         return "inf" if number > 0 else "-inf"
     return repr(number)
@@ -211,8 +212,6 @@ def _formatter(schema: TableSchema, column: str) -> Callable[[object], str]:
 
 
 def _parse_float(text: str) -> float:
-    if text == "nan":
-        return math.nan
     if text in ("inf", "-inf"):
         return math.inf if text == "inf" else -math.inf
     if not _FLOAT_RE.match(text):
@@ -297,14 +296,15 @@ def _parser(schema: TableSchema, column: str) -> Callable[[str], Any]:
 
 def _normalized(df: pd.DataFrame, schema: TableSchema) -> dict[str, list[Any]]:
     """Per column, the validated python values (``None`` for missing)."""
-    names = [c.name for c in schema.columns]
+    columns = schema.storage_columns()
+    names = [c.name for c in columns]
     if set(df.columns) != set(names) or len(df.columns) != len(names):
         raise CodecError(
             f"columns {list(df.columns)} do not match the schema columns {names}",
             table=schema.name,
         )
     out: dict[str, list[Any]] = {}
-    for spec in schema.columns:
+    for spec in columns:
         series = df[spec.name]
         fmt = _formatter(schema, spec.name)
         nan_is_value = isinstance(series.dtype, pd.Float64Dtype)
@@ -366,15 +366,16 @@ def encode(df: pd.DataFrame, schema: TableSchema) -> bytes:
     values = _normalized(df, schema)
     count = len(df)
     order = _order(values, schema, count)
-    formatters = [_formatter(schema, c.name) for c in schema.columns]
+    columns = schema.storage_columns()
+    formatters = [_formatter(schema, c.name) for c in columns]
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
-    writer.writerow([c.name for c in schema.columns])
+    writer.writerow([c.name for c in columns])
     for row in order:
         writer.writerow(
             [
                 NA_TOKEN if values[c.name][row] is None else fmt(values[c.name][row])
-                for c, fmt in zip(schema.columns, formatters)
+                for c, fmt in zip(columns, formatters)
             ]
         )
     return buffer.getvalue().encode("utf-8")
@@ -438,7 +439,8 @@ def decode(data: bytes, schema: TableSchema) -> pd.DataFrame:
         header = next(reader)
     except (StopIteration, csv.Error):
         raise CodecError("missing or malformed header", table=table) from None
-    names = [c.name for c in schema.columns]
+    columns_spec = schema.storage_columns()
+    names = [c.name for c in columns_spec]
     if header != names:
         raise CodecError(f"header {header} does not match the schema columns {names}", table=table)
     parsers = [_parser(schema, n) for n in names]
@@ -450,7 +452,7 @@ def decode(data: bytes, schema: TableSchema) -> pd.DataFrame:
                 raise CodecError(
                     f"expected {len(names)} fields, found {len(record)}", table=table, row=row
                 )
-            for spec, parse, cell, out in zip(schema.columns, parsers, record, columns):
+            for spec, parse, cell, out in zip(columns_spec, parsers, record, columns):
                 if cell == NA_TOKEN:
                     if not spec.nullable or spec.name in schema.primary_key:
                         raise CodecError("NA in a non-nullable column", table=table, row=row,
@@ -468,7 +470,7 @@ def decode(data: bytes, schema: TableSchema) -> pd.DataFrame:
     frame = pd.DataFrame(
         {
             spec.name: pd.Series(_build_column(spec.dtype, dtypes[spec.name], values))
-            for spec, values in zip(schema.columns, columns)
+            for spec, values in zip(columns_spec, columns)
         }
     )
     return frame

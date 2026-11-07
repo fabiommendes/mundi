@@ -32,6 +32,8 @@ import pandas as pd
 
 from mundi_build import codec
 from mundi_build.schema import (
+    PROV_COLUMN,
+    PROV_SCHEMA,
     SQLITE_TYPES,
     ColumnSpec,
     TableSchema,
@@ -40,6 +42,7 @@ from mundi_build.schema import (
 
 __all__ = [
     "SCHEMA_VERSION",
+    "LoadedTables",
     "NamespaceSpec",
     "PackageMeta",
     "ProvRecord",
@@ -55,7 +58,6 @@ __all__ = [
 SCHEMA_VERSION = 1
 """File-format version stored in ``_mundi_meta.schema_version`` (ADR 0007)."""
 
-PROV_COLUMN = "_prov"
 META_KEYS = (
     "package",
     "provider",
@@ -148,19 +150,44 @@ class TableInput:
 # ------------------------------------------------------------------ public helpers
 
 
-def load_tables(schema_dir: Path, data_dir: Path) -> list[TableInput]:
+@dataclass(frozen=True)
+class LoadedTables:
+    """The committed tables of a package and its provenance records."""
+
+    tables: list[TableInput]
+    prov: list[ProvRecord]
+
+
+def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
     """Load every ``*.schema.toml`` in ``schema_dir`` and its CSV from ``data_dir``.
 
-    CSV files are read with ``codec.read_table``. The frames carry the schema
-    columns only: the caller adds ``_prov`` before calling ``build``. Tables come
-    sorted by name.
+    CSV files are read with ``codec.read_table``. The frames carry the ``_prov``
+    column. ``_prov.csv`` (schema ``schema.PROV_SCHEMA``) gives the provenance
+    records; it must exist when any table does. Tables come sorted by name, records
+    by ``prov``. ``build(tables=loaded.tables, prov=loaded.prov, ...)`` works as is.
     """
-    schema_dir = Path(schema_dir)
-    tables: list[TableInput] = []
-    for path in sorted(schema_dir.glob("*.schema.toml")):
-        schema = load_schema(path)
-        tables.append(TableInput(schema, codec.read_table(schema, Path(data_dir))))
-    return tables
+    schema_dir, data_dir = Path(schema_dir), Path(data_dir)
+    tables = [
+        TableInput(schema, codec.read_table(schema, data_dir))
+        for schema in (load_schema(p) for p in sorted(schema_dir.glob("*.schema.toml")))
+    ]
+    prov_path = data_dir / f"{PROV_SCHEMA.name}.csv"
+    if not prov_path.is_file():
+        if tables:
+            raise WriterError(f"{prov_path} not found: every table row needs a _prov record")
+        return LoadedTables(tables, [])
+    frame = codec.read_table(PROV_SCHEMA, data_dir)
+    records = [
+        ProvRecord(int(p), str(s), str(r), str(m))
+        for p, s, r, m in zip(
+            frame["prov"].tolist(),
+            frame["source_id"].tolist(),
+            frame["ref"].tolist(),
+            frame["method"].tolist(),
+            strict=True,
+        )
+    ]
+    return LoadedTables(tables, records)
 
 
 def open_built(path: Path) -> sqlite3.Connection:
