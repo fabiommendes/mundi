@@ -1228,3 +1228,151 @@ Revision 3 O1-O4 plus the N9 rule above give Breaker's direction in full:
 
 Architecture asks the coordinator to record the objection as resolved without a
 vote.
+
+---
+by: breaker
+
+## Breaker round 4: attacks on Revision 3
+
+"Ran" means executed in a scratch venv (Python 3.12.13, SQLite 3.53.1, pandas 3.1.1, pycountry 26.2.16), against Natural Earth GeoJSON from `nvkelso/natural-earth-vector` master (`VERSION` = `5.2.0-pre`), or against the legacy BR sources. "Traced" means followed by hand through the rules. Nothing here reopens the spine objection. O1-O4 answer it; N9 (parent-edge changes) waits for Architecture's answer to N1-N11.
+
+### Findings
+
+**B1. Processes forked or spawned after an upgrade read newer data than their parent, and a child can inherit a held lock (medium)**
+- Affected Scope: S2 (fork rule, snapshot).
+- Scenario A: the parent snapshots a provider. `pip install -U` replaces the file from another terminal. The parent then forks a worker (`multiprocessing` fork, or a Pool), which drops its connections and re-snapshots as S2 says.
+- Result A: the parent reads `v=5` and the worker reads `v=7`. One computation spread over a Pool mixes two data versions; this is R3 again, now across processes. Spawn has the same effect, because spawned workers always read the newest files.
+- Scenario B: a parent thread holds the per-connection `threading.Lock` at the moment of `fork`.
+- Result B: in the child, `lock.acquire(timeout=3)` returns `False`. Without a timeout, the child hangs.
+- Confirmed by: ran (both).
+- Direction: `after_in_child` must replace the locks, not only drop the connections. Workers must not silently re-snapshot to different data: pass the parent's snapshot identity (`(package, data_version, st_ino, st_mtime_ns)` per provider) to the workers, and have them raise if the files on disk differ. Reopening the inherited fd through `/proc/self/fd/N` failed in my test (`unable to open database file`), so it is not an escape route.
+
+**B2. Writing to a published path in place is ruled out, but Windows and NFS break the replacement step (medium)**
+- Affected Scope: S2 writers, hatch hook, editable installs.
+- Scenario and result (traced; I cannot run Windows or NFS here):
+  - On Windows, `os.replace` onto a file that another process holds open fails with `PermissionError`, because Python's sqlite opens without `FILE_SHARE_DELETE`. So the hatch hook's rebuild in an editable install fails while a notebook or a test process has the provider open. S2's "inode changes across rebuilds" test cannot pass on Windows in that state.
+  - On NFS (shared conda envs on clusters), an open-and-deleted file is pinned only on the client that holds it. Another client that upgrades the package removes it, and a reader on a third node gets `ESTALE` / "disk I/O error". The fd does not pin the inode across clients.
+  - Overlayfs (Docker) and a `.tmp` in the same directory are fine: same filesystem, so no `EXDEV`, and the old fd keeps the old inode.
+- Direction: document Windows and NFS as known limits next to the zip-install refusal. On Windows the hook should fail with "close processes using X", not a raw traceback. On NFS, the core should catch `SQLITE_IOERR` and re-raise it as "provider X was replaced on another host, restart".
+
+**B3. In the editable dev loop the SQLite goes stale after a CSV edit (medium)**
+- Affected Scope: S2, S5, D1 `r2 check`.
+- Scenario: a developer edits `packages/mundi-data-un/data/wpp/*.csv` and runs `pytest`. The hatch hook only runs on `uv sync` / build.
+- Result: tests read the old `data.sqlite` while the CSV round-trip test passes on the new CSV, so the tests are green against data that is not in git.
+- Confirmed by: traced.
+- Direction: the build writes the hash of its CSV inputs into `_mundi_meta`. A pytest fixture, or the core in development mode, compares it with the CSV on disk and rebuilds (or fails) on a mismatch.
+
+**B4. Byte-for-byte round-trip does not catch value changes (medium)**
+- Affected Scope: S5 codec, `r2 check`.
+- Scenario: a string column holds the literal `\N` and an NFD `São`.
+- Result: write → read → write gives identical bytes, yet `\N` came back as `<NA>`. NFD `São` also round-trips unchanged, so the NFC rule is never enforced by this test.
+- Confirmed by: ran.
+- Direction: the round-trip test compares values (frame equality with dtypes), not only bytes. The writer rejects the literal `\N` in data and any string that is not NFC.
+
+**B5. A CRLF checkout corrupts values and fails `r2 check` on Windows (medium)**
+- Affected Scope: S5 ("LF").
+- Scenario: a Windows clone with `core.autocrlf=true`. Git converts every LF, including the one inside a quoted value.
+- Result: the value `"line1\nline2"` reads back as `'line1\r\nline2'`, and re-writing it differs from the LF original.
+- Confirmed by: ran.
+- Direction: commit `.gitattributes` with `*.csv text eol=lf` (or `-text`) in M0, and forbid newlines inside values in the codec.
+
+**B6. Per-row provenance columns push the first M3 table over the budget (high)**
+- Affected Scope: rev2 R2 (`_source`, `_ref`, `_method` per row), S7 (25 MiB installed).
+- Scenario: the BR municipal projection (233,940 rows of id × year × sex, 21 age bins), stored wide in SQLite as S5 says.
+- Result: 17.0 MiB without the provenance columns and 28.5 MiB with them (+68%). That is over the 25 MiB installed budget before any other table is added.
+- Confirmed by: ran.
+- Direction: store provenance normalized. One small `_mundi_provenance(prov_id, source_id, ref, method)` table, and an integer `_prov` per row. Or keep it at column level when a column is uniform, which is the default under `mixed_provenance=false`. Measure again after that change.
+
+**B7. An untyped spine name is ambiguous for 19 countries, and a spine refresh can make more of them ambiguous (medium)**
+- Affected Scope: S6 (`code()` accepts "a spine name").
+- Scenario: in pycountry 26.2.16, 19 subdivisions share a country's name:
+  - `NG-NI` Niger and `GN-ML` Mali;
+  - `BE-WLX` and `LU-LU` Luxembourg;
+  - `GT-01` Guatemala, `DJ-DJ` Djibouti, `BZ-BZ` Belize;
+  - `FR-971` Guadeloupe, `FR-972` Martinique, `FR-976` Mayotte;
+  - `NL-AW` Aruba, `NL-CW` Curaçao, and others.
+- Result: if "spine name" covers every spine region, `code("Niger")` and `code("Luxembourg")` raise `AmbiguousRegion`. A spine refresh that adds a subdivision named like a country turns a name that resolved yesterday into an error, without any data package being involved.
+- Confirmed by: ran.
+- Direction: a single untyped segment resolves only world, continents, M49 areas and countries. Subdivisions are reachable only through a path (`Nigeria/Niger`).
+
+**B8. Puerto Rico has two answers, `code("PR")` and `code("US/PR")` (medium, pending N1)**
+- Affected Scope: S6, N1.
+- Scenario: `code("PR")` takes the ISO alpha-2 route, while `code("US/PR")` resolves through the path. The same split applies to HK/CN-HK, MO/CN-MO, TW/CN-TW, AW/NL-AW, CW/NL-CW, SX/NL-SX, GU, VI and AS.
+- Result: two different ids for one entity, until N1 is decided.
+- Confirmed by: ran (pairs in pycountry); traced (resolution).
+- Direction: as in N1. The alias table points `US-PR` to `PR`, or the reverse, and `code()` returns the canonical id on both routes.
+
+**B9. Only the last path segment may carry a type, which is not enough for districts (medium)**
+- Affected Scope: S6.
+- Scenario: "Bom Jesus" is a municipality in 5 states (PI 2201903, RN 2401701, PB 2502201, SC 4202537, RS 4302303). No municipality name repeats within one state, but 203 district names repeat within a state.
+- Result:
+  - `Brazil/MUN:Bom Jesus` raises `AmbiguousRegion`, as intended, and `Brazil/PI/MUN:Bom Jesus` resolves.
+  - For districts, `Brazil/SP/DIST:X` is ambiguous for 203 names, and the disambiguating path `Brazil/SP/MUN:Y/DIST:X` has a typed middle segment, which S6 does not allow.
+- Confirmed by: ran (counts from the IBGE territorial table).
+- Direction: allow a type on any segment below the spine. Each typed segment is resolved within the region found by the previous one.
+
+**B10. Former ISO codes have no upstream source, and Natural Earth already uses six (medium)**
+- Affected Scope: O4 `_mundi_aliases` (`former_code`), S7 `ne_ids.csv`.
+- Scenario: NE 1:50m admin-1 carries `IN-OR`, `IN-UT`, `IN-CT`, `IN-TG`, `ZA-GT` and `ZA-NL`.
+- Result: none of them exists in pycountry 26.2.16. Its successors do (`IN-OD`, `IN-UK`, `IN-CG`, `IN-TS`, `ZA-GP`, `ZA-KZN`). pycountry and iso-codes keep change history only for countries (ISO 3166-3), not for subdivisions, so the `former_code` rows cannot be generated from them.
+- Confirmed by: ran.
+- Direction: `mundi-spine` keeps a curated, append-only `former_codes.csv` (old code, new code, date, reference). M1 seeds it at least with the codes found in M2-M5 sources. `ne_ids.csv` resolves through it, not by hand per feature.
+
+**B11. Natural Earth 1:50m admin-1 covers 9 countries; size is not a problem (low)**
+- Affected Scope: S7, M4, the geopandas goal.
+- Result (NE 5.2.0-pre):
+  - Admin-1 at 1:50m has 294 features in 9 countries: AUS 9, BRA 27, CAN 13, USA 51, CHN 31, IND 36, IDN 33, RUS 85, ZAF 9.
+  - 7 of them miss ISO: the 6 former codes from B10, plus `AU-X02~`.
+  - Admin-0 at 1:50m has 242 features. 8 have `ISO_A2 = -99`; using `ISO_A2_EH` instead leaves 3 at `-99` plus `XK`.
+  - WKB for 1:50m admin-0 plus admin-1 is 2.92 MiB in SQLite, far under the 25 MiB budget.
+- Confirmed by: ran.
+- Direction: state in M4 that subnational geometry exists only for those 9 countries in phase 1. The human should know that "geopandas support" means world countries plus 9 countries' states. N11 (Kosovo) applies here as well.
+
+**B12. `population` becomes ambiguous at M5, and the BR projection has no provider id (medium)**
+- Affected Scope: S4, Q3 provider list, README.
+- Scenario: WDI exports population (`SP.POP.TOTL`), next to `wpp.population`. The BR municipal projection (Freire, Gonzaga and Queiroz 2019) is neither IBGE `dtb` nor `cnes`, and it has no provider id in the proposed list.
+- Result: from M5 on, every short-name `population` in docs and user code raises, including `mundi.region(parent_id="XSA", population__gt=200_000_000)` in the README. M3 has no provider to put the projection in.
+- Confirmed by: traced.
+- Direction: docs and examples use qualified names from day one. Add a provider id for the projection, and register WDI columns only as qualified names, or bind them in the examples.
+
+**B13. The README premise is wrong, but the README breaks anyway (low)**
+- Affected Scope: S6, D5.
+- Result: `README.md` has no `code("Brazil/Brasília")` doctest; that assertion lives in `tests/test_functions.py`. The README doctests break for other reasons:
+  - `countries_dataframe` and `regions_dataframe` are dropped (D5);
+  - `countries(parent_id='XSA')` returns nothing once `continent` leaves the administrative `default` hierarchy (rev2 R6);
+  - short-name `population`, see B12.
+- Confirmed by: ran (grep).
+- Direction: rewrite the README as part of M1 and run its examples through `r2 check`.
+
+**B14. DSL corner cases (low)**
+- Affected Scope: S4.
+- Scenario and result (traced):
+  - S4 forbids operator names as columns, but not `__` inside a column name. A flattened frame column such as `female__0` makes the right-to-left parse ambiguous.
+  - The provider id `ne` equals the operator `ne`. `regions(ne__ne_name__ne="France")` parses correctly but reads badly, and the operator set can never grow without checking provider ids too.
+  - "First segment is a provider if it is installed" means `wdi__population__gt=1` without WDI installed is read as the column `wdi__population`, and the error is "unknown column" instead of "provider wdi not installed".
+- Direction:
+  - Forbid `__` in column names.
+  - Rename `ne` to `naturalearth`.
+  - Keep a registry of every published provider id, installed or not, so the error can name the package to install.
+
+**B15. `search()` results depend on what is installed (low)**
+- Affected Scope: S6 `search()`.
+- Scenario: `search("Brasília")` with and without `dtb` installed. Ranking ties between equal-score candidates also need an order.
+- Result: the result set and its top row change with the installed packages. `search(x).index[0]` is the fuzzy fallback leaking back in.
+- Confirmed by: traced.
+- Direction: the result includes the provider and the code system of each candidate. Ties break by id. The documentation says `search` is for humans and points programmatic use to `code()`.
+
+**B16. Partitioned CSV needs a stable partition key (low)**
+- Affected Scope: S5 (">10 MB partitioned").
+- Scenario: partitions cut by size move rows between files when a table grows. Partition file names with accents (`São Paulo.csv`) differ between NFC and NFD on macOS HFS+.
+- Result: whole-file churn in diffs, and rename noise across platforms.
+- Confirmed by: traced.
+- Direction: `schema.toml` declares the partition column (state code, year range), never derived from size. Partition file names are ASCII codes (`BR-SP.csv`, `2010-2019.csv`).
+
+### Attacks that found nothing
+
+- `os.replace` from a `.tmp` in the same directory stays on one filesystem (no `EXDEV`). Overlayfs keeps old fds valid (traced).
+- Float values round-trip byte for byte through the codec settings: `-0.0`, `inf`, `5e-324`, `0.1+0.2`, and `Int64` `2**63-1` (ran).
+- Embedded comma, quote, newline (with LF) and a leading space round-trip (ran).
+- Sort ties cannot happen: primary keys are unique and Python sorts by code point, independent of locale.
+- No municipality name repeats inside one Brazilian state, so `Country/State/MUN:Name` is always unique (ran).
