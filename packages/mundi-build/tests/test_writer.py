@@ -259,15 +259,19 @@ def test_missing_epoch_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     with pytest.raises(WriterError, match="SOURCE_DATE_EPOCH"):
         build(tmp_path / "e.sqlite", **kwargs(source_date_epoch=None))
     assert not (tmp_path / "e.sqlite").exists()
-    assert not (tmp_path / "e.sqlite.tmp").exists()
+    assert leftovers(tmp_path / "e.sqlite") == []
 
 
 # ------------------------------------------------------------------- killed build
 
 
+def leftovers(out: Path) -> list[Path]:
+    """Temporary files of builds of ``out`` (``<name>.<random>.tmp`` and journals)."""
+    return sorted(out.parent.glob(out.name + ".*"))
+
+
 def test_killed_build_leaves_published_file_intact(tmp_path: Path, child_script: Path) -> None:
     out = tmp_path / "pkg" / "data.sqlite"
-    tmp = out.with_name("data.sqlite.tmp")
 
     def kill_midway(epoch: int) -> None:
         proc = run_child(child_script, out, epoch, 5.0, mode="kill", n=3000)
@@ -281,28 +285,111 @@ def test_killed_build_leaves_published_file_intact(tmp_path: Path, child_script:
         proc.stdout.close()
         proc.stderr.close()
 
-    # first build, killed mid-write: nothing is published
+    # first build, killed mid-write: nothing is published, the killed build's own
+    # temporary file stays (documented: a SIGKILLed build cannot clean up)
     kill_midway(EPOCH)
     assert not out.exists()
-    assert tmp.exists()
+    killed = leftovers(out)
+    assert any(p.name.endswith(".tmp") for p in killed)
 
-    # the next build overwrites the leftover and publishes
+    # the next build publishes and does not touch a file it did not create
     build(out, **kwargs(50))
     first = out.read_bytes()
-    assert not tmp.exists()
+    assert set(killed) <= set(leftovers(out))
+    assert [p for p in leftovers(out) if p not in killed] == []
     assert count(out) == (50,)
 
     # a rebuild killed mid-write: the published bytes stay those of the previous version
     kill_midway(EPOCH + 1)
     assert out.read_bytes() == first
-    assert tmp.exists()
     with open_built(out) as con:
         assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
     assert count(out) == (50,)
 
     build(out, **kwargs(60))
-    assert not tmp.exists()
     assert count(out) == (60,)
+
+
+RACE_CHILD = textwrap.dedent(
+    """
+    import os, sys, time
+    from pathlib import Path
+    sys.path.insert(0, {tests!r})
+    import pandas as pd
+    import test_writer as t
+    from mundi_build import writer
+    from mundi_build.writer import TableInput
+
+    out, tag, n, stage, gate = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), sys.argv[4], Path(sys.argv[5])
+
+    def wait() -> None:
+        print("waiting", flush=True)
+        for _ in range(3000):
+            if gate.exists():
+                return
+            time.sleep(0.02)
+        raise SystemExit("gate never opened")
+
+    if stage == "publish":
+        real_fsync = writer._fsync
+        writer._fsync = lambda p: (wait(), real_fsync(p))[1]  # between close and os.replace
+    elif stage == "write":
+        real_insert = writer._insert_table
+        writer._insert_table = lambda con, table: (real_insert(con, table), wait())[0]
+
+    frame = t.make_frame(n).assign(id=lambda d: tag + d["id"].str[1:])
+    writer.build(out, **t.kwargs(tables=[TableInput(t.SCHEMA, frame)]))
+    print("done", flush=True)
+    """
+).format(tests=str(TESTS_DIR))
+
+
+def test_concurrent_builds_of_one_output_each_publish_a_complete_file(tmp_path: Path) -> None:
+    """Build A is closed and about to publish while build B is still writing.
+
+    With a shared ``.tmp`` name, B would unlink A's file and A would publish B's
+    half-written inode (the Breaker's a04c scenario).
+    """
+    script = tmp_path / "race_child.py"
+    script.write_text(RACE_CHILD)
+    out = tmp_path / "pkg" / "data.sqlite"
+    gate_a, gate_b = tmp_path / "gate_a", tmp_path / "gate_b"
+
+    def start(tag: str, n: int, stage: str, gate: Path) -> subprocess.Popen[str]:
+        args = [sys.executable, str(script), str(out), tag, str(n), stage, str(gate)]
+        return subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    a = start("A", 10, "publish", gate_a)
+    assert a.stdout is not None
+    assert a.stdout.readline().strip() == "waiting"  # A has closed its file
+    b = start("B", 2000, "write", gate_b)
+    assert b.stdout is not None
+    assert b.stdout.readline().strip() == "waiting"  # B has written its rows
+    gate_a.touch()
+    _, err_a = a.communicate(timeout=120)
+    assert a.returncode == 0, err_a
+    gate_b.touch()
+    _, err_b = b.communicate(timeout=120)
+    assert b.returncode == 0, err_b
+
+    # last publish wins: B's complete build
+    assert count(out) == (2000,)
+    with open_built(out) as con:
+        assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+        assert con.execute("select count(*) from sqlite_stat1 where tbl = 'obs'").fetchone() == (1,)
+        assert con.execute("select count(*) from obs where id like 'B%'").fetchone() == (2000,)
+    assert leftovers(out) == []
+
+
+def test_build_never_removes_a_file_it_did_not_create(tmp_path: Path) -> None:
+    out = tmp_path / "data.sqlite"
+    foreign = [out.with_name("data.sqlite.tmp"), out.with_name("data.sqlite.abc.tmp")]
+    for path in foreign:
+        path.write_bytes(b"someone else")
+    with pytest.raises(WriterError):
+        build(out, **kwargs(tables=[TableInput(SCHEMA, make_frame().assign(_prov=99))]))
+    build(out, **kwargs())
+    assert all(p.read_bytes() == b"someone else" for p in foreign)
 
 
 def test_failed_build_leaves_published_file_and_no_tmp(tmp_path: Path) -> None:
@@ -312,7 +399,7 @@ def test_failed_build_leaves_published_file_and_no_tmp(tmp_path: Path) -> None:
     with pytest.raises(WriterError):
         build(out, **kwargs(tables=[TableInput(SCHEMA, bad)]))
     assert out.read_bytes() == before
-    assert not out.with_name("data.sqlite.tmp").exists()
+    assert leftovers(out) == []
 
 
 # --------------------------------------------------------------------- inode test

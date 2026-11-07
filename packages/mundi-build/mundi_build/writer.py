@@ -1,6 +1,6 @@
 """The SQLite writer and the ``_mundi_*`` metadata tables (ADR 0003, 0004, 0007).
 
-``build`` writes ``<name>.sqlite.tmp`` next to the target, finishes it (``ANALYZE``,
+``build`` writes ``<name>.sqlite.<random>.tmp`` next to the target, finishes it (``ANALYZE``,
 rollback journal, close, fsync) and publishes it with ``os.replace``. The published
 path is never opened for writing, so readers holding the old inode stay consistent.
 
@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sqlite3
+import tempfile
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from importlib import metadata
@@ -324,8 +325,14 @@ def build(
     """Write the SQLite file and publish it at ``output``; return ``output``.
 
     ``output`` is the published path (for example ``data.sqlite``); the file is built
-    as ``output + ".tmp"`` in the same directory and moved with ``os.replace``. A
-    failed or killed build leaves ``output`` untouched.
+    as ``<output name>.<random>.tmp`` in the same directory (a unique name per build,
+    so concurrent builds of one ``output`` never share a file) and moved with
+    ``os.replace``; with concurrent builds the last one to publish wins, and each
+    published file is one complete build. A failed or killed build leaves ``output``
+    untouched. A failed build removes its own temporary file; a build killed with
+    SIGKILL leaves it behind (``<output name>.*.tmp``) and no later build removes it,
+    so delete such files by hand. ``sqlite3.Error`` and ``OSError`` raised while
+    writing or publishing become ``WriterError`` that names ``output``.
 
     Only what writing needs is validated: ``_prov`` values exist in ``prov``, frames
     match the schemas (columns, dtypes, nullability), primary keys are unique and no
@@ -357,36 +364,31 @@ def build(
     ref_rows = sorted({(r,) for r in refs})
     dropped_rows = _dropped_rows(dropped)
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    tmp = output.with_name(output.name + ".tmp")
-    _remove_tmp(tmp)
-    con = sqlite3.connect(tmp, isolation_level=None)
+    tmp = _create_tmp(output)
     try:
-        _write(
-            con,
-            tables=prepared,
-            meta_rows=meta_rows,
-            sources=sources,
-            prov=prov,
-            namespace_rows=namespace_rows,
-            relation_rows=relation_rows,
-            ref_rows=ref_rows,
-            dropped_rows=dropped_rows,
-        )
-        con.close()
+        con = sqlite3.connect(tmp, isolation_level=None)
+        try:
+            _write(
+                con,
+                tables=prepared,
+                meta_rows=meta_rows,
+                sources=sources,
+                prov=prov,
+                namespace_rows=namespace_rows,
+                relation_rows=relation_rows,
+                ref_rows=ref_rows,
+                dropped_rows=dropped_rows,
+            )
+        finally:
+            con.close()
+        _fsync(tmp)
+        os.replace(tmp, output)
+    except (sqlite3.Error, OSError) as exc:
+        _remove_tmp(tmp)
+        raise WriterError(_failure_message(output, exc)) from exc
     except BaseException:
-        con.close()
         _remove_tmp(tmp)
         raise
-    _fsync(tmp)
-    try:
-        os.replace(tmp, output)
-    except OSError as exc:
-        _remove_tmp(tmp)
-        raise WriterError(
-            f"cannot publish {output}: {exc}. On Windows, stop every process "
-            "holding mundi and retry (ADR 0003)."
-        ) from exc
     _fsync_dir(output.parent)
     return output
 
@@ -810,6 +812,34 @@ def _table_ddl(schema: TableSchema) -> str:
 
 
 # ------------------------------------------------------------------ file handling
+
+
+def _create_tmp(output: Path) -> Path:
+    """Create an empty, uniquely named temporary file next to ``output``.
+
+    The name is ``<output name>.<random>.tmp``, so two builds of one ``output`` never
+    share a temporary file and a build only ever removes the file it created.
+    """
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        fd, name = tempfile.mkstemp(dir=output.parent, prefix=output.name + ".", suffix=".tmp")
+    except OSError as exc:
+        raise WriterError(_failure_message(output, exc)) from exc
+    os.close(fd)
+    tmp = Path(name)
+    try:
+        tmp.chmod(0o644)  # mkstemp creates 0600; a published data file is world-readable
+    except OSError as exc:
+        _remove_tmp(tmp)
+        raise WriterError(_failure_message(output, exc)) from exc
+    return tmp
+
+
+def _failure_message(output: Path, exc: sqlite3.Error | OSError) -> str:
+    text = f"cannot build {output}: {exc}"
+    if isinstance(exc, OSError):
+        text += ". On Windows, stop every process holding mundi and retry (ADR 0003)."
+    return text
 
 
 def _remove_tmp(tmp: Path) -> None:
