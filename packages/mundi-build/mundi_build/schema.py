@@ -43,9 +43,14 @@ import pandas as pd
 
 __all__ = [
     "ALLOWED_DTYPES",
+    "BUILTIN_SCHEMAS",
+    "CODE_SYSTEMS_SCHEMA",
+    "CODE_SYSTEMS_TABLE",
     "PROV_COLUMN",
     "PROV_SCHEMA",
     "PROV_TABLE",
+    "RELATIONS_SCHEMA",
+    "RELATIONS_TABLE",
     "SQLITE_TYPES",
     "ColumnSpec",
     "FrameBins",
@@ -75,6 +80,14 @@ PROV_COLUMN = "_prov"
 
 PROV_TABLE = "_prov"
 """Name of the committed provenance table (``_prov.csv``)."""
+
+CODE_SYSTEMS_TABLE = "code_systems"
+"""Name of the committed code system registry (``code_systems.csv``, spec Tables)."""
+
+RELATIONS_TABLE = "relations"
+"""Name of the committed relation registry (``relations.csv``, spec Tables)."""
+
+_NO_PROV_TABLES = frozenset({PROV_TABLE, CODE_SYSTEMS_TABLE, RELATIONS_TABLE})
 
 _CONTROL_RE = re.compile("[\x00-\x09\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 _FILL_POLICY = re.compile(r"none|sum_children\(([a-z][a-z0-9_]*)\)")
@@ -315,9 +328,10 @@ class TableSchema:
         """The declared columns plus the implicit trailing ``_prov`` (Int64, non-null).
 
         This is the column list of the CSV file and of the SQLite table. The built-in
-        provenance table ``_prov`` has no ``_prov`` column of its own.
+        metadata tables (``_prov``, ``code_systems`` and ``relations``) have no
+        ``_prov`` column of their own.
         """
-        if self.name == PROV_TABLE:
+        if self.name in _NO_PROV_TABLES:
             return self.columns
         return (*self.columns, _PROV_SPEC)
 
@@ -346,6 +360,50 @@ PROV_SCHEMA = TableSchema(
     ),
 )
 """Schema of ``_prov.csv``: ``prov`` (key), ``source_id``, ``ref`` and ``method``."""
+
+CODE_SYSTEMS_SCHEMA = TableSchema(
+    name=CODE_SYSTEMS_TABLE,
+    primary_key=("scope", "system"),
+    columns=(
+        ColumnSpec("scope", "string", nullable=False, doc="iso3166_1 form or XX."),
+        ColumnSpec("system", "string", nullable=False, doc="Code system tag."),
+        ColumnSpec(
+            "shape_class",
+            "category",
+            levels=("digits", "upper", "upper_digits"),
+            doc="Shape of the codes; null iff head_only.",
+        ),
+        ColumnSpec("min_len", "Int64", doc="Shortest code, at least 1; null iff head_only."),
+        ColumnSpec("max_len", "Int64", doc="Longest code, at least min_len; null iff head_only."),
+        ColumnSpec("alias_only", "boolean", nullable=False, doc="Codes are aliases only."),
+        ColumnSpec("typed_head", "boolean", nullable=False, doc="Typed head (M49, CONTINENT)."),
+        ColumnSpec("head_only", "boolean", nullable=False, doc="No id carries this prefix."),
+        ColumnSpec("admin_level", "Int64", doc="Admin level of the regions; null for the spine."),
+        ColumnSpec("region_type", "string", doc="Region type of the codes; null iff alias_only."),
+        ColumnSpec("authority", "string", nullable=False, doc="Issuing authority."),
+        ColumnSpec("source", "string", doc="Citation of the code list; null if minted in ids.csv."),
+        ColumnSpec("owner", "string", nullable=False, doc="Provider id."),
+        ColumnSpec("doc", "string", nullable=False),
+    ),
+)
+"""Schema of ``code_systems.csv`` (SQLite ``_mundi_namespaces``), the same in every package."""
+
+RELATIONS_SCHEMA = TableSchema(
+    name=RELATIONS_TABLE,
+    primary_key=("relation",),
+    columns=(
+        ColumnSpec("relation", "string", nullable=False, doc="Relation name [a-z][a-z0-9_]*."),
+        ColumnSpec("kind", "category", nullable=False, levels=("partition", "overlay")),
+        ColumnSpec("owner", "string", nullable=False, doc="Provider id."),
+        ColumnSpec("doc", "string", nullable=False),
+    ),
+)
+"""Schema of ``relations.csv`` (SQLite ``_mundi_relations``)."""
+
+BUILTIN_SCHEMAS: dict[str, TableSchema] = {
+    s.name: s for s in (PROV_SCHEMA, CODE_SYSTEMS_SCHEMA, RELATIONS_SCHEMA)
+}
+"""The built-in metadata schemas by table name. Packages cannot declare these tables."""
 
 _TOP_KEYS = {
     "name", "kind", "universe", "primary_key", "partition_by", "fill_policy",
@@ -408,8 +466,8 @@ def load_schema(path: Path) -> TableSchema:
     if not path.name.endswith(_SUFFIX):
         raise SchemaError(f"{path}: schema files are named '<table>{_SUFFIX}'")
     table_name = path.name[: -len(_SUFFIX)]
-    if table_name == PROV_TABLE:
-        raise SchemaError(f"{path}: {PROV_TABLE!r} is the built-in provenance table")
+    if table_name in BUILTIN_SCHEMAS:
+        raise SchemaError(f"{path}: {table_name!r} is a built-in metadata table")
     where = str(path)
     try:
         with path.open("rb") as handle:

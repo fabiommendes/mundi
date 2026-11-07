@@ -6,6 +6,10 @@ from typing import Any
 import pandas as pd
 import pytest
 from mundi_build.schema import (
+    BUILTIN_SCHEMAS,
+    CODE_SYSTEMS_SCHEMA,
+    PROV_SCHEMA,
+    RELATIONS_SCHEMA,
     SQLITE_TYPES,
     ColumnSpec,
     FrameBins,
@@ -366,6 +370,63 @@ def test_toml_bins_columns(tmp_path: Path) -> None:
         load_schema(write(tmp_path, FRAME_TOML.format(columns='columns = ["a", "zzz"]')))
     with pytest.raises(SchemaError, match="need 2 columns"):
         load_schema(write(tmp_path, FRAME_TOML.format(columns='columns = ["a"]')))
+
+
+def shape(schema: TableSchema) -> list[tuple[str, str, bool]]:
+    return [(c.name, c.dtype, c.nullable) for c in schema.columns]
+
+
+def test_code_systems_schema_matches_the_spec() -> None:
+    assert CODE_SYSTEMS_SCHEMA.primary_key == ("scope", "system")
+    assert shape(CODE_SYSTEMS_SCHEMA) == [
+        ("scope", "string", False),
+        ("system", "string", False),
+        ("shape_class", "category", True),
+        ("min_len", "Int64", True),
+        ("max_len", "Int64", True),
+        ("alias_only", "boolean", False),
+        ("typed_head", "boolean", False),
+        ("head_only", "boolean", False),
+        ("admin_level", "Int64", True),
+        ("region_type", "string", True),
+        ("authority", "string", False),
+        ("source", "string", True),
+        ("owner", "string", False),
+        ("doc", "string", False),
+    ]
+    assert CODE_SYSTEMS_SCHEMA.column("shape_class").levels == ("digits", "upper", "upper_digits")
+
+
+def test_relations_schema_matches_the_spec() -> None:
+    assert RELATIONS_SCHEMA.primary_key == ("relation",)
+    assert shape(RELATIONS_SCHEMA) == [
+        ("relation", "string", False),
+        ("kind", "category", False),
+        ("owner", "string", False),
+        ("doc", "string", False),
+    ]
+    assert RELATIONS_SCHEMA.column("kind").levels == ("partition", "overlay")
+
+
+def test_metadata_tables_have_no_prov_column_and_data_tables_do() -> None:
+    for schema in (PROV_SCHEMA, CODE_SYSTEMS_SCHEMA, RELATIONS_SCHEMA):
+        assert schema.storage_columns() == schema.columns
+        assert "_prov" not in schema.pandas_dtypes()
+        assert BUILTIN_SCHEMAS[schema.name] is schema
+    assert set(BUILTIN_SCHEMAS) == {"_prov", "code_systems", "relations"}
+    plain = simple()
+    assert [c.name for c in plain.storage_columns()][-1] == "_prov"
+
+
+@pytest.mark.parametrize("name", ["code_systems", "relations", "_prov"])
+def test_load_schema_refuses_builtin_table_names(tmp_path: Path, name: str) -> None:
+    with pytest.raises(SchemaError, match="built-in"):
+        load_schema(write(tmp_path, table(), name=f"{name}.schema.toml"))
+
+
+def test_load_schema_accepts_similar_names(tmp_path: Path) -> None:
+    for name in ("relation", "code_system", "relations2"):
+        assert load_schema(write(tmp_path, table(), name=f"{name}.schema.toml")).name == name
 
 
 def test_column_lookup() -> None:

@@ -6,15 +6,26 @@ import sqlite3
 import subprocess
 import sys
 import textwrap
+from dataclasses import fields, replace
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
-from mundi_build.schema import ColumnSpec, FrameBins, TableSchema, string_dtype
+from mundi_build.codec import write_table
+from mundi_build.schema import (
+    CODE_SYSTEMS_SCHEMA,
+    RELATIONS_SCHEMA,
+    ColumnSpec,
+    FrameBins,
+    SchemaError,
+    TableSchema,
+    string_dtype,
+)
 from mundi_build.writer import (
     SCHEMA_VERSION,
+    SQLITE_NAMES,
     LoadedTables,
     NamespaceSpec,
     PackageMeta,
@@ -26,6 +37,7 @@ from mundi_build.writer import (
     load_tables,
     open_built,
     read_meta,
+    sqlite_name,
 )
 
 TESTS_DIR = Path(__file__).parent
@@ -85,6 +97,36 @@ SCHEMA = TableSchema(
     territory_basis="current",
 )
 KIND = SCHEMA.column("kind").pandas_dtype()
+NS = NamespaceSpec(
+    scope="BR",
+    system="DTB",
+    shape_class="digits",
+    min_len=7,
+    max_len=7,
+    admin_level=2,
+    region_type="municipality",
+    authority="IBGE",
+    owner="test",
+    doc="Municipalities.",
+)
+NS_ROW = (
+    "BR",
+    "DTB",
+    "digits",
+    7,
+    7,
+    0,
+    0,
+    0,
+    2,
+    "municipality",
+    "IBGE",
+    None,
+    "test",
+    "Municipalities.",
+)
+REL = RelationSpec("default", "partition", "test", "Administrative tree.")
+REL_ROW = ("default", "partition", "test", "Administrative tree.")
 
 
 def make_frame(n: int = 3) -> pd.DataFrame:
@@ -111,8 +153,8 @@ def kwargs(n: int = 3, **extra: Any) -> dict[str, Any]:
         "tables": [TableInput(SCHEMA, make_frame(n))],
         "sources": SOURCES,
         "prov": PROV,
-        "namespaces": [NamespaceSpec("BR", "ibge", "numeric", "test", 1)],
-        "relations": [RelationSpec("default", "partition")],
+        "namespaces": [NS],
+        "relations": [REL],
         "refs": ["BR", "AR"],
         "source_date_epoch": EPOCH,
     }
@@ -407,12 +449,8 @@ def test_columns_sources_prov_and_friends(tmp_path: Path) -> None:
             (1, "src-a", "2020-01-01", "observed"),
             (2, "src-a", "2025-01-01", "derived:carry"),
         ]
-        assert con.execute("select * from _mundi_namespaces").fetchall() == [
-            ("BR", "ibge", "numeric", "test", 1, 0)
-        ]
-        assert con.execute("select * from _mundi_relations").fetchall() == [
-            ("default", "partition")
-        ]
+        assert con.execute("select * from _mundi_namespaces").fetchall() == [NS_ROW]
+        assert con.execute("select * from _mundi_relations").fetchall() == [REL_ROW]
         assert con.execute("select id from _mundi_refs order by id").fetchall() == [
             ("AR",),
             ("BR",),
@@ -453,6 +491,160 @@ def test_empty_optional_tables_still_exist(tmp_path: Path) -> None:
             "_mundi_dropped",
         } <= names
         assert con.execute("select count(*) from _mundi_dropped").fetchone() == (0,)
+
+
+# ------------------------------------------------- namespaces, relations, sqlite names
+
+
+def ns(**changes: Any) -> NamespaceSpec:
+    return replace(NS, **changes)
+
+
+def test_namespace_prefix_is_derived() -> None:
+    assert NS.prefix == "BR-DTB:"
+
+
+HEAD_ONLY = ns(
+    scope="XX",
+    system="CONTINENT",
+    shape_class=None,
+    min_len=None,
+    max_len=None,
+    head_only=True,
+    typed_head=True,
+    admin_level=None,
+)
+ALIAS_ONLY = ns(system="SUS", alias_only=True, region_type=None)
+
+
+def test_valid_namespace_rows_are_written(tmp_path: Path) -> None:
+    namespaces = [NS, HEAD_ONLY, ALIAS_ONLY, ns(system="X", source="IBGE table 6579")]
+    path = build(tmp_path / "d.sqlite", **kwargs(namespaces=namespaces))
+    with open_built(path) as con:
+        rows = con.execute("select * from _mundi_namespaces").fetchall()
+    assert [r[:2] for r in rows] == [
+        ("BR", "DTB"),
+        ("BR", "SUS"),
+        ("BR", "X"),
+        ("XX", "CONTINENT"),
+    ]
+    assert rows[0] == NS_ROW
+    assert rows[1][2:5] == ("digits", 7, 7) and rows[1][5] == 1 and rows[1][9] is None
+    assert rows[2][11] == "IBGE table 6579"
+    assert rows[3][2:5] == (None, None, None) and rows[3][6:8] == (1, 1)
+
+
+@pytest.mark.parametrize(
+    ("changes", "match"),
+    [
+        ({"min_len": 8}, "min_len 8 is above max_len 7"),
+        ({"min_len": 0}, "at least 1"),
+        ({"system": ""}, "empty system"),
+        ({"scope": ""}, "empty scope"),
+        ({"shape_class": None}, "required unless head_only"),
+        ({"min_len": None}, "required unless head_only"),
+        ({"max_len": None}, "required unless head_only"),
+        ({"shape_class": "hex"}, "shape_class must be one of"),
+        ({"head_only": True}, "null if head_only"),
+        ({"alias_only": True}, "null if alias_only"),
+        ({"region_type": None}, "region_type is required"),
+    ],
+)
+def test_bad_namespace_rows_fail(tmp_path: Path, changes: dict[str, Any], match: str) -> None:
+    with pytest.raises(WriterError, match=match):
+        build(tmp_path / "d.sqlite", **kwargs(namespaces=[ns(**changes)]))
+    assert not (tmp_path / "d.sqlite").exists()
+
+
+def test_duplicate_namespaces_fail(tmp_path: Path) -> None:
+    with pytest.raises(WriterError, match="duplicate namespaces"):
+        build(tmp_path / "d.sqlite", **kwargs(namespaces=[NS, ns(doc="again")]))
+    other_scope = ns(scope="AR")
+    build(tmp_path / "d.sqlite", **kwargs(namespaces=[NS, other_scope]))
+
+
+def test_relation_rows(tmp_path: Path) -> None:
+    relations = [
+        RelationSpec("m49", "partition", "t", "d"),
+        RelationSpec("sov", "overlay", "t", "d"),
+    ]
+    path = build(tmp_path / "d.sqlite", **kwargs(relations=relations))
+    with open_built(path) as con:
+        assert con.execute("select * from _mundi_relations").fetchall() == [
+            ("m49", "partition", "t", "d"),
+            ("sov", "overlay", "t", "d"),
+        ]
+
+
+@pytest.mark.parametrize(
+    ("relation", "match"),
+    [
+        (RelationSpec("x", "weird", "t", "d"), "kind must be"),
+        (RelationSpec("Default", "partition", "t", "d"), "must match"),
+        (RelationSpec("1a", "partition", "t", "d"), "must match"),
+        (RelationSpec("a-b", "partition", "t", "d"), "must match"),
+    ],
+)
+def test_bad_relation_rows_fail(tmp_path: Path, relation: RelationSpec, match: str) -> None:
+    with pytest.raises(WriterError, match=match):
+        build(tmp_path / "d.sqlite", **kwargs(relations=[relation]))
+
+
+def test_duplicate_relations_fail(tmp_path: Path) -> None:
+    with pytest.raises(WriterError, match="duplicate relation"):
+        build(tmp_path / "d.sqlite", **kwargs(relations=[REL, REL]))
+
+
+def test_sqlite_names_map() -> None:
+    assert SQLITE_NAMES == {
+        "relation": "region_m2m",
+        "aliases": "_mundi_aliases",
+        "territorial_overlaps": "_mundi_territorial_overlaps",
+        "edge_changes": "_mundi_edge_changes",
+        "reserved_tags": "_mundi_reserved_tags",
+    }
+    assert sqlite_name("relation") == "region_m2m"
+    assert sqlite_name("aliases") == "_mundi_aliases"
+    assert sqlite_name("region") == "region"
+    assert sqlite_name("region_m2m") == "region_m2m"
+    assert len(set(SQLITE_NAMES.values())) == len(SQLITE_NAMES)
+
+
+def simple_table(name: str) -> TableInput:
+    schema = TableSchema(name, ("id",), (ColumnSpec("id", "string", nullable=False),))
+    frame = pd.DataFrame(
+        {"id": pd.Series(["a"], dtype=string_dtype()), "_prov": pd.Series([1], dtype="Int64")}
+    )
+    return TableInput(schema, frame)
+
+
+def test_tables_are_stored_under_their_sqlite_names(tmp_path: Path) -> None:
+    committed = ["relation", "aliases", "territorial_overlaps", "edge_changes", "reserved_tags"]
+    tables = [simple_table(n) for n in [*committed, "region"]]
+    path = build(tmp_path / "d.sqlite", **kwargs(tables=tables))
+    with open_built(path) as con:
+        names = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
+        stored = {r[0] for r in con.execute("select distinct table_name from _mundi_columns")}
+        assert con.execute("select id, _prov from region_m2m").fetchall() == [("a", 1)]
+    expected = {sqlite_name(n) for n in [*committed, "region"]}
+    assert expected <= names and stored == expected
+    assert not names & {"relation", "aliases", "territorial_overlaps", "edge_changes"}
+
+
+def test_colliding_sqlite_names_fail(tmp_path: Path) -> None:
+    tables = [simple_table("relation"), simple_table("region_m2m")]
+    with pytest.raises(WriterError, match="one SQLite table name"):
+        build(tmp_path / "d.sqlite", **kwargs(tables=tables))
+
+
+@pytest.mark.parametrize("name", ["code_systems", "relations"])
+def test_builtin_tables_cannot_be_passed_as_data_tables(tmp_path: Path, name: str) -> None:
+    with pytest.raises(WriterError, match="built in"):
+        build(tmp_path / "d.sqlite", **kwargs(tables=[simple_table(name)]))
+
+
+def test_schema_version_stays_1() -> None:
+    assert SCHEMA_VERSION == 1
 
 
 # --------------------------------------------------------------- dtype round trip
@@ -591,4 +783,164 @@ def test_load_tables_requires_prov_csv(tmp_path: Path) -> None:
         load_tables(tmp_path, tmp_path)
     empty = tmp_path / "empty"
     empty.mkdir()
-    assert load_tables(empty, empty) == LoadedTables([], [])
+    assert load_tables(empty, empty) == LoadedTables([], [], [], [])
+
+
+def registry_files(directory: Path) -> None:
+    """Write ``code_systems.csv`` and ``relations.csv`` through the codec."""
+    s = string_dtype()
+    systems = pd.DataFrame(
+        {
+            "scope": pd.array(["XX", "BR", "BR"], dtype=s),
+            "system": pd.array(["CONTINENT", "SUS", "DTB"], dtype=s),
+            "shape_class": pd.Categorical(
+                [None, "upper", "digits"], CODE_SYSTEMS_SCHEMA.column("shape_class").levels
+            ),
+            "min_len": pd.array([None, 2, 7], dtype="Int64"),
+            "max_len": pd.array([None, 4, 7], dtype="Int64"),
+            "alias_only": pd.array([False, True, False], dtype="boolean"),
+            "typed_head": pd.array([True, False, False], dtype="boolean"),
+            "head_only": pd.array([True, False, False], dtype="boolean"),
+            "admin_level": pd.array([None, None, 2], dtype="Int64"),
+            "region_type": pd.array(["continent", None, "municipality"], dtype=s),
+            "authority": pd.array(["UN", "DATASUS", "IBGE"], dtype=s),
+            "source": pd.array([None, None, "IBGE table"], dtype=s),
+            "owner": pd.array(["spine", "susterr", "dtb"], dtype=s),
+            "doc": pd.array(["Continents.", "SUS codes.", "Municipalities."], dtype=s),
+        }
+    )
+    relations = pd.DataFrame(
+        {
+            "relation": pd.array(["sovereignty", "default"], dtype=s),
+            "kind": pd.Categorical(
+                ["overlay", "partition"], RELATIONS_SCHEMA.column("kind").levels
+            ),
+            "owner": pd.array(["spine", "spine"], dtype=s),
+            "doc": pd.array(["Dual identities.", "Administrative tree."], dtype=s),
+        }
+    )
+    write_table(systems, CODE_SYSTEMS_SCHEMA, directory)
+    write_table(relations, RELATIONS_SCHEMA, directory)
+
+
+def test_load_tables_reads_the_registries(tmp_path: Path) -> None:
+    write_pop(tmp_path)
+    registry_files(tmp_path)
+    loaded = load_tables(tmp_path, tmp_path)
+    assert [(n.scope, n.system) for n in loaded.namespaces] == [
+        ("BR", "DTB"),
+        ("BR", "SUS"),
+        ("XX", "CONTINENT"),
+    ]
+    dtb, sus, continent = loaded.namespaces
+    assert dtb == replace(NS, source="IBGE table", owner="dtb")
+    assert type(dtb.min_len) is int and type(dtb.alias_only) is bool
+    assert sus.alias_only and sus.region_type is None and sus.source is None
+    assert continent.head_only and continent.typed_head and continent.shape_class is None
+    assert loaded.relations == [
+        RelationSpec("default", "partition", "spine", "Administrative tree."),
+        RelationSpec("sovereignty", "overlay", "spine", "Dual identities."),
+    ]
+
+
+def test_registries_round_trip_through_build(tmp_path: Path) -> None:
+    write_pop(tmp_path)
+    registry_files(tmp_path)
+    loaded = load_tables(tmp_path, tmp_path)
+    path = build(
+        tmp_path / "out" / "data.sqlite",
+        meta=META,
+        sources=SOURCES,
+        source_date_epoch=EPOCH,
+        **{f.name: getattr(loaded, f.name) for f in fields(loaded)},
+    )
+    with open_built(path) as con:
+        assert con.execute("select * from _mundi_namespaces order by scope, system").fetchall() == [
+            (
+                "BR",
+                "DTB",
+                "digits",
+                7,
+                7,
+                0,
+                0,
+                0,
+                2,
+                "municipality",
+                "IBGE",
+                "IBGE table",
+                "dtb",
+                "Municipalities.",
+            ),
+            (
+                "BR",
+                "SUS",
+                "upper",
+                2,
+                4,
+                1,
+                0,
+                0,
+                None,
+                None,
+                "DATASUS",
+                None,
+                "susterr",
+                "SUS codes.",
+            ),
+            (
+                "XX",
+                "CONTINENT",
+                None,
+                None,
+                None,
+                0,
+                1,
+                1,
+                None,
+                "continent",
+                "UN",
+                None,
+                "spine",
+                "Continents.",
+            ),
+        ]
+        assert con.execute("select * from _mundi_relations order by relation").fetchall() == [
+            ("default", "partition", "spine", "Administrative tree."),
+            ("sovereignty", "overlay", "spine", "Dual identities."),
+        ]
+
+
+def test_registries_are_optional_and_need_no_prov(tmp_path: Path) -> None:
+    assert load_tables(tmp_path, tmp_path) == LoadedTables([], [], [], [])
+    registry_files(tmp_path)
+    loaded = load_tables(tmp_path, tmp_path)
+    assert loaded.tables == [] and loaded.prov == []
+    assert len(loaded.namespaces) == 3 and len(loaded.relations) == 2
+    (tmp_path / "relations.csv").unlink()
+    assert load_tables(tmp_path, tmp_path).relations == []
+    assert len(load_tables(tmp_path, tmp_path).namespaces) == 3
+
+
+def test_package_schema_named_code_systems_is_refused(tmp_path: Path) -> None:
+    (tmp_path / "code_systems.schema.toml").write_text(
+        'primary_key = ["id"]\n[[columns]]\nname = "id"\ndtype = "string"\n'
+    )
+    with pytest.raises(SchemaError, match="built-in"):
+        load_tables(tmp_path, tmp_path)
+
+
+def test_registry_csv_with_a_bad_row_fails_at_build(tmp_path: Path) -> None:
+    registry_files(tmp_path)
+    loaded = load_tables(tmp_path, tmp_path)
+    bad = [replace(n, min_len=9) if n.system == "DTB" else n for n in loaded.namespaces]
+    with pytest.raises(WriterError, match="min_len 9 is above max_len 7"):
+        build(
+            tmp_path / "d.sqlite",
+            meta=META,
+            tables=[],
+            sources=[],
+            prov=[],
+            namespaces=bad,
+            source_date_epoch=EPOCH,
+        )
