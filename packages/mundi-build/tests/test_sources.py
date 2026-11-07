@@ -1,0 +1,414 @@
+"""Offline tests for the downloaded-sources cache (ADR 0012)."""
+
+from __future__ import annotations
+
+import ftplib
+import hashlib
+import http.server
+import threading
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any, ClassVar, Self
+
+import pytest
+from mundi_build import sources
+from mundi_build.__main__ import main
+from mundi_build.sources import (
+    HashMismatchError,
+    LayoutMismatchError,
+    ManualSourceMissingError,
+    SniffResult,
+    SourceEntry,
+    SourceError,
+)
+
+FIXTURES = Path(__file__).parent / "fixtures" / "sources"
+PAYLOAD = b"id,value\n1,2\n"
+PAYLOAD_SHA = hashlib.sha256(PAYLOAD).hexdigest()
+
+
+@pytest.fixture(autouse=True)
+def cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    root = tmp_path / "cache"
+    monkeypatch.setenv("MUNDI_CACHE_DIR", str(root))
+    return root
+
+
+@pytest.fixture
+def server() -> Iterator[Callable[[str], str]]:
+    """A local HTTP server; returns a function mapping a path to its URL and counts hits."""
+    hits: list[str] = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            hits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(PAYLOAD)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    url = f"http://127.0.0.1:{httpd.server_port}"
+
+    def make_url(path: str) -> str:
+        return url + path
+
+    make_url.hits = hits  # type: ignore[attr-defined]
+    try:
+        yield make_url
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def entry(url: str, sha256: str = PAYLOAD_SHA, kind: Any = "http") -> SourceEntry:
+    return SourceEntry(name="demo", url=url, sha256=sha256, license="CC0", kind=kind)
+
+
+def write_toml(tmp_path: Path, body: str) -> Path:
+    path = tmp_path / "sources.toml"
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
+GOOD = f"""
+[[source]]
+name = "demo"
+url = "https://example.org/data/demo.csv"
+sha256 = "{PAYLOAD_SHA}"
+license = "CC0"
+kind = "http"
+publisher = "Example"
+"""
+
+
+# cache_dir
+
+
+def test_cache_dir_precedence(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("MUNDI_CACHE_DIR", str(tmp_path / "explicit"))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
+    assert sources.cache_dir() == tmp_path / "explicit"
+    monkeypatch.delenv("MUNDI_CACHE_DIR")
+    assert sources.cache_dir() == tmp_path / "xdg" / "mundi" / "sources"
+    monkeypatch.delenv("XDG_CACHE_HOME")
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    assert sources.cache_dir() == tmp_path / "home" / ".cache" / "mundi" / "sources"
+
+
+def test_cache_dir_empty_variable_is_unset(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("MUNDI_CACHE_DIR", "")
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
+    assert sources.cache_dir() == tmp_path / "xdg" / "mundi" / "sources"
+
+
+# load_sources
+
+
+def test_load_sources_reads_entries(tmp_path: Path) -> None:
+    [loaded] = sources.load_sources(write_toml(tmp_path, GOOD))
+    assert loaded.name == "demo"
+    assert loaded.kind == "http"
+    assert loaded.publisher == "Example"
+    assert loaded.attribution is None
+
+
+@pytest.mark.parametrize("host", ["www.ibge.gov.br", "WWW.IBGE.GOV.BR:443"])
+def test_load_sources_rejects_www_ibge(tmp_path: Path, host: str) -> None:
+    body = GOOD.replace("example.org", host)
+    with pytest.raises(SourceError) as info:
+        sources.load_sources(write_toml(tmp_path, body))
+    message = str(info.value)
+    assert "geoftp.ibge.gov.br" in message
+    assert "ftp.ibge.gov.br" in message
+    assert "servicodados.ibge.gov.br" in message
+
+
+def test_load_sources_accepts_other_ibge_hosts(tmp_path: Path) -> None:
+    body = GOOD.replace("https://example.org", "https://servicodados.ibge.gov.br")
+    assert len(sources.load_sources(write_toml(tmp_path, body))) == 1
+
+
+def test_load_sources_rejects_missing_hash(tmp_path: Path) -> None:
+    body = GOOD.replace(f'sha256 = "{PAYLOAD_SHA}"\n', "")
+    with pytest.raises(SourceError, match="sha256"):
+        sources.load_sources(write_toml(tmp_path, body))
+
+
+def test_load_sources_rejects_malformed_hash(tmp_path: Path) -> None:
+    body = GOOD.replace(PAYLOAD_SHA, "abc123")
+    with pytest.raises(SourceError, match="sha256"):
+        sources.load_sources(write_toml(tmp_path, body))
+
+
+def test_load_sources_rejects_unknown_kind(tmp_path: Path) -> None:
+    body = GOOD.replace('kind = "http"', 'kind = "gopher"')
+    with pytest.raises(SourceError, match="gopher"):
+        sources.load_sources(write_toml(tmp_path, body))
+
+
+def test_load_sources_rejects_kind_scheme_mismatch(tmp_path: Path) -> None:
+    body = GOOD.replace('kind = "http"', 'kind = "ftp"')
+    with pytest.raises(SourceError, match="scheme"):
+        sources.load_sources(write_toml(tmp_path, body))
+
+
+def test_load_sources_rejects_duplicates_and_unknown_keys(tmp_path: Path) -> None:
+    with pytest.raises(SourceError, match="duplicate"):
+        sources.load_sources(write_toml(tmp_path, GOOD + GOOD))
+    with pytest.raises(SourceError, match="unknown keys"):
+        sources.load_sources(write_toml(tmp_path, GOOD + 'colour = "red"\n'))
+
+
+def test_load_sources_accepts_manual_and_ftp(tmp_path: Path) -> None:
+    manual = (
+        GOOD.replace("demo", "pdf")
+        .replace("demo.pdf", "wesp.pdf")
+        .replace('kind = "http"', 'kind = "manual"')
+    )
+    ftp = (
+        GOOD.replace("demo", "ds")
+        .replace("https://example.org/data/ds.csv", "ftp://ftp.datasus.gov.br/territorio/a.csv")
+        .replace('kind = "http"', 'kind = "ftp"')
+    )
+    body = GOOD + manual + ftp
+    kinds = [e.kind for e in sources.load_sources(write_toml(tmp_path, body))]
+    assert kinds == ["http", "manual", "ftp"]
+
+
+# fetch over http
+
+
+def test_fetch_downloads_once_and_stores_by_hash_prefix(
+    server: Callable[[str], str], cache: Path
+) -> None:
+    item = entry(server("/files/demo.csv"))
+    path = sources.fetch(item, "prov")
+    assert path == cache / "prov" / f"{PAYLOAD_SHA[:12]}-demo.csv"
+    assert path.read_bytes() == PAYLOAD
+    assert sources.fetch(item, "prov") == path
+    assert server.hits == ["/files/demo.csv"]  # type: ignore[attr-defined]
+
+
+def test_fetch_hash_mismatch_names_file_and_hashes_and_keeps_nothing(
+    server: Callable[[str], str], cache: Path
+) -> None:
+    wrong = "0" * 64
+    with pytest.raises(HashMismatchError) as info:
+        sources.fetch(entry(server("/files/demo.csv"), sha256=wrong), "prov")
+    message = str(info.value)
+    assert "demo.csv" in message
+    assert wrong in message
+    assert PAYLOAD_SHA in message
+    assert list((cache / "prov").iterdir()) == []
+
+
+def test_fetch_corrupted_cache_file_fails(server: Callable[[str], str], cache: Path) -> None:
+    item = entry(server("/demo.csv"))
+    path = sources.fetch(item, "prov")
+    path.write_bytes(b"tampered")
+    with pytest.raises(HashMismatchError, match="demo.csv"):
+        sources.fetch(item, "prov")
+
+
+def test_fetch_http_error_leaves_no_partial_file(cache: Path) -> None:
+    # nothing listens on port 1
+    with pytest.raises(OSError):
+        sources.fetch(entry("http://127.0.0.1:1/demo.csv"), "prov")
+    assert list((cache / "prov").iterdir()) == []
+
+
+def test_fetch_rejects_unsafe_provider(server: Callable[[str], str]) -> None:
+    with pytest.raises(SourceError):
+        sources.fetch(entry(server("/demo.csv")), "../escape")
+
+
+# fetch over ftp (stubbed)
+
+
+class FakeFTP:
+    instances: ClassVar[list[FakeFTP]] = []
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[Any, ...]] = []
+        FakeFTP.instances.append(self)
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.calls.append(("close",))
+
+    def connect(self, host: str, port: int, timeout: float) -> None:
+        self.calls.append(("connect", host, port))
+
+    def login(self, user: str, passwd: str) -> None:
+        self.calls.append(("login", user))
+
+    def retrbinary(self, cmd: str, callback: Callable[[bytes], None]) -> None:
+        self.calls.append(("retr", cmd))
+        callback(PAYLOAD[:5])
+        callback(PAYLOAD[5:])
+
+
+def test_fetch_ftp(monkeypatch: pytest.MonkeyPatch, cache: Path) -> None:
+    FakeFTP.instances.clear()
+    monkeypatch.setattr(ftplib, "FTP", FakeFTP)
+    item = entry("ftp://ftp.datasus.gov.br/territorio/tabelas/a.csv", kind="ftp")
+    path = sources.fetch(item, "datasus")
+    assert path.read_bytes() == PAYLOAD
+    assert path.name == f"{PAYLOAD_SHA[:12]}-a.csv"
+    [ftp] = FakeFTP.instances
+    assert ("connect", "ftp.datasus.gov.br", 21) in ftp.calls
+    assert ("login", "anonymous") in ftp.calls
+    assert ("retr", "RETR /territorio/tabelas/a.csv") in ftp.calls
+    sources.fetch(item, "datasus")  # cached: no second connection
+    assert len(FakeFTP.instances) == 1
+
+
+def test_fetch_ftp_hash_mismatch(monkeypatch: pytest.MonkeyPatch, cache: Path) -> None:
+    monkeypatch.setattr(ftplib, "FTP", FakeFTP)
+    item = entry("ftp://ftp.datasus.gov.br/a.csv", sha256="1" * 64, kind="ftp")
+    with pytest.raises(HashMismatchError, match="a.csv"):
+        sources.fetch(item, "datasus")
+    assert list((cache / "datasus").iterdir()) == []
+
+
+# manual
+
+
+def test_manual_missing_gives_instructions_and_never_downloads(
+    server: Callable[[str], str], cache: Path
+) -> None:
+    item = entry(server("/wesp.pdf"), kind="manual")
+    with pytest.raises(ManualSourceMissingError) as info:
+        sources.fetch(item, "un")
+    message = str(info.value)
+    assert str(cache / "un" / f"{PAYLOAD_SHA[:12]}-wesp.pdf") in message
+    assert PAYLOAD_SHA in message
+    assert server.hits == []  # type: ignore[attr-defined]
+
+
+def test_manual_present_is_verified(cache: Path) -> None:
+    item = entry("https://example.org/wesp.pdf", kind="manual")
+    target = cache / "un" / f"{PAYLOAD_SHA[:12]}-wesp.pdf"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(PAYLOAD)
+    assert sources.fetch(item, "un") == target
+    target.write_bytes(b"other")
+    with pytest.raises(HashMismatchError):
+        sources.fetch(item, "un")
+
+
+# sniff
+
+
+def test_sniff_iso_8859_1_semicolon() -> None:
+    result = sources.sniff(FIXTURES / "iso8859_semicolon.csv")
+    assert result == SniffResult("iso-8859-1", ";", "none")
+
+
+def test_sniff_cp1252_comma_quoted() -> None:
+    result = sources.sniff(FIXTURES / "cp1252_quoted.csv")
+    assert result == SniffResult("cp1252", ",", "quoted")
+
+
+def test_sniff_utf8_comma_unquoted() -> None:
+    result = sources.sniff(FIXTURES / "utf8_plain.csv")
+    assert result == SniffResult("utf-8", ",", "none")
+
+
+def test_sniff_ignores_separators_inside_quotes_and_data(tmp_path: Path) -> None:
+    path = tmp_path / "q.csv"
+    path.write_text('"a;b;c",d\n1;2;3,4\n', encoding="utf-8")
+    assert sources.sniff(path).separator == ","
+
+
+def test_sniff_utf8_bom_and_ascii(tmp_path: Path) -> None:
+    path = tmp_path / "bom.csv"
+    path.write_bytes(b"\xef\xbb\xbfa;b\n1;2\n")
+    assert sources.sniff(path) == SniffResult("utf-8", ";", "none")
+
+
+# layout
+
+
+def test_check_layout_accepts_matching_header() -> None:
+    path = FIXTURES / "iso8859_semicolon.csv"
+    sources.check_layout(path, sources.sniff(path), ["CODMUN", "NOME", "POPULACAO"])
+
+
+def test_check_layout_reports_header_that_differs() -> None:
+    path = FIXTURES / "layout_mismatch.csv"
+    with pytest.raises(LayoutMismatchError) as info:
+        sources.check_layout(path, sources.sniff(path), ["CODMUN", "NOME", "POPULACAO"])
+    message = str(info.value)
+    assert "layout_mismatch.csv" in message
+    assert "NOME_MUN" in message
+    assert "NOME" in message
+
+
+# source_record
+
+
+def test_source_record_fields(server: Callable[[str], str]) -> None:
+    item = SourceEntry(
+        name="demo",
+        url=server("/demo.csv"),
+        sha256=PAYLOAD_SHA,
+        license="CC BY 3.0 IGO",
+        kind="http",
+        attribution="Credit",
+        license_status="attribution-required",
+        publisher="UN",
+        dataset="WPP",
+        revision="2024",
+    )
+    path = sources.fetch(item, "prov")
+    record = sources.source_record(item, path, sources.sniff(path))
+    assert record["source_id"] == "demo"
+    assert record["publisher"] == "UN"
+    assert record["dataset"] == "WPP"
+    assert record["revision"] == "2024"
+    assert record["url"] == item.url
+    assert record["license"] == "CC BY 3.0 IGO"
+    assert record["attribution"] == "Credit"
+    assert record["license_status"] == "attribution-required"
+    assert record["sha256"] == PAYLOAD_SHA
+    assert record["encoding"] == "utf-8"
+    assert record["separator"] == ","
+    assert len(record["retrieved"]) == 10
+
+
+# clean
+
+
+def test_clean_cache_provider_and_all(cache: Path) -> None:
+    for provider in ("a", "b"):
+        (cache / provider).mkdir(parents=True)
+        (cache / provider / "f").write_bytes(b"x")
+    sources.clean_cache("a")
+    assert not (cache / "a").exists()
+    assert (cache / "b" / "f").exists()
+    sources.clean_cache()
+    assert not cache.exists()
+    sources.clean_cache()  # idempotent
+
+
+def test_clean_cache_refuses_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("MUNDI_CACHE_DIR", str(tmp_path))
+    with pytest.raises(SourceError, match="refusing"):
+        sources.clean_cache()
+
+
+def test_cli_cache_clean(cache: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (cache / "a").mkdir(parents=True)
+    assert main(["cache", "clean", "--provider", "a"]) == 0
+    assert not (cache / "a").exists()
+    assert "cleaned" in capsys.readouterr().out
+    assert main(["cache", "clean"]) == 0
