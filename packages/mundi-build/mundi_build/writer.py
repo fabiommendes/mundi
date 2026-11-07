@@ -67,6 +67,7 @@ __all__ = [
 SCHEMA_VERSION = 1
 """File-format version stored in ``_mundi_meta.schema_version`` (ADR 0007)."""
 
+# `spine_version` comes on top of these, for provider "mundi" only (see `_meta_rows`).
 META_KEYS = (
     "package",
     "provider",
@@ -79,6 +80,7 @@ META_KEYS = (
     "build_time",
     "writer",
 )
+_SPINE_PROVIDER = "mundi"
 _JSON_META_KEYS = ("built_against", "inputs")
 _NULLABLE_TEXT_META_KEYS = ("built_against_spine", "edge_hash")
 _SOURCE_FIELDS = (
@@ -294,7 +296,8 @@ def read_meta(path: Path) -> dict[str, object]:
 
     ``schema_version`` is an ``int``; ``built_against`` and ``inputs`` are parsed JSON;
     ``built_against_spine`` and ``edge_hash`` are text or ``None``; the other keys stay
-    text.
+    text. ``spine_version`` is present only for provider ``mundi`` (the spine), where
+    ``build`` sets it to ``data_version`` (ADR 0006).
     """
     con = open_built(path)
     try:
@@ -691,7 +694,11 @@ def _meta_rows(
         "build_time": build_time,
         "writer": f"mundi-build {_writer_version()}",
     }
-    assert sorted(values) == sorted(META_KEYS)
+    expected = META_KEYS
+    if meta.provider == _SPINE_PROVIDER:
+        values["spine_version"] = meta.data_version  # derived, so it cannot disagree
+        expected = (*META_KEYS, "spine_version")
+    assert sorted(values) == sorted(expected)
     return sorted(values.items())
 
 

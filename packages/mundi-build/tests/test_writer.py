@@ -28,6 +28,7 @@ from mundi_build.schema import (
 )
 from mundi_build.sources import SourceEntry, source_record
 from mundi_build.writer import (
+    META_KEYS,
     SCHEMA_VERSION,
     SQLITE_NAMES,
     LoadedTables,
@@ -1260,3 +1261,15 @@ def test_negative_zero_is_stored_as_positive_zero(tmp_path: Path) -> None:
     assert all(math.copysign(1.0, v) == 1.0 for v in got if v == 0.0)
     prepared = writer._to_sql("obs", SCHEMA.column("ratio"), pd.Series(frame["ratio"]))  # pyright: ignore[reportPrivateUsage]
     assert [math.copysign(1.0, v) for v in prepared] == [1.0, 1.0, -1.0]
+
+
+def test_spine_version_is_written_only_for_the_mundi_provider(tmp_path: Path) -> None:
+    spine = PackageMeta("mundi-spine", "mundi", "2026.11.3", {}, None, None)
+    path = build(tmp_path / "spine.sqlite", **kwargs(meta=spine))
+    meta = read_meta(path)
+    assert meta["spine_version"] == meta["data_version"] == "2026.11.3"
+    assert meta["provider"] == "mundi"
+    assert set(meta) == {*META_KEYS, "spine_version"}
+    other = build(tmp_path / "other.sqlite", **kwargs())
+    assert "spine_version" not in read_meta(other)
+    assert set(read_meta(other)) == set(META_KEYS)
