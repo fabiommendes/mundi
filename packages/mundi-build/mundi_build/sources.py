@@ -276,6 +276,7 @@ def _sha256_of(path: Path) -> str:
 
 
 def _mismatch(entry: SourceEntry, name: str, actual: str) -> HashMismatchError:
+    """A fresh download that does not have the pinned hash."""
     return HashMismatchError(
         f"sha256 mismatch for {name} (source {entry.name!r}, {entry.url}): "
         f"expected {entry.sha256}, got {actual}. If upstream changed on purpose, "
@@ -283,32 +284,50 @@ def _mismatch(entry: SourceEntry, name: str, actual: str) -> HashMismatchError:
     )
 
 
+def _corrupt_manual(entry: SourceEntry, target: Path, actual: str) -> HashMismatchError:
+    return HashMismatchError(
+        f"the cached file {target} is corrupt or is not the file pinned for manual source "
+        f"{entry.name!r}: expected sha256 {entry.sha256}, got {actual}. Delete it and obtain "
+        f"it again (see {entry.url or 'the publisher'}), then copy it to the same path."
+    )
+
+
 def fetch(entry: SourceEntry, provider: str) -> Path:
     """Return the cached file for ``entry``, downloading it only when missing.
 
     The file lives at ``<cache>/<provider>/<sha256-prefix>-<filename>``. The sha256 is
-    verified on every call. A download goes to a temporary name in the same directory
-    and is moved into place only after the hash matches, so a failure leaves no partial
-    file. ``kind = "manual"`` entries are never downloaded.
+    verified on every call. A cached file with the wrong hash is corrupt: for ``http`` and
+    ``ftp`` it is moved to ``<name>.bad-<hash12>`` (``hash12``: the first 12 digits of its
+    actual sha256) and downloaded again; for ``manual`` a ``HashMismatchError`` asks for
+    the file to be obtained again. A download goes to a temporary name in the same
+    directory and is moved into place only after the hash matches, so a failure leaves no
+    partial file; a fresh download that mismatches raises ``HashMismatchError`` telling
+    the maintainer to review the hash in ``sources.toml``. ``kind = "manual"`` entries are
+    never downloaded. File system errors in the cache are ``SourceError`` with the path.
     """
     _check_provider(provider)
     filename = _filename(entry)
     root = cache_dir()
     _ensure_root(root)
     target = root / provider / f"{entry.sha256[:_SHA_PREFIX_LEN]}-{filename}"
-    if target.is_file():
-        actual = _sha256_of(target)
-        if actual != entry.sha256:
-            raise _mismatch(entry, str(target), actual)
-        return target
-    if entry.kind == "manual":
-        raise ManualSourceMissingError(
-            f"manual source {entry.name!r} is not in the cache. Obtain it by hand "
-            f"(see {entry.url or 'the publisher'}), then copy it to:\n  {target}\n"
-            f"The file must have sha256 {entry.sha256}."
-        )
-    target.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f"{target.name}.", suffix=".tmp", dir=target.parent)
+    try:
+        if target.is_file():
+            actual = _sha256_of(target)
+            if actual == entry.sha256:
+                return target
+            if entry.kind == "manual":
+                raise _corrupt_manual(entry, target, actual)
+            os.replace(target, target.with_name(f"{target.name}.bad-{actual[:_SHA_PREFIX_LEN]}"))
+        elif entry.kind == "manual":
+            raise ManualSourceMissingError(
+                f"manual source {entry.name!r} is not in the cache. Obtain it by hand "
+                f"(see {entry.url or 'the publisher'}), then copy it to:\n  {target}\n"
+                f"The file must have sha256 {entry.sha256}."
+            )
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(prefix=f"{target.name}.", suffix=".tmp", dir=target.parent)
+    except OSError as exc:
+        raise SourceError(f"{target}: cache file system error: {exc}") from exc
     tmp = Path(tmp_name)
     try:
         digest = hashlib.sha256()
@@ -316,7 +335,10 @@ def fetch(entry: SourceEntry, provider: str) -> Path:
 
             def write(chunk: bytes) -> None:
                 digest.update(chunk)
-                handle.write(chunk)
+                try:
+                    handle.write(chunk)
+                except OSError as exc:
+                    raise SourceError(f"{tmp}: cannot write the download: {exc}") from exc
 
             if entry.kind == "ftp":
                 _download_ftp(entry.url, write)
@@ -325,7 +347,10 @@ def fetch(entry: SourceEntry, provider: str) -> Path:
         actual = digest.hexdigest()
         if actual != entry.sha256:
             raise _mismatch(entry, filename, actual)
-        os.replace(tmp, target)
+        try:
+            os.replace(tmp, target)
+        except OSError as exc:
+            raise SourceError(f"{target}: cannot move the download into place: {exc}") from exc
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise

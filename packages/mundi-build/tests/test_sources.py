@@ -229,12 +229,49 @@ def test_fetch_hash_mismatch_names_file_and_hashes_and_keeps_nothing(
     assert list((cache / "prov").iterdir()) == []
 
 
-def test_fetch_corrupted_cache_file_fails(server: Callable[[str], str], cache: Path) -> None:
+def test_fetch_quarantines_a_corrupt_cache_file_and_downloads_again(
+    server: Callable[[str], str], cache: Path
+) -> None:
     item = entry(server("/demo.csv"))
     path = sources.fetch(item, "prov")
     path.write_bytes(b"tampered")
-    with pytest.raises(HashMismatchError, match="demo.csv"):
+    bad_hash = hashlib.sha256(b"tampered").hexdigest()[:12]
+    assert sources.fetch(item, "prov") == path
+    assert path.read_bytes() == PAYLOAD
+    assert (path.parent / f"{path.name}.bad-{bad_hash}").read_bytes() == b"tampered"
+    assert len(server.hits) == 2  # type: ignore[attr-defined]
+
+
+def test_fetch_corrupt_cache_then_bad_download_says_to_review_the_hash(
+    server: Callable[[str], str], cache: Path
+) -> None:
+    item = entry(server("/demo.csv"), sha256="0" * 64)
+    path = cache / "prov" / f"{'0' * 12}-demo.csv"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"tampered")
+    with pytest.raises(HashMismatchError, match="update the hash in sources.toml"):
         sources.fetch(item, "prov")
+    assert not path.exists()  # the corrupt file stays quarantined
+
+
+def test_fetch_ftp_quarantines_a_corrupt_cache_file(
+    monkeypatch: pytest.MonkeyPatch, cache: Path
+) -> None:
+    monkeypatch.setattr(ftplib, "FTP", FakeFTP)
+    item = entry("ftp://ftp.datasus.gov.br/a.csv", kind="ftp")
+    path = sources.fetch(item, "datasus")
+    path.write_bytes(b"tampered")
+    assert sources.fetch(item, "datasus").read_bytes() == PAYLOAD
+    assert len(list(path.parent.glob(f"{path.name}.bad-*"))) == 1
+
+
+def test_fetch_unwritable_cache_is_a_source_error_with_the_path(
+    server: Callable[[str], str], cache: Path
+) -> None:
+    cache.mkdir()
+    (cache / "prov").write_text("a file where the provider folder should be")
+    with pytest.raises(SourceError, match="prov"):
+        sources.fetch(entry(server("/demo.csv")), "prov")
 
 
 def test_fetch_http_error_leaves_no_partial_file(cache: Path) -> None:
@@ -369,9 +406,21 @@ def test_manual_present_is_verified(cache: Path) -> None:
     target.parent.mkdir(parents=True)
     target.write_bytes(PAYLOAD)
     assert sources.fetch(item, "un") == target
+
+
+def test_manual_corrupt_file_says_so_and_is_left_alone(cache: Path) -> None:
+    item = entry("https://example.org/wesp.pdf", kind="manual")
+    target = cache / "un" / f"{PAYLOAD_SHA[:12]}-wesp.pdf"
+    target.parent.mkdir(parents=True)
     target.write_bytes(b"other")
-    with pytest.raises(HashMismatchError):
+    with pytest.raises(HashMismatchError) as info:
         sources.fetch(item, "un")
+    message = str(info.value)
+    assert "corrupt" in message
+    assert "obtain it again" in message
+    assert str(target) in message
+    assert "update the hash" not in message
+    assert target.read_bytes() == b"other"
 
 
 # sniff
