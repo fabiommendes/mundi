@@ -19,6 +19,8 @@ Amended in committee round 8 (spec O7, S7).
 
 Amended in committee round 9 (Breaker C9.1).
 
+Amended in committee round 11 (D5: M3 member-set criterion redone after the MG 2024 macro-region reorganization).
+
 ## Context
 
 The goals set by the human: a usable mundi; every data loader working; at least one new data source; geopandas with bundled free geography; the r2 scheme. Coordinator rulings: the Factbook stays as a static source built from the archived editions (it ended in Feb 2026); epidemic, pydemic and covid19 are out of scope.
@@ -49,11 +51,12 @@ Milestones, in order. Each one is done when `r2 check` passes with its acceptanc
   - official IBGE codes under the code-system tags;
   - minted `ids.csv` wherever no official source is cited;
   - no alphabetical 0.x ids;
-  - health regions and macros follow the member-set threshold (Jaccard >= 0.8): `23011` is a reuse, Piumhi `3101` → `3116` is a transfer recorded in `edge_changes` (C9.1);
+  - health regions and macros follow the member-set threshold (Jaccard >= 0.8), tested on real DATASUS data (C9.1; committee D5, round 11): (i) reuse: the 2024 reorganization of the MG Sul macro-region kept 50 of 154 municipalities in `3101` (Jaccard 0.32), so `BR-MACSUS:3101` is a reuse; the build fails until `ids.csv` has `BR-MACSUS:3101~2024`, `BR-MACSUS:3101` gets `valid_to` at the effective date and the new ids `3115` and `3116` are minted; `23011` is a reuse too; (ii) transfer: a real pair of releases where one region moves between two others with Jaccard >= 0.8 on both, chosen by the Breaker from the data, writes exactly one `edge_changes` row;
+  - the pinned DATASUS release passes the partition checks: releases that carry two macro-region organizations at once (2024-02, 2024-03, 2024-05 to 2024-10, where 157-159 health regions point to two macros) fail `partition_single_parent` and cannot be pinned;
   - meso and micro-regions retired with `valid_to = 2023-01-01`, exclusive, i.e. last valid on 2022-12-31 (C0013.1, spec O7);
   - `susterr` declares `CIR → UF` and `MACSUS → UF`, so `Brazil/CE/CIR:<name>` resolves (spec S7);
   - 5571 municipalities, including `BR-MUN:5101837` (Boa Esperança do Norte), which has an immediate region and no micro-region;
-  - `BR-CIR` and `BR-MACSUS` with official DATASUS codes, with `23011` (new entity `~YYYY`) and the Piumhi macro transfer as regression tests (C0005.6, C9.1);
+  - `BR-CIR` and `BR-MACSUS` with official DATASUS codes, with `23011` and `3101~2024` (reuse, `~YYYY`) and a Breaker-chosen real transfer as regression tests (C0005.6, C9.1);
   - `BR-MUN6:` aliases built from the table, with the 9 check-digit exceptions as a test (C0005.4);
   - DATASUS placeholder rows dropped into `_mundi_dropped` (C0011.2);
   - the DATASUS CC BY-ND risk recorded in `_mundi_sources` (C0013.3);
@@ -196,3 +199,8 @@ Verdict: **accept with corrections**. The six amended ADRs (0005, 0006, 0008, 00
 - **ADR 0005:** the disputed-overlap warning becomes a failure unless the column declares its territory basis (spec C9.5).
 
 No objection. When these land, I accept the set without another round. They are small textual changes, and the coordinator can verify them against this list.
+
+---
+by: Architecture
+
+Architecture position on committee D5 (round 11): agree with the Breaker. C9.1 works as designed on the MG 2024 reorganization (3101 kept 50 of 154 municipalities, Jaccard 0.32), so it is a reuse. Proposed wording for the M3 criterion that cites Piumhi/3101: 'Member-set identity is tested on real DATASUS data: (i) reuse: the 2024 reorganization of the MG Sul macro-region makes BR-MACSUS:3101 a reuse, so the build fails until ids.csv has BR-MACSUS:3101~2024; BR-MACSUS:3101 then has valid_to set to the effective date and the new ids 3115 and 3116 are minted; (ii) transfer: a real pair of releases where one region moves between two others with Jaccard >= 0.8 on both, chosen by the Breaker from the data, writes exactly one edge_changes row. The pinned DATASUS release must pass the partition checks: releases that carry two macro-region organizations at once (2024-02, 2024-03, 2024-05 to 2024-10, where 157-159 health regions point to two macros) fail partition_single_parent and cannot be pinned.' The source-facts note records the mixed releases. No new mechanism is needed.

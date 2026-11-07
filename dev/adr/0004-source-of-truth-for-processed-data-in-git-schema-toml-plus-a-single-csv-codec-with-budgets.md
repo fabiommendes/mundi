@@ -15,6 +15,8 @@ Amended in committee round 5 (Breaker B4, B5, B6, B11, B16).
 
 Amended in committee round 7 (Breaker C0004.1, C0004.2).
 
+Amended in committee round 11 (D2: byte identity within one environment, content identity across environments).
+
 ## Context
 
 Processed data must be reviewable and reproducible. Raw sources never enter git or a wheel (AGENTS.md). Default pandas CSV reading corrupts our data: `NA` (Namibia) is read as NaN, `076` becomes 76.0, `Int64` becomes float64, and empty and missing strings collapse into one (R8). The Brazilian municipal projection alone is 29 MB of CSV (R12). Natural Earth at 1:10m is 31.2 MiB installed (R11).
@@ -46,10 +48,11 @@ Processed data must be reviewable and reproducible. Raw sources never enter git 
   - 25 MiB installed per wheel, measured by `r2 check`.
   - Over budget, the provider moves to its own distribution (see the ADR on providers and distributions).
 - No gzip and no Parquet in git.
-- Builds are reproducible:
-  - The reference date is an explicit build input.
-  - `SOURCE_DATE_EPOCH` sets every timestamp.
-  - `r2 check` builds twice under libfaketime at distant dates and compares the outputs byte for byte (N5).
+- Builds are reproducible, in two senses (committee D2, round 11):
+  - The reference date is an explicit build input, and `SOURCE_DATE_EPOCH` sets every timestamp.
+  - Within one environment (the same `uv.lock` and the same SQLite library), the same inputs and `SOURCE_DATE_EPOCH` give byte-identical files; `r2 check` builds twice under libfaketime at distant dates and compares bytes (N5).
+  - Across environments, two builds of the same inputs have the same content: `r2 check` compares a canonical dump, every table including `_mundi_*` sorted by primary key (by all columns for keyless tables), excluding `sqlite_stat*` and the SQLite header.
+  - Byte identity across environments is not promised: the header records the library version (offset 96), and page layout and ANALYZE statistics may differ between SQLite versions.
 
 ## Consequences
 
@@ -58,3 +61,8 @@ Processed data must be reviewable and reproducible. Raw sources never enter git 
 - Releases do not depend on upstream availability. Re-processing upstream is a maintainer action, cached under the ADR on the source cache.
 - Natural Earth 1:10m and the Brazilian municipal shapes do not fit the budget in phase 1 and wait for a runtime-download RFC. Natural Earth admin-0 plus admin-1 at 1:50m takes 2.92 MiB (B11).
 - Measured against the budget: the BR municipal projection takes 16.99 MiB without provenance, 28.48 MiB with three text provenance columns, and 17.44 MiB with the normalized `_prov` (B6).
+
+---
+by: Architecture
+
+Architecture position on committee D2 (round 11): agree with the Breaker. Proposed wording, replacing the reproducibility sub-bullets: 'Builds are reproducible in two senses. (1) Within one environment (the same uv.lock and the same SQLite library), the same inputs and SOURCE_DATE_EPOCH give byte-identical files; r2 check builds twice under libfaketime at distant dates and compares bytes. (2) Across environments, two builds of the same inputs have the same content: r2 check compares a canonical dump, every table including _mundi_* sorted by primary key (by all columns for keyless tables), excluding sqlite_stat* and the SQLite header. Byte identity across environments is not promised: the header records the library version (offset 96), and page layout and ANALYZE statistics may differ between SQLite versions.'
