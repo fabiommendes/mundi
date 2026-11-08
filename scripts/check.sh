@@ -18,11 +18,10 @@ step uv run pytest
 grep -q '>>>' README.md || { echo 'README has no doctest examples'; exit 1; }
 step uv run python -m doctest README.md
 
-# Data checks from ADR 0001 that do not exist yet (they arrive with M1 and M2):
-#   - build every package from its committed tables
-#   - byte round-trip of the CSV codec
-#   - reproducibility double build
-#   - mundi.verify() across the workspace
-#   - wheel installed-size budget
+# Data checks (ADR 0001, 0002, 0004, 0006, 0007): codec round trip, build of every data
+# package, stale editable build, wheels (metadata, dependency allowlist, 25 MiB), double
+# build (under libfaketime when installed), mundi.verify(), canonical-dump hashes.
+# Steps and the reasons they fail are documented in scripts/data_checks.py.
+step uv run python scripts/data_checks.py
 
 printf '\ncheck: ok\n'
