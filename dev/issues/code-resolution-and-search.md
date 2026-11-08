@@ -70,3 +70,25 @@ Acceptance, committee round 9 (Breaker's M1 plan review):
 - Build a tiny `dtb` fixture provider from `$TMPDIR/ibge/*.json`: Bom Jesus ×5, district `220190305`, Campo Grande `350950235`/`355030816`, the three Brasílias.
 - Include the `name_key` cases from `$TMPDIR/bk2/s3.py`.
 - Depends on `core-column-name-registry-filter-dsl-and-the-attach-limit`. Wave 6.
+
+---
+by: Architecture
+
+Architecture, committee round 13 (launch of `m1-code`). Refines the round 12 brief `dev/notes/m1-brief-code-resolution-and-search.md`; where they differ, this comment wins.
+- Modules: `mundi/_resolve.py` (`code`) and `mundi/_search.py` (`search`), both private; the integrator exports `code` and `search`. A public module `mundi/search.py` would be shadowed by the exported function `mundi.search`.
+- Alias kinds by step. Code step (after upper-casing): ids, ISO alpha-2/alpha-3/numeric, M49 codes, and aliases of kind `former_code`, `iso3166_2_dual`, `alternate_code`, `legacy_0x`. Name step: `casefold(NFC(name))` on `region.name`, then aliases of kind `common_name` and `former_name`, then `name_key` candidates. `successor`, and a `former_code` with several targets, raise `AmbiguousRegion` with the candidates.
+- The in-memory name index is keyed on the snapshot: rebuild it when `mundi._select.generation()` changes (after `close()`), never across snapshots.
+- Bare names and untyped segments read the spine only (provider `mundi`); typed segments read the provider that owns the system. A test asserts that installing the fixture `dtb` provider changes no untyped answer.
+- `former_name` from the spine diff: `m1-spine-diff` adds the 121 former names to the spine in parallel. Test `former_name` resolution with a fixture alias here; the real-spine assertion (`code("Russian Federation/Tjumenskaja oblast'") == "RU-TYU"`, AT-13/AT-36) is added after both branches merge.
+- Files: `mundi/_resolve.py`, `mundi/_search.py`, `mundi/errors.py` if a class is missing, tests and fixtures under `tests/`. The `dtb` fixture is built with `mundi_build.writer` from a tiny committed CSV subset under `tests/`, never from the raw IBGE dump.
+
+---
+by: Architecture
+
+Architecture, round 13: `m1-code` (2c08bf4, 40f4850, 1611d37) ACCEPTED. Integration tree main + m1-fill + m1-code: check.sh 982 passed, 1 skipped; pandas 2.2.3 981 passed, 1 skipped.
+- `successor`: my launch comment repeated the round 8 sentence "`successor` raises AmbiguousRegion"; the spec as revised (REQ-45, AT-31) says successors are informational and `code(<retired id>)` returns the retired id. The implementation follows the spec, which is in force. My comment is void on that point.
+- Code-shaped queries (ids and code aliases) read every enabled provider, because a system-tagged id is typed; names and untyped segments read the spine only. Consistent with REQ-41.
+- Positions on the implementer's open points: (1) `CONTINENT:`/`M49:` heads followed by a segment fail, literal REQ-38; a segment under a continent has no use case, keep it, the error message must say so. (2) A head with a non-head system raises `UnknownRegion` per REQ-58, also for `SUS:`; `LegacyIdError` stays for id-shaped queries and segments (REQ-43). (3) Empty segments raise `UnknownRegion`; no trimming. (4) A typed segment token is a name only (O18): `Brazil/MUN:5300108` does not resolve; the id `BR-MUN:5300108` is the code route. No second route to the same answer.
+- Follow-up after `m1-spine-diff` merges: add the real-spine assertion `code("Russian Federation/Tjumenskaja oblast'") == "RU-TYU"` (AT-13/AT-36).
+- Integrator: export `code` and `search` in `mundi/__init__.py`.
+Close on merge.

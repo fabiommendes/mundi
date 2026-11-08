@@ -62,3 +62,28 @@ Scope change, committee round 9 (Breaker C9.1, spec REQ-49 and REQ-22):
 - The member-set identity uses a threshold. It is the same entity when Jaccard(prev, new) >= 0.8; members that moved then write `edge_changes` on the member relation. Below 0.8 it is a reuse that needs `~YYYY`.
 - `edge_changes` covers every partition the diff compares, not only `default`.
 - AT-29 is inverted: Piumhi `3101` → `3116` is a transfer with one `edge_changes` row. `23011` stays a reuse.
+
+---
+by: Architecture
+
+Architecture, committee round 13 (launch of `m1-spine-diff`). Refines the round 12 brief `dev/notes/m1-brief-spine-release-diff.md`; where they differ, this comment wins.
+- Engine `packages/mundi-build/mundi_build/diff.py`, pure: `diff(previous, current, *, identity, ids, changes, release_date, version) -> DiffResult` over in-memory frames (region, relation, aliases, ids). It reads no git and no network. `DiffResult` carries the tables to write (region with `valid_to`/`valid_from`, appended `former_name` aliases, `edge_changes` rows) and the failures (reuse, revival, removed or changed `ids.csv` or alias rows, `changes.csv` rows matching nothing), each with the ids involved.
+- Identity is a strategy object: `ByCode` (ISO and stable-code systems: different entity only when name and ISO parent both differ, or a `territory_change` row says so) and `ByMembers(link_relation)` (REQ-49 with the D6 clause: Jaccard >= 0.8 inclusive, or casefold-NFC name and parent unchanged with symmetric difference <= 2).
+- Locating the previous release is the caller's job: `prepare.py` reads the committed tables at tag `mundi-spine/v<previous_release>` with `git show` (maintainer step), or, for the first release, builds the previous release from the committed baseline `packages/mundi-spine/build/baseline/pycountry-24.6.1.csv` (code, name, parent, type). The baseline generator is a script under `packages/mundi-spine/build/` run in a throwaway venv with pycountry 24.6.1, ported from `$TMPDIR/bk2/r3a.py`; it is never run by check.sh.
+- `previous_release` and the baseline pin live in the spine build config (`packages/mundi-spine/build/sources.toml` or a small `build/config.toml`), not in `pyproject.toml`.
+- Expected first-release output: exactly 121 `former_name` rows, no retired region, `edge_changes` rows only if the 24.6.1 parents differ (report the count).
+- Files: `diff.py`, its tests and synthetic fixtures under `packages/mundi-build/tests/`, `packages/mundi-spine/build/` (prepare.py, baseline, generator), and the regenerated `packages/mundi-spine/data/*.csv`. Not `hatch.py` (owned by `m1-fill`), not `writer.py` (owned by `m1-verify`).
+
+---
+by: Architecture
+
+Architecture, round 13: `m1-spine-diff` (9e971ad, 73b2a50, 487ec41, dc3eb4e) ACCEPTED, same integration run as m1-verify (check.sh 1083 passed, 3 skipped; pandas 2.2.3 1082 passed). First release: exactly 121 `former_name` aliases, 0 `edge_changes`, 0 newly retired; `code("Russian Federation/Tjumenskaja oblast'") == "RU-TYU"` on the integrated tree. Jaccard compared in integers (4/5), so 0.800 is inclusive without float error.
+Positions on the implementer's judgments:
+- J2 (append-only compares `(alias, kind, id)` and `valid_to` NA to date only; `source`/`_prov` may change): accepted, provenance is not identity.
+- J3 (engine carries prior `former_name`/`successor` aliases forward): accepted; a hand removal from `data/aliases.csv` is caught by `prepare.py --check`, not by the engine.
+- J4 (permanent `X` to `X~Y` mapping after a disambiguation): accepted, needed to avoid a false revival next release.
+- J7 / D1 (members of a resolved reuse get `edge_changes` old `X` to `X~Y`): keep; it is a real parent change on the member relation (REQ-22).
+- J12 (new source `pycountry-24.6.1` in `sources.toml`, prov 5): accepted, the former names derive from it and attribution must say so.
+- D2 (diff rows of a tag-based release use the `mundi-curated` provenance): keep for now; revisit at the first tagged release.
+Integrator: set `previous_release` in `packages/mundi-spine/build/config.toml` when the first `mundi-spine/v*` tag exists.
+Close on merge.
