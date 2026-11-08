@@ -325,6 +325,34 @@ def test_double_build_catches_a_pandas_clock_read_with_no_faketime(
         dc.double_build(packages[:1], tmp_path, faketime=None, command=trap)
 
 
+def test_find_faketime_fails_in_ci_without_faketime(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("CI", "true")
+    with pytest.raises(dc.CheckFailed, match="faketime is required in CI"):
+        dc.find_faketime()
+
+
+def test_find_faketime_skips_outside_ci_without_faketime(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.delenv("CI", raising=False)
+    assert dc.find_faketime() is None
+    monkeypatch.setenv("CI", "")
+    assert dc.find_faketime() is None
+
+
+def test_find_faketime_returns_the_path_in_ci(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fake = fake_faketime(tmp_path)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("CI", "true")
+    assert dc.find_faketime() == str(fake)
+
+
 def fake_faketime(directory: Path) -> Path:
     """An executable that logs the date it is given and runs the rest of the command."""
     script = directory / "faketime"
