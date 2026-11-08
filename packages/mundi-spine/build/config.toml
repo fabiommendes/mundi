@@ -1,0 +1,15 @@
+# Build configuration of the spine release diff (REQ-24, REQ-51). Read by `prepare.py`.
+
+[diff]
+# The spine release this build diffs against: the committed tables at the git tag
+# `mundi-spine/v<previous_release>`. Empty means this is the first release, which diffs
+# against the baseline below instead.
+previous_release = ""
+
+# The first release diffs against ISO 3166-2 as of pycountry 24.6.1, from the committed
+# file written once by `make_baseline.py`. `source` is its entry in `sources.toml`; the
+# SHA-256 pins the file.
+[diff.baseline]
+source = "pycountry-24.6.1"
+file = "baseline/pycountry-24.6.1.csv"
+sha256 = "6dd018b3d89804d952019cfd542384fb1481d7cb32d70418c3e3473df81693fe"
