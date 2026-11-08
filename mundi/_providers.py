@@ -29,6 +29,10 @@ Import checks. Each failure disables that provider only, and the reason shows in
 * namespaces: two providers declaring an equal prefix (``<scope>-<system>``) are both
   disabled, unless one of them is the spine, which is never disabled; a system listed in
   the spine's ``_mundi_reserved_tags`` disables the provider declaring it;
+* admin levels: among the enabled data packages, two or more declaring a code system for
+  the same ``(scope, admin_level)`` with ``admin_level`` 1 or 2 are all disabled, whoever
+  the others are (ADR 0011). The spine is never disabled and never counted; systems with a
+  NULL ``admin_level`` are not considered;
 * code aliases (kinds ``former_code``, ``iso3166_2_dual``, ``legacy_0x``,
   ``alternate_code``): the same string in two providers disables the data packages
   involved, never the spine.
@@ -384,6 +388,7 @@ def _take_snapshot() -> dict[str, _Provider]:
     _check_spine(snap)
     _check_refs(snap)
     _check_namespaces(snap)
+    _check_admin_levels(snap)
     _check_aliases(snap)
     for provider in snap.values():
         if provider.enabled:
@@ -583,6 +588,41 @@ def _check_namespaces(snap: dict[str, _Provider]) -> None:
             p.disable(f"namespace {prefix} is also declared by {_listing(others)}")
 
 
+def _check_admin_levels(snap: dict[str, _Provider]) -> None:
+    """Disable every data package sharing a ``(scope, admin_level)`` of 1 or 2 with another.
+
+    The groups are computed before any provider is disabled, so the outcome does not
+    depend on discovery order.
+    """
+    spine = _spine_of(snap)
+    declared: dict[tuple[str, int], list[_Provider]] = {}
+    for p in snap.values():
+        if p is spine or not p.enabled:
+            continue
+        try:
+            rows = p.run(
+                "SELECT DISTINCT scope, admin_level FROM _mundi_namespaces "
+                "WHERE admin_level IN (1, 2)"
+            )
+        except sqlite3.Error as exc:
+            p.disable(f"import check failed: {exc}")
+            continue
+        for scope, level in rows:
+            declared.setdefault((scope, level), []).append(p)
+    reasons: dict[str, str] = {}
+    for (scope, level), owners in sorted(declared.items()):
+        if len(owners) < 2:
+            continue
+        for p in owners:
+            others = sorted(q.provider for q in owners if q is not p)
+            reasons.setdefault(
+                p.provider,
+                f"admin level {level} of {scope} is also declared by {_listing(others)}",
+            )
+    for name, reason in reasons.items():
+        snap[name].disable(reason)
+
+
 def _check_aliases(snap: dict[str, _Provider]) -> None:
     spine = _spine_of(snap)
     kinds = ",".join(f"'{k}'" for k in CODE_ALIAS_KINDS)
@@ -630,11 +670,13 @@ def _package_root(path: Path) -> Path | None:
 
 
 def _check_inputs(p: _Provider) -> None:
-    """Warn when an editable install's ``data.sqlite`` is older than its committed inputs.
+    """Warn when an editable install's ``data.sqlite`` is stale against its committed inputs.
 
-    Silent when there is no ``pyproject.toml`` above the file or when any recorded input
-    is absent (a wheel install does not ship the CSV inputs). Size is compared first;
-    sha256 only for inputs of equal size.
+    Stale means a recorded input changed (size first; sha256 only for equal sizes), a
+    recorded input no longer exists, or a ``*.csv`` or ``*.schema.toml`` that is not
+    recorded sits in a directory holding a recorded input. Silent when there is no
+    ``pyproject.toml`` above the file or when no recorded input exists at all (a wheel
+    install does not ship the inputs).
     """
     assert p.path is not None
     try:
@@ -644,25 +686,51 @@ def _check_inputs(p: _Provider) -> None:
     root = _package_root(p.path)
     if root is None or not isinstance(records, list) or not records:
         return
-    files: list[tuple[str, Path, int, str]] = []
+    present: list[tuple[str, Path, int, str]] = []
+    missing: list[str] = []
+    recorded: set[Path] = set()
     for record in records:  # pyright: ignore[reportUnknownVariableType]
         try:
             rel, size, digest = str(record["path"]), int(record["size"]), str(record["sha256"])  # pyright: ignore[reportUnknownArgumentType]
         except (KeyError, TypeError, ValueError):
             return
         target = (root / rel).resolve()
-        if not target.is_relative_to(root) or not target.is_file():
+        if not target.is_relative_to(root):
             return
-        files.append((rel, target, size, digest))
-    stale = [
+        recorded.add(target)
+        if target.is_file():
+            present.append((rel, target, size, digest))
+        else:
+            missing.append(rel)
+    if not present:
+        return
+    changed = [
         rel
-        for rel, target, size, digest in files
+        for rel, target, size, digest in present
         if target.stat().st_size != size or _sha256(target) != digest
     ]
-    if stale:
+    added: list[str] = []
+    for folder in sorted({t.parent for t in recorded}):
+        if not folder.is_dir():
+            continue
+        for pattern in ("*.csv", "*.schema.toml"):
+            added.extend(
+                f.relative_to(root).as_posix()
+                for f in folder.glob(pattern)
+                if f.is_file() and f.resolve() not in recorded
+            )
+    problems = [
+        f"{label} ({_listing(names)})"
+        for label, names in (
+            ("older than its committed inputs", changed),
+            ("inputs no longer exist", missing),
+            ("inputs not recorded", added),
+        )
+        if names
+    ]
+    if problems:
         warnings.warn(
-            f"data.sqlite of provider {p.provider!r} is older than its committed inputs "
-            f"({_listing(stale)}); rebuild it",
+            f"data.sqlite of provider {p.provider!r} is stale: {'; '.join(problems)}; rebuild it",
             MundiStaleDataWarning,
             stacklevel=2,
         )

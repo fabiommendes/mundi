@@ -46,9 +46,13 @@ def default_source(provider: str) -> dict[str, Any]:
 
 
 def namespace(spec: str | NamespaceSpec, owner: str) -> NamespaceSpec:
-    """A ``NamespaceSpec`` from ``"SCOPE-SYSTEM"`` (digits, 1 to 9 long), or as given."""
+    """A ``NamespaceSpec`` from ``"SCOPE-SYSTEM"`` (digits, 1 to 9 long), or as given.
+
+    ``"SCOPE-SYSTEM@N"`` also sets ``admin_level`` to ``N``.
+    """
     if isinstance(spec, NamespaceSpec):
         return spec
+    spec, _, level = spec.partition("@")
     scope, _, system = spec.partition("-")
     return NamespaceSpec(
         scope=scope,
@@ -57,6 +61,7 @@ def namespace(spec: str | NamespaceSpec, owner: str) -> NamespaceSpec:
         min_len=1,
         max_len=9,
         region_type="municipality",
+        admin_level=int(level) if level else None,
         authority="Test authority",
         owner=owner,
         doc="Fixture namespace.",
