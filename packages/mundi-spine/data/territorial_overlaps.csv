@@ -1,0 +1,9 @@
+child,other,kind,source,note,_prov
+BQ,NL-BQ1,composite,"ISO 3166-2:NL lists NL-BQ1 Bonaire, part of ISO 3166-1 BQ (pycountry 26.2.16)",\N,2
+BQ,NL-BQ2,composite,"ISO 3166-2:NL lists NL-BQ2 Saba, part of ISO 3166-1 BQ (pycountry 26.2.16)",\N,2
+BQ,NL-BQ3,composite,"ISO 3166-2:NL lists NL-BQ3 Sint Eustatius, part of ISO 3166-1 BQ (pycountry 26.2.16)",\N,2
+EH,MA-11,disputed,ISO 3166-2:MA names MA-11 with the remark (EH-partial) (pycountry 26.2.16),MA-11 is EH-partial in ISO 3166-2,2
+EH,MA-12,disputed,ISO 3166-2:MA names MA-12 with the remark (EH) (pycountry 26.2.16),\N,2
+SJ,NO-21,composite,"ISO 3166-2:NO lists NO-21 Svalbard, part of ISO 3166-1 SJ (pycountry 26.2.16)",\N,2
+SJ,NO-22,composite,"ISO 3166-2:NO lists NO-22 Jan Mayen, part of ISO 3166-1 SJ (pycountry 26.2.16)",\N,2
+XK,RS-KM,disputed,ISO 3166-2:RS lists RS-KM Kosovo-Metohija (pycountry 26.2.16); XK is user-assigned (REQ-34),\N,2

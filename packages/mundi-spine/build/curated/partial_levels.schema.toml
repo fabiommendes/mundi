@@ -1,0 +1,17 @@
+primary_key = ["country", "admin_level"]
+
+[[columns]]
+name = "country"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "admin_level"
+dtype = "Int64"
+nullable = false
+doc = "1 or 2."
+
+[[columns]]
+name = "reason"
+dtype = "string"
+nullable = false

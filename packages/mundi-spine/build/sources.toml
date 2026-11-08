@@ -1,0 +1,48 @@
+# Raw inputs of the spine (ADR 0012). Only `prepare.py` reads them; the hatch hook
+# records these rows in `_mundi_sources` and never downloads anything.
+
+# ISO 3166-1/2/3 through pycountry, which repackages Debian iso-codes. pycountry is a pip
+# package: `prepare.py` imports the pinned release instead of fetching this file, and
+# refuses any other version. The pin is the wheel below.
+[[source]]
+name = "pycountry-26.2.16"
+publisher = "pycountry (iso-codes data)"
+dataset = "ISO 3166-1, 3166-2 and 3166-3 as packaged by pycountry"
+revision = "26.2.16"
+url = "https://files.pythonhosted.org/packages/9c/42/7703bd45b62fecd44cd7d3495423097e2f7d28bc2e99e7c1af68892ab157/pycountry-26.2.16-py3-none-any.whl"
+sha256 = "115c4baf7cceaa30f59a4694d79483c9167dbce7a9de4d3d571c5f3ea77c305a"
+retrieved = "2026-02-17"
+license = "LGPL-2.1-only"
+license_status = "attribution-required"
+attribution = "pycountry, with data from the Debian iso-codes project (LGPL-2.1-or-later)"
+kind = "http"
+
+# The M49 overview page of the UN Statistics Division. It holds the whole table of
+# "Standard country or area codes for statistical use" as one HTML table and has no static
+# CSV: the site builds the CSV in the browser from this very table. `prepare.py` parses
+# the table `downloadTableEN` of this page.
+[[source]]
+name = "un-m49"
+publisher = "United Nations Statistics Division"
+dataset = "Standard country or area codes for statistical use (M49), overview table"
+url = "https://unstats.un.org/unsd/methodology/m49/overview/"
+sha256 = "b9048114f6e7f2abda83bf03d4263c9d7cd1bd7230e3d0461025ee7839a7a1fb"
+retrieved = "2026-11-08"
+license = "United Nations copyright terms (https://www.un.org/en/about-us/copyright)"
+license_status = "attribution-required"
+attribution = "United Nations Statistics Division, Standard country or area codes for statistical use (M49)"
+kind = "http"
+
+# The curated tables of this directory tree: build/curated/ and the hand-edited tables
+# of data/. They live in this repository; there is no upstream file, so the hash is the
+# all-zero placeholder and `retrieved` is the date the curated tables were last reviewed.
+[[source]]
+name = "mundi-curated"
+publisher = "mundi maintainers"
+dataset = "Curated spine tables (ids, duals, overlaps, admin levels, continents, ...)"
+url = "https://github.com/pydemic/mundi/tree/main/packages/mundi-spine"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+retrieved = "2026-11-08"
+license = "MIT"
+license_status = "open"
+kind = "manual"

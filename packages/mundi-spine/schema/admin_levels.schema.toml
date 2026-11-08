@@ -1,0 +1,19 @@
+# Curated (REQ-25). Every (country, type) pair of the ISO regions has a row.
+primary_key = ["country", "subdivision_type"]
+
+[[columns]]
+name = "country"
+dtype = "string"
+nullable = false
+doc = "ISO 3166-1 code."
+
+[[columns]]
+name = "subdivision_type"
+dtype = "string"
+nullable = false
+doc = "ISO 3166-2 type verbatim."
+
+[[columns]]
+name = "admin_level"
+dtype = "Int64"
+doc = "1, 2 or null."

@@ -1,0 +1,7 @@
+relation,kind,owner,doc
+continent,overlay,mundi,"Continents: every membership, the primary one included (REQ-31)."
+default,partition,mundi,The administrative partition; XX is its only root (REQ-29).
+m49,partition,mundi,The UN M49 tree: countries under their most specific area (REQ-61).
+sovereignty,overlay,mundi,Dual identities: the canonical id to the sovereign country (REQ-32).
+subdivision_overlay,overlay,mundi,ISO links that skip an NA-level subdivision (REQ-29).
+territorial_overlap,overlay,mundi,Disputed and composite territory (REQ-54).

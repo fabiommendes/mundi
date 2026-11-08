@@ -1,0 +1,14 @@
+# Append-only (REQ-43).
+primary_key = ["tag"]
+
+[[columns]]
+name = "tag"
+dtype = "string"
+nullable = false
+doc = "A system tag no provider may register."
+
+[[columns]]
+name = "reason"
+dtype = "string"
+nullable = false
+doc = "The text of the LegacyIdError message."

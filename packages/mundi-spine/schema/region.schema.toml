@@ -1,0 +1,185 @@
+# Generated and committed by build/prepare.py (spec "Tables"). `type` and `subtype`
+# are closed vocabularies (REQ-27, REQ-53); `subtype` lists the snake_case values of
+# build/curated/iso_subdivision_types.csv, and prepare fails when the two disagree.
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "Region id, grammar G1."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "Name, NFC."
+
+[[columns]]
+name = "type"
+dtype = "category"
+nullable = false
+doc = "Kind of region (REQ-53)."
+levels = [
+    "world",
+    "continent",
+    "m49_area",
+    "country",
+    "withdrawn_country",
+    "subdivision",
+]
+
+[[columns]]
+name = "subtype"
+dtype = "category"
+doc = "Snake_case ISO subdivision type; null for other spine regions."
+levels = [
+    "administration",
+    "administrative_atoll",
+    "administrative_precinct",
+    "administrative_region",
+    "administrative_territory",
+    "arctic_region",
+    "area",
+    "autonomous_city",
+    "autonomous_city_in_north_africa",
+    "autonomous_community",
+    "autonomous_district",
+    "autonomous_municipality",
+    "autonomous_province",
+    "autonomous_region",
+    "autonomous_republic",
+    "autonomous_sector",
+    "autonomous_territorial_unit",
+    "borough",
+    "canton",
+    "capital",
+    "capital_city",
+    "capital_district",
+    "capital_territory",
+    "chain_of_islands",
+    "city",
+    "city_corporation",
+    "city_municipality",
+    "city_with_county_rights",
+    "commune",
+    "constituent_country",
+    "council_area",
+    "county",
+    "decentralized_regional_entity",
+    "department",
+    "dependency",
+    "district",
+    "district_municipality",
+    "district_with_special_status",
+    "districts_under_republic_administration",
+    "division",
+    "economic_prefecture",
+    "emirate",
+    "entity",
+    "european_collectivity",
+    "federal_capital_territory",
+    "federal_dependency",
+    "federal_district",
+    "federal_entity",
+    "federal_territory",
+    "free_municipal_consortium",
+    "geographical_entity",
+    "geographical_region",
+    "geographical_unit",
+    "governorate",
+    "group_of_islands_20_inhabited_islands",
+    "indigenous_region",
+    "island",
+    "island_council",
+    "islands_groups_of_islands",
+    "land",
+    "local_council",
+    "london_borough",
+    "metropolitan_administration",
+    "metropolitan_city",
+    "metropolitan_collectivity_with_special_status",
+    "metropolitan_department",
+    "metropolitan_district",
+    "metropolitan_region",
+    "municipality",
+    "oblast",
+    "pakistan_administered_area",
+    "parish",
+    "popularate",
+    "prefecture",
+    "province",
+    "quarter",
+    "rayon",
+    "region",
+    "regional_state",
+    "republic",
+    "rural_municipality",
+    "self_governed_part",
+    "special_administrative_city",
+    "special_administrative_region",
+    "special_city",
+    "special_island_authority",
+    "special_municipality",
+    "special_region",
+    "special_self_governing_city",
+    "special_self_governing_province",
+    "state",
+    "state_city",
+    "territorial_unit",
+    "territory",
+    "town",
+    "town_council",
+    "two_tier_county",
+    "union_territory",
+    "unitary_authority",
+    "urban_community",
+    "urban_municipality",
+    "voivodship",
+    "ward",
+]
+
+[[columns]]
+name = "subdivision_type"
+dtype = "string"
+doc = "ISO 3166-2 type verbatim; not null iff the id is in the iso3166_2 form."
+
+[[columns]]
+name = "country_id"
+dtype = "string"
+doc = "The country; equals id for a country; null for XX, continents, M49 areas and withdrawn countries."
+
+[[columns]]
+name = "admin_level"
+dtype = "Int64"
+doc = "0 for a country, 1 or 2 for an administrative ISO subdivision, null otherwise (REQ-25)."
+
+[[columns]]
+name = "short_code"
+dtype = "string"
+doc = "ISO 3166-2 suffix, the M49 code for M49 areas, the id for countries."
+
+[[columns]]
+name = "long_code"
+dtype = "string"
+doc = "ISO 3166-1 alpha-3, countries only; unique when not null."
+
+[[columns]]
+name = "numeric_code"
+dtype = "string"
+doc = "ISO 3166-1 numeric for countries, M49 code for M49 areas; unique when not null."
+
+[[columns]]
+name = "valid_from"
+dtype = "date"
+doc = "First date the region is valid; null means before the data (REQ-18)."
+
+[[columns]]
+name = "valid_to"
+dtype = "date"
+doc = "First date the region is no longer valid, exclusive; null means still valid (REQ-18)."
+
+[[columns]]
+name = "parent_id"
+dtype = "string"
+doc = "Generated: the default parent. The build checks it against relation."

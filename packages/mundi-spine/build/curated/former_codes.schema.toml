@@ -1,0 +1,29 @@
+# Append-only. Becomes former_code aliases.
+primary_key = ["old_code", "new_id"]
+
+[[columns]]
+name = "old_code"
+dtype = "string"
+nullable = false
+doc = "ISO 3166-2 code that was never a spine id."
+
+[[columns]]
+name = "new_id"
+dtype = "string"
+nullable = false
+doc = "Current region."
+
+[[columns]]
+name = "changed_on"
+dtype = "date"
+doc = "Date of the change, when the source gives it."
+
+[[columns]]
+name = "source"
+dtype = "string"
+nullable = false
+doc = "Citation (REQ-16); non-empty."
+
+[[columns]]
+name = "note"
+dtype = "string"

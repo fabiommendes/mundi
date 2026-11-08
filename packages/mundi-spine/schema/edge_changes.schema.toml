@@ -1,0 +1,37 @@
+# Generated; empty in the first release. Append-only (REQ-22).
+primary_key = ["child", "relation", "effective"]
+
+[[columns]]
+name = "child"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "relation"
+dtype = "string"
+nullable = false
+doc = "A partition of relations."
+
+[[columns]]
+name = "old_parent"
+dtype = "string"
+
+[[columns]]
+name = "new_parent"
+dtype = "string"
+
+[[columns]]
+name = "effective"
+dtype = "date"
+nullable = false
+
+[[columns]]
+name = "date_precision"
+dtype = "category"
+nullable = false
+levels = ["day", "release"]
+
+[[columns]]
+name = "spine_version"
+dtype = "string"
+nullable = false

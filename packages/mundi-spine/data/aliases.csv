@@ -1,0 +1,215 @@
+alias,kind,id,valid_to,source,_prov
+001,alternate_code,XX,\N,UN M49 code 001 (World),3
+Arab Republic of Egypt,common_name,EG,\N,pycountry 26.2.16 official_name,1
+Argentine Republic,common_name,AR,\N,pycountry 26.2.16 official_name,1
+Bolivarian Republic of Venezuela,common_name,VE,\N,pycountry 26.2.16 official_name,1
+Bolivia,common_name,BO,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+British Virgin Islands,common_name,VG,\N,pycountry 26.2.16 official_name,1
+CN-HK,iso3166_2_dual,HK,\N,\N,2
+CN-MO,iso3166_2_dual,MO,\N,\N,2
+CN-TW,iso3166_2_dual,TW,\N,\N,2
+Commonwealth of Dominica,common_name,DM,\N,pycountry 26.2.16 official_name,1
+Commonwealth of the Bahamas,common_name,BS,\N,pycountry 26.2.16 official_name,1
+Commonwealth of the Northern Mariana Islands,common_name,MP,\N,pycountry 26.2.16 official_name,1
+Czech Republic,common_name,CZ,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+DR Congo,common_name,CD,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Democratic People's Republic of Korea,common_name,KP,\N,pycountry 26.2.16 official_name,1
+Democratic Republic of Sao Tome and Principe,common_name,ST,\N,pycountry 26.2.16 official_name,1
+Democratic Republic of Timor-Leste,common_name,TL,\N,pycountry 26.2.16 official_name,1
+Democratic Republic of the Congo,common_name,CD,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Democratic Socialist Republic of Sri Lanka,common_name,LK,\N,pycountry 26.2.16 official_name,1
+Eastern Republic of Uruguay,common_name,UY,\N,pycountry 26.2.16 official_name,1
+FI-01,iso3166_2_dual,AX,\N,\N,2
+FR-971,iso3166_2_dual,GP,\N,\N,2
+FR-972,iso3166_2_dual,MQ,\N,\N,2
+FR-973,iso3166_2_dual,GF,\N,\N,2
+FR-974,iso3166_2_dual,RE,\N,\N,2
+FR-976,iso3166_2_dual,YT,\N,\N,2
+FR-BL,iso3166_2_dual,BL,\N,\N,2
+FR-MF,iso3166_2_dual,MF,\N,\N,2
+FR-NC,iso3166_2_dual,NC,\N,\N,2
+FR-PF,iso3166_2_dual,PF,\N,\N,2
+FR-PM,iso3166_2_dual,PM,\N,\N,2
+FR-TF,iso3166_2_dual,TF,\N,\N,2
+FR-WF,iso3166_2_dual,WF,\N,\N,2
+Federal Democratic Republic of Ethiopia,common_name,ET,\N,pycountry 26.2.16 official_name,1
+Federal Democratic Republic of Nepal,common_name,NP,\N,pycountry 26.2.16 official_name,1
+Federal Republic of Germany,common_name,DE,\N,pycountry 26.2.16 official_name,1
+Federal Republic of Nigeria,common_name,NG,\N,pycountry 26.2.16 official_name,1
+Federal Republic of Somalia,common_name,SO,\N,pycountry 26.2.16 official_name,1
+Federated States of Micronesia,common_name,FM,\N,pycountry 26.2.16 official_name,1
+Federative Republic of Brazil,common_name,BR,\N,pycountry 26.2.16 official_name,1
+French Republic,common_name,FR,\N,pycountry 26.2.16 official_name,1
+Gabonese Republic,common_name,GA,\N,pycountry 26.2.16 official_name,1
+Grand Duchy of Luxembourg,common_name,LU,\N,pycountry 26.2.16 official_name,1
+Hashemite Kingdom of Jordan,common_name,JO,\N,pycountry 26.2.16 official_name,1
+Hellenic Republic,common_name,GR,\N,pycountry 26.2.16 official_name,1
+Hong Kong Special Administrative Region of China,common_name,HK,\N,pycountry 26.2.16 official_name,1
+IN-CT,former_code,IN-CG,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
+IN-OR,former_code,IN-OD,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
+IN-TG,former_code,IN-TS,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
+IN-UT,former_code,IN-UK,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
+Independent State of Papua New Guinea,common_name,PG,\N,pycountry 26.2.16 official_name,1
+Independent State of Samoa,common_name,WS,\N,pycountry 26.2.16 official_name,1
+Iran,common_name,IR,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Islamic Republic of Afghanistan,common_name,AF,\N,pycountry 26.2.16 official_name,1
+Islamic Republic of Iran,common_name,IR,\N,pycountry 26.2.16 official_name,1
+Islamic Republic of Mauritania,common_name,MR,\N,pycountry 26.2.16 official_name,1
+Islamic Republic of Pakistan,common_name,PK,\N,pycountry 26.2.16 official_name,1
+Italian Republic,common_name,IT,\N,pycountry 26.2.16 official_name,1
+Kingdom of Bahrain,common_name,BH,\N,pycountry 26.2.16 official_name,1
+Kingdom of Belgium,common_name,BE,\N,pycountry 26.2.16 official_name,1
+Kingdom of Bhutan,common_name,BT,\N,pycountry 26.2.16 official_name,1
+Kingdom of Cambodia,common_name,KH,\N,pycountry 26.2.16 official_name,1
+Kingdom of Denmark,common_name,DK,\N,pycountry 26.2.16 official_name,1
+Kingdom of Eswatini,common_name,SZ,\N,pycountry 26.2.16 official_name,1
+Kingdom of Lesotho,common_name,LS,\N,pycountry 26.2.16 official_name,1
+Kingdom of Morocco,common_name,MA,\N,pycountry 26.2.16 official_name,1
+Kingdom of Norway,common_name,NO,\N,pycountry 26.2.16 official_name,1
+Kingdom of Saudi Arabia,common_name,SA,\N,pycountry 26.2.16 official_name,1
+Kingdom of Spain,common_name,ES,\N,pycountry 26.2.16 official_name,1
+Kingdom of Sweden,common_name,SE,\N,pycountry 26.2.16 official_name,1
+Kingdom of Thailand,common_name,TH,\N,pycountry 26.2.16 official_name,1
+Kingdom of Tonga,common_name,TO,\N,pycountry 26.2.16 official_name,1
+Kingdom of the Netherlands,common_name,NL,\N,pycountry 26.2.16 official_name,1
+Kyrgyz Republic,common_name,KG,\N,pycountry 26.2.16 official_name,1
+Laos,common_name,LA,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Lebanese Republic,common_name,LB,\N,pycountry 26.2.16 official_name,1
+Macao Special Administrative Region of China,common_name,MO,\N,pycountry 26.2.16 official_name,1
+Micronesia,common_name,FM,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Moldova,common_name,MD,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+NL-AW,iso3166_2_dual,AW,\N,\N,2
+NL-CW,iso3166_2_dual,CW,\N,\N,2
+NL-SX,iso3166_2_dual,SX,\N,\N,2
+North Korea,common_name,KP,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Palestine,common_name,PS,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+People's Democratic Republic of Algeria,common_name,DZ,\N,pycountry 26.2.16 official_name,1
+People's Republic of Bangladesh,common_name,BD,\N,pycountry 26.2.16 official_name,1
+People's Republic of China,common_name,CN,\N,pycountry 26.2.16 official_name,1
+Plurinational State of Bolivia,common_name,BO,\N,pycountry 26.2.16 official_name,1
+Portuguese Republic,common_name,PT,\N,pycountry 26.2.16 official_name,1
+Principality of Andorra,common_name,AD,\N,pycountry 26.2.16 official_name,1
+Principality of Liechtenstein,common_name,LI,\N,pycountry 26.2.16 official_name,1
+Principality of Monaco,common_name,MC,\N,pycountry 26.2.16 official_name,1
+Republic of Albania,common_name,AL,\N,pycountry 26.2.16 official_name,1
+Republic of Angola,common_name,AO,\N,pycountry 26.2.16 official_name,1
+Republic of Armenia,common_name,AM,\N,pycountry 26.2.16 official_name,1
+Republic of Austria,common_name,AT,\N,pycountry 26.2.16 official_name,1
+Republic of Azerbaijan,common_name,AZ,\N,pycountry 26.2.16 official_name,1
+Republic of Belarus,common_name,BY,\N,pycountry 26.2.16 official_name,1
+Republic of Benin,common_name,BJ,\N,pycountry 26.2.16 official_name,1
+Republic of Bosnia and Herzegovina,common_name,BA,\N,pycountry 26.2.16 official_name,1
+Republic of Botswana,common_name,BW,\N,pycountry 26.2.16 official_name,1
+Republic of Bulgaria,common_name,BG,\N,pycountry 26.2.16 official_name,1
+Republic of Burundi,common_name,BI,\N,pycountry 26.2.16 official_name,1
+Republic of Cabo Verde,common_name,CV,\N,pycountry 26.2.16 official_name,1
+Republic of Cameroon,common_name,CM,\N,pycountry 26.2.16 official_name,1
+Republic of Chad,common_name,TD,\N,pycountry 26.2.16 official_name,1
+Republic of Chile,common_name,CL,\N,pycountry 26.2.16 official_name,1
+Republic of Colombia,common_name,CO,\N,pycountry 26.2.16 official_name,1
+Republic of Costa Rica,common_name,CR,\N,pycountry 26.2.16 official_name,1
+Republic of Croatia,common_name,HR,\N,pycountry 26.2.16 official_name,1
+Republic of Cuba,common_name,CU,\N,pycountry 26.2.16 official_name,1
+Republic of Cyprus,common_name,CY,\N,pycountry 26.2.16 official_name,1
+Republic of Côte d'Ivoire,common_name,CI,\N,pycountry 26.2.16 official_name,1
+Republic of Djibouti,common_name,DJ,\N,pycountry 26.2.16 official_name,1
+Republic of Ecuador,common_name,EC,\N,pycountry 26.2.16 official_name,1
+Republic of El Salvador,common_name,SV,\N,pycountry 26.2.16 official_name,1
+Republic of Equatorial Guinea,common_name,GQ,\N,pycountry 26.2.16 official_name,1
+Republic of Estonia,common_name,EE,\N,pycountry 26.2.16 official_name,1
+Republic of Fiji,common_name,FJ,\N,pycountry 26.2.16 official_name,1
+Republic of Finland,common_name,FI,\N,pycountry 26.2.16 official_name,1
+Republic of Ghana,common_name,GH,\N,pycountry 26.2.16 official_name,1
+Republic of Guatemala,common_name,GT,\N,pycountry 26.2.16 official_name,1
+Republic of Guinea,common_name,GN,\N,pycountry 26.2.16 official_name,1
+Republic of Guinea-Bissau,common_name,GW,\N,pycountry 26.2.16 official_name,1
+Republic of Guyana,common_name,GY,\N,pycountry 26.2.16 official_name,1
+Republic of Haiti,common_name,HT,\N,pycountry 26.2.16 official_name,1
+Republic of Honduras,common_name,HN,\N,pycountry 26.2.16 official_name,1
+Republic of Iceland,common_name,IS,\N,pycountry 26.2.16 official_name,1
+Republic of India,common_name,IN,\N,pycountry 26.2.16 official_name,1
+Republic of Indonesia,common_name,ID,\N,pycountry 26.2.16 official_name,1
+Republic of Iraq,common_name,IQ,\N,pycountry 26.2.16 official_name,1
+Republic of Kazakhstan,common_name,KZ,\N,pycountry 26.2.16 official_name,1
+Republic of Kenya,common_name,KE,\N,pycountry 26.2.16 official_name,1
+Republic of Kiribati,common_name,KI,\N,pycountry 26.2.16 official_name,1
+Republic of Latvia,common_name,LV,\N,pycountry 26.2.16 official_name,1
+Republic of Liberia,common_name,LR,\N,pycountry 26.2.16 official_name,1
+Republic of Lithuania,common_name,LT,\N,pycountry 26.2.16 official_name,1
+Republic of Madagascar,common_name,MG,\N,pycountry 26.2.16 official_name,1
+Republic of Malawi,common_name,MW,\N,pycountry 26.2.16 official_name,1
+Republic of Maldives,common_name,MV,\N,pycountry 26.2.16 official_name,1
+Republic of Mali,common_name,ML,\N,pycountry 26.2.16 official_name,1
+Republic of Malta,common_name,MT,\N,pycountry 26.2.16 official_name,1
+Republic of Mauritius,common_name,MU,\N,pycountry 26.2.16 official_name,1
+Republic of Moldova,common_name,MD,\N,pycountry 26.2.16 official_name,1
+Republic of Mozambique,common_name,MZ,\N,pycountry 26.2.16 official_name,1
+Republic of Myanmar,common_name,MM,\N,pycountry 26.2.16 official_name,1
+Republic of Namibia,common_name,NA,\N,pycountry 26.2.16 official_name,1
+Republic of Nauru,common_name,NR,\N,pycountry 26.2.16 official_name,1
+Republic of Nicaragua,common_name,NI,\N,pycountry 26.2.16 official_name,1
+Republic of North Macedonia,common_name,MK,\N,pycountry 26.2.16 official_name,1
+Republic of Palau,common_name,PW,\N,pycountry 26.2.16 official_name,1
+Republic of Panama,common_name,PA,\N,pycountry 26.2.16 official_name,1
+Republic of Paraguay,common_name,PY,\N,pycountry 26.2.16 official_name,1
+Republic of Peru,common_name,PE,\N,pycountry 26.2.16 official_name,1
+Republic of Poland,common_name,PL,\N,pycountry 26.2.16 official_name,1
+Republic of San Marino,common_name,SM,\N,pycountry 26.2.16 official_name,1
+Republic of Senegal,common_name,SN,\N,pycountry 26.2.16 official_name,1
+Republic of Serbia,common_name,RS,\N,pycountry 26.2.16 official_name,1
+Republic of Seychelles,common_name,SC,\N,pycountry 26.2.16 official_name,1
+Republic of Sierra Leone,common_name,SL,\N,pycountry 26.2.16 official_name,1
+Republic of Singapore,common_name,SG,\N,pycountry 26.2.16 official_name,1
+Republic of Slovenia,common_name,SI,\N,pycountry 26.2.16 official_name,1
+Republic of South Africa,common_name,ZA,\N,pycountry 26.2.16 official_name,1
+Republic of South Sudan,common_name,SS,\N,pycountry 26.2.16 official_name,1
+Republic of Suriname,common_name,SR,\N,pycountry 26.2.16 official_name,1
+Republic of Tajikistan,common_name,TJ,\N,pycountry 26.2.16 official_name,1
+Republic of Trinidad and Tobago,common_name,TT,\N,pycountry 26.2.16 official_name,1
+Republic of Tunisia,common_name,TN,\N,pycountry 26.2.16 official_name,1
+Republic of Türkiye,common_name,TR,\N,pycountry 26.2.16 official_name,1
+Republic of Uganda,common_name,UG,\N,pycountry 26.2.16 official_name,1
+Republic of Uzbekistan,common_name,UZ,\N,pycountry 26.2.16 official_name,1
+Republic of Vanuatu,common_name,VU,\N,pycountry 26.2.16 official_name,1
+Republic of Yemen,common_name,YE,\N,pycountry 26.2.16 official_name,1
+Republic of Zambia,common_name,ZM,\N,pycountry 26.2.16 official_name,1
+Republic of Zimbabwe,common_name,ZW,\N,pycountry 26.2.16 official_name,1
+Republic of the Congo,common_name,CG,\N,pycountry 26.2.16 official_name,1
+Republic of the Gambia,common_name,GM,\N,pycountry 26.2.16 official_name,1
+Republic of the Marshall Islands,common_name,MH,\N,pycountry 26.2.16 official_name,1
+Republic of the Niger,common_name,NE,\N,pycountry 26.2.16 official_name,1
+Republic of the Philippines,common_name,PH,\N,pycountry 26.2.16 official_name,1
+Republic of the Sudan,common_name,SD,\N,pycountry 26.2.16 official_name,1
+Russia,common_name,RU,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Rwandese Republic,common_name,RW,\N,pycountry 26.2.16 official_name,1
+Slovak Republic,common_name,SK,\N,pycountry 26.2.16 official_name,1
+Socialist Republic of Viet Nam,common_name,VN,\N,pycountry 26.2.16 official_name,1
+South Korea,common_name,KR,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+State of Israel,common_name,IL,\N,pycountry 26.2.16 official_name,1
+State of Kuwait,common_name,KW,\N,pycountry 26.2.16 official_name,1
+State of Qatar,common_name,QA,\N,pycountry 26.2.16 official_name,1
+Sultanate of Oman,common_name,OM,\N,pycountry 26.2.16 official_name,1
+Swiss Confederation,common_name,CH,\N,pycountry 26.2.16 official_name,1
+Syria,common_name,SY,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Taiwan,common_name,TW,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Tanzania,common_name,TZ,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Togolese Republic,common_name,TG,\N,pycountry 26.2.16 official_name,1
+Turkey,common_name,TR,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+US-AS,iso3166_2_dual,AS,\N,\N,2
+US-GU,iso3166_2_dual,GU,\N,\N,2
+US-MP,iso3166_2_dual,MP,\N,\N,2
+US-PR,iso3166_2_dual,PR,\N,\N,2
+US-UM,iso3166_2_dual,UM,\N,\N,2
+US-VI,iso3166_2_dual,VI,\N,\N,2
+Union of the Comoros,common_name,KM,\N,pycountry 26.2.16 official_name,1
+United Kingdom of Great Britain and Northern Ireland,common_name,GB,\N,pycountry 26.2.16 official_name,1
+United Mexican States,common_name,MX,\N,pycountry 26.2.16 official_name,1
+United Republic of Tanzania,common_name,TZ,\N,pycountry 26.2.16 official_name,1
+United States of America,common_name,US,\N,pycountry 26.2.16 official_name,1
+Venezuela,common_name,VE,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Vietnam,common_name,VN,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Virgin Islands of the United States,common_name,VI,\N,pycountry 26.2.16 official_name,1
+ZA-GT,former_code,ZA-GP,2020-03-02,"ISO Online Browsing Platform, ISO 3166-2:ZA, change effective 2020-03-02 (change of subdivision code from ZA-GT to ZA-GP, ZA-NL to ZA-KZN; update code source), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:ZA",2
+ZA-NL,former_code,ZA-KZN,2020-03-02,"ISO Online Browsing Platform, ISO 3166-2:ZA, change effective 2020-03-02 (change of subdivision code from ZA-GT to ZA-GP, ZA-NL to ZA-KZN; update code source), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:ZA",2
+the State of Eritrea,common_name,ER,\N,pycountry 26.2.16 official_name,1
+the State of Palestine,common_name,PS,\N,pycountry 26.2.16 official_name,1

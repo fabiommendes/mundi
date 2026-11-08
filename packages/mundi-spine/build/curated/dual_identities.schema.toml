@@ -1,0 +1,25 @@
+# Append-only.
+primary_key = ["iso3166_2"]
+
+[[columns]]
+name = "iso3166_2"
+dtype = "string"
+nullable = false
+doc = "ISO 3166-2 code of the dual or composite part."
+
+[[columns]]
+name = "iso3166_1"
+dtype = "string"
+nullable = false
+doc = "The ISO 3166-1 side."
+
+[[columns]]
+name = "kind"
+dtype = "category"
+nullable = false
+doc = "dual (REQ-12) or composite (REQ-48)."
+levels = ["dual", "composite"]
+
+[[columns]]
+name = "note"
+dtype = "string"

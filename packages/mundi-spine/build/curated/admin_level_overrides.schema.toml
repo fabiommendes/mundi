@@ -1,0 +1,29 @@
+# Applied after admin_levels. prepare fails when upstream diverges (REQ-52).
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "An ISO 3166-2 region of the spine."
+
+[[columns]]
+name = "admin_level"
+dtype = "Int64"
+doc = "1, 2 or null."
+
+[[columns]]
+name = "expected_type"
+dtype = "string"
+nullable = false
+doc = "ISO type upstream must still have (REQ-52)."
+
+[[columns]]
+name = "expected_parent"
+dtype = "string"
+doc = "ISO parent upstream must still have."
+
+[[columns]]
+name = "reason"
+dtype = "string"
+nullable = false
