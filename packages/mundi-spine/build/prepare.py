@@ -66,7 +66,7 @@ from mundi_build.schema import (
     TableSchema,
     load_schema,
 )
-from mundi_build.sources import SourceEntry, fetch, load_sources
+from mundi_build.sources import SourceEntry, SourceError, fetch, load_sources
 from mundi_build.validate import Finding, validate
 from mundi_build.writer import (
     LoadedTables,
@@ -969,9 +969,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail if data/ would change")
     args = parser.parse_args(argv)
     root: Path = args.root.resolve()
-    sources = _sources(root)
-    up = load_upstream(sources)
     try:
+        sources = _sources(root)
+        up = load_upstream(sources)
         if args.command == "seed":
             print(seed(root, up))
             return 0
@@ -979,7 +979,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.check:
             return _check(root, frames)
         write(root, frames)
-    except PrepareError as exc:
+    except (PrepareError, SourceError, codec.CodecError) as exc:
         print(f"prepare: {exc}", file=sys.stderr)
         return 1
     print(f"edge_hash {edge_hash(frames['relation'])}")

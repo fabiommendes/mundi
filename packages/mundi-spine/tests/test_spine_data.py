@@ -284,6 +284,13 @@ def test_at19_and_req31_continents(con: sqlite3.Connection) -> None:
     assert ("continent", "overlay") in rows(con, "SELECT relation, kind FROM _mundi_relations")
 
 
+def test_every_continent_and_m49_area_has_children(con: sqlite3.Connection) -> None:
+    continents = {p for _, p in edges(con, "continent")}
+    assert continents == set(CONTINENTS)
+    areas = {i for (i,) in rows(con, "SELECT id FROM region WHERE type = 'm49_area'")}
+    assert areas <= {p for _, p in edges(con, "m49")}
+
+
 # ---------------------------------------------------------------------- AT-20, REQ-4
 
 
