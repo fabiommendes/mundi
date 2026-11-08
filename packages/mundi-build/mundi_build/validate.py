@@ -1036,7 +1036,12 @@ class _Ctx:
                 "country groups with no member in an overlay relation of this package (REQ-55)",
             )
         foreign = sorted(
-            {m for found in members.values() for m in found if m in self.own_ids or m not in self.known}
+            {
+                m
+                for found in members.values()
+                for m in found
+                if m in self.own_ids or m not in self.known
+            }
         )
         if foreign:
             self.fail(
