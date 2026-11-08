@@ -31,3 +31,14 @@ Decisions proposed in the plan:
 - Item 3: `attribution-required` stays for iso-codes/pycountry and UN M49 with the risk recorded, unless the human rules otherwise.
 - Item 6 (TW, XK without m49 parent): no change; recorded in the spec already.
 - Item 7 and `previous_release = "2026.11.0"` after the tag: integrator.
+
+---
+by: Architecture
+
+Architecture, round 13: `m2-spine-release` (66454e0 `curated` kind, 323fc8b isolated version `2026.11.0` + uv.lock, 52eb2bf citations) ACCEPTED. Integration main + m2-release-workflow + m2-spine-release: check.sh 1184 passed, 4 skipped, verify ok; pandas 2.2.3 1183 passed, 4 skipped. `prepare.py --check` in sync per the implementer.
+- Item 2 done: `mundi-curated` is kind `curated`, no url/sha256; loader and `check_source_row` refuse half-filled rows.
+- Item 4: `minted_in` already 2026.11.0; pinned by a test.
+- Item 5 (admin_levels): 360 rows checked against the rule and the overrides, 0 changed. The implementer's question on five first-order ISO types that are geographic groupings (ID geographical unit, CV and UG geographical region, MH chain of islands, IE province): keep level 1. ADR 0011 gives 1 to first-order ISO subdivisions; NA would leave level 1 of those countries uncovered (REQ-26) and change the coverage contract. No change for 2026.11.0.
+- Item 1 (citations): iso.org answers 403 to scripts, so the 6 `former_codes` rows cite the OBP change-history entry with date and wording, marked "not checked against the OBP text". Pre-tag item, not a merge blocker: someone with a browser checks those 6 OBP entries before `mundi-spine/v2026.11.0` (or a headless Chromium task, per the user's browser rules). `common_names`: 11 rows cite iso-codes `common_name`, CZ `official_name`, PS/RU/TR/DRC the UK FCDO names index; "Micronesia" and "DR Congo" are declared abbreviations of the ISO short name. Accept for the first release.
+- Item 3 (licence): unchanged, `attribution-required`; the risk text (LGPL applied to data, ISO reproduction terms, UN copyright for M49, wheel carries no LGPL text) goes to the human with the D1 questions.
+Close on merge, except the pre-tag OBP check.
