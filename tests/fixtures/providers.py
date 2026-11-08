@@ -19,7 +19,14 @@ from typing import Any
 
 import pandas as pd
 from mundi_build.schema import ColumnSpec, TableSchema, string_dtype
-from mundi_build.writer import NamespaceSpec, PackageMeta, ProvRecord, TableInput, build
+from mundi_build.writer import (
+    NamespaceSpec,
+    PackageMeta,
+    ProvRecord,
+    RelationSpec,
+    TableInput,
+    build,
+)
 
 EPOCH = 1_700_000_000
 SPINE_PROVIDER = "mundi"
@@ -169,6 +176,7 @@ def make_provider(
     package: str | None = None,
     inputs: Sequence[Path] = (),
     input_root: Path | None = None,
+    relations: Sequence[RelationSpec] = (),
 ) -> Path:
     """Build ``<tmp_path>/<provider>/data.sqlite`` and return its path.
 
@@ -176,7 +184,8 @@ def make_provider(
     ``reserved_tags`` a ``reserved_tags`` table; ``tables`` are extra data tables (their
     ``_prov`` column must be 1, the only provenance record). ``built_against`` is merged
     over ``{"mundi-spine": built_against_spine}``. ``package`` defaults to
-    ``mundi-data-<provider>`` (``mundi-spine`` for the spine).
+    ``mundi-data-<provider>`` (``mundi-spine`` for the spine). ``relations`` fill
+    ``_mundi_relations``.
     """
     deps: dict[str, str] = {}
     if built_against_spine is not None:
@@ -208,6 +217,7 @@ def make_provider(
         sources=source_rows,
         prov=prov,
         namespaces=[namespace(n, provider) for n in namespaces],
+        relations=relations,
         refs=refs,
         inputs=inputs,
         input_root=input_root,

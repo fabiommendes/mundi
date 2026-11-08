@@ -35,7 +35,10 @@ Import checks. Each failure disables that provider only, and the reason shows in
   NULL ``admin_level`` are not considered;
 * code aliases (kinds ``former_code``, ``iso3166_2_dual``, ``legacy_0x``,
   ``alternate_code``): the same string in two providers disables the data packages
-  involved, never the spine.
+  involved, never the spine;
+* column names (ADR 0009): within one provider and one universe, two data tables must
+  not export the same non-key column, or ``provider.column`` would not mean one thing.
+  The provider is disabled. The spine is never disabled.
 
 A table that is absent from a file counts as empty. Each check only considers providers
 that are still enabled when it starts.
@@ -71,6 +74,10 @@ ENV_PROVIDERS_PATH = "MUNDI_PROVIDERS_PATH"
 SPINE_PROVIDER = "mundi"
 SUPPORTED_SCHEMA_VERSIONS = frozenset({1})
 CODE_ALIAS_KINDS = ("former_code", "iso3166_2_dual", "legacy_0x", "alternate_code")
+NON_DATA_TABLES = frozenset({"region", "region_m2m"})
+"""Tables that carry identity and hierarchy, not columns users select by qualified name."""
+KEY_COLUMNS = frozenset({"id", "year"})
+"""Key columns of data tables; they are not exported as data columns."""
 _REASON_LIST_LIMIT = 5
 _QUERY_ATTEMPTS = 5
 _REQUIRED_META = (
@@ -390,6 +397,7 @@ def _take_snapshot() -> dict[str, _Provider]:
     _check_namespaces(snap)
     _check_admin_levels(snap)
     _check_aliases(snap)
+    _check_columns(snap)
     for provider in snap.values():
         if provider.enabled:
             _check_inputs(provider)
@@ -663,6 +671,34 @@ def _check_aliases(snap: dict[str, _Provider]) -> None:
             )
     for name, reason in reasons.items():
         snap[name].disable(reason)
+
+
+def is_data_table(table: str) -> bool:
+    """True for a table whose non-key columns are exported as ``provider.column``."""
+    return table not in NON_DATA_TABLES and not table.startswith("_")
+
+
+def _check_columns(snap: dict[str, _Provider]) -> None:
+    """Disable a provider whose data tables of one universe export the same column."""
+    for p in snap.values():
+        if p.provider == SPINE_PROVIDER or not p.enabled:
+            continue
+        try:
+            rows = p.run("SELECT table_name, column_name, universe FROM _mundi_columns")
+        except sqlite3.Error as exc:
+            p.disable(f"import check failed: {exc}")
+            continue
+        owners: dict[tuple[str, str], set[str]] = {}
+        for table, column, universe in rows:
+            if is_data_table(table) and column not in KEY_COLUMNS:
+                owners.setdefault((universe, column), set()).add(table)
+        clashes = sorted((u, c, t) for (u, c), t in owners.items() if len(t) > 1)
+        if clashes:
+            universe, column, tables = clashes[0]
+            p.disable(
+                f"column {column!r} is exported by several tables of the {universe} universe: "
+                f"{_listing(sorted(tables))}"
+            )
 
 
 def _package_root(path: Path) -> Path | None:
