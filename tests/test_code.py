@@ -256,6 +256,19 @@ def test_former_codes(spine: None) -> None:
     assert code("in-or") == "IN-OD"
 
 
+def test_former_name_resolves_on_the_real_spine(spine: None) -> None:
+    """AT-13: a pycountry 24.6.1 name that 26.2.16 renamed still resolves."""
+    assert code("Russian Federation/Tjumenskaja oblast'") == "RU-TYU"
+
+
+def test_real_spine_has_121_former_name_aliases(spine: None) -> None:
+    """AT-36: the 121 subdivision renames between pycountry 24.6.1 and 26.2.16 (REQ-51)."""
+    rows = _providers.query(
+        "mundi", "SELECT COUNT(*) FROM _mundi_aliases WHERE kind = ?", ("former_name",)
+    )
+    assert rows == [(121,)]
+
+
 def test_dual_entities(spine: None) -> None:
     for alias, canonical in DUAL.items():
         assert code(alias) == canonical, alias

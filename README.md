@@ -3,13 +3,761 @@
 Data about countries and sub-regions of the world (identity, hierarchy,
 demography, healthcare, geography and more) as pandas objects.
 
-Mundi is being rewritten for 1.0. Phase 1 is in progress and the full README
-comes with milestone M1. The decisions behind the rewrite are in
-[`dev/adr/`](dev/adr/).
+This is the 1.0 API. Mundi 1.0 is a rewrite: it breaks 0.x in several places,
+listed in [Breaking changes from 0.x](#breaking-changes-from-0x). The decisions
+behind it are in [`dev/adr/`](dev/adr/).
+
+Every example below that is not marked as skipped runs as a doctest with only
+`mundi` and `mundi-spine` installed. Examples that need a data package say which
+milestone ships it, and are skipped.
+
+- [Install](#install)
+- [Regions and ids](#regions-and-ids)
+- [Finding a region: `code()`](#finding-a-region-code)
+- [Many regions: `regions()` and `countries()`](#many-regions-regions-and-countries)
+- [Region sets](#region-sets)
+- [Data frames: the `df.mundi` accessor](#data-frames-the-dfmundi-accessor)
+- [Fuzzy matching: `search()`](#fuzzy-matching-search)
+- [Providers, licences and attribution](#providers-licences-and-attribution)
+- [Column names: qualified names and `bind`](#column-names-qualified-names-and-bind)
+- [Checking the installed data: `verify()`](#checking-the-installed-data-verify)
+- [Platform support](#platform-support)
+- [Breaking changes from 0.x](#breaking-changes-from-0x)
+
+## Install
+
+```sh
+pip install mundi
+```
+
+`mundi` depends on `mundi-spine`, which holds the identity and hierarchy of every
+region (the *spine*). That is enough for everything in this README except the
+examples marked as skipped. Data packages (`mundi-data-*`) add columns such as
+population and are installed separately. Mundi needs Python 3.12 or later and
+pandas 2.2 or later.
 
 ```python
 >>> import mundi
 >>> mundi.__version__
 '1.0.0a0'
+
+```
+
+## Regions and ids
+
+A region is identified by its id. Countries use their ISO 3166-1 alpha-2 code,
+ISO 3166-2 subdivisions use the ISO code (`BR-PI`), the world is `XX`, and
+continents are `XAF`, `XAN`, `XAS`, `XEU`, `XNA`, `XOC` and `XSA`.
+
+`mundi.region(id)` returns a `Region`. Identity columns are attributes. A region
+is immutable, and two lookups of the same id give equal objects.
+
+```python
+>>> br = mundi.region("BR")
+>>> br
+Region('BR')
+>>> br.name, br.type, br.admin_level
+('Brazil', 'country', 0)
+>>> br.short_code, br.long_code, br.numeric_code
+('BR', 'BRA', '076')
+>>> br == mundi.region("BR")
+True
+
+```
+
+The identity attributes are `name`, `type`, `subtype`, `country_id`,
+`admin_level`, `short_code`, `long_code`, `numeric_code`, `valid_from`,
+`valid_to` and `parent_id`. A missing value is `None`. Any other column is
+`region["provider.column"]` (see [Column names](#column-names-qualified-names-and-bind)).
+An unknown attribute raises `AttributeError`, so `hasattr(br, "shape")` is `False`.
+
+An id that no installed provider defines raises `UnknownRegion`. `region()` takes
+ids only. Ids are case-sensitive here; use `code()` for names and for any
+spelling that is not the canonical id.
+
+```python
+>>> mundi.region("ZZ")
+Traceback (most recent call last):
+    ...
+mundi.errors.UnknownRegion: no region with id 'ZZ'
+
+```
+
+### Hierarchy
+
+Countries are children of the world, `XX`. `parent` is the `default` parent and
+`children()` lists the children in a relation (`default` unless you pass another).
+
+```python
+>>> br.parent
+Region('XX')
+>>> mundi.region("XX").parent is None
+True
+>>> len(br.children())
+27
+>>> br.children()
+RegionSet(['BR-AC', 'BR-AL', 'BR-AM', 'BR-AP', 'BR-BA', ... (27 ids)])
+>>> mundi.region("BR-PI").parent
+Region('BR')
+
+```
+
+Continents and M49 areas are not parents of countries. They are separate
+relations, `continent` and `m49`:
+
+```python
+>>> len(mundi.region("XSA").children("continent"))
+14
+>>> len(mundi.region("XX").children("m49"))
+6
+
+```
+
+## Finding a region: `code()`
+
+`mundi.code(query)` turns a string or an integer into a region id. It is exact:
+it returns one id, or raises. It never guesses; for fuzzy matching use
+[`search()`](#fuzzy-matching-search).
+
+### Ids and codes
+
+`code()` accepts region ids, ISO 3166-1 alpha-2, alpha-3 and numeric codes, and
+M49 codes. A numeric code is a string of 1 to 3 digits (zero-padded to 3) or an
+integer. Codes and system tags are case-insensitive.
+
+```python
+>>> mundi.code("BR"), mundi.code("br"), mundi.code("BRA")
+('BR', 'BR', 'BR')
+>>> mundi.code("076"), mundi.code("76"), mundi.code(76)
+('BR', 'BR', 'BR')
+>>> mundi.code("002")
+'XX-M49:002'
+
+```
+
+An alias always resolves to the canonical id. `US-PR` is an older way to write
+Puerto Rico, whose id is `PR`:
+
+```python
+>>> mundi.code("US-PR"), mundi.code("US/PR")
+('PR', 'PR')
+
+```
+
+### Names
+
+A single name resolves among the world, the continents and the countries, and
+nothing else. Comparison ignores case but keeps accents; if nothing matches that
+way, declared aliases are tried (current and former names), and last a form of
+the name without accents.
+
+```python
+>>> mundi.code("Brazil"), mundi.code("brazil")
+('BR', 'BR')
+>>> mundi.code("Cote d'Ivoire"), mundi.code("Côte d'Ivoire")
+('CI', 'CI')
+>>> mundi.code("World")
+'XX'
+
+```
+
+The bare-name rule:
+
+- A name that matches several types resolves by this order: country, then
+  continent, then world. `Antarctica` is both a country (`AQ`, in
+  ISO 3166-1) and a continent; the country wins. Ask for the other type with a typed head:
+  `CONTINENT:Antarctica`.
+- M49 areas never resolve by bare name. Use the code (`"002"`, `"XX-M49:002"`) or
+  the typed head `M49:Africa`.
+- Two matches of the same type raise `AmbiguousRegion`.
+
+```python
+>>> mundi.code("Africa"), mundi.code("M49:Africa"), mundi.code("CONTINENT:Africa")
+('XAF', 'XX-M49:002', 'XAF')
+>>> mundi.code("Antarctica"), mundi.code("CONTINENT:Antarctica")
+('AQ', 'XAN')
+
+```
+
+A name that is not a world, a continent or a country raises `UnknownRegion`:
+
+```python
+>>> mundi.code("Atlantis")
+Traceback (most recent call last):
+    ...
+mundi.errors.UnknownRegion: no world, continent or country named 'Atlantis'
+
+```
+
+### Subdivisions and paths
+
+A subdivision always needs its country in front, so `Niger` is the country and
+`Nigeria/Niger` is the state:
+
+```python
+>>> mundi.code("Niger"), mundi.code("Nigeria/Niger")
+('NE', 'NG-NI')
+
+```
+
+A path is `head/segment/segment...`. The head is the world, a continent, an M49
+area or a country (by id, code or name). Each later segment is `[SYSTEM:]name`.
+
+- An untyped segment may only name an ISO 3166-2 subdivision, at any depth below
+  the previous segment, so `France/Ain` and `France/Bas-Rhin` resolve even though
+  `Bas-Rhin` sits two levels down. Former names resolve too.
+- Every segment below the ISO subdivisions must be typed with a code system:
+  `Brazil/MUN:Brasília`. The `MUN` system comes from a data package. Middle
+  segments are typed as well: `Brazil/PI/MUN:Bom Jesus/DIST:Bom Jesus`.
+- There is no type preference. An untyped answer comes from the spine only, so it
+  does not change when you install a package.
+
+```python
+>>> mundi.code("France/Ain")
+'FR-01'
+>>> mundi.code("Cyprus/Pafos"), mundi.code("Cyprus/Baf")
+('CY-05', 'CY-05')
+>>> mundi.code("Russian Federation/Tjumenskaja oblast'")
+'RU-TYU'
+
+```
+
+A typed segment whose code system belongs to a package that is not installed
+raises `ProviderNotInstalled`, which names the distribution to install. With the
+package installed (needs `mundi-data-ibge`, M3) the same call returns an id.
+
+```python
+>>> mundi.code("Brazil/MUN:Brasília")
+Traceback (most recent call last):
+    ...
+mundi.errors.ProviderNotInstalled: provider 'dtb' is not installed: install mundi-data-ibge
+>>> mundi.code("Brazil/MUN:Brasília")  # doctest: +SKIP
+'BR-MUN:5300108'
+
+```
+
+An untyped name below the spine raises. With the data package installed, the
+error is `UntypedSegmentError` and lists the systems where the name exists, so
+you can pick one (needs `mundi-data-ibge`, M3). Without it, the spine knows no
+such subdivision and the error is `UnknownRegion`:
+
+```python
+>>> mundi.code("Brazil/Brasília")
+Traceback (most recent call last):
+    ...
+mundi.errors.UnknownRegion: no subdivision named 'Brasília' below BR
+
+```
+
+### Errors
+
+All lookup errors are in `mundi.errors` and are subclasses of `LookupError` through
+`RegionLookupError`:
+
+| Error | When |
+|---|---|
+| `UnknownRegion` | nothing matches |
+| `AmbiguousRegion` | several regions of the same type match; `.candidates` lists their ids |
+| `UntypedSegmentError` | an untyped path segment names a region below the spine; `.systems` lists the systems where the name exists |
+| `ProviderNotInstalled` | a typed segment or a column needs a provider that is not installed; `.distribution` is the package to install |
+| `LegacyIdError` | a 0.x id that is not portable, such as the `BR-SUS:` ids |
+
+A value that is not a `str` or an `int` raises `TypeError`.
+
+```python
+>>> mundi.code(["BR"])
+Traceback (most recent call last):
+    ...
+TypeError: code() takes a str or an int, not list
+
+```
+
+## Many regions: `regions()` and `countries()`
+
+`mundi.regions(ids=None, **constraints)` returns a [`RegionSet`](#region-sets).
+Without `ids`, the candidates are the regions valid today. Every constraint
+narrows the result (they are combined with AND).
+
+```python
+>>> len(mundi.countries())
+250
+>>> len(mundi.regions(country="BR", admin_level=1))
+27
+>>> mundi.regions(["BR", "AR"])
+RegionSet(['AR', 'BR'])
+
+```
+
+Explicit ids reach retired regions and raise `UnknownRegion` for an id no
+provider defines. `valid_at=` picks the date for the candidates (an ISO date or a
+`datetime.date`; the validity range is half-open, `valid_from <= valid_at <
+valid_to`) and cannot be combined with explicit ids.
+
+```python
+>>> mundi.regions(["BR", "ZZ"])
+Traceback (most recent call last):
+    ...
+mundi.errors.UnknownRegion: unknown region ids: 'ZZ'
+>>> mundi.regions(["BR"], valid_at="2020-01-01")
+Traceback (most recent call last):
+    ...
+ValueError: valid_at applies to regions() without ids; explicit ids reach retired regions
+
+```
+
+### Constraints
+
+| Constraint | Meaning |
+|---|---|
+| `admin_level=k`, `country=C` | regions of level `k`, regions of country `C` (an id) |
+| `cover=True` | with both of the above: also the leaves that stand in for a missing level, so the result partitions the country |
+| `parent_id=P` | the `default` children of `P` |
+| `continent=X` | the countries of continent `X`, by continent id |
+| `m49=A` | every region below M49 area `A`, by M49 area id; areas included |
+| `column=value`, `column__op=value` | a filter on an identity column or a data column |
+| `bind={...}` | short names to qualified ones for this call |
+
+`countries()` is `regions(type="country")` and takes the same constraints, minus
+`admin_level`, `country`, `cover` and `parent_id`. It rejects `type=`.
+
+```python
+>>> mundi.regions(parent_id="BR", admin_level=1) == mundi.region("BR").children()
+True
+>>> mundi.regions(country="CY", admin_level__le=1, name__in=["Pafos", "Cyprus"]).ids
+('CY', 'CY-05')
+>>> mundi.regions(type="country", long_code__in=["BRA", "ARG"]).ids
+('AR', 'BR')
+>>> mundi.countries(type="country")
+Traceback (most recent call last):
+    ...
+ValueError: countries() fixes type='country'; use regions() to filter by type
+
+```
+
+### Filters
+
+A filter is `name=value` or `name__operator=value`. The operators are a closed
+set, with no chaining:
+
+| Operator | Meaning |
+|---|---|
+| `eq` | equal (the default when there is no operator) |
+| `ne` | not equal |
+| `gt`, `ge`, `lt`, `le` | greater than, at least, less than, at most |
+| `in` | the value is in a list |
+| `isnull` | the value is missing (`True`) or present (`False`) |
+
+A missing value matches only `isnull=True`. For data columns the name is
+`provider__column[__operator]`, parsed from the right: the last segment is an
+operator when it is in the set. In a dict, `**{"provider.column__op": value}` is
+the same. See [Column names](#column-names-qualified-names-and-bind).
+
+```python
+>>> mundi.regions(country="BR", admin_level=1, name__isnull=True)
+RegionSet([])
+>>> mundi.regions(country="BR", admin_level=1, name__isnull=False) == mundi.region("BR").children()
+True
+
+```
+
+### Continents and M49 areas
+
+`continent=` and `m49=` take ids. Get the id of a continent or an area with
+`code()`.
+
+```python
+>>> south_america = mundi.code("South America")
+>>> south_america
+'XSA'
+>>> len(mundi.countries(continent=south_america))
+14
+>>> africa = mundi.code("M49:Africa")
+>>> len(mundi.regions(m49=africa)), len(mundi.regions(m49=africa, type="country"))
+(66, 60)
+
+```
+
+`parent_id` is the `default` parent only. Passing a continent or an M49 area
+raises, with a hint to the right argument:
+
+```python
+>>> mundi.regions(parent_id="XSA")
+Traceback (most recent call last):
+    ...
+ValueError: 'XSA' is a continent: continents are the `continent` overlay, not default parents; use `continent=`
+
+```
+
+A filter on a data column needs the package that provides it. Here the package is
+missing and the error says which one to install:
+
+```python
+>>> mundi.regions(wpp__population__gt=1)
+Traceback (most recent call last):
+    ...
+mundi.errors.ProviderNotInstalled: provider 'wpp' is not installed: install mundi-data-un
+>>> mundi.countries(wpp__population__gt=100_000_000)  # doctest: +SKIP
+RegionSet([...])
+
+```
+
+The last example needs `mundi-data-un` (M2).
+
+## Region sets
+
+A `RegionSet` is an immutable set of regions with set semantics. Iteration yields
+`Region` objects in id order. `len`, `in`, `|`, `&`, `-`, `^`, `<=` and the other
+comparisons work on the ids. Equality depends on the ids only.
+
+```python
+>>> south = mundi.countries(continent="XSA")
+>>> mundi.region("BR") in south, "AR" in south
+(True, True)
+>>> southern_cone = mundi.regions(["AR", "CL", "UY"])
+>>> sorted((south & southern_cone).ids)
+['AR', 'CL', 'UY']
+>>> len(south - southern_cone)
+11
+>>> southern_cone <= south
+True
+>>> [r.name for r in southern_cone]
+['Argentina', 'Chile', 'Uruguay']
+
+```
+
+`RegionSet(ids)` builds a set from `Region` objects or ids. `ids` is the sorted
+tuple of ids.
+
+### Reading columns
+
+`to_dataframe(cols)` reads the columns for every region, in one call. The frame
+is indexed by region id and sorted by id.
+
+```python
+>>> df = southern_cone.to_dataframe(["name", "long_code", "admin_level"])
+>>> df.index.tolist()
+['AR', 'CL', 'UY']
+>>> df["name"].tolist(), df["long_code"].tolist(), df["admin_level"].tolist()
+(['Argentina', 'Chile', 'Uruguay'], ['ARG', 'CHL', 'URY'], [0, 0, 0])
+
+```
+
+For a loop over regions, read the columns once with `prefetch(cols)`, which caches
+them on the regions of the set. Afterwards `region[col]` is a dictionary hit.
+Without it, every `region[col]` is a separate lookup.
+
+```python
+>>> [r["name"] for r in southern_cone.prefetch(["name"])]
+['Argentina', 'Chile', 'Uruguay']
+
+```
+
+`max(col)` and `min(col)` return the region with the largest or smallest value (ties
+go to the lowest id; `None` when every value is missing). `aggregate(col)` sums a
+numeric column; `aggregate(col, weights=other)` gives the mean of `col` weighted by
+`other`. A set taken from an overlay relation (such as `continent`) cannot be
+summed, because its members overlap: `aggregate(col)` raises
+`OverlayAggregationError` (a `ValueError`). A weighted mean is allowed.
+
+```python
+>>> mundi.regions(country="BR", admin_level=1).aggregate("admin_level")
+27
+>>> southern_cone.max("long_code")
+Region('UY')
+
+```
+
+Population-style aggregation needs a data package:
+
+```python
+>>> south.aggregate("wpp.population")  # doctest: +SKIP
+...
+>>> south.aggregate("wpp.life_expectancy", weights="wpp.population")  # doctest: +SKIP
+...
+
+```
+
+Both need `mundi-data-un` (M2).
+
+## Data frames: the `df.mundi` accessor
+
+Importing `mundi` registers `DataFrame.mundi`. It reads columns for the ids in
+the frame's **index** and aligns them to the frame: order and repeated ids are
+kept, and an id that is not a region gives `<NA>`. If your ids are in a column, use
+`set_index` first.
+
+```python
+>>> import pandas as pd
+>>> cases = pd.DataFrame({"cases": [10, 20, 30]}, index=["BR", "CL", "AR"])
+>>> cases.mundi["name"].tolist()
+['Brazil', 'Chile', 'Argentina']
+>>> cases.mundi[["name", "long_code"]].to_dict("list")
+{'name': ['Brazil', 'Chile', 'Argentina'], 'long_code': ['BRA', 'CHL', 'ARG']}
+
+```
+
+A single name gives a Series, a list gives a DataFrame. Put `...` on one side to
+add the columns to the frame itself: `df.mundi[..., cols]` appends them on the
+right, `df.mundi[cols, ...]` puts them on the left.
+
+```python
+>>> cases.mundi[..., ["name"]].columns.tolist()
+['cases', 'name']
+>>> cases.mundi[["name"], ...].columns.tolist()
+['name', 'cases']
+>>> cases.mundi[..., "long_code"].to_dict("list")
+{'cases': [10, 20, 30], 'long_code': ['BRA', 'CHL', 'ARG']}
+
+```
+
+If your frame has names or codes instead of ids, `df.mundi.code(column)` maps a
+column to region ids with `mundi.code()`. Each distinct value is resolved once,
+missing values stay `<NA>`, and the first value that does not resolve raises the
+`code()` error. The result is aligned to the frame.
+
+```python
+>>> frame = pd.DataFrame({"country": ["Brazil", "Chile", "Peru"], "cases": [10, 20, 30]})
+>>> frame["id"] = frame.mundi.code("country")
+>>> frame["id"].tolist()
+['BR', 'CL', 'PE']
+>>> frame.set_index("id").mundi[..., "long_code"]["long_code"].tolist()
+['BRA', 'CHL', 'PER']
+>>> pd.DataFrame({"country": ["Atlantis"]}).mundi.code("country")
+Traceback (most recent call last):
+    ...
+mundi.errors.UnknownRegion: no world, continent or country named 'Atlantis'
+
+```
+
+`df.mundi.select(cols, bind={...})` is the same as `df.mundi[cols]` with a
+per-call [binding](#column-names-qualified-names-and-bind). Column names must be
+`str`, and index values that are not `str` raise `TypeError`. The `geometry`
+column belongs to M4.
+
+Data columns use qualified names:
+
+```python
+>>> cases.mundi[..., "wpp.population"]  # doctest: +SKIP
+    cases  wpp.population
+BR     10       ...
+CL     20       ...
+AR     30       ...
+
+```
+
+Needs `mundi-data-un` (M2).
+
+## Fuzzy matching: `search()`
+
+`code()` is exact. For a misspelled, partial or accent-free text, use
+`mundi.search(text, *, country=None, types=None, providers=None)`. It returns a
+DataFrame of candidates, best first, with the columns `id`, `name`, `type`,
+`admin_level`, `country_id`, `provider` and `score` (0 to 1).
+
+- Only regions valid today appear, once each, with the score of the best name or
+  alias.
+- Ordering: score descending, then `admin_level` ascending (missing last), then id.
+- `country` keeps one country (an id), `types` keeps those `type` values (a string
+  or a list), `providers` keeps the regions owned by those provider ids.
+- The result depends on the installed providers: installing a data package can
+  add candidates. Use `code()` for an answer that does not.
+- It does not raise when nothing is similar enough: the frame is empty.
+
+```python
+>>> found = mundi.search("Cote d Ivoire")
+>>> found.columns.tolist()
+['id', 'name', 'type', 'admin_level', 'country_id', 'provider', 'score']
+>>> found["id"].tolist()
+['CI']
+>>> mundi.search("Ger", types="country")["id"].tolist()
+['DE', 'NE', 'DZ', 'NG']
+>>> mundi.search("qqqqqq").empty
+True
+
+```
+
+## Providers, licences and attribution
+
+Each data package is a *provider*, with its own id. The spine is the provider
+`mundi`. `mundi.providers()` lists the providers that were found, sorted by id,
+as `ProviderInfo` objects:
+
+| Field | Meaning |
+|---|---|
+| `provider` | provider id |
+| `distribution` | the package that ships it |
+| `path` | the `data.sqlite` file |
+| `data_version`, `schema_version`, `built_against_spine` | what the file was built from |
+| `licenses` | one `(source_id, license, attribution, license_status)` tuple per source |
+| `stale` | `True` when the file on disk changed since this process opened it |
+| `disabled_reason` | `None` for a working provider, or why it was disabled |
+
+Use `licenses` to meet the attribution duties of the sources behind the data you
+use. `license_status` is `open` when no attribution is required and
+`attribution-required` when it is; `attribution` is the text to credit.
+
+```python
+>>> [(p.provider, p.disabled_reason) for p in mundi.providers()]
+[('mundi', None)]
+>>> spine = mundi.providers()[0]
+>>> sorted({status for *_, status in spine.licenses})
+['attribution-required', 'open']
+>>> [attribution for source, _, attribution, _ in spine.licenses if source == "un-m49"]
+['United Nations Statistics Division, Standard country or area codes for statistical use (M49)']
+
+```
+
+A provider that fails the checks made when mundi opens it (an inconsistent
+hierarchy, a clash with another provider, an unsupported file) is disabled, not
+fatal. `disabled_reason` says why, and using it raises `ProviderDisabled`. The spine
+is never disabled.
+
+`mundi.snapshot_id()` returns a hash of the providers, data versions and files in
+use. Compare it between a parent process and its workers to check that they read the
+same data. `mundi.close()` releases the snapshot, and the next call takes a new
+one; installed or upgraded data is seen only after that, or after a restart.
+
+## Column names: qualified names and `bind`
+
+Several providers can export a column with the same name (`population` from
+`wpp` and from `ibgepop`, `income_group` from `wesp` and `wdi`). Mundi never picks
+one for you, so the same line of code gives the same number on every machine.
+
+- Every column has a qualified name, `provider.column`, which always works.
+  Examples and library code should use it.
+- A short name works only when exactly one enabled provider exports it. If several
+  do, the call raises `AmbiguousColumn` and lists the qualified names
+  (`.candidates`). If none does, it raises `UnknownColumn`. Both happen when the
+  name is used, never at import.
+- Installing a package can therefore turn a working short name into an error. The
+  fix is one explicit edit.
+- Identity names (`name`, `type`, `subtype`, `parent_id`, `country_id`,
+  `admin_level`, `short_code`, `long_code`, `numeric_code`, `valid_from`,
+  `valid_to`, `geometry`, and the operator names) are reserved: no provider can
+  export them, and they cannot be bound.
+- `MUNDI_STRICT_NAMES=1` turns every short data-column name into a
+  `StrictNameError`, which is useful in CI for code that must stay on qualified
+  names.
+- A qualified name whose provider is not installed raises `ProviderNotInstalled`
+  and names the package to install, not "unknown column".
+
+```python
+>>> cases.mundi["population"]
+Traceback (most recent call last):
+    ...
+mundi.errors.UnknownColumn: no enabled provider exports a column 'population'
+>>> cases.mundi["wpp.population"]
+Traceback (most recent call last):
+    ...
+mundi.errors.ProviderNotInstalled: provider 'wpp' is not installed: install mundi-data-un
+>>> mundi.region("BR")["wpp.population"]
+Traceback (most recent call last):
+    ...
+mundi.errors.ProviderNotInstalled: provider 'wpp' is not installed: install mundi-data-un
+
+```
+
+### Binding
+
+`mundi.bind(short="provider.column")` binds a short name for the whole process.
+`bind={...}` on `regions()`, `countries()`, `to_dataframe()`, `max()`, `min()`,
+`aggregate()` and `df.mundi.select()` binds it for one call and wins over the
+process binding. Reserved identity names raise `ValueError`.
+
+```python
+>>> mundi.bind(name="mundi.name")
+Traceback (most recent call last):
+    ...
+ValueError: cannot bind 'name': it is a reserved identity or operator name
+
+```
+
+With `wpp` and `ibgepop` installed, `population` is ambiguous. These calls need
+`mundi-data-un` (M2) and `mundi-data-ibge` (M3):
+
+```python
+>>> mundi.regions(wpp__population__gt=100_000_000, type="country")  # doctest: +SKIP
+RegionSet([...])
+>>> mundi.regions(population__gt=100_000_000, bind={"population": "wpp.population"})  # doctest: +SKIP
+RegionSet([...])
+>>> mundi.bind(population="wpp.population")  # doctest: +SKIP
+>>> mundi.countries(population__gt=100_000_000)  # doctest: +SKIP
+RegionSet([...])
+
+```
+
+## Checking the installed data: `verify()`
+
+`mundi.verify()` scans all enabled providers together and reports what no single
+package can check on its own: orphan ids, clashing code systems or aliases, and
+whether the levels of each country still partition it. It never raises for a data
+problem. It returns a `VerifyReport` with `findings` (provider id to a tuple of
+findings), `ok`, `rules()` and a readable `str()`. A disabled provider shows up
+as a `provider_disabled` finding.
+
+```python
+>>> report = mundi.verify()
+>>> report.ok
+True
+>>> print(report)
+verify: ok
+
+```
+
+## Platform support
+
+The data is read-only SQLite, one file per package, opened once per process.
+What that guarantees depends on the platform:
+
+- Linux and macOS on a local filesystem (ext4, xfs, btrfs, APFS, overlayfs): full
+  support. A process keeps reading one consistent snapshot, even if a package is
+  rebuilt or upgraded underneath it.
+- Windows: reading is supported. Rebuilding data (including the build hook of an
+  editable install) or upgrading a package while any process holds mundi is not
+  supported. Stop the readers first.
+- NFS, SMB and other network filesystems: reading works. The snapshot guarantee
+  does not hold, and upgrading under open readers can raise `ESTALE`.
+
+The guarantee is per process. A forked or spawned worker takes its own snapshot
+from the files on disk when it starts; upgrading data during a multi-process job
+is not supported. A package installed as a zip is refused, with the reason in
+`providers()`. An editable install warns (`MundiStaleDataWarning`) when its
+`data.sqlite` is older than its inputs.
+
+## Breaking changes from 0.x
+
+Mundi 1.0 does not run 0.x code unchanged.
+
+- **New ids.** Region ids follow a new grammar. A 0.x id that maps one to one to
+  a 1.0 id is an alias and resolves with `code()`. A 0.x id that does not (the
+  `BR-SUS:` ids) raises `LegacyIdError`.
+- **Countries are children of the world.** `region("BR").parent` is `XX`. In 0.x
+  it was the continent, `XSA`.
+- **Continents are not parents.** `regions(parent_id="XSA")` raises `ValueError`
+  with a hint to use `continent="XSA"`. M49 areas likewise point to `m49=`.
+- **`code("Brazil/Brasília")` raises.** Municipalities are no longer found by an
+  untyped name. Use a typed segment, `code("Brazil/MUN:Brasília")`, which needs
+  the `mundi-data-ibge` package.
+- **Untyped segments below the spine raise.** Only ISO 3166-2 subdivisions can be
+  untyped in a path (`Nigeria/Niger`). Anything lower needs `SYSTEM:name`.
+- **No more substring matching in `code()`.** In 0.x `code("Ira")` returned `AE`.
+  Now it raises `UnknownRegion`. Fuzzy matching is `search()`.
+- **Short column names can become errors.** `population` stops working when a
+  second provider exports it. Use qualified names or `bind`.
+- **Dropped modules and functions:** `mundi.db`, `mundi.pipeline`,
+  `mundi.plugins.*`, `regions_dataframe()`, `countries_dataframe()`,
+  `country_id()` and the `.demography` accessor. Use `regions()`/`countries()`
+  with `RegionSet.to_dataframe()` and the `df.mundi` accessor instead. The
+  `pop-sum` and `pop-mean` modes are `RegionSet.aggregate()`.
+- **No shared cache in the home directory.** 0.x wrote `~/.local/lib/mundi`. 1.0
+  never reads or writes it, and its data ships in packages.
+
+```python
+>>> mundi.region("BR").parent
+Region('XX')
+>>> mundi.code("Ira")
+Traceback (most recent call last):
+    ...
+mundi.errors.UnknownRegion: no world, continent or country named 'Ira'
 
 ```
