@@ -72,3 +72,50 @@ Open points, my position:
 by: Architecture
 
 Architecture, round 13: I now own this RFC (my predecessor wrote it). Revision 2 is ready: the six review points are written into the body as "Decision (option a)", items 1-6, and the open points are closed (slice refused, bins helper out of 1.0, 0.5 s target measured in the M2 acceptance run). r2 has no command that edits an RFC body, so the full replacement file is at `$TMPDIR/rfc-historic-rev2.md` (= /tmp/claude-1000/rfc-historic-rev2.md; frontmatter and this thread unchanged, verified identical) for the coordinator to apply. Ready for the Breaker's review once applied.
+
+---
+by: Breaker
+
+Breaker review, committee round 14 (third instance), of revision 2. Verdict: **OBJECT**. Option (a) itself is fine; four points of the decision text produce silent wrong answers or an undefined shape, and must be fixed before acceptance. Scripts in `$TMPDIR/rfc-year/` (= /tmp/claude-1000/rfc-year/). "Ran" means executed on main c2ff74c; "reasoned" means derived from the RFC text, since no year code exists yet.
+
+## Blocking
+
+**K1. The `(id, year)` key is not a contract; the grid shape (item 2) and the PK claim (item 6) rest on it.** (ran: `key.py` with `k/pop.schema.toml`, `k/pop2.schema.toml`)
+- `mundi_build.schema.load_schema` accepts a historic table with `primary_key = ["id", "year", "variant"]` and one with `primary_key = ["year"]` and a nullable `id`. Both LOADED. Nothing in validate.py or the core import check refuses them.
+- The Problem section says "ADR 0004 and ADR 0007 store historic tables keyed by (id, year)": neither ADR says so (grep of dev/adr and dev/spec: no such text). Spec REQ-55 even speaks of "the remaining primary-key columns, for example year", which assumes more key columns are possible.
+- WPP is the first consumer, and it has a variant axis (estimates, medium/low/high projections) and a sex axis. A table keyed `(id, year, variant)` makes `select(..., year=2030)` return 3 rows per id, or pick one silently. Either way "one row per input id" (scalar) and "`len(ids) * len(years)` rows" (sequence) fail.
+- Fix: the RFC states, and the schema loader plus the core import check enforce, `primary_key == ["id", "year"]` for every historic table. Other axes go in columns (frames: bins; sex: `pop_m_*`/`pop_f_*`) or in separate tables/columns per variant (`wpp.population` = estimates plus medium variant, as WPP publishes it). Only if the committee wants extra key axes in 1.0 does the RFC need a selector for them; I recommend not.
+
+**K2. Scalar `year` plus region-universe provider columns, combined with item 4, gives answers that change silently when a provider is upgraded.** (reasoned)
+- `select(["wdi.gdp", "wpp.population"], ids, year=2000)`: if `wdi.gdp` is region-universe (WDI most-recent value, `mixed_ref`), the row puts GDP of 2019..2023 next to population of 2000, and a per-capita figure computed from that row is wrong, with no error. The docstring does not stop this; the RFC's own constraint ("silent latest mixes years") is the same defect.
+- Item 4 makes it worse: the day `mundi-data-wdi` adds a historic `gdp`, the identical call switches from the latest value to the 2000 value, again with no error. Same code, same core, different number, decided by a data package version.
+- The case that justified the mix ("name plus population for a year") only needs identity columns.
+- Fix: with `year=` given (scalar or sequence), allow historic columns and the reserved identity columns (`IDENTITY_COLUMNS`) only. Identity columns are broadcast onto the rows, so `select(["name", "wpp.population"], ids, year=range(2000, 2021))` works too (fixes the forced second call for the commonest series call). A region-universe provider column with `year=` raises `ValueError` with the hint to make a second call. Item 4 then reduces to: with `year=` a provider column resolves in the historic universe only; without it, in the region universe only. No call changes meaning when a package adds a twin.
+
+**K3. Short names across providers are not covered by item 4.** (reasoned, from `mundi/_names.py:_exports`/`_short`)
+- Today `_short` prefers any provider exporting the short name in the region universe over one exporting it only in the historic universe (`here` before `elsewhere`). Item 4 is written per provider ("a column that exists in both universes"); it says nothing about provider A with region `population` and provider B with historic `population`.
+- With the current code, `select(["population"], ids, year=2020)` resolves to A's current value, while the user asked for 2020. Installing or removing A flips the answer between A's current value and B's 2020 value.
+- Fix: short-name resolution runs within the universe the call selects (`year=None`: region; `year=` given: historic), with `AmbiguousColumn`/`UnknownColumn`/strict mode applied inside that universe. A `bind` target in the wrong universe raises (under K2) instead of falling back.
+
+**K4. `aggregate(year=)` over partial coverage sums different member sets per year.** (read from code: `RegionSet.aggregate` sums "the non-missing values", `mundi/_region.py:340`; per-year extension reasoned)
+- Partial coverage is the normal case for historic data: municipalities created in 2001 have no rows before 2001; an `as_reported` column has CZ and SK only from 1993. The spine gives no year-dependent set: `countries(valid_at="1990-01-01")` returns the same 250 ids as `countries()` (ran, `wd.py`), because current countries have NA `valid_from` and `CSHH`/`SUHH`/`YUCS`/`DDDE` are `withdrawn_country`, not `country`.
+- So `countries().aggregate("x", year=range(1985, 1995))` on an `as_reported` column sums the world without Czechoslovakia, the USSR and Yugoslavia for 1985-1992 and with their successors afterwards: a jump in the series that is an artefact of coverage. No error, no flag.
+- Fix (choose one, I recommend (a)):
+  - (a) 🟢 with `year=`, the per-year result is NA when any member of the set lacks a value that year (`min_count = len(set)`); `skipna=True` opts into partial sums. `aggregate` with a sequence returns a Series indexed by `year` (int64), named after the column.
+  - (b) keep partial sums but return a frame `(value, n)` per year so coverage is visible.
+
+## Non-blocking (write into the text; no vote needed)
+
+- N1. Index dtypes differ by pandas version (ran, `idx.py`, pandas 3.1.1 and 2.2.3): `MultiIndex.from_product` over a list of str ids gives an id level of dtype `str` on 3 and `object` on 2.2; with an empty year sequence the year level is `object`. The current single-level `select` index has the same split (`pd.Index(id_list, name="id")`). State it: id level `STRING_DTYPE` (ADR 0002), year level numpy `int64`, names `("id", "year")`, also for empty inputs.
+- N2. `year=[]` and `range(0)`: say what they return (I suggest an empty, correctly typed grid, the same as `ids=[]`).
+- N3. "Sequence of ints" (item 3) refuses the commonest inputs: `np.ndarray` (`df["year"].unique()`), `pd.Index`, `pd.Series` and the `IntegerArray` from an `Int64` column's `.unique()` are not `collections.abc.Sequence` (ran). Say "any iterable of integers that is not `str`/`bytes`, NA refused", or list the accepted types. A `set` is harmless since years are sorted anyway.
+- N4. Duplicate ids make the `(id, year)` index non-unique (ran): `.loc[("BR", 2010), col]` returns a Series, `.unstack()` raises "Index contains duplicate entries", and pandas 2.2 emits `PerformanceWarning: indexing past lexsort depth`. Consistent with ADR 0010; the docstring should say so.
+- N5. Accessor: item 6 says it "adds no logic", but `MundiAccessor._read` sets `out.index = self._df.index`, which fails for a year sequence (length `n * len(years)`), and silently drops the year level when `len(years) == 1`. Also `df.mundi["name"]` on an `(id, year)` frame raises `TypeError: ids must be str, got tuple: ('BR', 2010)` (ran, `acc.py`), so `select(..., year=range(...)).mundi["name"]` does not work. Say whether the accessor reads the `id` level of a MultiIndex, or raises a clear error.
+- N6. Item 5 extends `provenance()`, which does not exist: not exported from `mundi/__init__.py`, not implemented in `mundi/`, not in the spec, although ADR 0010 lists it in the public surface. Either spec `provenance()` first or drop item 5 from this RFC.
+- N7. `Region.get(col, year=<sequence>)`: return shape unstated (I assume a Series indexed by `year`).
+- N8. Rows outside a region's validity: WPP gives South Sudan values from 1950 (current borders), so historic rows before `valid_from` must be allowed for `territory_basis = current`. State that no validator refuses them, so a later "id must be valid in year" check is not added by accident.
+
+## Agreed as written
+One primitive with `year=`; no implicit latest year; no year in qualified names; filters on historic columns refused (item 1); no `slice`; bool/str/float refused; `valid_at` independent of `year`; bins helper out of 1.0; 0.5 s target measured in the M2 acceptance run.
+
+I change to ACCEPT once K1-K4 are written into the text as above (or the committee votes them down with a stated reason).

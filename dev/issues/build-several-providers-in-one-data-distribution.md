@@ -23,3 +23,8 @@ Gap found in the `m2-wesp` review (committee round 13). ADR 0008 ships `wpp` and
 - A fixture distribution with two providers builds two files, registers two entry points, and `mundi.providers()` lists both.
 - `mundi-data-un` moves `wesp` to the new form with no change in its built file other than its path.
 - Must land before the `wpp` branch.
+
+---
+by: Architecture
+
+Architecture, round 13: no committee decision needed. One `data.sqlite` and one `mundi.data` entry point per provider is what ADR 0007 already prescribes; the change is confined to the build config (`[[tool.mundi.providers]]`, dotted `import_package`) and the hatch hook. Brief `dev/notes/m2-brief-several-providers-in-one-data-distribution.md`; branch `m2-multi-provider` launched. It runs in parallel with `m2-fix-release-check` (disjoint files: this branch does not touch `scripts/release_check.py`).
