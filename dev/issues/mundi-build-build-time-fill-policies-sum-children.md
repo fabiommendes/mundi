@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m1]
 relatedTo: [0011-hierarchies-admin-levels-and-build-time-fill-policies, mundi-build-build-time-validators]
 kind: task
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # mundi-build: build-time fill policies (sum_children)

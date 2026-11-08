@@ -19,6 +19,8 @@ Amended in committee round 9 (Breaker C9.2, C9.3, C9.4, C9.6).
 
 Amended in committee round 11 (D3: one code system per (scope, admin_level) across installed packages; `verify()` runs REQ-26 over all providers).
 
+Amended in committee round 13 (clarification: `fill_policy` is declared per table in `schema.toml`, as the wave 1 schema does; a table has one fill policy and every value column follows it).
+
 ## Context
 
 `level` is depth, and depth differs across countries: BR states are level 4 and US states level 3 (F11). France has a European collectivity between regions and departments (N2). The legacy `continent` relation stores only exceptions (F12). Fill policies are no-ops, or they sum children across different years and territories (F13, N6, N7).
