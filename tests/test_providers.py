@@ -1013,3 +1013,24 @@ def test_missing_meta_key_disables_the_provider(tmp_path: Path, registry: Use) -
     con.close()
     registry(a=path)
     assert "inputs" in str(reason("a"))
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        "region",
+        "region_m2m",
+        "level_coverage",
+        "admin_levels",
+        "_mundi_aliases",
+        "_mundi_territorial_overlaps",
+        "_mundi_edge_changes",
+        "_mundi_reserved_tags",
+    ],
+)
+def test_spine_tables_are_not_data_tables(table: str) -> None:
+    assert not _providers.is_data_table(table)
+
+
+def test_an_ordinary_table_is_a_data_table() -> None:
+    assert _providers.is_data_table("population")

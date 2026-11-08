@@ -258,9 +258,10 @@ def test_provider_that_is_not_installed(world: Path) -> None:
         sel(["wdi.population"], ["BR"])
 
 
-def test_short_names_wait_for_part_b(world: Path) -> None:
-    with pytest.raises(NotImplementedError, match="short column name"):
-        sel(["population"], ["BR"])
+def test_a_unique_short_name_resolves(world: Path) -> None:
+    assert sel(["population"], ["BR"]).equals(
+        sel(["popx.population"], ["BR"]).set_axis(["population"], axis=1)
+    )
 
 
 def test_column_name_must_be_str(world: Path) -> None:

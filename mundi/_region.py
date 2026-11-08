@@ -5,22 +5,22 @@ lookup; an unknown attribute raises ``AttributeError`` (so ``hasattr(r, "shape")
 false) and a missing value is ``None``. A ``RegionSet`` is an immutable set of ids with
 set semantics; whole-set reads go through ``select`` once per call.
 
-Part (a) accepts ids only: names and paths are ``code()`` (a later wave).
+``regions()`` takes ids or filters (the DSL of ``mundi._dsl``); names and paths are ``code()`` (a later wave).
 """
 
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import Any, Self
 from weakref import WeakValueDictionary
 
 import pandas as pd
 
-from mundi import _select
-from mundi.errors import UnknownRegion
+from mundi import _dsl, _select
+from mundi.errors import OverlayAggregationError, UnknownRegion
 
-__all__ = ["Region", "RegionSet", "region", "regions"]
+__all__ = ["Region", "RegionSet", "countries", "region", "regions"]
 
 _LISTING_LIMIT = 5
 _interned: WeakValueDictionary[tuple[int, str], Region] = WeakValueDictionary()
@@ -267,9 +267,15 @@ class RegionSet:
 
     # -- reads
 
-    def to_dataframe(self, cols: Sequence[str] = ()) -> pd.DataFrame:
-        """``cols`` for every region, indexed by id, one ``select`` call."""
-        return _select.select(cols, self._ids)
+    def to_dataframe(
+        self, cols: Sequence[str] = (), *, bind: Mapping[str, str] | None = None
+    ) -> pd.DataFrame:
+        """``cols`` for every region, indexed by id, one ``select`` call.
+
+        ``bind`` maps short names to qualified ones for this call (``mundi.bind`` is the
+        process-wide form).
+        """
+        return _select.select(cols, self._ids, bind=bind)
 
     def prefetch(self, cols: Sequence[str]) -> RegionSet:
         """Read ``cols`` once and cache them on the regions of this set; return the set.
@@ -289,16 +295,16 @@ class RegionSet:
         object.__setattr__(self, "_members", members)
         return self
 
-    def max(self, col: str) -> Region | None:
+    def max(self, col: str, *, bind: Mapping[str, str] | None = None) -> Region | None:
         """The region with the largest ``col``; ties go to the lowest id; ``None`` if all NA."""
-        return self._extreme(col, largest=True)
+        return self._extreme(col, largest=True, bind=bind)
 
-    def min(self, col: str) -> Region | None:
+    def min(self, col: str, *, bind: Mapping[str, str] | None = None) -> Region | None:
         """The region with the smallest ``col``; ties go to the lowest id; ``None`` if all NA."""
-        return self._extreme(col, largest=False)
+        return self._extreme(col, largest=False, bind=bind)
 
-    def _extreme(self, col: str, *, largest: bool) -> Region | None:
-        _, (vals,) = _select.values([col], self._ids)
+    def _extreme(self, col: str, *, largest: bool, bind: Mapping[str, str] | None) -> Region | None:
+        _, (vals,) = _select.values([col], self._ids, bind=bind)
         best: Any = None
         best_id: str | None = None
         for id, value in zip(self._ids, vals, strict=True):
@@ -308,23 +314,25 @@ class RegionSet:
                 best, best_id = value, id
         return None if best_id is None else _get(best_id, False)
 
-    def aggregate(self, col: str, weights: str | None = None) -> float | int | None:
+    def aggregate(
+        self, col: str, weights: str | None = None, *, bind: Mapping[str, str] | None = None
+    ) -> float | int | None:
         """Sum ``col`` over the set, or its mean weighted by the column ``weights``.
 
         Without ``weights`` the result is the sum of the non-missing values: an ``int``
         for an ``Int64`` column, a ``float`` otherwise. It raises ``ValueError`` when
         the set came from an overlay relation (ADR 0011, REQ-33): the members overlap,
-        so the sum counts regions twice. With ``weights`` it is ``sum(col * w) / sum(w)``
+        so the sum counts regions twice (``OverlayAggregationError``, a ``ValueError``). With ``weights`` it is ``sum(col * w) / sum(w)``
         over the regions that have both values, allowed over an overlay. The result is
         ``None`` when there is nothing to aggregate. Both columns must be numeric.
         """
         if weights is None and self._overlay:
-            raise ValueError(
+            raise OverlayAggregationError(
                 f"cannot sum {col!r} over the overlay relation {self._relation!r}: its "
                 "members overlap (use weights= for a weighted mean)"
             )
         names = [col] if weights is None else [col, weights]
-        refs, columns = _select.values(names, self._ids)
+        refs, columns = _select.values(names, self._ids, bind=bind)
         for ref in refs:
             if ref.dtype not in ("Int64", "Float64", "boolean"):
                 raise TypeError(f"cannot aggregate {ref.dtype} column {ref.provider}.{ref.column}")
@@ -353,18 +361,61 @@ def region(id: str) -> Region:
 
 
 def regions(
-    ids: Iterable[str] | None = None, *, valid_at: dt.date | str | None = None
+    ids: Iterable[str] | None = None,
+    *,
+    valid_at: dt.date | str | None = None,
+    admin_level: int | None = None,
+    country: str | None = None,
+    cover: bool = False,
+    parent_id: str | None = None,
+    continent: str | None = None,
+    m49: str | None = None,
+    bind: Mapping[str, str] | None = None,
+    **filters: Any,
 ) -> RegionSet:
-    """A ``RegionSet`` of explicit ``ids``, or of every region valid at ``valid_at``.
+    """A ``RegionSet`` of explicit ``ids``, or of the regions that satisfy the filters.
 
+    Without ``ids`` the candidates are the regions valid at ``valid_at`` (today by
+    default), with half-open validity ``valid_from <= valid_at < valid_to`` (REQ-18).
     Explicit ids reach retired regions (REQ-19) and raise ``UnknownRegion`` for ids no
-    provider defines; passing ``valid_at`` with ``ids`` raises ``ValueError``. Without
-    ``ids`` the set holds the regions valid at ``valid_at`` (today by default), with
-    half-open validity ``valid_from <= valid_at < valid_to`` (REQ-18). Filters, names
-    and paths arrive in later waves.
+    provider defines; passing ``valid_at`` with ``ids`` raises ``ValueError``. Every
+    constraint below narrows the candidates (AND):
+
+    * ``admin_level=k`` and ``country=C``: identity columns ``admin_level`` and
+      ``country_id``. With ``cover=True`` (both needed) the result also holds the
+      ``level_coverage`` leaves of ``(C, k)``, so it is a partition of ``C`` (REQ-26);
+    * ``parent_id=P``: the ``default`` parent. A continent or an M49 area raises
+      ``ValueError`` that points to ``continent=`` or ``m49=`` (REQ-62);
+    * ``continent=X``: the members of the ``continent`` overlay under continent ``X``;
+      ``m49=A``: every region below the M49 area ``A`` in the ``m49`` partition (areas
+      included; add ``type="country"`` for countries only);
+    * ``provider__column[__op]=value`` or ``**{"provider.column__op": value}``: a filter
+      of the closed DSL, operators ``eq ne gt ge lt le in isnull``. A single name is a
+      reserved identity name (``type="country"``) or a short name (see ``bind``).
+      Missing values match only ``isnull=True``;
+    * ``bind={...}``: short names to qualified ones for this call.
+
+    Short names are errors when ambiguous, and qualified names whose provider is not
+    installed raise ``ProviderNotInstalled`` naming the distribution to install.
     """
+    constrained = bool(
+        filters
+        or cover
+        or any(v is not None for v in (admin_level, country, parent_id, continent, m49))
+    )
     if ids is None:
-        found = _select.valid_ids(None, _select.as_date(valid_at))
+        found = _dsl.find(
+            None,
+            _select.as_date(valid_at),
+            filters=filters,
+            admin_level=admin_level,
+            country=country,
+            cover=cover,
+            parent_id=parent_id,
+            continent=continent,
+            m49=m49,
+            bind=bind,
+        )
         return RegionSet._make(found, None, False)  # pyright: ignore[reportPrivateUsage]
     if valid_at is not None:
         raise ValueError(
@@ -374,4 +425,37 @@ def regions(
     missing = sorted(set(id_list) - _select.known_ids(id_list))
     if missing:
         raise UnknownRegion(f"unknown region ids: {_listing(missing)}")
+    if constrained:
+        id_list = _dsl.find(
+            id_list,
+            _select.as_date(None),
+            filters=filters,
+            admin_level=admin_level,
+            country=country,
+            cover=cover,
+            parent_id=parent_id,
+            continent=continent,
+            m49=m49,
+            bind=bind,
+        )
     return RegionSet._make(id_list, None, False)  # pyright: ignore[reportPrivateUsage]
+
+
+def countries(
+    *,
+    valid_at: dt.date | str | None = None,
+    continent: str | None = None,
+    m49: str | None = None,
+    bind: Mapping[str, str] | None = None,
+    **filters: Any,
+) -> RegionSet:
+    """The regions of type ``country`` valid at ``valid_at`` that satisfy the filters.
+
+    Same filters as ``regions()``, minus the level ones (``admin_level``, ``country``,
+    ``cover``) and ``parent_id``. ``type`` cannot be a filter: it is fixed.
+    """
+    if "type" in filters:
+        raise ValueError("countries() fixes type='country'; use regions() to filter by type")
+    return regions(
+        valid_at=valid_at, continent=continent, m49=m49, bind=bind, type="country", **filters
+    )

@@ -59,7 +59,8 @@ from importlib import metadata, util
 from pathlib import Path
 from typing import Any
 
-from mundi.errors import MundiStaleDataWarning, ProviderDisabled, ProviderNotInstalled
+from mundi import _firstparty
+from mundi.errors import MundiStaleDataWarning, ProviderDisabled
 
 __all__ = [
     "ProviderInfo",
@@ -74,7 +75,7 @@ ENV_PROVIDERS_PATH = "MUNDI_PROVIDERS_PATH"
 SPINE_PROVIDER = "mundi"
 SUPPORTED_SCHEMA_VERSIONS = frozenset({1})
 CODE_ALIAS_KINDS = ("former_code", "iso3166_2_dual", "legacy_0x", "alternate_code")
-NON_DATA_TABLES = frozenset({"region", "region_m2m"})
+NON_DATA_TABLES = frozenset({"region", "region_m2m", "level_coverage", "admin_levels"})
 """Tables that carry identity and hierarchy, not columns users select by qualified name."""
 KEY_COLUMNS = frozenset({"id", "year"})
 """Key columns of data tables; they are not exported as data columns."""
@@ -283,7 +284,7 @@ def query(provider: str, sql: str, params: Params = ()) -> list[tuple[Any, ...]]
     for attempt in range(_QUERY_ATTEMPTS):
         p = _get_snapshot().get(provider)
         if p is None:
-            raise ProviderNotInstalled(f"provider {provider!r} is not installed")
+            raise _firstparty.not_installed(provider)
         if p.reason is not None:
             raise ProviderDisabled(provider, p.reason)
         try:

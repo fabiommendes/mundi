@@ -96,8 +96,9 @@ def test_getitem_errors_follow_select() -> None:
     br = region("BR")
     with pytest.raises(KeyError):
         br["popx.nothing"]
-    with pytest.raises(NotImplementedError):
-        br["population"]
+    with pytest.raises(KeyError):
+        br["nothing"]
+    assert br["population"] == br["popx.population"]
     with pytest.raises(TypeError):
         br[3]  # type: ignore[index]
     with pytest.raises(TypeError):
