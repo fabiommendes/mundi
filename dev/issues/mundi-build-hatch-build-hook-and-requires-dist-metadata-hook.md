@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m1]
 relatedTo: [spine-data-build-from-iso-codes-m49-and-continents, 0006-mundi-spine-is-its-own-distribution-with-its-own-version]
 kind: task
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # mundi-build: hatch build hook and Requires-Dist metadata hook

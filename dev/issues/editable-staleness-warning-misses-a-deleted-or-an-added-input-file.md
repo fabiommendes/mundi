@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave3]
 relatedTo: [core-provider-discovery-snapshot-connection-policy-and-providers, 0003-processed-data-ships-as-read-only-sqlite-per-distribution-with-a-snapshot-connection-policy]
 kind: defect
@@ -8,6 +8,7 @@ priority: low
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # editable staleness warning misses a deleted or an added input file

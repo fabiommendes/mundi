@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave2]
 relatedTo: [mundi-build-sqlite-writer-and-metadata-tables, 0007-contract-between-the-core-and-data-packages]
 kind: defect
@@ -8,6 +8,7 @@ priority: low
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # schema accepts identifiers SQLite folds or reserves, and the writer fails late with raw sqlite3 and OS errors

@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave3]
 relatedTo: [mundi-build-build-time-validators, region-id-grammar-and-spine-data-model]
 kind: defect
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # overlap check runs only for sum_children tables, so complete sources with XK and RS ship without overlap_basis

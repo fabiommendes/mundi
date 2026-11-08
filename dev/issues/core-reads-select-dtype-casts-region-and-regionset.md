@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m1]
 relatedTo: [core-reads-select-dtype-casts-column-names-dsl-region-and-regionset, 0010-public-api-of-mundi-1-0]
 kind: task
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # Core reads: select, dtype casts, Region and RegionSet

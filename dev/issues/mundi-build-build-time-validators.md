@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m1]
 relatedTo: [mundi-build-sqlite-writer-metadata-tables-and-validators, 0011-hierarchies-admin-levels-and-build-time-fill-policies]
 kind: task
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # mundi-build: build-time validators

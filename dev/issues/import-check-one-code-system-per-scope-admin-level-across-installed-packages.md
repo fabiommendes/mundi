@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m1]
 relatedTo: [0011-hierarchies-admin-levels-and-build-time-fill-policies, core-provider-discovery-snapshot-connection-policy-and-providers]
 kind: task
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # Import check: one code system per (scope, admin_level) across installed packages

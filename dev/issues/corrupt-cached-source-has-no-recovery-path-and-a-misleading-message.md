@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave1]
 kind: defect
 priority: low
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # corrupt cached source has no recovery path and a misleading message

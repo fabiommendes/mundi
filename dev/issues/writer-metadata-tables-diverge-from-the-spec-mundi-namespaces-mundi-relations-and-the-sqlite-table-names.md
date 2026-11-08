@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m1]
 relatedTo: [region-id-grammar-and-spine-data-model, mundi-build-sqlite-writer-and-metadata-tables]
 kind: defect
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # writer metadata tables diverge from the spec: _mundi_namespaces, _mundi_relations and the SQLite table names

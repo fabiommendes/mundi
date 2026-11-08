@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave2]
 relatedTo: [mundi-build-sqlite-writer-and-metadata-tables, 0003-processed-data-ships-as-read-only-sqlite-per-distribution-with-a-snapshot-connection-policy]
 kind: defect
@@ -8,6 +8,7 @@ priority: high
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # concurrent builds of one output share the .tmp name, so one build writes into the file the other published

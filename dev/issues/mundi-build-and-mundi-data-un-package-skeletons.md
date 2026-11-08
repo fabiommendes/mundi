@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m0, tooling]
 relatedTo: [0001-monorepo-layout-and-tooling-uv-workspace-hatchling-r2-check, 0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria]
 kind: task
 milestone: M0
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # mundi-build and mundi-data-un package skeletons

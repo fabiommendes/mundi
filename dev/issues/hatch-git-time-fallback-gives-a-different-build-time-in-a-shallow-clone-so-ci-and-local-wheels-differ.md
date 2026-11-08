@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave3]
 relatedTo: [mundi-build-hatch-build-hook-and-requires-dist-metadata-hook, 0004-source-of-truth-for-processed-data-in-git-schema-toml-plus-a-single-csv-codec-with-budgets]
 kind: defect
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # hatch git-time fallback gives a different build_time in a shallow clone, so CI and local wheels differ

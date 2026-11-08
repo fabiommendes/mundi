@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave2]
 relatedTo: [mundi-build-sqlite-writer-and-metadata-tables, 0004-source-of-truth-for-processed-data-in-git-schema-toml-plus-a-single-csv-codec-with-budgets]
 kind: defect
@@ -8,6 +8,7 @@ priority: low
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # negative zero is kept by the codec but read back as 0.0 from SQLite

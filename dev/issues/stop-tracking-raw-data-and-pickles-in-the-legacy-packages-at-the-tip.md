@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m0, data]
 relatedTo: [0001-monorepo-layout-and-tooling-uv-workspace-hatchling-r2-check]
 kind: task
 milestone: M0
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # Stop tracking raw data and pickles in the legacy packages at the tip

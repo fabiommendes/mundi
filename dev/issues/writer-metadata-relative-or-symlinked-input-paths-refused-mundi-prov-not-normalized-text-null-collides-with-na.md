@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave3]
 relatedTo: [mundi-build-sqlite-writer-and-metadata-tables, 0007-contract-between-the-core-and-data-packages]
 kind: defect
@@ -8,6 +8,7 @@ priority: low
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # writer metadata: relative or symlinked input paths refused, _mundi_prov not normalized, text null collides with NA

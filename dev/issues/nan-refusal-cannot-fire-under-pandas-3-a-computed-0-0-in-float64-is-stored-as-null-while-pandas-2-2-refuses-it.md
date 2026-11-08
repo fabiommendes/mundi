@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave2]
 relatedTo: [mundi-build-sqlite-writer-and-metadata-tables, 0007-contract-between-the-core-and-data-packages]
 kind: defect
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # NaN refusal cannot fire under pandas 3: a computed 0/0 in Float64 is stored as NULL, while pandas 2.2 refuses it

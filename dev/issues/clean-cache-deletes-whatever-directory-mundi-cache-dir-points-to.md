@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [breaker, m1, wave1]
 kind: defect
 priority: high
 milestone: M1
 created: 2026-11-07
 creator: breaker
+closed: 2026-11-08
 ---
 
 # clean_cache deletes whatever directory MUNDI_CACHE_DIR points to

@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m1]
 relatedTo: [mundi-build-sqlite-writer-metadata-tables-and-validators, 0007-contract-between-the-core-and-data-packages]
 kind: task
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # mundi-build: SQLite writer and metadata tables

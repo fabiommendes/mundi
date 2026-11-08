@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m1]
 relatedTo: [core-reads-select-dtype-casts-column-names-dsl-region-and-regionset, 0009-column-naming-qualified-names-reserved-identity-names-explicit-binding]
 kind: task
 milestone: M1
 created: 2026-11-07
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # Core column-name registry, filter DSL and the ATTACH limit
