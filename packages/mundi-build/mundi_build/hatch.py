@@ -77,6 +77,10 @@ Validation. ``build_package`` runs read config, ``load_tables``, ``validate``,
 Warnings (``not_checked``) are emitted as ``MundiBuildWarning`` through
 ``warnings.warn``, so hatch shows them. ``spine=True`` when ``provider == "mundi"``.
 
+``_mundi_meta.edge_hash`` is ``edge_hash`` of the spine's ``relation`` table: the spine
+computes it from its own loaded table, a package from the table of ``spine_root`` (the
+spine it is built against). It is NULL when that table does not exist.
+
 ``SOURCE_DATE_EPOCH`` sets the build time. Wheel builds require it and fail without it;
 the build reads neither git history (a shallow clone and a full checkout would give
 different wheels) nor the clock. An editable build uses it when set and otherwise the
@@ -125,6 +129,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 from hatchling.metadata.plugin.interface import MetadataHookInterface
 from hatchling.plugin import hookimpl
@@ -145,6 +150,7 @@ __all__ = [
     "PackageError",
     "build_package",
     "check_metadata",
+    "edge_hash",
     "read_config",
 ]
 
@@ -362,19 +368,24 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
     epoch = _source_date_epoch(editable=editable)
     loaded = writer.load_tables(config.schema_dir, config.data_dir)
     sources = [source_record(e) for e in load_sources(config.sources)] if config.sources else []
+    context = _spine_context(config)
+    if config.provider == SPINE_PROVIDER:
+        spine_edges = next((t.frame for t in loaded.tables if t.schema.name == "relation"), None)
+    else:
+        spine_edges = context.get("known_tables", {}).get("relation")
     meta = writer.PackageMeta(
         package=config.package,
         provider=config.provider,
         data_version=config.data_version,
         built_against=config.built_against,
         built_against_spine=config.spine_version,
-        edge_hash=None,
+        edge_hash=None if spine_edges is None else edge_hash(spine_edges),
     )
     report = validate(
         loaded,
         meta=meta,
         spine=config.provider == SPINE_PROVIDER,
-        **_spine_context(config),
+        **context,
     )
     for finding in report.warnings:
         warnings.warn(
@@ -398,6 +409,26 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
         input_root=config.root,
         source_date_epoch=epoch,
     )
+
+
+def edge_hash(relation: pd.DataFrame) -> str:
+    """The hex sha256 of the current ``default`` edges of a spine ``relation`` table.
+
+    The input is the UTF-8 text of the lines ``<child>\\t<parent>\\n``, one per ``default``
+    row, sorted as strings. A package records the hash of the spine it was built against
+    (ADR 0006) and the spine records its own, so ``built_against_spine`` can be checked
+    against the edges a package aggregated over. The ids of G1 hold no tab or newline.
+    """
+    selected = relation[relation["relation"].astype(object) == "default"]
+    lines = sorted(
+        f"{child}\t{parent}\n"
+        for child, parent in zip(
+            selected["child"].astype(object).tolist(),
+            selected["parent"].astype(object).tolist(),
+            strict=True,
+        )
+    )
+    return hashlib.sha256("".join(lines).encode("utf-8")).hexdigest()
 
 
 def _spine_context(config: PackageConfig) -> dict[str, Any]:
