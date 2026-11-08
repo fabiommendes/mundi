@@ -4,9 +4,11 @@ Names of tests follow the spec ATs: ``dev/spec/region-id-grammar-and-spine-data-
 The ``code()``-based parts are checked through the committed alias and region tables.
 """
 
+import csv
 import hashlib
 import re
 import sqlite3
+import tomllib
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -16,6 +18,7 @@ import pytest
 from mundi_build.hatch import build_package
 from mundi_build.writer import open_built, read_meta
 
+ROOT = Path(__file__).resolve().parent.parent
 G1 = re.compile(
     r"(?:XX|[A-Z]{2}|[A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{4}|X[A-Z]{2}"
     r"|[A-Z]{2}-[A-Z][A-Z0-9]{1,7}:[A-Z0-9]+(?:~[0-9]{4})?)\Z"
@@ -594,6 +597,37 @@ def test_sources_are_recorded(con: sqlite3.Connection) -> None:
     ids = {s for (s,) in rows(con, "SELECT source_id FROM _mundi_sources")}
     assert ids == {"pycountry-26.2.16", "pycountry-24.6.1", "un-m49", "mundi-curated"}
     assert one(con, "SELECT COUNT(*) FROM _mundi_prov") == 5
+
+
+def test_curated_source_has_no_url_and_no_hash(con: sqlite3.Connection) -> None:
+    """The curated tables live in the repository: no false provenance (ADR 0012, kind curated)."""
+    ((url, sha256, status),) = rows(
+        con,
+        "SELECT url, sha256, license_status FROM _mundi_sources WHERE source_id = 'mundi-curated'",
+    )
+    assert url is None and sha256 is None and status == "open"
+
+
+def test_no_placeholder_citations_or_hashes_in_the_sources_and_curated_tables() -> None:
+    files = [ROOT / "build" / "sources.toml", *sorted((ROOT / "build" / "curated").glob("*.csv"))]
+    forbidden = ("wikipedia.org", "to be confirmed", "0" * 64)
+    found = [
+        (f.name, bad)
+        for f in files
+        for bad in forbidden
+        if bad in f.read_text(encoding="utf-8").lower()
+    ]
+    assert found == []
+
+
+def test_minted_in_is_the_package_version() -> None:
+    """``minted_in`` is the version of the release that adds the row; the first release is it."""
+    with (ROOT / "pyproject.toml").open("rb") as handle:
+        version = tomllib.load(handle)["project"]["version"]
+    assert version == "2026.11.0"
+    with (ROOT / "build" / "curated" / "ids.csv").open(newline="", encoding="utf-8") as handle:
+        minted = {row["minted_in"] for row in csv.DictReader(handle)}
+    assert minted == {version}
 
 
 # ----------------------------------------------------------------- build properties

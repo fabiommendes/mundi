@@ -1,19 +1,19 @@
 name,id,source,note,_prov
-Bolivia,BO,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Czech Republic,CZ,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-DR Congo,CD,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Democratic Republic of the Congo,CD,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Iran,IR,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Laos,LA,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Micronesia,FM,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Moldova,MD,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-North Korea,KP,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Palestine,PS,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Russia,RU,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-South Korea,KR,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Syria,SY,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Taiwan,TW,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Tanzania,TZ,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Turkey,TR,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Venezuela,VE,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
-Vietnam,VN,"mundi maintainers: English short or conventional name in common use, not an ISO field",\N,2
+Bolivia,BO,"iso-codes ISO 3166-1 common_name field for BO ('Bolivia'), as packaged in pycountry-26.2.16",\N,2
+Czech Republic,CZ,"iso-codes ISO 3166-1 official_name field for CZ ('Czech Republic'), as packaged in pycountry-26.2.16; also the FCDO official name 'The Czech Republic'",\N,2
+DR Congo,CD,"Abbreviation of the ISO 3166-1 English short name 'Congo, The Democratic Republic of the' (iso-codes, as packaged in pycountry-26.2.16)",abbreviation not found in an official list: the FCDO name is 'Congo (Democratic Republic)',2
+Democratic Republic of the Congo,CD,"UK FCDO, Geographical names and information, FCDO_Geographical_Names_Index_July2026.csv (https://www.gov.uk/government/publications/geographical-names-and-information), retrieved 2026-11-08: row CD, Official name 'The Democratic Republic of the Congo'",\N,2
+Iran,IR,"iso-codes ISO 3166-1 common_name field for IR ('Iran'), as packaged in pycountry-26.2.16",\N,2
+Laos,LA,"iso-codes ISO 3166-1 common_name field for LA ('Laos'), as packaged in pycountry-26.2.16",\N,2
+Micronesia,FM,"Leading words of the ISO 3166-1 English short name 'Micronesia, Federated States of' (iso-codes, as packaged in pycountry-26.2.16)",short form not found in an official list: the FCDO name is 'Federated States of Micronesia',2
+Moldova,MD,"iso-codes ISO 3166-1 common_name field for MD ('Moldova'), as packaged in pycountry-26.2.16",\N,2
+North Korea,KP,"iso-codes ISO 3166-1 common_name field for KP ('North Korea'), as packaged in pycountry-26.2.16",\N,2
+Palestine,PS,"UK FCDO, Geographical names and information, FCDO_Geographical_Names_Index_July2026.csv (https://www.gov.uk/government/publications/geographical-names-and-information), retrieved 2026-11-08: row PS, Name 'Palestine'",\N,2
+Russia,RU,"UK FCDO, Geographical names and information, FCDO_Geographical_Names_Index_July2026.csv (https://www.gov.uk/government/publications/geographical-names-and-information), retrieved 2026-11-08: row RU, Name 'Russia'",\N,2
+South Korea,KR,"iso-codes ISO 3166-1 common_name field for KR ('South Korea'), as packaged in pycountry-26.2.16",\N,2
+Syria,SY,"iso-codes ISO 3166-1 common_name field for SY ('Syria'), as packaged in pycountry-26.2.16",\N,2
+Taiwan,TW,"iso-codes ISO 3166-1 common_name field for TW ('Taiwan'), as packaged in pycountry-26.2.16",\N,2
+Tanzania,TZ,"iso-codes ISO 3166-1 common_name field for TZ ('Tanzania'), as packaged in pycountry-26.2.16",\N,2
+Turkey,TR,"UK FCDO, Geographical names and information, FCDO_Geographical_Names_Index_July2026.csv (https://www.gov.uk/government/publications/geographical-names-and-information), retrieved 2026-11-08: row TR, Name 'Turkey'",\N,2
+Venezuela,VE,"iso-codes ISO 3166-1 common_name field for VE ('Venezuela'), as packaged in pycountry-26.2.16",\N,2
+Vietnam,VN,"iso-codes ISO 3166-1 common_name field for VN ('Vietnam'), as packaged in pycountry-26.2.16",\N,2

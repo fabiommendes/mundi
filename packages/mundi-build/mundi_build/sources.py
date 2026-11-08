@@ -296,7 +296,9 @@ def check_source_row(row: Mapping[str, Any]) -> None:
     source_id = row.get("source_id")
     label = source_id if isinstance(source_id, str) and source_id else repr(dict(row))
     pinned = row.get("url") is not None or row.get("sha256") is not None
-    _check_fields(row, f"source {label!r}", _ROW_FIELDS, ("source_id", *_ROW_REQUIRED), pinned=pinned)
+    _check_fields(
+        row, f"source {label!r}", _ROW_FIELDS, ("source_id", *_ROW_REQUIRED), pinned=pinned
+    )
 
 
 def _normalize_host(url: str) -> str:
