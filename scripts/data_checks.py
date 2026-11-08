@@ -47,7 +47,7 @@ from email.parser import BytesParser
 from pathlib import Path
 
 from mundi_build import codec
-from mundi_build.hatch import PackageConfig, PackageError, check_metadata, read_config
+from mundi_build.hatch import PackageConfig, PackageError, check_metadata, read_configs
 from mundi_build.schema import BUILTIN_SCHEMAS, TableSchema, load_schema
 from mundi_build.writer import canonical_dump, read_meta
 from packaging.requirements import Requirement
@@ -73,7 +73,7 @@ class CheckFailed(Exception):
 
 
 def data_packages(root: Path) -> list[PackageConfig]:
-    """Every workspace member of `root` whose `pyproject.toml` has `[tool.mundi]`."""
+    """One config per provider of every workspace member of `root` with `[tool.mundi]`."""
     with (root / "pyproject.toml").open("rb") as handle:
         patterns: list[str] = (
             tomllib.load(handle)
@@ -89,12 +89,12 @@ def data_packages(root: Path) -> list[PackageConfig]:
             continue
         with pyproject.open("rb") as handle:
             if "mundi" in tomllib.load(handle).get("tool", {}):
-                found.append(read_config(directory))
+                found.extend(read_configs(directory))
     return found
 
 
 def built_path(out: Path, config: PackageConfig) -> Path:
-    return out / "build" / config.package / "data.sqlite"
+    return out / "build" / config.package / config.provider / "data.sqlite"
 
 
 # ----------------------------------------------------------------- the steps
@@ -125,44 +125,45 @@ def roundtrip(packages: Sequence[PackageConfig]) -> None:
 
 
 def build(packages: Sequence[PackageConfig], out: Path) -> dict[str, Path]:
-    """Build every package into `out`; return `{provider: data.sqlite}`."""
+    """Build every provider of every package into `out`; return `{provider: data.sqlite}`."""
     files: dict[str, Path] = {}
     os.environ["SOURCE_DATE_EPOCH"] = str(EPOCH)
     for config in sorted(packages, key=lambda c: c.provider != "mundi"):
         target = built_path(out, config)
         target.parent.mkdir(parents=True, exist_ok=True)
         try:
-            build_one(config.root, target)
+            build_one(config.root, target, config.provider)
         except PackageError as exc:
             raise CheckFailed(f"{config.package}: build failed: {exc}") from exc
         files[config.provider] = target
-        print(f"built {config.package} ({target.stat().st_size} bytes)")
+        print(f"built {config.package} {config.provider} ({target.stat().st_size} bytes)")
     return files
 
 
-def build_one(root: Path, target: Path) -> None:
+def build_one(root: Path, target: Path, provider: str | None = None) -> None:
     from mundi_build.hatch import build_package
 
-    build_package(root, output=target)
+    build_package(root, provider=provider, output=target)
 
 
 def stale_editable(packages: Sequence[PackageConfig], out: Path) -> None:
     """The in-tree `data.sqlite` records the inputs of the files committed now."""
     for config in packages:
-        editable = config.root / config.import_package / "data.sqlite"
+        editable = config.data_path
+        label = f"{config.package} {config.provider}"
         if not editable.is_file():
-            print(f"{config.package}: no editable data.sqlite in the tree")
+            print(f"{label}: no editable data.sqlite in the tree")
             continue
         fresh = read_meta(built_path(out, config))["inputs"]
         recorded = read_meta(editable)["inputs"]
         if recorded != fresh:
             names = sorted(_input_diff(recorded, fresh))
             raise CheckFailed(
-                f"{config.package}: the editable {editable} was built from other inputs than "
+                f"{label}: the editable {editable} was built from other inputs than "
                 f"the committed files (differ: {', '.join(names[:5])}); run "
                 f"`uv sync --all-packages --reinstall-package {config.package}`"
             )
-        print(f"{config.package}: editable data.sqlite is current")
+        print(f"{label}: editable data.sqlite is current")
 
 
 def _input_diff(old: object, new: object) -> set[str]:
@@ -174,7 +175,10 @@ def _input_diff(old: object, new: object) -> set[str]:
 def wheels(root: Path, packages: Sequence[PackageConfig], out: Path) -> None:
     """Build the wheels and check metadata, dependencies and installed size."""
     check_allowlist(root / "pyproject.toml", ALLOWLIST)
-    projects = [root, *(p.root for p in packages)]
+    projects = [
+        root,
+        *dict.fromkeys(p.root for p in packages),
+    ]  # a root once, however many providers
     for project in projects:
         wheel = build_wheel(project, out / "wheels")
         size = installed_size(wheel)
@@ -183,11 +187,10 @@ def wheels(root: Path, packages: Sequence[PackageConfig], out: Path) -> None:
             raise CheckFailed(
                 f"{wheel.name}: {size} bytes installed exceed the budget of {SIZE_BUDGET}"
             )
-        config = next((p for p in packages if p.root == project), None)
-        if config is None:
+        if project == root:
             continue
         try:
-            check_metadata(wheel, root=config.root)
+            check_metadata(wheel, root=project)
         except PackageError as exc:
             raise CheckFailed(str(exc)) from exc
         extra = sorted(runtime_dependencies(wheel) - DATA_DEPENDENCIES)
@@ -279,7 +282,7 @@ def double_build(
     for config in packages:
         paths: list[Path] = []
         for turn in (0, 1):
-            target = out / "double" / config.package / str(turn) / "data.sqlite"
+            target = out / "double" / config.package / config.provider / str(turn) / "data.sqlite"
             target.parent.mkdir(parents=True, exist_ok=True)
             argv = list(
                 command(config, target)
@@ -290,6 +293,7 @@ def double_build(
                     BUILD_ONE,
                     str(config.root),
                     str(target),
+                    config.provider,
                 ]
             )
             if faketime is not None:
@@ -303,14 +307,17 @@ def double_build(
             )
             if run.returncode != 0:
                 raise CheckFailed(
-                    f"{config.package}: build {turn + 1} failed:\n{run.stdout}{run.stderr}"
+                    f"{config.package} {config.provider}: build {turn + 1} failed:\n"
+                    f"{run.stdout}{run.stderr}"
                 )
             paths.append(target)
         first, second = (p.read_bytes() for p in paths)
         if first != second:
-            raise CheckFailed(f"{config.package}: two builds differ{_first_difference(*paths)}")
+            raise CheckFailed(
+                f"{config.package} {config.provider}: two builds differ{_first_difference(*paths)}"
+            )
         print(
-            f"{config.package}: two builds are byte-identical"
+            f"{config.package} {config.provider}: two builds are byte-identical"
             + (" under two clocks" if faketime else "")
         )
 
@@ -345,7 +352,7 @@ def hashes(packages: Sequence[PackageConfig], out: Path) -> None:
     """Print the canonical-dump hash of every built package."""
     for config in packages:
         digest = hashlib.sha256(canonical_dump(built_path(out, config))).hexdigest()
-        print(f"canonical-dump sha256 {config.package} {digest}")
+        print(f"canonical-dump sha256 {config.package} {config.provider} {digest}")
 
 
 # ------------------------------------------------------------------------ main
@@ -359,7 +366,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.steps[:1] == [BUILD_ONE]:
         os.environ.setdefault("SOURCE_DATE_EPOCH", str(EPOCH))
-        build_one(Path(args.steps[1]), Path(args.steps[2]))
+        build_one(Path(args.steps[1]), Path(args.steps[2]), *args.steps[3:4])
         return 0
     unknown = [s for s in args.steps if s not in STEPS]
     if unknown:
