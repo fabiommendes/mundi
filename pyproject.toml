@@ -54,6 +54,7 @@ include = [
     "pyproject.toml",
     "mundi/**/*.py",
     "tests/**/*.py",
+    "scripts/**/*.py",
     "packages/mundi-spine/**/*.py",
     "packages/mundi-build/**/*.py",
     "packages/mundi-data-un/**/*.py",
@@ -84,6 +85,7 @@ typeCheckingMode = "basic"
 include = [
     "mundi",
     "tests",
+    "scripts",
     "packages/mundi-spine",
     "packages/mundi-build",
     "packages/mundi-data-un",

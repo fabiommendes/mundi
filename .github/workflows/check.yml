@@ -19,13 +19,43 @@ jobs:
         python-version: ["3.12", "3.14"]
     steps:
       - uses: actions/checkout@v4
+      # The double build runs under libfaketime; scripts/data_checks.py fails in CI without it.
+      - name: Install libfaketime
+        run: sudo apt-get update -q && sudo apt-get install -y -q faketime
       # python-version sets UV_PYTHON, which wins over the root .python-version (3.12).
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - name: Check
-        run: sh scripts/check.sh
+        run: sh scripts/check.sh 2>&1 | tee check-${{ matrix.python-version }}.log; test "${PIPESTATUS[0]}" -eq 0
+        shell: bash
+      - name: Collect canonical-dump hashes
+        run: grep 'canonical-dump sha256' check-${{ matrix.python-version }}.log > hashes-${{ matrix.python-version }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hashes-${{ matrix.python-version }}
+          path: hashes-${{ matrix.python-version }}.txt
+
+  # ADR 0004 (D2, round 11): content identity across environments. The built data must
+  # have the same canonical dump on every Python of the matrix.
+  compare-dumps:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hashes-*
+          merge-multiple: false
+      - name: Compare
+        run: |
+          set -e
+          ls hashes-*/hashes-*.txt
+          first=$(ls hashes-*/hashes-*.txt | head -n 1)
+          for f in hashes-*/hashes-*.txt; do
+            diff "$first" "$f" || { echo "canonical dumps differ between $first and $f"; exit 1; }
+          done
+          echo "canonical dumps identical across the matrix"
 
   # The declared floors (pandas>=2.2, hatchling>=1.21) are tested, not assumed.
   minimal-deps:
