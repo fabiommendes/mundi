@@ -1,0 +1,133 @@
+# Release of mundi, mundi-spine and mundi-data-un to PyPI (ADR 0006, ADR 0013, M2).
+#
+# A push of one of these tags builds, checks and publishes that distribution:
+#
+#   mundi-spine/vYYYY.M.N     wheel only      (first: mundi-spine/v2026.11.0)
+#   mundi/v<pep440>           wheel + sdist   (first: mundi/v1.0.0a1)
+#   mundi-data-un/vYYYY.M.N   wheel only
+#
+# Release order: mundi-spine, then mundi, then mundi-data-un. Each one depends on the
+# previous one, so wait for the upload of one before tagging the next. mundi-build and
+# pycountry-un are never released from here.
+#
+# Data distributions are wheels only: their sdists need mundi-build (never published) and
+# spine_root (a sibling directory), so an sdist on PyPI could not be built.
+#
+# Dry run: "Run workflow" (workflow_dispatch) builds and checks all three distributions
+# at the chosen ref (optionally a tag, in the `tag` input) and stops before the upload.
+#
+# Authentication is PyPI trusted publishing (OIDC), no API tokens. Only the `publish` job has
+# `id-token: write`, and it runs in the GitHub environment `pypi`, whose required reviewer
+# is the human. Settings, the same for the three PyPI projects:
+#   repository   <OWNER>/<REPO>   (placeholder: the GitHub repository is not decided yet)
+#   workflow     release.yml
+#   environment  pypi
+# Nothing below depends on the repository name.
+name: release
+
+on:
+  push:
+    tags:
+      - "mundi-spine/v*"
+      - "mundi-data-un/v*"
+      - "mundi/v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to check out for the dry run (empty: the ref the run was started on)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  # Maps the tag to the distribution and fails when the tag and pyproject.toml disagree.
+  # A dry run plans the three distributions.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Plan
+        id: plan
+        env:
+          TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
+        run: |
+          set -eu
+          if [ -n "$TAG" ]; then
+            matrix=$(uv run --no-project --with packaging python scripts/release_check.py --plan "$TAG")
+          else
+            matrix=$(uv run --no-project --with packaging python scripts/release_check.py --plan)
+          fi
+          echo "$matrix"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  # No PyPI permissions: this job only reads the repository and produces the artifacts.
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+      # The double build of scripts/data_checks.py fails in CI without libfaketime.
+      - name: Install libfaketime
+        run: sudo apt-get update -q && sudo apt-get install -y -q faketime
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Check
+        run: sh scripts/check.sh
+      # ADR 0004: the only timestamp is the commit time of the checked out commit, which is the
+      # tagged commit on a tag push.
+      - name: Set SOURCE_DATE_EPOCH
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct HEAD)" >> "$GITHUB_ENV"
+      - name: Build
+        env:
+          PACKAGE: ${{ matrix.package }}
+          WHEEL_ONLY: ${{ matrix.wheel_only }}
+        run: |
+          set -eu
+          flag=""
+          if [ "$WHEEL_ONLY" = "true" ]; then flag="--wheel"; fi
+          uv build --package "$PACKAGE" $flag --out-dir dist
+          uv build --package "$PACKAGE" $flag --out-dir rebuild
+          rm -f dist/.gitignore rebuild/.gitignore
+      - name: Check the artifacts
+        env:
+          PACKAGE: ${{ matrix.package }}
+          TAG: ${{ matrix.tag }}
+        run: uv run python scripts/release_check.py dist --package "$PACKAGE" --tag "$TAG" --rebuild-dir rebuild
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.package }}
+          path: dist/
+          if-no-files-found: error
+
+  # Never runs in a dry run. A tag push builds one distribution, so dist/ holds one release.
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
