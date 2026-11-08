@@ -11,7 +11,7 @@ import pytest
 from mundi_build.schema import ColumnSpec
 
 from mundi import _providers, _select
-from mundi.region import RegionSet, region
+from mundi._region import RegionSet, region
 from tests.fixtures.providers import make_provider
 from tests.fixtures.reads import SPINE_VERSION, full_region_table, make_world_spine, typed_table
 

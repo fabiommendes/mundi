@@ -13,8 +13,8 @@ import pandas as pd
 import pytest
 
 from mundi import _providers
+from mundi._region import Region, RegionSet, region, regions
 from mundi.errors import UnknownRegion
-from mundi.region import Region, RegionSet, region, regions
 from tests.fixtures.reads import make_popx, make_world_spine
 
 POPX_IDS = ["AR", "BR", "BR-NEW", "BR-OLD", "BR-RJ", "BR-SP"]
