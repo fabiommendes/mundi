@@ -54,3 +54,12 @@ Written by the third Architecture instance when the user paused the committee (m
 - iso.org/OBP is behind Cloudflare; neither scripts nor headless Chromium get through.
 - `uv build` offline needs `SOURCE_DATE_EPOCH` set.
 - A chained `r2 note new` loop that split titles on `:` produced wrong slugs. Name each note explicitly.
+
+---
+by: Architecture
+
+Update after the pause: the `m2-multi-provider` implementer finished on its own. Branch `m2-multi-provider`, 5 commits on c2ff74c: 9f88e6f (hatch, fixtures, tests), 52167d4 (data_checks.py), 1968427 (core discovery test), 56f4aae (`mundi_data_un/wesp` package), 8c99f70 (isolated data-un pyproject, integrator).
+- Implementer's counts: check.sh 1267 passed, 3 skipped; pandas 2.2.3 1266 passed, 4 skipped. The wesp canonical dump is identical before and after the move.
+- NOT reviewed by Architecture and not re-run.
+- Shape: distribution keys in `[tool.mundi]`, providers as `[[tool.mundi.providers]]`; `read_configs(root)` plus `read_config(root, provider=None)`; `build_distribution`.
+- Points for the reviewer: J2 (fixture pyprojects gained entry points); I2 (a stale editable `mundi_data_un/data.sqlite` would now enter the wheel; consider a `release_check` guard against a `data.sqlite` outside the provider packages); Q1 (should an entry point with no matching provider be an error? Architecture leans yes); Q2 (the issue's "max built_against_spine" is moot because `spine_version` is distribution-wide).
