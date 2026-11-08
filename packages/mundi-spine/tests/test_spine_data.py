@@ -560,6 +560,26 @@ def test_first_release_has_no_edge_changes(con: sqlite3.Connection) -> None:
     assert one(con, "SELECT COUNT(*) FROM region WHERE valid_from IS NOT NULL") == 0
 
 
+def test_first_release_seeds_121_former_names_and_retires_nothing(con: sqlite3.Connection) -> None:
+    """AT-36: the diff against the pycountry 24.6.1 baseline."""
+    assert one(con, "SELECT COUNT(*) FROM _mundi_aliases WHERE kind = 'former_name'") == 121
+    found = rows(
+        con,
+        "SELECT id, valid_to FROM _mundi_aliases WHERE kind = 'former_name' "
+        "AND alias IN (\"Tjumenskaja oblast'\", 'Baf') ORDER BY id",
+    )
+    assert [r[0] for r in found] == ["CY-05", "RU-TYU"]
+    assert one(con, "SELECT name FROM region WHERE id = 'CY-05'") == "Pafos"
+    # only the ISO 3166-3 countries are retired, and they were already
+    assert (
+        one(
+            con,
+            "SELECT COUNT(*) FROM region WHERE valid_to IS NOT NULL AND type != 'withdrawn_country'",
+        )
+        == 0
+    )
+
+
 def test_meta_edge_hash_and_spine_version(spine_file: Path) -> None:
     meta = read_meta(spine_file)
     assert meta["provider"] == "mundi" and meta["package"] == "mundi-spine"
@@ -572,8 +592,8 @@ def test_meta_edge_hash_and_spine_version(spine_file: Path) -> None:
 
 def test_sources_are_recorded(con: sqlite3.Connection) -> None:
     ids = {s for (s,) in rows(con, "SELECT source_id FROM _mundi_sources")}
-    assert ids == {"pycountry-26.2.16", "un-m49", "mundi-curated"}
-    assert one(con, "SELECT COUNT(*) FROM _mundi_prov") == 4
+    assert ids == {"pycountry-26.2.16", "pycountry-24.6.1", "un-m49", "mundi-curated"}
+    assert one(con, "SELECT COUNT(*) FROM _mundi_prov") == 5
 
 
 # ----------------------------------------------------------------- build properties

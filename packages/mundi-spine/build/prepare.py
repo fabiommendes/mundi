@@ -33,31 +33,48 @@ REQ-16 (``source`` per former code), REQ-25 (a level for every ISO type pair), R
 (overrides against upstream type and parent), REQ-53 (subtype vocabulary), REQ-12 and
 REQ-48 (duals and composites against ISO).
 
-First release: there is no previous release, so the REQ-20 diff does not run (the diff
-engine is a later issue). A withdrawn ISO 3166-3 country becomes a retired region whose
-``valid_to`` is its withdrawal date; a date given as a bare year becomes January 1 of
-that year, because ISO does not say more.
+Release diff (REQ-20..24, REQ-49..51): the generated tables are compared with the previous
+release by ``mundi_build.diff``. ``build/config.toml`` pins ``previous_release``: the
+committed tables at the repository tag ``mundi-spine/v<previous_release>`` are read with
+``show``. When it is empty (the first release) the previous release is built from the
+committed baseline ``build/baseline/pycountry-24.6.1.csv`` (ISO 3166-2 names and parents of
+pycountry 24.6.1, written once by ``build/make_baseline.py``), so the 121 subdivision names
+that changed since become ``former_name`` aliases. ``release_date`` is the ``retrieved``
+date of the pinned pycountry. ``edge_changes``, the ``valid_to`` of removed regions and the
+``valid_from`` of added ones come from the diff; a failure (a reuse, a revival, a removed
+``ids.csv`` or alias row, an unmatched ``changes.csv`` row) stops the build.
+
+A withdrawn ISO 3166-3 country becomes a retired region whose ``valid_to`` is its withdrawal
+date; a date given as a bare year becomes January 1 of that year, because ISO does not say
+more.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
+import datetime as dt
+import hashlib
 import html.parser
 import importlib
+import io
 import math
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+import tomllib
 import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 from mundi_build import codec
+from mundi_build.diff import ByCode, Previous, Tables, diff
 from mundi_build.hatch import edge_hash
 from mundi_build.schema import (
     CODE_SYSTEMS_SCHEMA,
@@ -79,13 +96,17 @@ from mundi_build.writer import (
 
 __all__ = [
     "Country",
+    "DiffConfig",
     "M49Row",
     "PrepareError",
+    "PreviousRelease",
     "Subdivision",
     "Upstream",
     "Withdrawn",
     "generate",
+    "load_config",
     "load_upstream",
+    "locate_previous",
     "main",
     "parse_m49",
     "prepare",
@@ -820,14 +841,220 @@ def _frame(schema: TableSchema, rows: Iterable[Mapping[str, Any]]) -> pd.DataFra
     return pd.DataFrame(data)
 
 
-def _prov_records(sources: Mapping[str, SourceEntry]) -> list[ProvRecord]:
+def _prov_records(
+    sources: Mapping[str, SourceEntry], previous: PreviousRelease | None = None
+) -> list[ProvRecord]:
     iso, m49, cur = sources[PYCOUNTRY_SOURCE], sources[M49_SOURCE], sources[CURATED_SOURCE]
-    return [
+    records = [
         ProvRecord(1, PYCOUNTRY_SOURCE, iso.retrieved, "observed"),
         ProvRecord(2, CURATED_SOURCE, cur.retrieved, "observed"),
         ProvRecord(3, M49_SOURCE, m49.retrieved, "observed"),
         ProvRecord(4, CURATED_SOURCE, cur.retrieved, "derived:level_coverage"),
     ]
+    if previous is not None and previous.source is not None:
+        records.append(
+            ProvRecord(DIFF_PROV, previous.source, sources[previous.source].retrieved, "observed")
+        )
+    return records
+
+
+# --------------------------------------------------------------- the previous release
+
+CONFIG_FILE = "config.toml"
+DIFF_PROV = 5
+TAG_PREFIX = "mundi-spine/v"
+_NULL = "\\N"
+
+
+@dataclass(frozen=True)
+class DiffConfig:
+    """``build/config.toml``: what the release diff compares against (REQ-24, REQ-51)."""
+
+    previous_release: str
+    baseline_source: str
+    baseline_file: Path
+    baseline_sha256: str
+
+
+@dataclass(frozen=True)
+class PreviousRelease:
+    """The previous release for the diff and the ``sources.toml`` entry its rows come from.
+
+    ``source`` is the provenance of the rows the diff writes (``former_name`` aliases and
+    ``edge_changes``): the baseline's pycountry release, or ``None`` when the previous
+    release is a tag of this repository (the rows are then curated-derived).
+    """
+
+    tables: Previous
+    source: str | None
+
+
+def load_config(root: Path) -> DiffConfig:
+    """Read ``build/config.toml`` (``[diff]`` and ``[diff.baseline]``)."""
+    path = root / "build" / CONFIG_FILE
+    try:
+        with path.open("rb") as handle:
+            raw = tomllib.load(handle)
+        section = raw["diff"]
+        baseline = section["baseline"]
+        return DiffConfig(
+            previous_release=str(section["previous_release"]),
+            baseline_source=str(baseline["source"]),
+            baseline_file=path.parent / str(baseline["file"]),
+            baseline_sha256=str(baseline["sha256"]),
+        )
+    except (OSError, KeyError, tomllib.TOMLDecodeError) as exc:
+        raise PrepareError(f"{path}: cannot read the [diff] configuration: {exc!r}") from exc
+
+
+def load_baseline(config: DiffConfig) -> list[Subdivision]:
+    """The ISO 3166-2 subdivisions of the committed baseline file, after checking its SHA-256."""
+    try:
+        data = config.baseline_file.read_bytes()
+    except OSError as exc:
+        raise PrepareError(f"cannot read the baseline {config.baseline_file}: {exc}") from exc
+    found = hashlib.sha256(data).hexdigest()
+    if found != config.baseline_sha256:
+        raise PrepareError(
+            f"{config.baseline_file.name}: SHA-256 {found} differs from the pinned "
+            f"{config.baseline_sha256} in build/{CONFIG_FILE}"
+        )
+    reader = csv.DictReader(io.StringIO(data.decode("utf-8"), newline=""))
+    if reader.fieldnames != ["code", "name", "parent", "type"]:
+        raise PrepareError(f"{config.baseline_file.name}: unexpected header {reader.fieldnames}")
+    return [
+        Subdivision(
+            code=row["code"],
+            name=unicodedata.normalize("NFC", row["name"]),
+            type=row["type"],
+            country_code=row["code"].split("-", 1)[0],
+            parent_code=None if row["parent"] == _NULL else row["parent"],
+        )
+        for row in reader
+    ]
+
+
+def spine_version(root: Path) -> str:
+    """The CalVer of the release being built: the project version without its pre-release tag."""
+    with (root / "pyproject.toml").open("rb") as handle:
+        version = str(tomllib.load(handle)["project"]["version"])
+    found = re.match(r"\d+\.\d+\.\d+", version)
+    if found is None:
+        raise PrepareError(f"pyproject.toml: version {version!r} is not CalVer")
+    return found.group(0)
+
+
+def _git(root: Path, *args: str) -> bytes:
+    try:
+        done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        detail = getattr(exc, "stderr", b"") or b""
+        raise PrepareError(
+            f"git {' '.join(args)} failed: {detail.decode().strip() or exc}"
+        ) from exc
+    return done.stdout
+
+
+def tag_release(
+    root: Path, version: str, schemas: Mapping[str, TableSchema], curated: Curated
+) -> Previous:
+    """The committed tables of the release at the repository tag ``mundi-spine/v<version>``.
+
+    Read with ``show``, decoded with the current schemas; the working tree is not used.
+    """
+    tag = f"{TAG_PREFIX}{version}"
+    prefix = _git(root, "rev-parse", "--show-prefix").decode().strip()
+
+    def committed(relative: str, schema: TableSchema) -> pd.DataFrame:
+        data = _git(root, "show", f"{tag}:{prefix}{relative}")
+        try:
+            return codec.decode(data, schema)
+        except codec.CodecError as exc:
+            raise PrepareError(f"{tag}:{prefix}{relative}: {exc}") from exc
+
+    generated = {
+        n: committed(f"data/{n}.csv", schemas[n]) for n in GENERATED if n != "level_coverage"
+    }
+    return Previous(
+        generated["region"],
+        generated["relation"],
+        generated["aliases"],
+        committed("build/curated/ids.csv", curated.schemas["ids"]),
+        generated["edge_changes"],
+        committed("build/curated/changes.csv", curated.schemas["changes"]),
+        f"spine {version}",
+    )
+
+
+def baseline_release(
+    up: Upstream,
+    cur: Curated,
+    schemas: Mapping[str, TableSchema],
+    config: DiffConfig,
+    sources: Mapping[str, SourceEntry],
+) -> Previous:
+    """The first release's previous release: today's tables with the baseline's subdivisions.
+
+    Countries, withdrawn countries and M49 areas are taken from ``up`` (no country was renamed
+    since pycountry 24.6.1, REQ-51); the subdivisions are the baseline's.
+    """
+    entry = sources[config.baseline_source]
+    old = replace(
+        up,
+        pycountry_version=entry.revision or config.baseline_source,
+        subdivisions=load_baseline(config),
+    )
+    rows = generate(old, cur, schemas)
+    return Previous(
+        _frame(schemas["region"], rows["region"]),
+        _frame(schemas["relation"], rows["relation"]),
+        _frame(schemas["aliases"], rows["aliases"]),
+        _frame(cur.schemas["ids"], cur["ids"]),
+        _frame(schemas["edge_changes"], []),
+        None,
+        f"pycountry {old.pycountry_version}",
+    )
+
+
+def locate_previous(
+    root: Path, up: Upstream, sources: Mapping[str, SourceEntry]
+) -> PreviousRelease:
+    """The previous release pinned by ``build/config.toml``: a tag, or the baseline (first release)."""
+    config = load_config(root)
+    cur = load_curated(root)
+    schemas = {name: load_schema(root / "schema" / f"{name}.schema.toml") for name in GENERATED}
+    if config.previous_release:
+        return PreviousRelease(tag_release(root, config.previous_release, schemas, cur), None)
+    tables = baseline_release(up, cur, schemas, config, sources)
+    return PreviousRelease(tables, config.baseline_source)
+
+
+def _apply_diff(
+    root: Path,
+    frames: dict[str, pd.DataFrame],
+    cur: Curated,
+    previous: PreviousRelease,
+    sources: Mapping[str, SourceEntry],
+    prov: int,
+) -> None:
+    """Replace the generated frames by the diff against ``previous``; raise on a failure."""
+    result = diff(
+        previous.tables,
+        Tables(frames["region"], frames["relation"], frames["aliases"]),
+        identity=ByCode(),
+        ids=_frame(cur.schemas["ids"], cur["ids"]),
+        changes=_frame(cur.schemas["changes"], cur["changes"]),
+        release_date=dt.date.fromisoformat(sources[PYCOUNTRY_SOURCE].retrieved),
+        version=spine_version(root),
+    )
+    if not result.ok:
+        shown = "\n".join(f"- [{f.rule}] {f.message}" for f in result.failures[:50])
+        raise PrepareError(f"the release diff failed ({len(result.failures)} problem(s)):\n{shown}")
+    frames["region"] = result.region
+    frames["relation"] = result.relation
+    for name, table in (("aliases", result.aliases), ("edge_changes", result.edge_changes)):
+        table["_prov"] = table["_prov"].fillna(prov)  # only the rows the diff wrote are NA
+        frames[name] = table
 
 
 def _findings(findings: Sequence[Finding]) -> str:
@@ -835,11 +1062,16 @@ def _findings(findings: Sequence[Finding]) -> str:
 
 
 def prepare(
-    root: Path, up: Upstream, sources: Mapping[str, SourceEntry]
+    root: Path,
+    up: Upstream,
+    sources: Mapping[str, SourceEntry],
+    previous: PreviousRelease | None = None,
 ) -> dict[str, pd.DataFrame]:
     """Generate and validate every generated table of the spine at ``root``.
 
-    Returns the frames by committed name (``_prov`` included). Raises ``PrepareError``.
+    With ``previous`` (``locate_previous``) the tables are diffed against that release first
+    (REQ-20); without it nothing is compared and ``edge_changes`` is empty. Returns the
+    frames by committed name (``_prov`` included). Raises ``PrepareError``.
     """
     cur = load_curated(root)
     schemas = {name: load_schema(root / "schema" / f"{name}.schema.toml") for name in GENERATED}
@@ -847,8 +1079,11 @@ def prepare(
     frames = {name: _frame(schemas[name], rows[name]) for name in rows}
     frames["edge_changes"] = _frame(schemas["edge_changes"], [])
     frames["level_coverage"] = _frame(schemas["level_coverage"], [])
+    if previous is not None:
+        diff_prov = DIFF_PROV if previous.source is not None else 2
+        _apply_diff(root, frames, cur, previous, sources, diff_prov)
 
-    prov = _prov_records(sources)
+    prov = _prov_records(sources, previous)
     namespaces = [
         NamespaceSpec(**{k: _py(v) for k, v in row.items()})
         for row in read_rows(CODE_SYSTEMS_SCHEMA, root / "data")
@@ -975,7 +1210,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "seed":
             print(seed(root, up))
             return 0
-        frames = prepare(root, up, sources)
+        frames = prepare(root, up, sources, locate_previous(root, up, sources))
         if args.check:
             return _check(root, frames)
         write(root, frames)

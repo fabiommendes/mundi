@@ -8,6 +8,7 @@ are available (it never downloads).
 """
 
 import shutil
+import subprocess
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
@@ -555,7 +556,161 @@ def test_real_upstream_is_up_to_date(prepare_module: ModuleType, tmp_path: Path)
     if not (cache_dir() / "mundi" / f"{entry.sha256[:12]}-overview").is_file():
         pytest.skip("the M49 table is not in the sources cache (tests never download)")
     up = prepare_module.load_upstream(sources)
-    frames = prepare_module.prepare(SPINE, up, sources)
+    previous = prepare_module.locate_previous(SPINE, up, sources)
+    frames = prepare_module.prepare(SPINE, up, sources, previous)
     written = prepare_module.write(SPINE, frames, tmp_path)
     for path in written:
         assert path.read_bytes() == (SPINE / "data" / path.name).read_bytes(), path.name
+
+
+# ------------------------------------------------------------------- the release diff
+
+
+def with_baseline(world: Fixture, subdivisions: list[Any]) -> None:
+    """Write ``build/baseline/fixture.csv`` and a ``config.toml`` that pins it."""
+    import csv
+    import hashlib
+
+    baseline = world.root / "build" / "baseline"
+    baseline.mkdir()
+    path = baseline / "fixture.csv"
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(["code", "name", "parent", "type"])
+        for s in sorted(subdivisions, key=lambda s: s.code):
+            writer.writerow([s.code, s.name, s.parent_code or "\\N", s.type])
+    (world.root / "build" / "config.toml").write_text(
+        '[diff]\nprevious_release = ""\n[diff.baseline]\nsource = "pycountry-24.6.1"\n'
+        f'file = "baseline/fixture.csv"\nsha256 = "{hashlib.sha256(path.read_bytes()).hexdigest()}"\n'
+    )
+
+
+def run_diffed(world: Fixture) -> dict[str, pd.DataFrame]:
+    sources = world.sources()
+    previous = world.p.locate_previous(world.root, world.upstream, sources)
+    (world.root / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "2026.11.0a0"\n')
+    return world.p.prepare(world.root, world.upstream, sources, previous)
+
+
+def test_the_first_release_diffs_against_the_baseline(
+    world: Fixture, prepare_module: ModuleType
+) -> None:
+    """AT-36 on the fixture world: renamed subdivisions become former_name aliases."""
+    old = [
+        replace(s, name="Alsace-Old") if s.code == "FR-6AE" else s
+        for s in world.upstream.subdivisions
+    ]
+    with_baseline(world, old)
+    frames = run_diffed(world)
+    aliases = {(r["alias"], r["kind"], r["id"]): r for r in table(frames, "aliases")}
+    row = aliases[("Alsace-Old", "former_name", "FR-6AE")]
+    assert row["valid_to"] == pd.Timestamp("2026-02-17") and row["_prov"] == 5
+    assert row["source"] == "pycountry 24.6.1 name"
+    assert sum(1 for k in aliases if k[1] == "former_name") == 1
+    assert regions(frames)["FR-6AE"]["name"] == "Alsace" and frames["edge_changes"].empty
+    assert {r["valid_to"] for r in table(frames, "region") if r["type"] != "withdrawn_country"} == {
+        None
+    }
+    prov = {r["prov"]: r["source_id"] for r in table(frames, "_prov")}
+    assert prov[5] == "pycountry-24.6.1"
+
+
+def test_the_baseline_reparent_is_an_edge_change(world: Fixture) -> None:
+    old = [
+        replace(s, parent_code="RS-KM") if s.code == "RS-14" else s
+        for s in world.upstream.subdivisions
+    ]
+    with_baseline(world, old)
+    frames = run_diffed(world)
+    (edge,) = table(frames, "edge_changes")
+    assert (edge["child"], edge["relation"], edge["old_parent"], edge["new_parent"]) == (
+        "RS-14",
+        "default",
+        "RS-KM",
+        "RS",
+    )
+    assert edge["effective"] == pd.Timestamp("2026-02-17") and edge["date_precision"] == "release"
+    assert edge["spine_version"] == "2026.11.0" and edge["_prov"] == 5
+
+
+def test_a_reused_iso_code_in_the_baseline_fails_the_build(
+    world: Fixture, prepare_module: ModuleType
+) -> None:
+    old = [
+        replace(s, name="Other", parent_code="RS-KM") if s.code == "RS-14" else s
+        for s in world.upstream.subdivisions
+    ]
+    with_baseline(world, old)
+    with pytest.raises(prepare_module.PrepareError, match="RS-14"):
+        run_diffed(world)
+
+
+def test_a_tampered_baseline_fails(world: Fixture, prepare_module: ModuleType) -> None:
+    with_baseline(world, list(world.upstream.subdivisions))
+    (world.root / "build" / "baseline" / "fixture.csv").write_text("code,name,parent,type\n")
+    with pytest.raises(prepare_module.PrepareError, match="SHA-256"):
+        world.p.locate_previous(world.root, world.upstream, world.sources())
+
+
+def test_a_removed_ids_row_fails_the_build(world: Fixture, prepare_module: ModuleType) -> None:
+    with_baseline(world, list(world.upstream.subdivisions))
+    sources = world.sources()
+    previous = world.p.locate_previous(world.root, world.upstream, sources)
+    world.edit("ids", lambda rows: rows.pop())
+    (world.root / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "2026.11.0"\n')
+    with pytest.raises(prepare_module.PrepareError, match="ids_removed"):
+        world.p.prepare(world.root, world.upstream, sources, previous)
+
+
+def test_the_previous_release_is_read_from_a_repository_tag(
+    prepare_module: ModuleType, tmp_path: Path
+) -> None:
+    """``previous_release`` pins a tag; its committed tables are the previous release."""
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed")
+    repo = tmp_path / "repo"
+    spine = repo / "packages" / "mundi-spine"
+    world = Fixture(prepare_module, spine)
+    with_baseline(world, list(world.upstream.subdivisions))
+    (spine / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "2026.11.0a0"\n')
+    first = world.run()
+    prepare_module.write(spine, first)
+
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t",
+             "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args],
+            check=True, capture_output=True,
+        )  # fmt: skip
+
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-q", "-m", "release")
+    git("tag", "mundi-spine/v2026.1.0")
+    config = spine / "build" / "config.toml"
+    config.write_text(
+        config.read_text().replace('previous_release = ""', 'previous_release = "2026.1.0"')
+    )
+    world.upstream = replace(
+        world.upstream,
+        subdivisions=[
+            replace(s, name="Grand Est 2") if s.code == "FR-GES" else s
+            for s in world.upstream.subdivisions
+        ],
+    )
+    previous = prepare_module.locate_previous(spine, world.upstream, world.sources())
+    assert previous.source is None
+    (spine / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "2026.11.1"\n')
+    frames = prepare_module.prepare(spine, world.upstream, world.sources(), previous)
+    (alias,) = [r for r in table(frames, "aliases") if r["kind"] == "former_name"]
+    assert (alias["alias"], alias["id"], alias["source"]) == (
+        "Grand Est",
+        "FR-GES",
+        "spine 2026.1.0 name",
+    )
+    assert alias["_prov"] == 2
+    assert 5 not in {r["prov"] for r in table(frames, "_prov")}
+
+    config.write_text(config.read_text().replace("2026.1.0", "2099.1.0"))
+    with pytest.raises(prepare_module.PrepareError, match="2099.1.0"):
+        prepare_module.locate_previous(spine, world.upstream, world.sources())

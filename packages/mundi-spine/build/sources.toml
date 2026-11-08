@@ -17,6 +17,23 @@ license_status = "attribution-required"
 attribution = "pycountry, with data from the Debian iso-codes project (LGPL-2.1-or-later)"
 kind = "http"
 
+# The same package at 24.6.1: the baseline of the first release diff (REQ-51). Only its
+# ISO 3166-2 names and parents are used, through the committed `baseline/` file written by
+# `make_baseline.py`; the wheel itself is never installed in the workspace (one lock cannot
+# pin two pycountry versions) and `prepare.py` never imports it.
+[[source]]
+name = "pycountry-24.6.1"
+publisher = "pycountry (iso-codes data)"
+dataset = "ISO 3166-2 as packaged by pycountry 24.6.1, baseline of the first release diff"
+revision = "24.6.1"
+url = "https://files.pythonhosted.org/packages/b1/ec/1fb891d8a2660716aadb2143235481d15ed1cbfe3ad669194690b0604492/pycountry-24.6.1-py3-none-any.whl"
+sha256 = "f1a4fb391cd7214f8eefd39556d740adcc233c778a27f8942c8dca351d6ce06f"
+retrieved = "2024-06-01"
+license = "LGPL-2.1-only"
+license_status = "attribution-required"
+attribution = "pycountry, with data from the Debian iso-codes project (LGPL-2.1-or-later)"
+kind = "http"
+
 # The M49 overview page of the UN Statistics Division. It holds the whole table of
 # "Standard country or area codes for statistical use" as one HTML table and has no static
 # CSV: the site builds the CSV in the browser from this very table. `prepare.py` parses

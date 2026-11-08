@@ -1,24 +1,52 @@
 alias,kind,id,valid_to,source,_prov
 001,alternate_code,XX,\N,UN M49 code 001 (World),3
+Aakkâr,former_name,LB-AK,2026-02-17,pycountry 24.6.1 name,5
+Abajskaja oblast’,former_name,KZ-10,2026-02-17,pycountry 24.6.1 name,5
+"Adygeja, Respublika",former_name,RU-AD,2026-02-17,pycountry 24.6.1 name,5
+Akmolinskaja oblast',former_name,KZ-11,2026-02-17,pycountry 24.6.1 name,5
+Aktjubinskaja oblast',former_name,KZ-15,2026-02-17,pycountry 24.6.1 name,5
+Alacant*,former_name,ES-A,2026-02-17,pycountry 24.6.1 name,5
+Almatinskaja oblast',former_name,KZ-19,2026-02-17,pycountry 24.6.1 name,5
+"Altaj, Respublika",former_name,RU-AL,2026-02-17,pycountry 24.6.1 name,5
+Altajskij kraj,former_name,RU-ALT,2026-02-17,pycountry 24.6.1 name,5
+Amarumayu,former_name,PE-AMA,2026-02-17,pycountry 24.6.1 name,5
+Amurskaja oblast',former_name,RU-AMU,2026-02-17,pycountry 24.6.1 name,5
+Apurimaq,former_name,PE-APU,2026-02-17,pycountry 24.6.1 name,5
 Arab Republic of Egypt,common_name,EG,\N,pycountry 26.2.16 official_name,1
+Araba*,former_name,ES-VI,2026-02-17,pycountry 24.6.1 name,5
 Argentine Republic,common_name,AR,\N,pycountry 26.2.16 official_name,1
+Arhangel'skaja oblast',former_name,RU-ARK,2026-02-17,pycountry 24.6.1 name,5
+Astrahanskaja oblast',former_name,RU-AST,2026-02-17,pycountry 24.6.1 name,5
+Atyrauskaja oblast',former_name,KZ-23,2026-02-17,pycountry 24.6.1 name,5
+Baalbek-Hermel,former_name,LB-BH,2026-02-17,pycountry 24.6.1 name,5
+Baf,former_name,CY-05,2026-02-17,pycountry 24.6.1 name,5
+Belgorodskaja oblast',former_name,RU-BEL,2026-02-17,pycountry 24.6.1 name,5
 Bolivarian Republic of Venezuela,common_name,VE,\N,pycountry 26.2.16 official_name,1
 Bolivia,common_name,BO,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
 British Virgin Islands,common_name,VG,\N,pycountry 26.2.16 official_name,1
+Brjanskaja oblast',former_name,RU-BRY,2026-02-17,pycountry 24.6.1 name,5
+"Burjatija, Respublika",former_name,RU-BU,2026-02-17,pycountry 24.6.1 name,5
 CN-HK,iso3166_2_dual,HK,\N,\N,2
 CN-MO,iso3166_2_dual,MO,\N,\N,2
 CN-TW,iso3166_2_dual,TW,\N,\N,2
+Castelló*,former_name,ES-CS,2026-02-17,pycountry 24.6.1 name,5
+Chagang-do,former_name,KP-04,2026-02-17,pycountry 24.6.1 name,5
+Chuyskaya oblast',former_name,KG-C,2026-02-17,pycountry 24.6.1 name,5
 Commonwealth of Dominica,common_name,DM,\N,pycountry 26.2.16 official_name,1
 Commonwealth of the Bahamas,common_name,BS,\N,pycountry 26.2.16 official_name,1
 Commonwealth of the Northern Mariana Islands,common_name,MP,\N,pycountry 26.2.16 official_name,1
 Czech Republic,common_name,CZ,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
 DR Congo,common_name,CD,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Debubawi K’eyyĭḥ Baḥri,former_name,ER-DK,2026-02-17,pycountry 24.6.1 name,5
 Democratic People's Republic of Korea,common_name,KP,\N,pycountry 26.2.16 official_name,1
 Democratic Republic of Sao Tome and Principe,common_name,ST,\N,pycountry 26.2.16 official_name,1
 Democratic Republic of Timor-Leste,common_name,TL,\N,pycountry 26.2.16 official_name,1
 Democratic Republic of the Congo,common_name,CD,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
 Democratic Socialist Republic of Sri Lanka,common_name,LK,\N,pycountry 26.2.16 official_name,1
+Dzhalal-Abadskaya oblast',former_name,KG-J,2026-02-17,pycountry 24.6.1 name,5
 Eastern Republic of Uruguay,common_name,UY,\N,pycountry 26.2.16 official_name,1
+Euskal Herria,former_name,ES-PV,2026-02-17,pycountry 24.6.1 name,5
+Evrejskaja avtonomnaja oblast',former_name,RU-YEV,2026-02-17,pycountry 24.6.1 name,5
 FI-01,iso3166_2_dual,AX,\N,\N,2
 FR-971,iso3166_2_dual,GP,\N,\N,2
 FR-972,iso3166_2_dual,MQ,\N,\N,2
@@ -41,10 +69,26 @@ Federated States of Micronesia,common_name,FM,\N,pycountry 26.2.16 official_name
 Federative Republic of Brazil,common_name,BR,\N,pycountry 26.2.16 official_name,1
 French Republic,common_name,FR,\N,pycountry 26.2.16 official_name,1
 Gabonese Republic,common_name,GA,\N,pycountry 26.2.16 official_name,1
+Gash-Barka,former_name,ER-GB,2026-02-17,pycountry 24.6.1 name,5
+Girne,former_name,CY-06,2026-02-17,pycountry 24.6.1 name,5
+Gomel'skaja oblast',former_name,BY-HO,2026-02-17,pycountry 24.6.1 name,5
+Gorod Minsk,former_name,BY-HM,2026-02-17,pycountry 24.6.1 name,5
+Gorod Osh,former_name,KG-GO,2026-02-17,pycountry 24.6.1 name,5
 Grand Duchy of Luxembourg,common_name,LU,\N,pycountry 26.2.16 official_name,1
+Grodnenskaja oblast',former_name,BY-HR,2026-02-17,pycountry 24.6.1 name,5
+Habarovskij kraj,former_name,RU-KHA,2026-02-17,pycountry 24.6.1 name,5
+"Hakasija, Respublika",former_name,RU-KK,2026-02-17,pycountry 24.6.1 name,5
+Hamgyǒng-bukto,former_name,KP-09,2026-02-17,pycountry 24.6.1 name,5
+Hamgyǒng-namdo,former_name,KP-08,2026-02-17,pycountry 24.6.1 name,5
+Hanty-Mansijskij avtonomnyj okrug,former_name,RU-KHM,2026-02-17,pycountry 24.6.1 name,5
 Hashemite Kingdom of Jordan,common_name,JO,\N,pycountry 26.2.16 official_name,1
 Hellenic Republic,common_name,GR,\N,pycountry 26.2.16 official_name,1
+Herêm-î Kurdistan,former_name,IQ-KR,2026-02-17,pycountry 24.6.1 name,5
 Hong Kong Special Administrative Region of China,common_name,HK,\N,pycountry 26.2.16 official_name,1
+Hunin,former_name,PE-JUN,2026-02-17,pycountry 24.6.1 name,5
+Hwanghae-bukto,former_name,KP-06,2026-02-17,pycountry 24.6.1 name,5
+Hwanghae-namdo,former_name,KP-05,2026-02-17,pycountry 24.6.1 name,5
+H̱efa,former_name,IL-HA,2026-02-17,pycountry 24.6.1 name,5
 IN-CT,former_code,IN-CG,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
 IN-OR,former_code,IN-OD,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
 IN-TG,former_code,IN-TS,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
@@ -52,11 +96,22 @@ IN-UT,former_code,IN-UK,2023-11-23,"ISO 3166-2 change history for IN, issued 202
 Independent State of Papua New Guinea,common_name,PG,\N,pycountry 26.2.16 official_name,1
 Independent State of Samoa,common_name,WS,\N,pycountry 26.2.16 official_name,1
 Iran,common_name,IR,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Irkutskaja oblast',former_name,RU-IRK,2026-02-17,pycountry 24.6.1 name,5
 Islamic Republic of Afghanistan,common_name,AF,\N,pycountry 26.2.16 official_name,1
 Islamic Republic of Iran,common_name,IR,\N,pycountry 26.2.16 official_name,1
 Islamic Republic of Mauritania,common_name,MR,\N,pycountry 26.2.16 official_name,1
 Islamic Republic of Pakistan,common_name,PK,\N,pycountry 26.2.16 official_name,1
+Issyk-Kul'skaja oblast',former_name,KG-Y,2026-02-17,pycountry 24.6.1 name,5
 Italian Republic,common_name,IT,\N,pycountry 26.2.16 official_name,1
+Ivanovskaja oblast',former_name,RU-IVA,2026-02-17,pycountry 24.6.1 name,5
+Jamalo-Neneckij avtonomnyj okrug,former_name,RU-YAN,2026-02-17,pycountry 24.6.1 name,5
+Jaroslavskaja oblast',former_name,RU-YAR,2026-02-17,pycountry 24.6.1 name,5
+Kabardino-Balkarskaja Respublika,former_name,RU-KB,2026-02-17,pycountry 24.6.1 name,5
+Kaliningradskaja oblast',former_name,RU-KGD,2026-02-17,pycountry 24.6.1 name,5
+"Kalmykija, Respublika",former_name,RU-KL,2026-02-17,pycountry 24.6.1 name,5
+Karagandinskaja oblast',former_name,KZ-35,2026-02-17,pycountry 24.6.1 name,5
+"Karelija, Respublika",former_name,RU-KR,2026-02-17,pycountry 24.6.1 name,5
+Kemerovskaja oblast',former_name,RU-KEM,2026-02-17,pycountry 24.6.1 name,5
 Kingdom of Bahrain,common_name,BH,\N,pycountry 26.2.16 official_name,1
 Kingdom of Belgium,common_name,BE,\N,pycountry 26.2.16 official_name,1
 Kingdom of Bhutan,common_name,BT,\N,pycountry 26.2.16 official_name,1
@@ -72,25 +127,60 @@ Kingdom of Sweden,common_name,SE,\N,pycountry 26.2.16 official_name,1
 Kingdom of Thailand,common_name,TH,\N,pycountry 26.2.16 official_name,1
 Kingdom of Tonga,common_name,TO,\N,pycountry 26.2.16 official_name,1
 Kingdom of the Netherlands,common_name,NL,\N,pycountry 26.2.16 official_name,1
+Kirovskaja oblast',former_name,RU-KIR,2026-02-17,pycountry 24.6.1 name,5
+Kostanajskaja oblast',former_name,KZ-39,2026-02-17,pycountry 24.6.1 name,5
+Kostromskaja oblast',former_name,RU-KOS,2026-02-17,pycountry 24.6.1 name,5
+Krasnodarskij kraj,former_name,RU-KDA,2026-02-17,pycountry 24.6.1 name,5
+Krasnojarskij kraj,former_name,RU-KYA,2026-02-17,pycountry 24.6.1 name,5
+Kurganskaja oblast',former_name,RU-KGN,2026-02-17,pycountry 24.6.1 name,5
+Kurskaja oblast',former_name,RU-KRS,2026-02-17,pycountry 24.6.1 name,5
 Kyrgyz Republic,common_name,KG,\N,pycountry 26.2.16 official_name,1
+Kyzylordinskaja oblast',former_name,KZ-43,2026-02-17,pycountry 24.6.1 name,5
 Laos,common_name,LA,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Lautein,former_name,TL-LA,2026-02-17,pycountry 24.6.1 name,5
 Lebanese Republic,common_name,LB,\N,pycountry 26.2.16 official_name,1
+Leningradskaja oblast',former_name,RU-LEN,2026-02-17,pycountry 24.6.1 name,5
+Likisá,former_name,TL-LI,2026-02-17,pycountry 24.6.1 name,5
+Lima hatun llaqta,former_name,PE-LMA,2026-02-17,pycountry 24.6.1 name,5
+Lipeckaja oblast',former_name,RU-LIP,2026-02-17,pycountry 24.6.1 name,5
 Macao Special Administrative Region of China,common_name,MO,\N,pycountry 26.2.16 official_name,1
+Magadanskaja oblast',former_name,RU-MAG,2026-02-17,pycountry 24.6.1 name,5
+"Marij Èl, Respublika",former_name,RU-ME,2026-02-17,pycountry 24.6.1 name,5
 Micronesia,common_name,FM,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Minskaja oblast',former_name,BY-MI,2026-02-17,pycountry 24.6.1 name,5
 Moldova,common_name,MD,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+"Mordovija, Respublika",former_name,RU-MO,2026-02-17,pycountry 24.6.1 name,5
+Moskovskaja oblast',former_name,RU-MOS,2026-02-17,pycountry 24.6.1 name,5
+Murmanskaja oblast',former_name,RU-MUR,2026-02-17,pycountry 24.6.1 name,5
 NL-AW,iso3166_2_dual,AW,\N,\N,2
 NL-CW,iso3166_2_dual,CW,\N,\N,2
 NL-SX,iso3166_2_dual,SX,\N,\N,2
+Nafarroa*,former_name,ES-NA,2026-02-17,pycountry 24.6.1 name,5
+Nafarroako Foru Komunitatea*,former_name,ES-NC,2026-02-17,pycountry 24.6.1 name,5
+Neneckij avtonomnyj okrug,former_name,RU-NEN,2026-02-17,pycountry 24.6.1 name,5
 North Korea,common_name,KP,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Novgorodskaja oblast',former_name,RU-NGR,2026-02-17,pycountry 24.6.1 name,5
+Novosibirskaja oblast',former_name,RU-NVS,2026-02-17,pycountry 24.6.1 name,5
+Oekusi-Ambenu,former_name,TL-OE,2026-02-17,pycountry 24.6.1 name,5
+Omskaja oblast',former_name,RU-OMS,2026-02-17,pycountry 24.6.1 name,5
+Orenburgskaja oblast',former_name,RU-ORE,2026-02-17,pycountry 24.6.1 name,5
+Orlovskaja oblast',former_name,RU-ORL,2026-02-17,pycountry 24.6.1 name,5
+P'yǒngan-bukto,former_name,KP-03,2026-02-17,pycountry 24.6.1 name,5
+P'yǒngan-namdo,former_name,KP-02,2026-02-17,pycountry 24.6.1 name,5
+P'yǒngyang,former_name,KP-01,2026-02-17,pycountry 24.6.1 name,5
 Palestine,common_name,PS,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Penzenskaja oblast',former_name,RU-PNZ,2026-02-17,pycountry 24.6.1 name,5
 People's Democratic Republic of Algeria,common_name,DZ,\N,pycountry 26.2.16 official_name,1
 People's Republic of Bangladesh,common_name,BD,\N,pycountry 26.2.16 official_name,1
 People's Republic of China,common_name,CN,\N,pycountry 26.2.16 official_name,1
+Permskij kraj,former_name,RU-PER,2026-02-17,pycountry 24.6.1 name,5
 Plurinational State of Bolivia,common_name,BO,\N,pycountry 26.2.16 official_name,1
 Portuguese Republic,common_name,PT,\N,pycountry 26.2.16 official_name,1
+Primorskij kraj,former_name,RU-PRI,2026-02-17,pycountry 24.6.1 name,5
 Principality of Andorra,common_name,AD,\N,pycountry 26.2.16 official_name,1
 Principality of Liechtenstein,common_name,LI,\N,pycountry 26.2.16 official_name,1
 Principality of Monaco,common_name,MC,\N,pycountry 26.2.16 official_name,1
+Pskovskaja oblast',former_name,RU-PSK,2026-02-17,pycountry 24.6.1 name,5
 Republic of Albania,common_name,AL,\N,pycountry 26.2.16 official_name,1
 Republic of Angola,common_name,AO,\N,pycountry 26.2.16 official_name,1
 Republic of Armenia,common_name,AM,\N,pycountry 26.2.16 official_name,1
@@ -180,36 +270,67 @@ Republic of the Marshall Islands,common_name,MH,\N,pycountry 26.2.16 official_na
 Republic of the Niger,common_name,NE,\N,pycountry 26.2.16 official_name,1
 Republic of the Philippines,common_name,PH,\N,pycountry 26.2.16 official_name,1
 Republic of the Sudan,common_name,SD,\N,pycountry 26.2.16 official_name,1
+Rjazanskaja oblast',former_name,RU-RYA,2026-02-17,pycountry 24.6.1 name,5
+Romssa ja Finnmárkku,former_name,NO-54,2026-02-17,pycountry 24.6.1 name,5
+Rostovskaja oblast',former_name,RU-ROS,2026-02-17,pycountry 24.6.1 name,5
 Russia,common_name,RU,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
 Rwandese Republic,common_name,RW,\N,pycountry 26.2.16 official_name,1
+Ryanggang-do,former_name,KP-10,2026-02-17,pycountry 24.6.1 name,5
+Sahalinskaja oblast',former_name,RU-SAK,2026-02-17,pycountry 24.6.1 name,5
+Samarskaja oblast',former_name,RU-SAM,2026-02-17,pycountry 24.6.1 name,5
+San Martin,former_name,PE-SAM,2026-02-17,pycountry 24.6.1 name,5
+Saratovskaja oblast',former_name,RU-SAR,2026-02-17,pycountry 24.6.1 name,5
+Semienawi K’eyyĭḥ Baḥri,former_name,ER-SK,2026-02-17,pycountry 24.6.1 name,5
+"Severnaja Osetija, Respublika",former_name,RU-SE,2026-02-17,pycountry 24.6.1 name,5
+Severo-Kazahstanskaja oblast',former_name,KZ-59,2026-02-17,pycountry 24.6.1 name,5
 Slovak Republic,common_name,SK,\N,pycountry 26.2.16 official_name,1
+Smolenskaja oblast',former_name,RU-SMO,2026-02-17,pycountry 24.6.1 name,5
 Socialist Republic of Viet Nam,common_name,VN,\N,pycountry 26.2.16 official_name,1
 South Korea,common_name,KR,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
 State of Israel,common_name,IL,\N,pycountry 26.2.16 official_name,1
 State of Kuwait,common_name,KW,\N,pycountry 26.2.16 official_name,1
 State of Qatar,common_name,QA,\N,pycountry 26.2.16 official_name,1
+Stavropol'skij kraj,former_name,RU-STA,2026-02-17,pycountry 24.6.1 name,5
+Stoĕng Trêng,former_name,KH-19,2026-02-17,pycountry 24.6.1 name,5
 Sultanate of Oman,common_name,OM,\N,pycountry 26.2.16 official_name,1
+Sverdlovskaja oblast',former_name,RU-SVE,2026-02-17,pycountry 24.6.1 name,5
 Swiss Confederation,common_name,CH,\N,pycountry 26.2.16 official_name,1
 Syria,common_name,SY,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
 Taiwan,common_name,TW,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Tambovskaja oblast',former_name,RU-TAM,2026-02-17,pycountry 24.6.1 name,5
 Tanzania,common_name,TZ,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Tjumenskaja oblast',former_name,RU-TYU,2026-02-17,pycountry 24.6.1 name,5
 Togolese Republic,common_name,TG,\N,pycountry 26.2.16 official_name,1
+Tomskaja oblast',former_name,RU-TOM,2026-02-17,pycountry 24.6.1 name,5
+Trööndelage,former_name,NO-50,2026-02-17,pycountry 24.6.1 name,5
+Tul'skaja oblast',former_name,RU-TUL,2026-02-17,pycountry 24.6.1 name,5
+Turkestankaya oblast',former_name,KZ-61,2026-02-17,pycountry 24.6.1 name,5
 Turkey,common_name,TR,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Tverskaja oblast',former_name,RU-TVE,2026-02-17,pycountry 24.6.1 name,5
 US-AS,iso3166_2_dual,AS,\N,\N,2
 US-GU,iso3166_2_dual,GU,\N,\N,2
 US-MP,iso3166_2_dual,MP,\N,\N,2
 US-PR,iso3166_2_dual,PR,\N,\N,2
 US-UM,iso3166_2_dual,UM,\N,\N,2
 US-VI,iso3166_2_dual,VI,\N,\N,2
+Udmurtskaja Respublika,former_name,RU-UD,2026-02-17,pycountry 24.6.1 name,5
+Ul'janovskaja oblast',former_name,RU-ULY,2026-02-17,pycountry 24.6.1 name,5
+Ulytauskaja oblast’,former_name,KZ-62,2026-02-17,pycountry 24.6.1 name,5
 Union of the Comoros,common_name,KM,\N,pycountry 26.2.16 official_name,1
 United Kingdom of Great Britain and Northern Ireland,common_name,GB,\N,pycountry 26.2.16 official_name,1
 United Mexican States,common_name,MX,\N,pycountry 26.2.16 official_name,1
 United Republic of Tanzania,common_name,TZ,\N,pycountry 26.2.16 official_name,1
 United States of America,common_name,US,\N,pycountry 26.2.16 official_name,1
+Val d'Aoste,former_name,IT-23,2026-02-17,pycountry 24.6.1 name,5
 Venezuela,common_name,VE,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
 Vietnam,common_name,VN,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Vikeke,former_name,TL-VI,2026-02-17,pycountry 24.6.1 name,5
 Virgin Islands of the United States,common_name,VI,\N,pycountry 26.2.16 official_name,1
+Vladimirskaja oblast',former_name,RU-VLA,2026-02-17,pycountry 24.6.1 name,5
+Volgogradskaja oblast',former_name,RU-VGG,2026-02-17,pycountry 24.6.1 name,5
+Vologodskaja oblast',former_name,RU-VLG,2026-02-17,pycountry 24.6.1 name,5
 ZA-GT,former_code,ZA-GP,2020-03-02,"ISO Online Browsing Platform, ISO 3166-2:ZA, change effective 2020-03-02 (change of subdivision code from ZA-GT to ZA-GP, ZA-NL to ZA-KZN; update code source), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:ZA",2
 ZA-NL,former_code,ZA-KZN,2020-03-02,"ISO Online Browsing Platform, ISO 3166-2:ZA, change effective 2020-03-02 (change of subdivision code from ZA-GT to ZA-GP, ZA-NL to ZA-KZN; update code source), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:ZA",2
+Zabajkal'skij kraj,former_name,RU-ZAB,2026-02-17,pycountry 24.6.1 name,5
 the State of Eritrea,common_name,ER,\N,pycountry 26.2.16 official_name,1
 the State of Palestine,common_name,PS,\N,pycountry 26.2.16 official_name,1
