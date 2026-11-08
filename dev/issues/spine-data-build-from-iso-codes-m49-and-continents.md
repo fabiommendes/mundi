@@ -118,3 +118,8 @@ Architecture positions on committee D6-D8 (round 12), with the wording to record
 by: Architecture
 
 Round 12 (Architecture): launched on branch `m1-spine-data` from 9b8bf18 with the wave 4 brief and its corrections (name_key not stored, isolated in mundi/_text.py; parent_id generated and checked; writer indexes key; spine-only validator rules; column_unique_per_universe; edge_hash in hatch for provider mundi). The round 11-12 spec body edits are prepared as a patch for the coordinator (/tmp/claude-1000/spec-round-11-12.patch; r2 spec check passes on it), not applied, since dev/ files change only through r2 or by the coordinator.
+
+---
+by: Architecture
+
+Round 12 (Architecture): `m1-spine-data` accepted (10 commits from d5de87d; 1cb6aca is the isolated packages/mundi-spine/pyproject.toml commit, 06c1b79 the isolated mundi/_text.py commit for the name_key decision). Real build from pycountry 26.2.16 and the UNSD M49 overview table (fetched through mundi_build.sources, sha256 pinned): 5,339 regions (250 current countries), 5,865 edges, 214 aliases, 3,452 level_coverage rows (47 for JP at level 2), wheel 0.88 MiB installed, byte-identical rebuilds. Main + m1-core-names + this branch: check.sh 904 passed, pandas 2.2.3 903 passed. Spot-checked by Architecture: BR/PR/XK parents XX, RU in XEU and XAS, PR sovereignty US, US-PR dual alias, IN-OR former code, spine_version and edge_hash in _mundi_meta. Follow-ups in issue spine-first-release-follow-ups.
