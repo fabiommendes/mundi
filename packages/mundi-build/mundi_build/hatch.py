@@ -72,7 +72,8 @@ from an sdist needs the spine directory at the same relative path, so data packa
 build only inside the monorepo.
 
 Validation. ``build_package`` runs read config, ``load_tables``, ``validate``,
-``Report.raise_for_errors``, ``writer.build``. Errors abort the build with a
+``Report.raise_for_errors``, ``fill.apply_fills``, ``validate`` again when a fill added rows,
+``writer.build``. Errors abort the build with a
 ``PackageError`` carrying the ``ValidationError`` message, which names the rule ids.
 Warnings (``not_checked``) are emitted as ``MundiBuildWarning`` through
 ``warnings.warn``, so hatch shows them. ``spine=True`` when ``provider == "mundi"``.
@@ -138,8 +139,9 @@ from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
 
 from mundi_build import writer
+from mundi_build.fill import apply_fills
 from mundi_build.sources import load_sources, source_record
-from mundi_build.validate import ValidationError, validate
+from mundi_build.validate import Report, ValidationError, validate
 
 __all__ = [
     "DATA_FILE",
@@ -393,10 +395,12 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
             MundiBuildWarning,
             stacklevel=2,
         )
-    try:
-        report.raise_for_errors()
-    except ValidationError as exc:
-        raise PackageError(f"{config.package}: {exc}") from exc
+    _raise_for_errors(config, report)
+    filled = _fill(loaded, context)
+    if filled is not loaded:  # a filled parent can create an overlap pair or a new finding
+        loaded = filled
+        report = validate(loaded, meta=meta, spine=config.provider == SPINE_PROVIDER, **context)
+        _raise_for_errors(config, report)
     return writer.build(
         Path(output),
         meta=meta,
@@ -408,6 +412,41 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
         inputs=inputs,
         input_root=config.root,
         source_date_epoch=epoch,
+    )
+
+
+def _raise_for_errors(config: PackageConfig, report: Report) -> None:
+    try:
+        report.raise_for_errors()
+    except ValidationError as exc:
+        raise PackageError(f"{config.package}: {exc}") from exc
+
+
+def _fill(loaded: writer.LoadedTables, context: dict[str, Any]) -> writer.LoadedTables:
+    """Apply the ``sum_children`` fills over the package's own and the spine's hierarchy."""
+    own = {t.schema.name: t.frame for t in loaded.tables}
+    known: dict[str, pd.DataFrame] = context.get("known_tables", {})
+    columns = {
+        "region": ("id", "type", "valid_from", "valid_to"),
+        "relation": ("child", "parent", "relation"),
+    }
+    frames: dict[str, pd.DataFrame] = {}
+    for name, names in columns.items():
+        parts = [f for f in (own.get(name), known.get(name)) if f is not None]
+        # Stacked by hand: concatenating date columns of different units is deprecated.
+        frames[name] = pd.DataFrame(
+            {
+                c: [v for f in parts for v in (f[c] if c in f.columns else [None] * len(f))]
+                for c in names
+            },
+            dtype=object,
+        )
+    kinds = {r.relation: r.kind for r in (*context.get("known_relations", ()), *loaded.relations)}
+    return apply_fills(
+        loaded,
+        region=frames["region"],
+        relation=frames["relation"],
+        relation_kinds=kinds,
     )
 
 
