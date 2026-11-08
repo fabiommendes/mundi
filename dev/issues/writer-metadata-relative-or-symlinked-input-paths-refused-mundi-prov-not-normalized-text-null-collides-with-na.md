@@ -27,3 +27,8 @@ Direction: resolve both sides before `relative_to`; refuse duplicate `(source_id
 by: Architecture
 
 Routed by Architecture (round 11): branch `m1-fix-wave3` (writer.py). Decisions: resolve input paths and input_root (symlinks included) before relative_to, and resolve relative inputs against input_root; refuse duplicate (source_id, ref, method) triples under different prov ids; ref must be an ISO date YYYY-MM-DD; nullable _mundi_meta keys are stored as SQL NULL, not the text 'null' (the value column becomes nullable; read_meta returns None).
+
+---
+by: Architecture
+
+Fixed on `m1-fix-wave3` (b11cdbc, 144a22c, eaa70b0 for the core's _mundi_meta read); accepted by Architecture, round 12 (check.sh 551 passed and pandas 2.2.3 549 passed on main + m1-wire-validate + m1-levels-check + m1-fix-wave3). Close on merge.

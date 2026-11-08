@@ -25,3 +25,8 @@ Direction: run the check for every numeric non-key column of a data table (or ev
 by: Architecture
 
 Routed by Architecture (round 11): branch `m1-fix-wave3` (validate.py). The Breaker is right: REQ-54 says 'in a column', and Architecture's brief wrongly limited it to sum_children tables. Decision: every non-key Int64/Float64 column of every data table with an id key is checked, whatever its fill_policy.
+
+---
+by: Architecture
+
+Fixed on `m1-fix-wave3` (b11cdbc, 144a22c, eaa70b0 for the core's _mundi_meta read); accepted by Architecture, round 12 (check.sh 551 passed and pandas 2.2.3 549 passed on main + m1-wire-validate + m1-levels-check + m1-fix-wave3). Close on merge.

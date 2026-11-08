@@ -38,3 +38,13 @@ Brief prepared by Architecture in committee round 11 for one `implementer` in a 
 
 ## Out of scope
 The diff engine (`spine-release-diff-...`), `code()` and `search()`, the fill engine, `mundi.verify()`.
+
+---
+by: Architecture
+
+Architecture correction (round 12, after the Breaker's brief attack): decisions 1-2 change. name_key is NOT stored: the installed core computes it from name (D7 position: one function, in the core, applied at runtime; a stored key written by an older core would disagree after a core upgrade, since mundi-spine accepts a range of cores). prepare.py does not write name_key; the derived_consistent rule checks only parent_id, which stays a generated committed column of region.csv. Acceptance adds AT-6, AT-10, AT-18, AT-20, REQ-31 and REQ-14, checked on the built file (code()-based parts through the committed alias and region tables, not through code()).
+
+---
+by: Architecture
+
+Architecture addition (round 12, from m1-core-reads): (a) children() scans region_m2m because its only index is the primary key (child, parent, relation); add an optional schema.toml key `indexes = [["parent", "relation"]]` read by the writer (CREATE INDEX after the inserts, deterministic names), and declare it on the spine's relation table. (b) add the validator rule column_unique_per_universe (a non-key column name appears once per (provider, universe) across data tables), mirroring the core's import check from m1-core-reads.

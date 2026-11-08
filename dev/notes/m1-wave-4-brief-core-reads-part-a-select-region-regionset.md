@@ -37,3 +37,8 @@ Modules `mundi/_select.py`, `mundi/region.py`, plus small additions to `tests/fi
 
 ## Out of scope
 Short names, `bind`, DSL, `regions()` filters, the ATTACH-limit error (part b); `code()` and paths (wave 6); historic universe (M2 API decision).
+
+---
+by: Architecture
+
+Architecture correction (round 12): decision 2 changes. Column names are unique per (provider, universe), not per provider (D8 position): wpp in M2 has a current region-universe table and a historic table that both carry population. Discovery disables a provider only when two of its tables in the same universe export the same non-key column. provider.column resolves to the region-universe column in part (a); historic still raises NotImplementedError.
