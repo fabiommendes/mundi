@@ -38,6 +38,7 @@ TYPES = (
     "subdivision",
     "municipality",
     "district",
+    "country_group",
 )
 REGION = TableSchema(
     "region",
@@ -93,6 +94,7 @@ RELATIONS = [
     RelationSpec("continent", "overlay", "mundi", "Continents."),
     RelationSpec("territorial_overlap", "overlay", "mundi", "Overlaps."),
     RelationSpec("cir", "partition", "test", "Health regions."),
+    RelationSpec("member", "overlay", "test", "Country to group."),
 ]
 MUN = NamespaceSpec(
     scope="BR",
@@ -117,7 +119,20 @@ MUN6 = NamespaceSpec(
     owner="test",
     doc="Alias only.",
 )
+WESP = NamespaceSpec(
+    scope="XX",
+    system="WESP",
+    shape_class="upper",
+    min_len=2,
+    max_len=8,
+    region_type="country_group",
+    authority="UN DESA",
+    owner="test",
+    doc="Country groups.",
+)
 DF_MUN = "BR-MUN:5300108"
+LDC = "XX-WESP:LDC"
+SIDS = "XX-WESP:SIDS"
 KNOWN = {"XX", "BR", "BR-DF", "BR-AC"}
 
 
@@ -815,6 +830,77 @@ def test_chain_of_partition_edges_reaches_the_spine() -> None:
 
 def test_the_spine_needs_no_reachability() -> None:
     assert "reachability" not in rules(spine_check(JP, JP_LINKS))
+
+
+# ------------------------------------------------------------- country groups (REQ-55)
+
+
+def group_package(*links: tuple[str, str, str], groups: Sequence[str] = (LDC,)) -> LoadedTables:
+    return loaded(
+        regions(*(R(g, "country_group") for g in groups)),
+        edges(*links),
+        namespaces=[WESP],
+    )
+
+
+def test_a_country_group_needs_no_partition_parent() -> None:
+    data = group_package(("BR", LDC, "member"), ("BR-DF", LDC, "member"))
+    report = check(data)
+    assert report.ok, report.errors
+
+
+def test_a_group_member_may_be_a_retired_spine_region() -> None:
+    data = group_package(("CSHH", LDC, "member"))
+    assert check(data, known_ids=KNOWN | {"CSHH"}).ok
+
+
+def test_a_group_with_no_member_fails() -> None:
+    data = group_package(("BR", LDC, "member"), groups=(LDC, SIDS))
+    found = finding(check(data), "group_member", "region")
+    assert found.rows == (SIDS,)
+    assert "reachability" not in rules(check(data))
+
+
+def test_a_group_with_no_relation_row_at_all_fails() -> None:
+    report = check(loaded(regions(R(LDC, "country_group")), namespaces=[WESP]))
+    assert finding(report, "group_member", "region").rows == (LDC,)
+
+
+def test_a_member_in_an_overlay_of_another_package_does_not_count() -> None:
+    data = group_package(("BR", LDC, "continent"))
+    assert finding(check(data), "group_member", "region").rows == (LDC,)
+
+
+def test_a_member_in_a_partition_does_not_count() -> None:
+    data = group_package(("BR", LDC, "cir"))
+    assert finding(check(data), "group_member", "region").rows == (LDC,)
+
+
+def test_a_group_member_must_be_a_spine_region() -> None:
+    data = loaded(
+        regions(R(LDC, "country_group"), R(SIDS, "country_group")),
+        edges((SIDS, LDC, "member"), ("BR", SIDS, "member")),
+        namespaces=[WESP],
+    )
+    report = check(data)
+    assert finding(report, "group_member", "relation").rows == (SIDS,)
+    assert "reachability" not in rules(report)
+
+
+def test_a_group_member_unknown_to_the_spine_fails() -> None:
+    data = group_package(("ZZ", LDC, "member"))
+    report = check(data)
+    assert finding(report, "group_member", "relation").rows == ("ZZ",)
+    assert "orphan" in rules(report)
+
+
+def test_the_exemption_is_only_for_country_groups() -> None:
+    data = loaded(
+        regions(R(LDC, "country_group"), R(DF_MUN, "municipality", "BR", 2)),
+        edges(("BR", LDC, "member")),
+        namespaces=[WESP, MUN],
+    )
+    assert finding(check(data), "reachability", "region").rows == (DF_MUN,)
 
 
 # -------------------------------------------------------------------- continents, F3
