@@ -19,6 +19,8 @@ Amended in committee round 8 (ruling on B2 with the vote recorded; spec O17, O20
 
 Amended in committee round 9 (Breaker C9.2, C9.6; head grammar aligned with spec REQ-58).
 
+Amended in committee round 12 (D7: `name_key` is never stored in a data file).
+
 ## Context
 
 The legacy `code()` resolves by substring match and row order: `code("Ira")` returns `AE`, and `code("Brazil/35")` returns a non-existent id (F2). Per-region attribute access is about 95 times slower than a batch read (F18). `hasattr` raises `ValueError` (F19). Names are not unique inside a country (5473 in Brazil), and accent folding merges distinct names (R9, R10).
@@ -67,6 +69,8 @@ For `code()` paths:
 - An unknown attribute raises `AttributeError`. A missing value is `None` on a `Region` and `pd.NA` in frames, which holds because of the explicit dtype casts in ADR 0002 (C0002.1, C0010.2).
 - `providers()` returns, per provider, the licence, `attribution` and `license_status` from `_mundi_sources`, so users can meet attribution duties (C0010.3).
 - `RegionSet.aggregate(col, weights=...)` replaces the `pop-sum` and `pop-mean` modes.
+
+- `name_key` is never stored in a data file (committee D7, round 12). Name lookup compares `name_key(x)` with `name_key(name)`, both computed by the installed core when it builds its in-memory name index on the first lookup by name. The transliteration table is part of the core's contract and changes only in a core major. `region.parent_id` is generated and committed, and the build checks that it equals the `default` parent.
 
 ## Consequences
 

@@ -19,6 +19,8 @@ Amended in committee round 8 (Breaker S4, S5, S6, S10, S11; rulings on B1 and B3
 
 Amended in committee round 9 (Breaker C9.1, C9.5).
 
+Amended in committee round 12 (D6: C9.1 identity threshold for small regions).
+
 ## Context
 
 In the legacy build, 6-digit IBGE city codes and the ids built for micro-regions share `BR-<digits>`, which leaves 5502 orphan `sus_region` rows (F1). `BR-SUS` ids are numbered by alphabetical order, so they shift whenever the source is revised (F10). ISO reuses codes (CS), recodes regions (France 2016), and gives some entities two codes (PR and US-PR, N1). Brazilian municipalities and meso/micro-regions change over time (F16).
@@ -68,6 +70,8 @@ In the legacy build, 6-digit IBGE city codes and the ids built for micro-regions
 - Non-ISO entities with user-assigned codes (`XK` Kosovo) form a closed list in the spine. Packages never mint country-level ids (N11).
 - Effective dates of changes come from a curated `changes.csv` with a cited source when one is known. Otherwise the date is the release date of the pinned upstream, recorded with `date_precision = release`. The previous release is the committed tables at git tag `mundi-spine/v<version>`, pinned in the build config. The first release diffs against a seed built from pycountry 24.6.1, so its 121 renames become `former_name` aliases (spec O8, O21).
 - 0.x ids resolve as `legacy_0x` aliases only where the mapping is one-to-one. The alphabetical `BR-SUS:<uf><nn>` ids are not ported.
+
+- Member-set identity (C9.1, committee D6, round 12): a region keeps its identity when the Jaccard index of its member sets is at least 0.8 (inclusive, >= 0.8), or when its name (casefold NFC) and its parent are unchanged and the symmetric difference of its member sets has at most 2 municipalities. Otherwise it is a reuse, and the build fails until `ids.csv` has a `~YYYY` row. Regression cases: `BR-CIR:31030` (Formiga, 8 municipalities, one swap, name and parent unchanged) keeps its id; `BR-CIR:31087` at exactly 0.800 keeps its id.
 
 ## Consequences
 
