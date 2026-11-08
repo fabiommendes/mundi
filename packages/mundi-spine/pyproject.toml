@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "mundi-build"]
 build-backend = "hatchling.build"
 
 [project]
@@ -16,5 +16,43 @@ classifiers = [
 ]
 dependencies = []
 
+[project.entry-points."mundi.data"]
+mundi = "mundi_spine"
+
+[tool.uv.sources]
+mundi-build = { workspace = true }
+
+# The editable build reads the committed tables, so uv must rebuild when they change.
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "build/sources.toml" },
+    { file = "schema/*.schema.toml" },
+    { file = "data/*.csv" },
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["mundi_spine"]
+dev-mode-dirs = ["."]
+exclude = [
+    "/mundi_spine/**/*.csv",
+    "/mundi_spine/**/*.schema.toml",
+    "/mundi_spine/**/*.tmp",
+    "/mundi_spine/**/*-journal",
+    "/mundi_spine/data.sqlite",
+]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/mundi_spine/**/*.tmp",
+    "/mundi_spine/**/*-journal",
+    "/mundi_spine/data.sqlite",
+]
+
+[tool.hatch.build.hooks.mundi]
+
+[tool.mundi]
+provider = "mundi"
+import_package = "mundi_spine"
+schema_dir = "schema"
+data_dir = "data"
