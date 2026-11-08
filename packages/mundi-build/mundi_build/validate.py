@@ -33,6 +33,10 @@ Rule ids, stable and short; tests and callers match on them, never on the messag
 ``namespace_region_type``, ``namespace_region_mismatch``, ``dropped_threshold``,
 ``level_partition``, ``reachability``, ``continent_complete``,
 ``additivity_overlap``, ``fill_relation``.
+
+``additivity_overlap`` covers every non-key ``Int64``/``Float64`` column of every data
+table keyed by ``id``, whatever its ``fill_policy`` (REQ-54: "in a column"): a complete
+source with both ``XK`` and ``RS`` needs an ``overlap_basis`` as much as a filled one.
 """
 
 from __future__ import annotations
@@ -1005,9 +1009,12 @@ class _Ctx:
             needs = [
                 t
                 for t in self.data_tables()
-                if t.schema.fill_relation is not None
-                and t.schema.overlap_basis is None
+                if t.schema.overlap_basis is None
                 and "id" in t.frame.columns
+                and any(
+                    c.dtype in ("Int64", "Float64") and c.name not in t.schema.primary_key
+                    for c in t.schema.columns
+                )
             ]
             if needs:
                 self.warn(
@@ -1043,9 +1050,7 @@ class _Ctx:
         for table in self.data_tables():
             schema = table.schema
             relation = schema.fill_relation
-            if relation is None:
-                continue
-            if self.kinds.get(relation) != "partition":
+            if relation is not None and self.kinds.get(relation) != "partition":
                 state = "overlay" if self.kinds.get(relation) == "overlay" else "undeclared"
                 self.fail(
                     "fill_relation",

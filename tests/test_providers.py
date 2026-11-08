@@ -430,6 +430,21 @@ def test_unparseable_spine_version_disables_the_package(tmp_path: Path, registry
     assert "not-a-version" in str(reason("a"))
 
 
+def test_a_provider_built_without_a_spine_shows_none(tmp_path: Path, registry: Use) -> None:
+    registry(free=package(tmp_path, "free", built_against_spine=None))
+    assert by_name()["free"].built_against_spine is None
+    assert reason("free") is None
+
+
+def test_the_text_null_is_a_value_not_the_absence_of_one(tmp_path: Path, registry: Use) -> None:
+    registry(
+        mundi=spine(tmp_path),
+        a=package(tmp_path, "a", built_against_spine="null"),
+    )
+    assert by_name()["a"].built_against_spine == "null"
+    assert "null" in str(reason("a"))
+
+
 def test_unresolved_refs_disable_the_provider(tmp_path: Path, registry: Use) -> None:
     registry(
         mundi=spine(tmp_path),

@@ -884,11 +884,15 @@ def test_one_side_only_or_different_years_do_not_double_count() -> None:
     assert "additivity_overlap" not in rules(na_side)
 
 
-def test_a_table_without_sum_children_is_not_additive() -> None:
+def test_a_complete_source_without_fill_policy_is_checked_too() -> None:
     plain = replace(POP, fill_policy="none")
-    assert "additivity_overlap" not in rules(
-        overlap_check(plain, [("RS", 2020, 1), ("XK", 2020, 2)])
-    )
+    report = overlap_check(plain, [("RS", 2020, 1), ("XK", 2020, 2)])
+    assert finding(report, "additivity_overlap", "pop").rows == (("XK", "RS-KM", "pop"),)
+
+
+def test_a_complete_source_with_overlap_basis_passes() -> None:
+    plain = replace(POP, fill_policy="none", overlap_basis="claimant")
+    assert overlap_check(plain, [("RS", 2020, 1), ("XK", 2020, 2)]).ok
 
 
 def test_overlap_pairs_of_the_spine_come_from_its_own_relation_table() -> None:
