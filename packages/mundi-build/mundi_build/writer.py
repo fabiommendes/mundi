@@ -61,6 +61,7 @@ __all__ = [
     "TableInput",
     "WriterError",
     "build",
+    "canonical_dump",
     "index_name",
     "load_tables",
     "open_built",
@@ -317,6 +318,47 @@ def read_meta(path: Path) -> dict[str, object]:
         else:
             meta[key] = value
     return meta
+
+
+def canonical_dump(path: Path) -> bytes:
+    """The content of a built file as deterministic UTF-8 text, for comparing builds.
+
+    Every table, ``_mundi_*`` included, is listed by name; ``sqlite_*`` tables
+    (``sqlite_stat1`` and friends) and the file header are left out, so the dump does
+    not depend on page layout, the change counter or the SQLite version that wrote the
+    file. A table is a line ``#table <name>``, a line with its columns as JSON
+    ``[name, declared type, not null, primary key position]``, then one JSON array per
+    row, sorted by primary key (by all columns for a table without one). Values are
+    JSON: integers and floats as Python writes them, ``null`` for NULL, text as is and a
+    BLOB as ``{"blob": "<hex>"}``. Two builds of the same inputs have equal dumps even
+    where their bytes differ (another SQLite version, another platform).
+    """
+    con = open_built(path)
+    try:
+        names = [
+            r[0]
+            for r in con.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' "
+                "AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name"
+            )
+        ]
+        lines: list[str] = []
+        for name in names:
+            quoted = '"' + name.replace('"', '""') + '"'
+            info = con.execute(f"PRAGMA table_info({quoted})").fetchall()
+            lines.append(f"#table {name}")
+            lines.append(_json([[c[1], c[2], c[3], c[5]] for c in info]))
+            key = [c[1] for c in sorted(info, key=lambda c: c[5]) if c[5]]
+            order = ", ".join('"' + c.replace('"', '""') + '"' for c in key or [c[1] for c in info])
+            for row in con.execute(f"SELECT * FROM {quoted} ORDER BY {order}"):
+                lines.append(json.dumps([_dump_value(v) for v in row], ensure_ascii=False))
+    finally:
+        con.close()
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+def _dump_value(value: object) -> object:
+    return {"blob": value.hex()} if isinstance(value, bytes) else value
 
 
 # ------------------------------------------------------------------------- build
