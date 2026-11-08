@@ -9,44 +9,55 @@ creator: Architecture
 
 # Reading historic (id, year) columns
 
-Draft by Architecture, committee round 12. Revision 2, committee round 13: the six points of the Architecture review written into the text (Decision, items 1-6), and the open points closed. Decide before the M2 schemas (`mundi-data-un`, WPP) are written. On acceptance this amends ADR 0010 (signature of the single read primitive).
+Draft by Architecture, committee round 12. Revision 2, round 13: the six points of the Architecture review written into the decision. Revision 3, round 14: the Breaker's objections K1-K4 accepted and written into the decision (items 7-10, and items 4 and 6 rewritten); non-blocking points N1-N8 answered (items 11-18); `provenance()` removed from this RFC (N6). Decide before the M2 `wpp` schemas are written. On acceptance this amends ADR 0010 (signature of the single read primitive) and ADR 0004 (key of historic tables).
 
 ## Problem
-ADR 0004 and ADR 0007 store `historic` tables keyed by `(id, year)`, and M2 ships WPP population that way (plus wide frames on age bins). ADR 0010 makes `select(cols, ids)` the single read primitive, but says nothing about the year. `m1-core-reads` (merged) raises `NotImplementedError` for historic columns. D8 (round 12) lets one provider carry the same column name once per universe, so `wpp.population` can exist both as a current value and as a series; the read API decides which one a call gets.
+`historic` tables are meant to be keyed by `(id, year)`, and M2 ships WPP population that way (plus wide frames on age bins), but no ADR or loader states or enforces that key (Breaker K1). ADR 0010 makes `select(cols, ids)` the single read primitive and says nothing about the year. `m1-core-reads` (merged) raises `NotImplementedError` for historic columns. D8 (round 12) lets one provider carry the same column name once per universe, so `wpp.population` can exist both as a current value and as a series; the read API decides which one a call gets.
 
 ## Constraints
 - One read primitive (ADR 0010); results reindexed to the input ids, duplicates kept, NA where missing.
-- No implicit "latest year": mixed-reference columns (WDI most-recent values) already carry their year in provenance, and silent "latest" mixes years (ADR 0007 `mixed_ref`).
+- No implicit "latest year", and no row that pairs values of different years without the user asking for it (ADR 0007 `mixed_ref`).
 - Qualified names stay `<provider>.<column>` (ADR 0009); no year inside the name.
 - Frames (`kind = "frame"`) are wide on bins and long on year (ADR 0004): bin columns are ordinary columns of a historic table.
+- No call changes meaning because a data package added or removed a column.
 
 ## Options
 - (a) `select(cols, ids, *, year=None)`, an explicit year argument on the one primitive.
-- (b) A second primitive `series(cols, ids, years=None)` returning long frames, with `select` staying region-only. Clear separation, but two primitives, and `Region`/`RegionSet`/accessor each need two methods.
+- (b) A second primitive `series(cols, ids, years=None)` returning long frames, with `select` staying region-only. Two primitives, and `Region`/`RegionSet`/accessor each need two methods.
 - (c) `select` returns long frames whenever any historic column is requested, with no year argument. The shape depends on the columns asked for; rejected.
 
 ## Decision (option a)
 `select(cols, ids, *, year=None)`.
 
-- `year=None`: region-universe columns as today; a historic-only column raises `ValueError` ("pass year= to read historic column wpp.population").
-- `year=<int>`: one row per input id, indexed by id; region and historic columns mix freely; a historic column with no row for that `(id, year)` is NA. A region-universe value sits next to a year-specific value on the same row; the `select` docstring says so.
-- `year=<range or sequence of ints>`: indexed by `(id, year)`; only historic columns are allowed, and a region-universe column raises `ValueError` with a hint to make a second call.
+- `year=None`: region-universe columns as today; a column that exists only in the historic universe raises `ValueError` ("pass year= to read historic column wpp.population").
+- `year=<int>`: one row per input id, indexed by id.
+- `year=<iterable of ints>`: indexed by `(id, year)`, the grid of item 2.
+- With `year=` given (scalar or iterable), only historic columns and the reserved identity columns (`IDENTITY_COLUMNS`: `name`, `type`, `parent_id`, ...) are allowed (item 8).
 
 1. Filters. A DSL filter on a historic column (`regions(wpp__population__gt=...)`, or a short name bound to a historic column) raises `ValueError` naming the universe: "filters on historic columns are not supported; select with year= and filter the frame". `regions()` and `countries()` get no `year=` argument in 1.0; adding one later is compatible, removing one is not.
-2. Grid shape. For a year sequence the result is the full cartesian product: `len(ids) * len(unique years)` rows, ids in input order with duplicates kept, years ascending and de-duplicated within each id, NA where a row is missing. The shape never depends on the data.
-3. Accepted `year` values: `int` (numpy integers included), `range`, or a sequence of ints. `bool`, `str`, `float` and `slice` raise `TypeError`. No `slice`: its end is exclusive in Python and inclusive in pandas label slicing, and either choice surprises half the users.
-4. D8 resolution: with `year=None` a column name resolves among region-universe columns only; with `year=` given, a column that exists in both universes reads the historic one, and a column that exists only in the region universe is allowed with a scalar year and refused with a sequence.
-5. `provenance()` (ADR 0010 public surface) takes the same `year=` argument with the same rules, so "where did this number come from" works for series.
-6. Placement. Year handling lives in `mundi/_select.py` only. `Region.get(col, *, year=None)`, `RegionSet.to_dataframe(cols, *, year=None)`, `RegionSet.aggregate(col, weights=None, *, year=None)` (one value per year for a sequence) and the accessor pass `year` through and add no logic of their own; `region[col]` and `df.mundi[cols]` stay region-universe only (the accessor gains `year=` only on `df.mundi.select`). One SQL statement per provider table, ids and years both bound through `json_each`, served by the `(id, year)` primary key.
-
-Also:
-- `valid_at` and `year` are independent: `year` selects data, `valid_at` selects regions; explicit ids reach retired regions (REQ-19).
-- `providers()` / `_mundi_columns` already expose `universe`, so documentation and errors can name it.
+2. Grid shape. For a year iterable the result is the full cartesian product: `len(ids) * len(unique years)` rows, ids in input order with duplicates kept, years ascending and de-duplicated within each id, NA where a row is missing. The shape never depends on the data; it is well defined because every historic table is keyed by exactly `(id, year)` (item 7).
+3. Accepted `year` values: an `int` (numpy integers included), or any iterable of integers that is not `str` or `bytes` (`range`, `list`, `tuple`, `set`, `np.ndarray`, `pd.Index`, `pd.Series`, an `Int64` array). An NA element raises `ValueError`. `bool` (scalar or element), `str`, `float` and `slice` raise `TypeError`. No `slice`: its end is exclusive in Python and inclusive in pandas label slicing.
+4. Universe of a qualified name (D8): with `year=None` a provider column resolves in the region universe only; with `year=` given, in the historic universe only. A provider that carries the same name in both universes is therefore read according to the call, and a call never switches universe because a package added or removed a twin.
+5. (Removed in revision 3: `provenance()` is not specified yet; issue `provenance-is-in-the-1-0-public-surface-but-not-implemented` takes the `year=` rules of this RFC when it is specified.)
+6. Placement. Year handling (validation of `year`, universe selection, grid, broadcast of identity columns, the index of item 11) lives in `mundi/_select.py` only. `Region.get`, `RegionSet.to_dataframe`, `RegionSet.aggregate` and the accessor call it; what they add is their own shape (items 15, 16, 10). `region[col]` and `df.mundi[cols]` stay region-universe only; `df.mundi.select(cols, *, bind=None, year=None)` is the accessor's year form (item 16). One SQL statement per provider table, ids and years both bound through `json_each`, served by the `(id, year)` primary key.
+7. Key of historic tables (K1). Every table with `universe = "historic"` has `primary_key == ["id", "year"]`, `id` non-nullable string, `year` non-nullable Int64. `mundi_build.schema` refuses any other key at load, and the core import check disables a provider whose `_mundi_columns`/table key says otherwise (ADR 0004 amendment). Other axes are not key columns: sex and age go in columns (frames: `pop_m_0_4`, `pop_f_0_4`, ...), and a projection variant is a separate column or table (`wpp.population` holds the estimates followed by the medium variant, as WPP publishes its default series; other variants, if shipped, are other columns). An extra key axis would need its own selector; not in 1.0.
+8. Columns allowed with `year=` (K2). With `year=` given, a region-universe provider column raises `ValueError`: "wdi.gdp is not a historic column; read it without year= in a second call". Identity columns are allowed and broadcast: their per-id value is repeated on every row of that id, so `select(["name", "wpp.population"], ids, year=range(2000, 2021))` works in one call. This replaces the revision 2 rule that let a scalar year mix current provider values with year-specific ones.
+9. Short names (K3). A short name resolves within the universe the call selects (item 4): `AmbiguousColumn`, `UnknownColumn` and strict mode apply among the providers that export that name in that universe only. A `bind` target (process or per call) in the other universe raises `ValueError` naming both universes; it never falls back.
+10. `RegionSet.aggregate(col, weights=None, *, year=None, skipna=False)` (K4). With `year=` the per-year result is NA when any member of the set lacks a value that year (for `weights=`, also when a weight is missing); `skipna=True` sums the non-missing values instead. With an iterable of years it returns a Series indexed by `year` (numpy `int64`), named after the column; with a scalar year, a scalar. Reason: membership of a historic series changes by year (municipalities created in 2001, CZ and SK from 1993 under `territory_basis = as_reported`, while `countries(valid_at=...)` does not list withdrawn countries), so a default partial sum produces jumps that are coverage artefacts. A world total should come from the provider's own `XX` row or from a build-time `sum_children` fill (ADR 0011), both of which check completeness. The `year=None` behaviour of `aggregate` (non-missing values summed) is unchanged by this RFC; aligning it is a separate decision, filed as an issue.
+11. Index (N1). Scalar year: a single-level index named `id` with dtype `STRING_DTYPE` (ADR 0002), as `select` without year. Iterable: a two-level `MultiIndex` named `("id", "year")`, id level `STRING_DTYPE`, year level numpy `int64`, on pandas 2.2 and 3, also for empty inputs.
+12. Empty inputs (N2). `year=[]` or `range(0)` returns an empty grid with the columns and the dtypes of item 11, as `ids=[]` does.
+13. Duplicate ids (N4). Duplicates are kept (ADR 0010), so the `(id, year)` index is then not unique: `.loc` returns several rows and `.unstack()` raises. The `select` docstring says so.
+14. Validity (N8). Historic rows may exist for years outside a region's `valid_from`/`valid_to` (WPP gives South Sudan values from 1950 on current borders, `territory_basis = current`). No validator refuses them, and no "id must be valid in year" check is to be added.
+15. `Region.get(col, *, year=None)` (N7). Scalar year: a scalar (`None` when missing). Iterable: a Series indexed by `year` (numpy `int64`), named after the column.
+16. Accessor (N5). `df.mundi.select(cols, *, bind=None, year=None)` with a scalar year returns columns aligned to `df.index` like `df.mundi[cols]`. With an iterable year it raises `ValueError` pointing to `mundi.select` (the result cannot align to the frame's index). When `df.index` is a `MultiIndex` with a level named `id`, the accessor reads the ids from that level and aligns on it, so `mundi.select(["wpp.population"], ids, year=range(...)).mundi["name"]` works; any other non-string index raises `TypeError` as today. This alignment rule is the accessor's own logic (item 6).
+17. `valid_at` and `year` are independent: `year` selects data, `valid_at` selects regions; explicit ids reach retired regions (REQ-19).
+18. `providers()` / `_mundi_columns` already expose `universe`, so documentation and errors can name it.
 
 ## Closed points
 - `slice`: refused (item 3).
 - Bins helper (long on bins): out of 1.0 unless M2 WPP needs it; the wide frame is the contract.
 - Performance: `select` over 5,570 ids x 50 years under 0.5 s, measured in the M2 acceptance run, not as a unit test.
+- Extra key axes (variant, sex): not in 1.0 (item 7).
 
 ---
 by: Architecture
