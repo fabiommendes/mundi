@@ -54,8 +54,6 @@ RESERVED_NAMES = frozenset({*IDENTITY_COLUMNS, "name_key", "geometry", *OPERATOR
 _REGION_UNIVERSE = "region"
 _HISTORIC_UNIVERSE = "historic"
 _REGION_TABLE = "region"
-_DERIVED_TABLES = frozenset({"level_coverage"})
-"""Spine tables that hold derived data, not columns users select."""
 _TRUTHY = frozenset({"1", "true", "yes", "on"})
 
 _bind_lock = threading.Lock()
@@ -160,7 +158,7 @@ def _qualified(cat: _Catalog, provider: str, column: str) -> ColumnRef:
         raise _firstparty.not_installed(provider)
     if p.reason is not None:
         raise ProviderDisabled(provider, p.reason)
-    infos = [i for i in cat.data[provider].get(column, ()) if i.table not in _DERIVED_TABLES]
+    infos = list(cat.data[provider].get(column, ()))
     if not infos:
         raise UnknownColumn(f"provider {provider!r} has no column {column!r}")
     for info in infos:
@@ -202,7 +200,7 @@ def _exports(cat: _Catalog, short: str) -> tuple[list[str], list[str]]:
     here: list[str] = []
     elsewhere: list[str] = []
     for provider, columns in cat.data.items():
-        infos: list[_Info] = [i for i in columns.get(short, ()) if i.table not in _DERIVED_TABLES]
+        infos: list[_Info] = list(columns.get(short, ()))
         if any(i.universe == _REGION_UNIVERSE for i in infos):
             here.append(provider)
         elif infos:

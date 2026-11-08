@@ -75,7 +75,7 @@ ENV_PROVIDERS_PATH = "MUNDI_PROVIDERS_PATH"
 SPINE_PROVIDER = "mundi"
 SUPPORTED_SCHEMA_VERSIONS = frozenset({1})
 CODE_ALIAS_KINDS = ("former_code", "iso3166_2_dual", "legacy_0x", "alternate_code")
-NON_DATA_TABLES = frozenset({"region", "region_m2m"})
+NON_DATA_TABLES = frozenset({"region", "region_m2m", "level_coverage", "admin_levels"})
 """Tables that carry identity and hierarchy, not columns users select by qualified name."""
 KEY_COLUMNS = frozenset({"id", "year"})
 """Key columns of data tables; they are not exported as data columns."""

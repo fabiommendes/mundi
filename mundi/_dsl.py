@@ -160,9 +160,10 @@ def _matching(cat: Any, ref: ColumnRef, key: str, op: str, value: Any) -> tuple[
 
 
 def _coverage_leaves(cat: Any, country: str, level: int) -> set[str]:
+    """The ``level_coverage`` leaves of ``(country, level)``; a provider without the table adds none."""
     leaves: set[str] = set()
-    for provider, columns in cat.data.items():
-        if any(i.table == _COVERAGE_TABLE for i in columns.get("leaf_id", ())):
+    for provider, p in cat.snap.items():
+        if p.enabled:
             rows = _providers.query(
                 provider,
                 f'SELECT "leaf_id" FROM "{_COVERAGE_TABLE}" '
