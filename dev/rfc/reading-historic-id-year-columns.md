@@ -9,7 +9,7 @@ creator: Architecture
 
 # Reading historic (id, year) columns
 
-Draft by Architecture, committee round 12. Decide before the M2 schemas (`mundi-data-un`, WPP) are written.
+Draft by Architecture, committee round 12. Revision 2, committee round 13: the six points of the Architecture review written into the text (Decision, items 1-6), and the open points closed. Decide before the M2 schemas (`mundi-data-un`, WPP) are written. On acceptance this amends ADR 0010 (signature of the single read primitive).
 
 ## Problem
 ADR 0004 and ADR 0007 store `historic` tables keyed by `(id, year)`, and M2 ships WPP population that way (plus wide frames on age bins). ADR 0010 makes `select(cols, ids)` the single read primitive, but says nothing about the year. `m1-core-reads` (merged) raises `NotImplementedError` for historic columns. D8 (round 12) lets one provider carry the same column name once per universe, so `wpp.population` can exist both as a current value and as a series; the read API decides which one a call gets.
@@ -21,25 +21,32 @@ ADR 0004 and ADR 0007 store `historic` tables keyed by `(id, year)`, and M2 ship
 - Frames (`kind = "frame"`) are wide on bins and long on year (ADR 0004): bin columns are ordinary columns of a historic table.
 
 ## Options
-- (a) `select(cols, ids, *, year=None)`:
-  - `year=None`: historic columns raise `ValueError` ("pass year= to read historic column wpp.population"); region-universe columns as today.
-  - `year=<int>`: one row per id, indexed by id; region and historic columns mix freely; a historic column with no row for that year is NA.
-  - `year=<sequence or range>`: indexed by `(id, year)` (MultiIndex, ids in input order, years ascending); only historic columns are allowed, and a region column raises with a hint to make a second call.
-  - Under D8, `wpp.population` with `year=None` reads the region-universe column; with `year=` it reads the historic one.
+- (a) `select(cols, ids, *, year=None)`, an explicit year argument on the one primitive.
 - (b) A second primitive `series(cols, ids, years=None)` returning long frames, with `select` staying region-only. Clear separation, but two primitives, and `Region`/`RegionSet`/accessor each need two methods.
-- (c) `select` returns long frames whenever any historic column is requested, with no year argument. Shape depends on the columns asked for; rejected.
+- (c) `select` returns long frames whenever any historic column is requested, with no year argument. The shape depends on the columns asked for; rejected.
 
-## Recommendation
-(a). It keeps one primitive, makes the year explicit, and gives each result one shape: scalar year gives a frame indexed by id, a sequence of years gives a frame indexed by (id, year).
-- `Region.get(col, *, year=None)` mirrors it; `region[col]` stays region-universe only.
-- `RegionSet.to_dataframe(cols, *, year=None)` and `aggregate(col, weights=None, *, year=None)` take the same argument; aggregation over a year sequence returns one value per year.
+## Decision (option a)
+`select(cols, ids, *, year=None)`.
+
+- `year=None`: region-universe columns as today; a historic-only column raises `ValueError` ("pass year= to read historic column wpp.population").
+- `year=<int>`: one row per input id, indexed by id; region and historic columns mix freely; a historic column with no row for that `(id, year)` is NA. A region-universe value sits next to a year-specific value on the same row; the `select` docstring says so.
+- `year=<range or sequence of ints>`: indexed by `(id, year)`; only historic columns are allowed, and a region-universe column raises `ValueError` with a hint to make a second call.
+
+1. Filters. A DSL filter on a historic column (`regions(wpp__population__gt=...)`, or a short name bound to a historic column) raises `ValueError` naming the universe: "filters on historic columns are not supported; select with year= and filter the frame". `regions()` and `countries()` get no `year=` argument in 1.0; adding one later is compatible, removing one is not.
+2. Grid shape. For a year sequence the result is the full cartesian product: `len(ids) * len(unique years)` rows, ids in input order with duplicates kept, years ascending and de-duplicated within each id, NA where a row is missing. The shape never depends on the data.
+3. Accepted `year` values: `int` (numpy integers included), `range`, or a sequence of ints. `bool`, `str`, `float` and `slice` raise `TypeError`. No `slice`: its end is exclusive in Python and inclusive in pandas label slicing, and either choice surprises half the users.
+4. D8 resolution: with `year=None` a column name resolves among region-universe columns only; with `year=` given, a column that exists in both universes reads the historic one, and a column that exists only in the region universe is allowed with a scalar year and refused with a sequence.
+5. `provenance()` (ADR 0010 public surface) takes the same `year=` argument with the same rules, so "where did this number come from" works for series.
+6. Placement. Year handling lives in `mundi/_select.py` only. `Region.get(col, *, year=None)`, `RegionSet.to_dataframe(cols, *, year=None)`, `RegionSet.aggregate(col, weights=None, *, year=None)` (one value per year for a sequence) and the accessor pass `year` through and add no logic of their own; `region[col]` and `df.mundi[cols]` stay region-universe only (the accessor gains `year=` only on `df.mundi.select`). One SQL statement per provider table, ids and years both bound through `json_each`, served by the `(id, year)` primary key.
+
+Also:
 - `valid_at` and `year` are independent: `year` selects data, `valid_at` selects regions; explicit ids reach retired regions (REQ-19).
 - `providers()` / `_mundi_columns` already expose `universe`, so documentation and errors can name it.
 
-## Open points
-- Whether `year=` accepts a `slice(2000, 2020)` or only `range`/sequences.
-- Bins: whether a frame read gets a helper that returns the bin columns as a second index level (long on bins); out of M2 unless WPP needs it.
-- Performance target for `select` over 5,570 ids × 50 years (proposed: under 0.5 s).
+## Closed points
+- `slice`: refused (item 3).
+- Bins helper (long on bins): out of 1.0 unless M2 WPP needs it; the wide frame is the contract.
+- Performance: `select` over 5,570 ids x 50 years under 0.5 s, measured in the M2 acceptance run, not as a unit test.
 
 ---
 by: Architecture
