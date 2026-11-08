@@ -59,7 +59,8 @@ from importlib import metadata, util
 from pathlib import Path
 from typing import Any
 
-from mundi.errors import MundiStaleDataWarning, ProviderDisabled, ProviderNotInstalled
+from mundi import _firstparty
+from mundi.errors import MundiStaleDataWarning, ProviderDisabled
 
 __all__ = [
     "ProviderInfo",
@@ -283,7 +284,7 @@ def query(provider: str, sql: str, params: Params = ()) -> list[tuple[Any, ...]]
     for attempt in range(_QUERY_ATTEMPTS):
         p = _get_snapshot().get(provider)
         if p is None:
-            raise ProviderNotInstalled(f"provider {provider!r} is not installed")
+            raise _firstparty.not_installed(provider)
         if p.reason is not None:
             raise ProviderDisabled(provider, p.reason)
         try:
