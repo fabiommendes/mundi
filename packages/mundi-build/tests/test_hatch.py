@@ -12,17 +12,25 @@ import subprocess
 import sys
 import tarfile
 import tomllib
+import warnings
 import zipfile
 from importlib.metadata import entry_points
 from pathlib import Path
 
 import mundi_build
 import pytest
-from mundi_build.hatch import PackageError, build_package, check_metadata, read_config
+from mundi_build.hatch import (
+    MundiBuildWarning,
+    PackageError,
+    build_package,
+    check_metadata,
+    read_config,
+)
 from mundi_build.writer import WriterError, open_built, read_meta
 
 TESTS_DIR = Path(__file__).parent
 FIXTURE = TESTS_DIR / "fixtures" / "pkg_minimal"
+SPINE = TESTS_DIR / "fixtures" / "spine_minimal"
 EPOCH = 1_700_000_000
 EPOCH_ISO = "2023-11-14T22:13:20Z"
 IMPORT_PACKAGE = "mundi_data_minimal"
@@ -34,10 +42,13 @@ BUILD_SNIPPET = (
 )
 
 
-def copy_project(destination: Path) -> Path:
-    shutil.copytree(
-        FIXTURE, destination, ignore=shutil.ignore_patterns("data.sqlite*", "__pycache__")
-    )
+def copy_project(destination: Path, source: Path = FIXTURE) -> Path:
+    """Copy a fixture package. ``pkg_minimal`` finds its spine at ``../spine_minimal``."""
+    ignore = shutil.ignore_patterns("data.sqlite*", "__pycache__")
+    shutil.copytree(source, destination, ignore=ignore)
+    sibling = destination.parent / SPINE.name
+    if source == FIXTURE and not sibling.exists():
+        shutil.copytree(SPINE, sibling, ignore=ignore)
     return destination
 
 
@@ -140,7 +151,11 @@ def test_wheel_contains_data_sqlite_matching_the_config(
         "data/_prov.csv",
         "data/code_systems.csv",
         "data/items.csv",
+        "data/region.csv",
+        "data/relation.csv",
         "schema/items.schema.toml",
+        "schema/region.schema.toml",
+        "schema/relation.schema.toml",
     ]
     with open_built(tmp_path / "data.sqlite") as con:
         assert con.execute("select id, n, _prov from items order by id").fetchall() == [
@@ -166,18 +181,19 @@ def test_requires_dist_matches_built_against_spine(
     check_metadata(wheel, root=project)
 
 
-def test_the_spine_itself_gets_no_bound(project: Path, tmp_path: Path, env: dict[str, str]) -> None:
-    pyproject = project / "pyproject.toml"
-    text = pyproject.read_text()
-    text = text.replace('spine_version = "2026.11.0"\n', "")
-    text = text.replace('[tool.mundi.built_against]\nmundi-spine = "2026.11.0"\n', "")
-    pyproject.write_text(text)
-    wheel = build_wheel(project, tmp_path / "dist", env)
-    assert "mundi-spine" not in wheel_metadata(wheel)
-    meta = read_meta(extract_data(wheel, tmp_path / "data.sqlite"))
+def test_the_spine_itself_gets_no_bound(tmp_path: Path, env: dict[str, str]) -> None:
+    spine = copy_project(tmp_path / "spine", source=SPINE)
+    wheel = build_wheel(spine, tmp_path / "dist", env)
+    assert "mundi-spine" not in wheel_metadata(wheel).replace("Name: mundi-spine", "")
+    with zipfile.ZipFile(wheel) as archive:
+        data = archive.read("mundi_spine/data.sqlite")
+        assert not [n for n in archive.namelist() if n.endswith(".csv")]
+    (tmp_path / "spine.sqlite").write_bytes(data)
+    meta = read_meta(tmp_path / "spine.sqlite")
     assert meta["built_against_spine"] is None
     assert meta["built_against"] == {}
-    check_metadata(wheel, root=project)
+    assert meta["provider"] == "mundi"
+    check_metadata(wheel, root=spine)
 
 
 def test_check_metadata_fails_on_a_tampered_wheel(
@@ -316,11 +332,10 @@ def test_hatchling_editable_build_writes_into_the_source_tree(
 # -------------------------------------------------------------------- build time
 
 
-def test_missing_source_date_epoch_outside_git_fails(
+def test_a_wheel_build_without_source_date_epoch_fails(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
-    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
     with pytest.raises(PackageError, match="SOURCE_DATE_EPOCH"):
         build_package(project, output=tmp_path / "out" / "data.sqlite")
     assert not (tmp_path / "out").exists()
@@ -329,8 +344,7 @@ def test_missing_source_date_epoch_outside_git_fails(
         build_package(project, output=tmp_path / "out" / "data.sqlite")
 
 
-@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
-def test_build_time_falls_back_to_the_last_commit_time(
+def test_the_build_time_ignores_git_history(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
@@ -345,13 +359,23 @@ def test_build_time_falls_back_to_the_last_commit_time(
     identity = ["-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false"]
     for args in (["init", "-q"], ["add", "."], [*identity, "commit", "-q", "-m", "data"]):
         subprocess.run(["git", *args], cwd=project, env=git_env, check=True, capture_output=True)
-    unrelated = project / "README.txt"
-    unrelated.write_text("later\n")
-    later = {**git_env, "GIT_COMMITTER_DATE": f"{EPOCH + 999} +0000"}
-    for args in (["add", "."], [*identity, "commit", "-q", "-m", "docs"]):
-        subprocess.run(["git", *args], cwd=project, env=later, check=True, capture_output=True)
-    out = build_package(project, output=tmp_path / "out" / "data.sqlite")
-    assert read_meta(out)["build_time"] == EPOCH_ISO  # the docs commit does not count
+    with pytest.raises(PackageError, match="SOURCE_DATE_EPOCH"):
+        build_package(project, output=tmp_path / "out" / "data.sqlite")
+    built = build_package(project, editable=True)
+    assert read_meta(built)["build_time"] == "1970-01-01T00:00:00Z"
+
+
+def test_an_editable_build_without_source_date_epoch_uses_epoch_zero(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    clockless = {k: v for k, v in env.items() if k != "SOURCE_DATE_EPOCH"}
+    result = run_hatchling("build_editable", project, tmp_path / "dist", clockless)
+    assert result.returncode == 0, result.stderr
+    target = project / IMPORT_PACKAGE / "data.sqlite"
+    assert read_meta(target)["build_time"] == "1970-01-01T00:00:00Z"
+    failed = run_hatchling("build_wheel", project, tmp_path / "dist2", clockless)
+    assert failed.returncode != 0
+    assert "SOURCE_DATE_EPOCH" in failed.stderr
 
 
 # ------------------------------------------------------------------------ config
@@ -415,7 +439,10 @@ def test_absent_sources_file_means_no_sources(
     with pytest.raises(WriterError, match="unknown source_id"):
         build_package(project, output=tmp_path / "data.sqlite")
     (project / "data" / "_prov.csv").write_text("prov,source_id,ref,method\n")
-    (project / "data" / "items.csv").write_text("id,n,_prov\n")
+    for name in ("items", "region"):
+        header = (project / "data" / f"{name}.csv").read_text().splitlines()[0]
+        (project / "data" / f"{name}.csv").write_text(header + "\n")
+    (project / "data" / "relation.csv").write_text("child,parent,relation,_prov\n")
     out = build_package(project, output=tmp_path / "data.sqlite")
     with open_built(out) as con:
         assert con.execute("select count(*) from _mundi_sources").fetchone() == (0,)
@@ -520,11 +547,11 @@ def test_wheel_from_an_sdist_needs_source_date_epoch(
     with tarfile.open(archive_path) as tar:
         names = tar.getnames()
         tar.extractall(unpacked, filter="data")
+    shutil.copytree(SPINE, unpacked / SPINE.name)  # the sdist cannot carry the spine
     assert any(n.endswith("data/items.csv") for n in names)
     assert not any(n.endswith((".sqlite", ".tmp")) for n in names)
-    (root,) = unpacked.iterdir()
+    (root,) = (d for d in unpacked.iterdir() if d.name != SPINE.name)
     no_clock = {k: v for k, v in env.items() if k != "SOURCE_DATE_EPOCH"}
-    no_clock["GIT_CEILING_DIRECTORIES"] = str(tmp_path)
     failed = run_hatchling("build_wheel", root, tmp_path / "w1", no_clock)
     assert failed.returncode != 0
     assert "SOURCE_DATE_EPOCH" in failed.stderr
@@ -542,3 +569,195 @@ def test_a_crlf_csv_fails_naming_the_file(project: Path, tmp_path: Path) -> None
     csv.write_bytes(csv.read_bytes().replace(b"\n", b"\r\n"))
     with pytest.raises(PackageError, match=r"data/items\.csv: found CR"):
         build_package(project, output=tmp_path / "data.sqlite")
+
+
+# ----------------------------------------------------- validation and the spine root
+
+
+def spine_of(project: Path) -> Path:
+    return project.parent / SPINE.name
+
+
+def test_validation_errors_abort_the_build_with_the_rule_id(
+    project: Path, tmp_path: Path, env: dict[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    items = project / "data" / "items.csv"
+    items.write_text(items.read_text() + "XX-OTHER:A09,90,1\n")
+    with pytest.raises(PackageError, match=r"\[id_namespace\]"):
+        build_package(project, output=tmp_path / "data.sqlite")
+    assert not (tmp_path / "data.sqlite").exists()
+    result = run_hatchling("build_wheel", project, tmp_path / "dist", env)
+    assert result.returncode != 0
+    assert "id_namespace" in result.stderr
+    assert not list((tmp_path / "dist").glob("*.whl"))
+
+
+def test_the_spine_tables_reach_the_validators(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    relation = project / "data" / "relation.csv"
+    relation.write_text(relation.read_text().replace("BR-DF", "BR-XX"))  # not a spine region
+    with pytest.raises(PackageError, match=r"\[reachability\]"):
+        build_package(project, output=tmp_path / "data.sqlite")
+    relation.write_text(relation.read_text().replace("BR-XX", "BR-DF"))
+    reserved = spine_of(project) / "data" / "reserved_tags.csv"
+    reserved.write_text(reserved.read_text() + "ITEM,Taken.,1\n")
+    with pytest.raises(PackageError, match=r"\[namespace_reserved_tag\]"):
+        build_package(project, output=tmp_path / "data.sqlite")
+
+
+def test_validation_warnings_surface(
+    project: Path, tmp_path: Path, env: dict[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Without a spine relation table the territorial_overlap pairs are unknown.
+    for name in ("data/relation.csv", "schema/relation.schema.toml"):
+        (spine_of(project) / name).unlink()
+    schema = project / "schema" / "items.schema.toml"
+    schema.write_text('fill_policy = "sum_children(default)"\n' + schema.read_text())
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    with pytest.warns(MundiBuildWarning, match="not_checked"):
+        build_package(project, output=tmp_path / "data.sqlite")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        build_package(copy_project(tmp_path / "clean" / "proj"), output=tmp_path / "clean.sqlite")
+    result = run_hatchling("build_wheel", project, tmp_path / "dist", env)
+    assert result.returncode == 0, result.stderr
+    assert "MundiBuildWarning" in result.stderr
+    assert "territorial_overlap pairs are unknown" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ('spine_root = "../spine_minimal"\n', "", "spine_root is required"),
+        ('mundi-spine = "2026.11.0"', 'mundi-spine = "2025.1.0"', r"built_against.*must equal"),
+        ('provider = "minimal"', 'provider = "mundi"', "the spine itself"),
+    ],
+)
+def test_bad_spine_root_config_fails(project: Path, old: str, new: str, message: str) -> None:
+    edit_config(project, old, new)
+    with pytest.raises(PackageError, match=message):
+        read_config(project)
+
+
+def test_the_spine_may_not_set_spine_version(tmp_path: Path) -> None:
+    spine = copy_project(tmp_path / "spine", source=SPINE)
+    edit_config(
+        spine,
+        'sources = "build/sources.toml"\n',
+        'sources = "build/sources.toml"\nspine_version = "2026.11.0"\n',
+    )
+    with pytest.raises(PackageError, match="the spine itself"):
+        read_config(spine)
+
+
+def test_spine_root_needs_spine_version(project: Path) -> None:
+    edit_config(project, 'mundi-spine = "2026.11.0"\n', "")
+    edit_config(project, 'spine_version = "2026.11.0"\n', "")
+    with pytest.raises(PackageError, match="spine_root needs spine_version"):
+        read_config(project)
+
+
+def test_the_spine_itself_may_not_set_spine_root(tmp_path: Path) -> None:
+    spine = copy_project(tmp_path / "spine", source=SPINE)
+    assert read_config(spine).spine_root is None
+    edit_config(spine, 'sources = "build/sources.toml"\n', 'spine_root = "."\n')
+    with pytest.raises(PackageError, match="the spine itself"):
+        read_config(spine)
+
+
+def test_built_against_may_list_the_spine_version_only(project: Path) -> None:
+    assert read_config(project).spine_root == spine_of(project).resolve()
+    edit_config(project, 'spine_version = "2026.11.0"\n', 'spine_version = "2026.11"\n')
+    with pytest.raises(PackageError, match="must equal"):  # "2026.11.0" is not "2026.11"
+        read_config(project)
+
+
+def test_a_spine_of_another_version_fails_naming_both(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    edit_config(spine_of(project), 'version = "2026.11.0"', 'version = "2026.12.0"')
+    with pytest.raises(PackageError, match=r"2026\.11\.0.*2026\.12\.0"):
+        build_package(project, output=tmp_path / "data.sqlite")
+
+
+def test_a_missing_or_wrong_spine_root_fails(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    edit_config(project, '"../spine_minimal"', '"../nowhere"')
+    with pytest.raises(PackageError, match="cannot read"):
+        build_package(project, output=tmp_path / "data.sqlite")
+    edit_config(project, '"../nowhere"', '"."')  # a package that is not the spine
+    with pytest.raises(PackageError, match="must be the spine package"):
+        build_package(project, output=tmp_path / "data.sqlite")
+
+
+# ------------------------------------------------------------- required excludes
+
+
+WHEEL_BLOCK = """exclude = [
+    "/mundi_data_minimal/**/*.csv",
+    "/mundi_data_minimal/**/*.schema.toml",
+    "/mundi_data_minimal/**/*.tmp",
+    "/mundi_data_minimal/**/*-journal",
+    "/mundi_data_minimal/data.sqlite",
+]
+"""
+
+
+def test_a_wheel_without_the_required_excludes_fails_with_the_snippet(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    edit_config(project, WHEEL_BLOCK, 'exclude = ["/mundi_data_minimal/**/*.tmp"]\n')
+    result = run_hatchling("build_wheel", project, tmp_path / "dist", env)
+    assert result.returncode != 0
+    assert "PackageError" in result.stderr
+    assert "[tool.hatch.build.targets.wheel]" in result.stderr
+    for pattern in ("*.csv", "*.schema.toml", "*-journal", "data.sqlite"):
+        assert f'"/mundi_data_minimal/**/{pattern}",' in result.stderr or (
+            f'"/mundi_data_minimal/{pattern}",' in result.stderr
+        )
+    assert not list((tmp_path / "dist").glob("*.whl"))
+    # The snippet it prints is the fix: pasting it makes the build pass.
+    edit_config(project, 'exclude = ["/mundi_data_minimal/**/*.tmp"]\n', WHEEL_BLOCK)
+    build_wheel(project, tmp_path / "dist2", env)
+
+
+def test_no_exclude_at_all_fails_for_wheel_and_sdist(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    pyproject = project / "pyproject.toml"
+    text = pyproject.read_text()
+    start = text.index("exclude = [")
+    stop = text.index("[tool.hatch.build.hooks.mundi]")
+    pyproject.write_text(text[:start].rstrip() + "\n\n" + text[stop:])
+    wheel = run_hatchling("build_wheel", project, tmp_path / "w", env)
+    assert wheel.returncode != 0
+    assert "[tool.hatch.build.targets.wheel]" in wheel.stderr
+    sdist = run_hatchling("build_sdist", project, tmp_path / "s", env)
+    assert sdist.returncode != 0
+    assert "[tool.hatch.build.targets.sdist]" in sdist.stderr
+    assert "data.sqlite" in sdist.stderr
+
+
+def test_the_global_exclude_counts_when_the_target_has_none(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    edit_config(project, WHEEL_BLOCK, "")
+    edit_config(
+        project, "[tool.hatch.build.targets.sdist]\n", "[tool.hatch.build.targets.sdist.x]\n"
+    )
+    pyproject = project / "pyproject.toml"
+    pyproject.write_text(
+        pyproject.read_text().replace(
+            "[tool.hatch.build.targets.wheel]",
+            "[tool.hatch.build]\n" + WHEEL_BLOCK + "\n[tool.hatch.build.targets.wheel]",
+        )
+    )
+    wheel = build_wheel(project, tmp_path / "dist", env)
+    with zipfile.ZipFile(wheel) as archive:
+        assert not [n for n in archive.namelist() if n.endswith(".csv")]

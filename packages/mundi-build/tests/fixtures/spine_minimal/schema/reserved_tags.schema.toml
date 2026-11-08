@@ -1,0 +1,11 @@
+primary_key = ["tag"]
+
+[[columns]]
+name = "tag"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "reason"
+dtype = "string"
+nullable = false

@@ -12,6 +12,20 @@ dynamic = ["dependencies"]
 [tool.hatch.build.targets.wheel]
 packages = ["mundi_data_minimal"]
 dev-mode-dirs = ["."]
+exclude = [
+    "/mundi_data_minimal/**/*.csv",
+    "/mundi_data_minimal/**/*.schema.toml",
+    "/mundi_data_minimal/**/*.tmp",
+    "/mundi_data_minimal/**/*-journal",
+    "/mundi_data_minimal/data.sqlite",
+]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/mundi_data_minimal/**/*.tmp",
+    "/mundi_data_minimal/**/*-journal",
+    "/mundi_data_minimal/data.sqlite",
+]
 
 [tool.hatch.build.hooks.mundi]
 
@@ -24,6 +38,7 @@ schema_dir = "schema"
 data_dir = "data"
 sources = "build/sources.toml"
 spine_version = "2026.11.0"
+spine_root = "../spine_minimal"
 dependencies = ["pandas>=2.2"]
 
 [tool.mundi.built_against]

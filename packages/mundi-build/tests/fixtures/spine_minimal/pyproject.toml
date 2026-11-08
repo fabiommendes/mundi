@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling", "mundi-build"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mundi-spine"
+version = "2026.11.0"
+description = "Fixture spine for the mundi-build hatch hooks."
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["mundi_spine"]
+dev-mode-dirs = ["."]
+exclude = [
+    "/mundi_spine/**/*.csv",
+    "/mundi_spine/**/*.schema.toml",
+    "/mundi_spine/**/*.tmp",
+    "/mundi_spine/**/*-journal",
+    "/mundi_spine/data.sqlite",
+]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/mundi_spine/**/*.tmp",
+    "/mundi_spine/**/*-journal",
+    "/mundi_spine/data.sqlite",
+]
+
+[tool.hatch.build.hooks.mundi]
+
+[tool.hatch.metadata.hooks.mundi]
+
+[tool.mundi]
+provider = "mundi"
+import_package = "mundi_spine"
+schema_dir = "schema"
+data_dir = "data"
+sources = "build/sources.toml"

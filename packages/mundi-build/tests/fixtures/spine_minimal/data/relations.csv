@@ -1,0 +1,4 @@
+relation,kind,owner,doc
+continent,overlay,mundi,Continents.
+default,partition,mundi,Administrative tree.
+territorial_overlap,overlay,mundi,Overlapping claims.
