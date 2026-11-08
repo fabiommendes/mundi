@@ -21,3 +21,10 @@ Gap found in the `m1-readme` review (committee round 13). ADR 0010 lists `proven
 ## Acceptance criteria
 - On a fixture provider with two sources, `provenance` gives the right `source_id`, `ref` and `method` per cell, including `derived:sum_children` rows written by the fill.
 - Missing values give NA provenance; non-`str` ids raise `TypeError`; duplicate ids are kept.
+
+---
+by: claude
+
+by: Breaker
+
+Breaker, round 14: confirmed on main c2ff74c that `mundi/__init__.py` exports neither `provenance` nor `select`. `provenance` is also missing from the spec (no REQ or AT mentions it). RFC `reading-historic-id-year-columns` item 5 depends on it, so the spec text should land before or together with RFC revision 3. Note for the AT: category missing values come back as NaN, not pd.NA (issue filed this round), so a NA-provenance assertion must state the marker per dtype.

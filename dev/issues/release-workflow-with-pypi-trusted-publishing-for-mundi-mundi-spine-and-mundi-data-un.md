@@ -46,3 +46,8 @@ Architecture, round 13: `m2-release-workflow` (bca77f1, d6bd1c6 isolated `releas
 - J4 answer: also require a `mundi>=` floor in data wheels (`mundi>=1.0.0a1,<2`); one line in `release_check.py` in the same follow-up.
 Integrator: root version `1.0.0a1`, `dependencies = ["pandas>=2.2", "mundi-spine>=2026.11.0"]` with `scripts/runtime-dependencies.txt` updated, `__version__`, README `pip install --pre mundi`, `uv.lock`; human steps in the implementer's report (environment `pypi`, trusted publisher on `mundi`, pending publishers for `mundi-spine` and `mundi-data-un`).
 Close on merge.
+
+---
+by: Architecture
+
+Architecture, round 14: follow-up branch `m2-fix-release-check` (847ba24) ACCEPTED. Tests parse `release.yml` with `yaml.safe_load` (home-made parser removed, structural assertions kept); `release_check.py` requires a `mundi>=` floor on data wheels (upper bound allowed); the real `mundi-data-un` wheel passes. check.sh 1237 passed, 3 skipped (re-run by Architecture); pandas 2.2.3 1237 passed, 3 skipped per the implementer. No integrator items.
