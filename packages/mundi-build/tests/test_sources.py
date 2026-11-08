@@ -100,6 +100,15 @@ publisher = "Example"
 """
 
 
+CURATED = """
+[[source]]
+name = "mundi-curated"
+license = "MIT"
+license_status = "open"
+retrieved = "2026-11-08"
+kind = "curated"
+"""
+
 # cache_dir
 
 
@@ -741,6 +750,34 @@ def test_cli_cache_clean(cache: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert main(["cache", "clean"]) == 0
 
 
+def test_load_sources_accepts_curated_without_url_and_sha256(tmp_path: Path) -> None:
+    (item,) = sources.load_sources(write_toml(tmp_path, CURATED))
+    assert (item.kind, item.url, item.sha256) == ("curated", None, None)
+    record = source_record(item)
+    assert record["url"] is None and record["sha256"] is None
+    check_source_row(record)
+
+
+@pytest.mark.parametrize("line", ['url = "https://example.org/x"', f'sha256 = "{PAYLOAD_SHA}"'])
+def test_load_sources_rejects_curated_with_url_or_sha256(tmp_path: Path, line: str) -> None:
+    with pytest.raises(SourceError, match="curated"):
+        sources.load_sources(write_toml(tmp_path, CURATED + line + "\n"))
+
+
+def test_load_sources_still_requires_url_and_sha256_for_other_kinds(tmp_path: Path) -> None:
+    body = CURATED.replace('"curated"', '"manual"')
+    with pytest.raises(SourceError, match="url"):
+        sources.load_sources(write_toml(tmp_path, body))
+
+
+def test_fetch_refuses_a_curated_entry() -> None:
+    item = SourceEntry(
+        name="c", license="MIT", kind="curated", retrieved="2026-11-08", license_status="open"
+    )
+    with pytest.raises(SourceError, match="no file to fetch"):
+        sources.fetch(item, "prov")
+
+
 # ------------------------------------------------------------------ check_source_row
 
 
@@ -762,6 +799,7 @@ def row(**changes: Any) -> dict[str, Any]:
 
 def test_check_source_row_accepts_source_record_output() -> None:
     check_source_row(row())
+    check_source_row(row(url=None, sha256=None, license_status="open", attribution=None))
     check_source_row(row(license_status="open", attribution=None))
     check_source_row(row(encoding="cp1252", separator=";", quoting="none"))
 
@@ -772,6 +810,8 @@ def test_check_source_row_accepts_source_record_output() -> None:
         ({"extra": 1}, "unknown keys"),
         ({"source_id": ""}, "source_id"),
         ({"sha256": "AB" * 32}, "sha256"),
+        ({"sha256": None}, "sha256"),
+        ({"url": None}, "url"),
         ({"retrieved": "2026-02-30"}, "retrieved"),
         ({"license_status": "free"}, "license_status"),
         ({"attribution": None}, "attribution"),
