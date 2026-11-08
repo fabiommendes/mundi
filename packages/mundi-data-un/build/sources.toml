@@ -1,0 +1,20 @@
+# Raw inputs of the `wesp` provider (ADR 0012). Only `prepare.py` reads them; the hatch hook
+# records these rows in `_mundi_sources` and never downloads anything.
+
+# The WESP 2026 PDF. UN DESA publishes it only as a PDF: the statistical annex, tables A to H
+# on printed pages 149-152 (PDF pages 167-170) and the ISO codes of table I on printed page
+# 153 (PDF page 171), is transcribed by hand into `transcription/wesp2026.csv`. The file is
+# obtained by hand into the sources cache (`kind = "manual"`) and never enters git. The
+# server answers 403 to clients without a browser User-Agent.
+[[source]]
+name = "wesp-2026"
+publisher = "United Nations, Department of Economic and Social Affairs"
+dataset = "World Economic Situation and Prospects 2026, statistical annex (country classifications, tables A-I)"
+revision = "2026"
+url = "https://desapublications.un.org/file/21554/download"
+sha256 = "64020fc687899e1b43ff8e35c99fdf124a86248fbed2894aa546835bfa99d5c3"
+retrieved = "2026-11-08"
+license = "Copyright (c) United Nations, 2026. All rights reserved"
+license_status = "restricted-risk"
+attribution = "United Nations, World Economic Situation and Prospects 2026, statistical annex"
+kind = "manual"

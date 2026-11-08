@@ -1,0 +1,2 @@
+relation,kind,owner,doc
+wesp_member,overlay,wesp,Country to WESP group; every membership; groups overlap so this is an overlay

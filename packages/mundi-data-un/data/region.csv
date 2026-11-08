@@ -1,0 +1,34 @@
+id,name,type,country_id,admin_level,short_code,valid_from,valid_to,_prov
+XX-WESP:AFRICA,Africa,country_group,\N,\N,AFRICA,\N,\N,1
+XX-WESP:ASIA,Asia,country_group,\N,\N,ASIA,\N,\N,1
+XX-WESP:CAFR,Central Africa,country_group,\N,\N,CAFR,\N,\N,1
+XX-WESP:CARIB,Caribbean,country_group,\N,\N,CARIB,\N,\N,1
+XX-WESP:CIS,Commonwealth of Independent States and Georgia,country_group,\N,\N,CIS,\N,\N,1
+XX-WESP:DAPAC,Developed Asia and the Pacific,country_group,\N,\N,DAPAC,\N,\N,1
+XX-WESP:DEVED,Developed economies,country_group,\N,\N,DEVED,\N,\N,1
+XX-WESP:DEVING,Developing economies,country_group,\N,\N,DEVING,\N,\N,1
+XX-WESP:EAFR,East Africa,country_group,\N,\N,EAFR,\N,\N,1
+XX-WESP:EASIA,East Asia,country_group,\N,\N,EASIA,\N,\N,1
+XX-WESP:EU,European Union,country_group,\N,\N,EU,\N,\N,1
+XX-WESP:EUROPE,Europe,country_group,\N,\N,EUROPE,\N,\N,1
+XX-WESP:FUEL,Fuel-exporting countries,country_group,\N,\N,FUEL,\N,\N,1
+XX-WESP:HIC,High-income economies,country_group,\N,\N,HIC,\N,\N,1
+XX-WESP:LAC,Latin America and the Caribbean,country_group,\N,\N,LAC,\N,\N,1
+XX-WESP:LDC,Least developed countries,country_group,\N,\N,LDC,\N,\N,1
+XX-WESP:LIC,Low-income economies,country_group,\N,\N,LIC,\N,\N,1
+XX-WESP:LLDC,Landlocked developing countries,country_group,\N,\N,LLDC,\N,\N,1
+XX-WESP:LMIC,Lower-middle-income economies,country_group,\N,\N,LMIC,\N,\N,1
+XX-WESP:MAJDEV,Major developed economies (G7),country_group,\N,\N,MAJDEV,\N,\N,1
+XX-WESP:MCAM,Mexico and Central America,country_group,\N,\N,MCAM,\N,\N,1
+XX-WESP:NAFR,North Africa,country_group,\N,\N,NAFR,\N,\N,1
+XX-WESP:NAMER,Northern America,country_group,\N,\N,NAMER,\N,\N,1
+XX-WESP:OTHEU,Other Europe,country_group,\N,\N,OTHEU,\N,\N,1
+XX-WESP:SAFR,Southern Africa,country_group,\N,\N,SAFR,\N,\N,1
+XX-WESP:SAMER,South America,country_group,\N,\N,SAMER,\N,\N,1
+XX-WESP:SASIA,South Asia,country_group,\N,\N,SASIA,\N,\N,1
+XX-WESP:SEE,South-Eastern Europe,country_group,\N,\N,SEE,\N,\N,1
+XX-WESP:SIDS,Small island developing States,country_group,\N,\N,SIDS,\N,\N,1
+XX-WESP:TRANS,Economies in transition,country_group,\N,\N,TRANS,\N,\N,1
+XX-WESP:UMIC,Upper-middle-income economies,country_group,\N,\N,UMIC,\N,\N,1
+XX-WESP:WAFR,West Africa,country_group,\N,\N,WAFR,\N,\N,1
+XX-WESP:WASIA,Western Asia,country_group,\N,\N,WASIA,\N,\N,1

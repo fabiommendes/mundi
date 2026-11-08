@@ -1,0 +1,13 @@
+name,id,reason,_prov
+Bolivia (Plurinational State of),BO,"UN short name of the annex, not an ISO 3166-1 name or common name of the spine",1
+Commonwealth of Northern Marianas,MP,Table G name; the spine says Northern Mariana Islands; no code in table I,1
+Hong Kong SAR,HK,Printed with SAR (footnote: Special Administrative Region of China); no code in table I,1
+Iran (Islamic Republic of),IR,"UN short name of the annex, not an ISO 3166-1 name or common name of the spine",1
+Netherlands (Kingdom of the),NL,"UN short name of the annex, not an ISO 3166-1 name or common name of the spine",1
+Republic of Korea,KR,"UN short name of the annex, not an ISO 3166-1 name or common name of the spine",1
+Sint Maarten,SX,The spine names SX Sint Maarten (Dutch part); no code in table I,1
+State of Palestine,PS,"UN short name of the annex, not an ISO 3166-1 name or common name of the spine",1
+Syrian Arab Repuplic,SY,Misspelled in table C of the annex (table E and table I spell it right),1
+Taiwan Province of China,TW,UN name of the economy; no code in table I,1
+U.S. Virgin Islands,VI,"Table G name; the spine says Virgin Islands, U.S.; no code in table I",1
+Venezuela (Bolivarian Republic of),VE,"UN short name of the annex, not an ISO 3166-1 name or common name of the spine",1

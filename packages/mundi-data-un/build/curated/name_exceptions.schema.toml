@@ -1,0 +1,21 @@
+# Printed names of the annex that `mundi.code()` does not resolve to the right country on its
+# own. Read by prepare, not shipped. A row that the spine resolves by itself is an error.
+primary_key = ["name"]
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "The name as transcribed (typographic apostrophes kept)."
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "The country: a spine region of type country."
+
+[[columns]]
+name = "reason"
+dtype = "string"
+nullable = false
+doc = "Why the name needs a row."

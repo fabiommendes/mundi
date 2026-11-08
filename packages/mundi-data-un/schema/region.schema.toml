@@ -1,0 +1,47 @@
+# Generated and committed by build/prepare.py. The group regions of the annex, ids
+# XX-WESP:<key>. Countries are spine regions; this package adds no country.
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "Region id, grammar G1."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "Name, NFC."
+
+[[columns]]
+name = "type"
+dtype = "category"
+nullable = false
+doc = "Kind of region."
+levels = ["country_group"]
+
+[[columns]]
+name = "country_id"
+dtype = "string"
+doc = "Null: a group is a set of countries."
+
+[[columns]]
+name = "admin_level"
+dtype = "Int64"
+doc = "Null: a group is not administrative (REQ-56)."
+
+[[columns]]
+name = "short_code"
+dtype = "string"
+doc = "The WESP short code, the code part of the id."
+
+[[columns]]
+name = "valid_from"
+dtype = "date"
+doc = "First date the region is valid; null means before the data (REQ-18)."
+
+[[columns]]
+name = "valid_to"
+dtype = "date"
+doc = "First date the region is no longer valid, exclusive; null means still valid (REQ-18)."

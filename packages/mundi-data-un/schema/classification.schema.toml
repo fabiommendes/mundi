@@ -1,0 +1,65 @@
+# Generated and committed by build/prepare.py: the WESP 2026 country classifications, one row
+# per country that tables A to H list. The columns are exported as wesp.<column>.
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "A country: a spine region of type country."
+
+[[columns]]
+name = "development"
+dtype = "category"
+doc = "Analytical group of tables A, B and C; null for a country the report does not monitor."
+levels = ["developed", "transition", "developing"]
+
+[[columns]]
+name = "region"
+dtype = "category"
+doc = "The most specific subregion of tables A, B and C (the G7 is a group, not a subregion)."
+levels = [
+    "Northern America",
+    "Developed Asia and the Pacific",
+    "European Union",
+    "Other Europe",
+    "South-Eastern Europe",
+    "Commonwealth of Independent States and Georgia",
+    "East Africa",
+    "North Africa",
+    "Central Africa",
+    "West Africa",
+    "Southern Africa",
+    "East Asia",
+    "South Asia",
+    "Western Asia",
+    "Caribbean",
+    "Mexico and Central America",
+    "South America",
+]
+
+[[columns]]
+name = "income"
+dtype = "category"
+doc = "Table E, GNI per capita group as at 1 July 2025; null where table E leaves the country unclassified (Ethiopia, Venezuela) or does not list it."
+levels = ["high", "upper_middle", "lower_middle", "low"]
+
+[[columns]]
+name = "fuel_exporter"
+dtype = "boolean"
+doc = "Table D; null for a country the report does not monitor (no development)."
+
+[[columns]]
+name = "ldc"
+dtype = "boolean"
+doc = "Table F, least developed countries as at December 2025."
+
+[[columns]]
+name = "sids"
+dtype = "boolean"
+doc = "Table G, small island developing States, members and associate members of the regional commissions."
+
+[[columns]]
+name = "lldc"
+dtype = "boolean"
+doc = "Table H, landlocked developing countries."

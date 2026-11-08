@@ -1,0 +1,19 @@
+indexes = [["parent", "relation"]]
+# Generated. SQLite region_m2m.
+primary_key = ["child", "parent", "relation"]
+
+[[columns]]
+name = "child"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "parent"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "relation"
+dtype = "string"
+nullable = false
+doc = "A row of relations."

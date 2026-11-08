@@ -1,0 +1,2 @@
+scope,system,shape_class,min_len,max_len,alias_only,typed_head,head_only,admin_level,region_type,authority,source,owner,doc
+XX,WESP,upper,2,8,false,false,false,\N,country_group,UN DESA,\N,wesp,WESP 2026 country groups; the short codes are minted by mundi in build/curated/ids.csv

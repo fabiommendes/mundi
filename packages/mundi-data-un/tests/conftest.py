@@ -1,0 +1,69 @@
+"""Fixtures shared by the wesp tests: the prepare module, the built files and a registry."""
+
+import importlib.util
+import sys
+import warnings
+from collections.abc import Iterator
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+from mundi_build.hatch import build_package
+
+from mundi import _providers
+
+ROOT = Path(__file__).resolve().parent.parent
+SPINE_ROOT = ROOT.parent / "mundi-spine"
+EPOCH = 1_767_225_600
+
+
+@pytest.fixture(scope="session")
+def prepare_module() -> ModuleType:
+    """``build/prepare.py`` loaded by path (``build/`` is not a package)."""
+    spec = importlib.util.spec_from_file_location("wesp_prepare", ROOT / "build" / "prepare.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["wesp_prepare"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="session")
+def built(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, list[str]]:
+    """Spine file, wesp file and the build warnings of the latter, built the way the hatch
+    hook builds them (validation included)."""
+    patch = pytest.MonkeyPatch()
+    patch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    try:
+        folder = tmp_path_factory.mktemp("built")
+        spine = build_package(SPINE_ROOT, output=folder / "spine.sqlite")
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            wesp = build_package(ROOT, output=folder / "wesp.sqlite")
+        return spine, wesp, [str(w.message) for w in caught]
+    finally:
+        patch.undo()
+
+
+@pytest.fixture
+def spine_file(built: tuple[Path, Path, list[str]]) -> Path:
+    return built[0]
+
+
+@pytest.fixture
+def wesp_file(built: tuple[Path, Path, list[str]]) -> Path:
+    return built[1]
+
+
+@pytest.fixture
+def build_warnings(built: tuple[Path, Path, list[str]]) -> list[str]:
+    return built[2]
+
+
+@pytest.fixture
+def world(spine_file: Path, wesp_file: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """The core sees the real spine and the built wesp file."""
+    monkeypatch.delenv(_providers.ENV_PROVIDERS_PATH, raising=False)
+    _providers._set_registry({"mundi": spine_file, "wesp": wesp_file})  # pyright: ignore[reportPrivateUsage]
+    yield
+    _providers._set_registry(None)  # pyright: ignore[reportPrivateUsage]

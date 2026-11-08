@@ -1,0 +1,534 @@
+table,group,name,iso3,page
+A,Northern America,Canada,CAN,149
+A,Northern America,United States,USA,149
+A,Developed Asia and the Pacific,Australia,AUS,149
+A,Developed Asia and the Pacific,Japan,JPN,149
+A,Developed Asia and the Pacific,New Zealand,NZL,149
+A,Developed Asia and the Pacific,Republic of Korea,KOR,149
+A,Europe > European Union,Austria,AUT,149
+A,Europe > European Union,Belgium,BEL,149
+A,Europe > European Union,Bulgaria,BGR,149
+A,Europe > European Union,Croatia,HRV,149
+A,Europe > European Union,Cyprus,CYP,149
+A,Europe > European Union,Czechia,CZE,149
+A,Europe > European Union,Denmark,DNK,149
+A,Europe > European Union,Estonia,EST,149
+A,Europe > European Union,Finland,FIN,149
+A,Europe > European Union,France,FRA,149
+A,Europe > European Union,Germany,DEU,149
+A,Europe > European Union,Greece,GRC,149
+A,Europe > European Union,Hungary,HUN,149
+A,Europe > European Union,Ireland,IRL,149
+A,Europe > European Union,Italy,ITA,149
+A,Europe > European Union,Latvia,LVA,149
+A,Europe > European Union,Lithuania,LTU,149
+A,Europe > European Union,Luxembourg,LUX,149
+A,Europe > European Union,Malta,MLT,149
+A,Europe > European Union,Netherlands (Kingdom of the),NLD,149
+A,Europe > European Union,Poland,POL,149
+A,Europe > European Union,Portugal,PRT,149
+A,Europe > European Union,Romania,ROU,149
+A,Europe > European Union,Slovakia,SVK,149
+A,Europe > European Union,Slovenia,SVN,149
+A,Europe > European Union,Spain,ESP,149
+A,Europe > European Union,Sweden,SWE,149
+A,Europe > Other Europe,Iceland,ISL,149
+A,Europe > Other Europe,Norway,NOR,149
+A,Europe > Other Europe,Switzerland,CHE,149
+A,Europe > Other Europe,United Kingdom,GBR,149
+A,Major developed economies (G7),Canada,CAN,149
+A,Major developed economies (G7),France,FRA,149
+A,Major developed economies (G7),Germany,DEU,149
+A,Major developed economies (G7),Italy,ITA,149
+A,Major developed economies (G7),Japan,JPN,149
+A,Major developed economies (G7),United Kingdom,GBR,149
+A,Major developed economies (G7),United States,USA,149
+B,South-Eastern Europe,Albania,ALB,149
+B,South-Eastern Europe,Bosnia and Herzegovina,BIH,149
+B,South-Eastern Europe,Montenegro,MNE,149
+B,South-Eastern Europe,North Macedonia,MKD,149
+B,South-Eastern Europe,Serbia,SRB,149
+B,Commonwealth of Independent States and Georgia,Armenia,ARM,149
+B,Commonwealth of Independent States and Georgia,Azerbaijan,AZE,149
+B,Commonwealth of Independent States and Georgia,Belarus,BLR,149
+B,Commonwealth of Independent States and Georgia,Georgia,GEO,149
+B,Commonwealth of Independent States and Georgia,Kazakhstan,KAZ,149
+B,Commonwealth of Independent States and Georgia,Kyrgyzstan,KGZ,149
+B,Commonwealth of Independent States and Georgia,Republic of Moldova,MDA,149
+B,Commonwealth of Independent States and Georgia,Russian Federation,RUS,149
+B,Commonwealth of Independent States and Georgia,Tajikistan,TJK,149
+B,Commonwealth of Independent States and Georgia,Turkmenistan,TKM,149
+B,Commonwealth of Independent States and Georgia,Ukraine,UKR,149
+B,Commonwealth of Independent States and Georgia,Uzbekistan,UZB,149
+C,Africa > East Africa,Burundi,BDI,150
+C,Africa > East Africa,Comoros,COM,150
+C,Africa > East Africa,Democratic Republic of the Congo,COD,150
+C,Africa > East Africa,Djibouti,DJI,150
+C,Africa > East Africa,Eritrea,ERI,150
+C,Africa > East Africa,Ethiopia,ETH,150
+C,Africa > East Africa,Kenya,KEN,150
+C,Africa > East Africa,Madagascar,MDG,150
+C,Africa > East Africa,Rwanda,RWA,150
+C,Africa > East Africa,Somalia,SOM,150
+C,Africa > East Africa,South Sudan,SSD,150
+C,Africa > East Africa,Uganda,UGA,150
+C,Africa > East Africa,United Republic of Tanzania,TZA,150
+C,Africa > North Africa,Algeria,DZA,150
+C,Africa > North Africa,Egypt,EGY,150
+C,Africa > North Africa,Libya,LBY,150
+C,Africa > North Africa,Mauritania,MRT,150
+C,Africa > North Africa,Morocco,MAR,150
+C,Africa > North Africa,Sudan,SDN,150
+C,Africa > North Africa,Tunisia,TUN,150
+C,Africa > Central Africa,Cameroon,CMR,150
+C,Africa > Central Africa,Central African Republic,CAF,150
+C,Africa > Central Africa,Chad,TCD,150
+C,Africa > Central Africa,Congo,COG,150
+C,Africa > Central Africa,Equatorial Guinea,GNQ,150
+C,Africa > Central Africa,Gabon,GAB,150
+C,Africa > Central Africa,Sao Tome and Principe,STP,150
+C,Africa > West Africa,Benin,BEN,150
+C,Africa > West Africa,Burkina Faso,BFA,150
+C,Africa > West Africa,Cabo Verde,CPV,150
+C,Africa > West Africa,Côte d’Ivoire,CIV,150
+C,Africa > West Africa,Gambia,GMB,150
+C,Africa > West Africa,Ghana,GHA,150
+C,Africa > West Africa,Guinea,GIN,150
+C,Africa > West Africa,Guinea-Bissau,GNB,150
+C,Africa > West Africa,Liberia,LBR,150
+C,Africa > West Africa,Mali,MLI,150
+C,Africa > West Africa,Niger,NER,150
+C,Africa > West Africa,Nigeria,NGA,150
+C,Africa > West Africa,Senegal,SEN,150
+C,Africa > West Africa,Sierra Leone,SLE,150
+C,Africa > West Africa,Togo,TGO,150
+C,Africa > Southern Africa,Angola,AGO,150
+C,Africa > Southern Africa,Botswana,BWA,150
+C,Africa > Southern Africa,Eswatini,SWZ,150
+C,Africa > Southern Africa,Lesotho,LSO,150
+C,Africa > Southern Africa,Malawi,MWI,150
+C,Africa > Southern Africa,Mauritius,MUS,150
+C,Africa > Southern Africa,Mozambique,MOZ,150
+C,Africa > Southern Africa,Namibia,NAM,150
+C,Africa > Southern Africa,South Africa,ZAF,150
+C,Africa > Southern Africa,Zambia,ZMB,150
+C,Africa > Southern Africa,Zimbabwe,ZWE,150
+C,Asia > East Asia,Brunei Darussalam,BRN,150
+C,Asia > East Asia,Cambodia,KHM,150
+C,Asia > East Asia,China,CHN,150
+C,Asia > East Asia,Democratic People’s Republic of Korea,PRK,150
+C,Asia > East Asia,Fiji,FJI,150
+C,Asia > East Asia,Hong Kong SAR,,150
+C,Asia > East Asia,Indonesia,IDN,150
+C,Asia > East Asia,Kiribati,KIR,150
+C,Asia > East Asia,Lao People’s Democratic Republic,LAO,150
+C,Asia > East Asia,Malaysia,MYS,150
+C,Asia > East Asia,Mongolia,MNG,150
+C,Asia > East Asia,Myanmar,MMR,150
+C,Asia > East Asia,Papua New Guinea,PNG,150
+C,Asia > East Asia,Philippines,PHL,150
+C,Asia > East Asia,Samoa,WSM,150
+C,Asia > East Asia,Singapore,SGP,150
+C,Asia > East Asia,Solomon Islands,SLB,150
+C,Asia > East Asia,Taiwan Province of China,,150
+C,Asia > East Asia,Thailand,THA,150
+C,Asia > East Asia,Timor-Leste,TLS,150
+C,Asia > East Asia,Vanuatu,VUT,150
+C,Asia > East Asia,Viet Nam,VNM,150
+C,Asia > South Asia,Afghanistan,AFG,150
+C,Asia > South Asia,Bangladesh,BGD,150
+C,Asia > South Asia,Bhutan,BTN,150
+C,Asia > South Asia,India,IND,150
+C,Asia > South Asia,Iran (Islamic Republic of),IRN,150
+C,Asia > South Asia,Maldives,MDV,150
+C,Asia > South Asia,Nepal,NPL,150
+C,Asia > South Asia,Pakistan,PAK,150
+C,Asia > South Asia,Sri Lanka,LKA,150
+C,Asia > Western Asia,Bahrain,BHR,150
+C,Asia > Western Asia,Iraq,IRQ,150
+C,Asia > Western Asia,Israel,ISR,150
+C,Asia > Western Asia,Jordan,JOR,150
+C,Asia > Western Asia,Kuwait,KWT,150
+C,Asia > Western Asia,Lebanon,LBN,150
+C,Asia > Western Asia,Oman,OMN,150
+C,Asia > Western Asia,Qatar,QAT,150
+C,Asia > Western Asia,Saudi Arabia,SAU,150
+C,Asia > Western Asia,State of Palestine,PSE,150
+C,Asia > Western Asia,Syrian Arab Repuplic,SYR,150
+C,Asia > Western Asia,Türkiye,TUR,150
+C,Asia > Western Asia,United Arab Emirates,ARE,150
+C,Asia > Western Asia,Yemen,YEM,150
+C,Latin America and the Caribbean > Caribbean,Bahamas,BHS,150
+C,Latin America and the Caribbean > Caribbean,Barbados,BRB,150
+C,Latin America and the Caribbean > Caribbean,Belize,BLZ,150
+C,Latin America and the Caribbean > Caribbean,Guyana,GUY,150
+C,Latin America and the Caribbean > Caribbean,Jamaica,JAM,150
+C,Latin America and the Caribbean > Caribbean,Suriname,SUR,150
+C,Latin America and the Caribbean > Caribbean,Trinidad and Tobago,TTO,150
+C,Latin America and the Caribbean > Mexico and Central America,Costa Rica,CRI,150
+C,Latin America and the Caribbean > Mexico and Central America,Cuba,CUB,150
+C,Latin America and the Caribbean > Mexico and Central America,Dominican Republic,DOM,150
+C,Latin America and the Caribbean > Mexico and Central America,El Salvador,SLV,150
+C,Latin America and the Caribbean > Mexico and Central America,Guatemala,GTM,150
+C,Latin America and the Caribbean > Mexico and Central America,Haiti,HTI,150
+C,Latin America and the Caribbean > Mexico and Central America,Honduras,HND,150
+C,Latin America and the Caribbean > Mexico and Central America,Mexico,MEX,150
+C,Latin America and the Caribbean > Mexico and Central America,Nicaragua,NIC,150
+C,Latin America and the Caribbean > Mexico and Central America,Panama,PAN,150
+C,Latin America and the Caribbean > South America,Argentina,ARG,150
+C,Latin America and the Caribbean > South America,Bolivia (Plurinational State of),BOL,150
+C,Latin America and the Caribbean > South America,Brazil,BRA,150
+C,Latin America and the Caribbean > South America,Chile,CHL,150
+C,Latin America and the Caribbean > South America,Colombia,COL,150
+C,Latin America and the Caribbean > South America,Ecuador,ECU,150
+C,Latin America and the Caribbean > South America,Paraguay,PRY,150
+C,Latin America and the Caribbean > South America,Peru,PER,150
+C,Latin America and the Caribbean > South America,Uruguay,URY,150
+C,Latin America and the Caribbean > South America,Venezuela (Bolivarian Republic of),VEN,150
+D,Developed countries,Australia,AUS,151
+D,Developed countries,Canada,CAN,151
+D,Developed countries,Norway,NOR,151
+D,Economies in transition,Azerbaijan,AZE,151
+D,Economies in transition,Kazakhstan,KAZ,151
+D,Economies in transition,Russian Federation,RUS,151
+D,Economies in transition,Turkmenistan,TKM,151
+D,Developing countries > Africa,Algeria,DZA,151
+D,Developing countries > Africa,Angola,AGO,151
+D,Developing countries > Africa,Cameroon,CMR,151
+D,Developing countries > Africa,Chad,TCD,151
+D,Developing countries > Africa,Congo,COG,151
+D,Developing countries > Africa,Equatorial Guinea,GNQ,151
+D,Developing countries > Africa,Gabon,GAB,151
+D,Developing countries > Africa,Ghana,GHA,151
+D,Developing countries > Africa,Libya,LBY,151
+D,Developing countries > Africa,Mozambique,MOZ,151
+D,Developing countries > Africa,Nigeria,NGA,151
+D,Developing countries > Africa,South Sudan,SSD,151
+D,Developing countries > East Asia,Brunei Darussalam,BRN,151
+D,Developing countries > East Asia,Indonesia,IDN,151
+D,Developing countries > East Asia,Mongolia,MNG,151
+D,Developing countries > East Asia,Papua New Guinea,PNG,151
+D,Developing countries > East Asia,Timor-Leste,TLS,151
+D,Developing countries > South Asia,Iran (Islamic Republic of),IRN,151
+D,Developing countries > Western Asia,Bahrain,BHR,151
+D,Developing countries > Western Asia,Iraq,IRQ,151
+D,Developing countries > Western Asia,Kuwait,KWT,151
+D,Developing countries > Western Asia,Oman,OMN,151
+D,Developing countries > Western Asia,Qatar,QAT,151
+D,Developing countries > Western Asia,Saudi Arabia,SAU,151
+D,Developing countries > Western Asia,United Arab Emirates,ARE,151
+D,Developing countries > Latin America and the Caribbean,Colombia,COL,151
+D,Developing countries > Latin America and the Caribbean,Ecuador,ECU,151
+D,Developing countries > Latin America and the Caribbean,Guyana,GUY,151
+D,Developing countries > Latin America and the Caribbean,Trinidad and Tobago,TTO,151
+D,Developing countries > Latin America and the Caribbean,Venezuela (Bolivarian Republic of),VEN,151
+E,High-income,Australia,AUS,151
+E,High-income,Austria,AUT,151
+E,High-income,Bahamas,BHS,151
+E,High-income,Bahrain,BHR,151
+E,High-income,Barbados,BRB,151
+E,High-income,Belgium,BEL,151
+E,High-income,Brunei Darussalam,BRN,151
+E,High-income,Bulgaria,BGR,151
+E,High-income,Canada,CAN,151
+E,High-income,Chile,CHL,151
+E,High-income,Costa Rica,CRI,151
+E,High-income,Croatia,HRV,151
+E,High-income,Cyprus,CYP,151
+E,High-income,Czechia,CZE,151
+E,High-income,Denmark,DNK,151
+E,High-income,Estonia,EST,151
+E,High-income,Finland,FIN,151
+E,High-income,France,FRA,151
+E,High-income,Germany,DEU,151
+E,High-income,Greece,GRC,151
+E,High-income,Guyana,GUY,151
+E,High-income,Hong Kong SAR,,151
+E,High-income,Hungary,HUN,151
+E,High-income,Iceland,ISL,151
+E,High-income,Ireland,IRL,151
+E,High-income,Israel,ISR,151
+E,High-income,Italy,ITA,151
+E,High-income,Japan,JPN,151
+E,High-income,Kuwait,KWT,151
+E,High-income,Latvia,LVA,151
+E,High-income,Lithuania,LTU,151
+E,High-income,Luxembourg,LUX,151
+E,High-income,Malta,MLT,151
+E,High-income,Netherlands (Kingdom of the),NLD,151
+E,High-income,New Zealand,NZL,151
+E,High-income,Norway,NOR,151
+E,High-income,Oman,OMN,151
+E,High-income,Panama,PAN,151
+E,High-income,Poland,POL,151
+E,High-income,Portugal,PRT,151
+E,High-income,Qatar,QAT,151
+E,High-income,Republic of Korea,KOR,151
+E,High-income,Romania,ROU,151
+E,High-income,Russian Federation,RUS,151
+E,High-income,Saudi Arabia,SAU,151
+E,High-income,Singapore,SGP,151
+E,High-income,Slovakia,SVK,151
+E,High-income,Slovenia,SVN,151
+E,High-income,Spain,ESP,151
+E,High-income,Sweden,SWE,151
+E,High-income,Switzerland,CHE,151
+E,High-income,Taiwan Province of China,,151
+E,High-income,Trinidad and Tobago,TTO,151
+E,High-income,United Arab Emirates,ARE,151
+E,High-income,United Kingdom,GBR,151
+E,High-income,United States,USA,151
+E,High-income,Uruguay,URY,151
+E,Upper-middle-income,Albania,ALB,151
+E,Upper-middle-income,Algeria,DZA,151
+E,Upper-middle-income,Argentina,ARG,151
+E,Upper-middle-income,Armenia,ARM,151
+E,Upper-middle-income,Azerbaijan,AZE,151
+E,Upper-middle-income,Belarus,BLR,151
+E,Upper-middle-income,Belize,BLZ,151
+E,Upper-middle-income,Bosnia and Herzegovina,BIH,151
+E,Upper-middle-income,Botswana,BWA,151
+E,Upper-middle-income,Brazil,BRA,151
+E,Upper-middle-income,Cabo Verde,CPV,151
+E,Upper-middle-income,China,CHN,151
+E,Upper-middle-income,Colombia,COL,151
+E,Upper-middle-income,Cuba,CUB,151
+E,Upper-middle-income,Dominican Republic,DOM,151
+E,Upper-middle-income,Ecuador,ECU,151
+E,Upper-middle-income,El Salvador,SLV,151
+E,Upper-middle-income,Equatorial Guinea,GNQ,151
+E,Upper-middle-income,Fiji,FJI,151
+E,Upper-middle-income,Gabon,GAB,151
+E,Upper-middle-income,Georgia,GEO,151
+E,Upper-middle-income,Guatemala,GTM,151
+E,Upper-middle-income,Indonesia,IDN,151
+E,Upper-middle-income,Iran (Islamic Republic of),IRN,151
+E,Upper-middle-income,Iraq,IRQ,151
+E,Upper-middle-income,Jamaica,JAM,151
+E,Upper-middle-income,Kazakhstan,KAZ,151
+E,Upper-middle-income,Libya,LBY,151
+E,Upper-middle-income,Malaysia,MYS,151
+E,Upper-middle-income,Maldives,MDV,151
+E,Upper-middle-income,Mauritius,MUS,151
+E,Upper-middle-income,Mexico,MEX,151
+E,Upper-middle-income,Mongolia,MNG,151
+E,Upper-middle-income,Montenegro,MNE,151
+E,Upper-middle-income,North Macedonia,MKD,151
+E,Upper-middle-income,Paraguay,PRY,151
+E,Upper-middle-income,Peru,PER,151
+E,Upper-middle-income,Republic of Moldova,MDA,151
+E,Upper-middle-income,Samoa,WSM,151
+E,Upper-middle-income,Serbia,SRB,151
+E,Upper-middle-income,South Africa,ZAF,151
+E,Upper-middle-income,Suriname,SUR,151
+E,Upper-middle-income,Thailand,THA,151
+E,Upper-middle-income,Türkiye,TUR,151
+E,Upper-middle-income,Turkmenistan,TKM,151
+E,Upper-middle-income,Ukraine,UKR,151
+E,Lower-middle-income,Angola,AGO,151
+E,Lower-middle-income,Bangladesh,BGD,151
+E,Lower-middle-income,Benin,BEN,151
+E,Lower-middle-income,Bhutan,BTN,151
+E,Lower-middle-income,Bolivia (Plurinational State of),BOL,151
+E,Lower-middle-income,Cambodia,KHM,151
+E,Lower-middle-income,Cameroon,CMR,151
+E,Lower-middle-income,Comoros,COM,151
+E,Lower-middle-income,Congo,COG,151
+E,Lower-middle-income,Côte d’Ivoire,CIV,151
+E,Lower-middle-income,Djibouti,DJI,151
+E,Lower-middle-income,Egypt,EGY,151
+E,Lower-middle-income,Eswatini,SWZ,151
+E,Lower-middle-income,Ghana,GHA,151
+E,Lower-middle-income,Guinea,GIN,151
+E,Lower-middle-income,Haiti,HTI,151
+E,Lower-middle-income,Honduras,HND,151
+E,Lower-middle-income,India,IND,151
+E,Lower-middle-income,Jordan,JOR,151
+E,Lower-middle-income,Kenya,KEN,151
+E,Lower-middle-income,Kiribati,KIR,151
+E,Lower-middle-income,Kyrgyzstan,KGZ,151
+E,Lower-middle-income,Lao People’s Democratic Republic,LAO,151
+E,Lower-middle-income,Lebanon,LBN,151
+E,Lower-middle-income,Lesotho,LSO,151
+E,Lower-middle-income,Mauritania,MRT,151
+E,Lower-middle-income,Morocco,MAR,151
+E,Lower-middle-income,Myanmar,MMR,151
+E,Lower-middle-income,Namibia,NAM,151
+E,Lower-middle-income,Nepal,NPL,151
+E,Lower-middle-income,Nicaragua,NIC,151
+E,Lower-middle-income,Nigeria,NGA,151
+E,Lower-middle-income,Pakistan,PAK,151
+E,Lower-middle-income,Papua New Guinea,PNG,151
+E,Lower-middle-income,Philippines,PHL,151
+E,Lower-middle-income,Sao Tome and Principe,STP,151
+E,Lower-middle-income,Senegal,SEN,151
+E,Lower-middle-income,Solomon Islands,SLB,151
+E,Lower-middle-income,Sri Lanka,LKA,151
+E,Lower-middle-income,State of Palestine,PSE,151
+E,Lower-middle-income,Tajikistan,TJK,151
+E,Lower-middle-income,Timor-Leste,TLS,151
+E,Lower-middle-income,Tunisia,TUN,151
+E,Lower-middle-income,United Republic of Tanzania,TZA,151
+E,Lower-middle-income,Uzbekistan,UZB,151
+E,Lower-middle-income,Vanuatu,VUT,151
+E,Lower-middle-income,Viet Nam,VNM,151
+E,Lower-middle-income,Zambia,ZMB,151
+E,Lower-middle-income,Zimbabwe,ZWE,151
+E,Low-income,Afghanistan,AFG,151
+E,Low-income,Burkina Faso,BFA,151
+E,Low-income,Burundi,BDI,151
+E,Low-income,Central African Republic,CAF,151
+E,Low-income,Chad,TCD,151
+E,Low-income,Democratic People’s Republic of Korea,PRK,151
+E,Low-income,Democratic Republic of the Congo,COD,151
+E,Low-income,Eritrea,ERI,151
+E,Low-income,Gambia,GMB,151
+E,Low-income,Guinea-Bissau,GNB,151
+E,Low-income,Liberia,LBR,151
+E,Low-income,Madagascar,MDG,151
+E,Low-income,Malawi,MWI,151
+E,Low-income,Mali,MLI,151
+E,Low-income,Mozambique,MOZ,151
+E,Low-income,Niger,NER,151
+E,Low-income,Rwanda,RWA,151
+E,Low-income,Sierra Leone,SLE,151
+E,Low-income,Somalia,SOM,151
+E,Low-income,South Sudan,SSD,151
+E,Low-income,Sudan,SDN,151
+E,Low-income,Syrian Arab Republic,SYR,151
+E,Low-income,Togo,TGO,151
+E,Low-income,Uganda,UGA,151
+E,Low-income,Yemen,YEM,151
+F,Africa,Angola,AGO,152
+F,Africa,Benin,BEN,152
+F,Africa,Burkina Faso,BFA,152
+F,Africa,Burundi,BDI,152
+F,Africa,Central African Republic,CAF,152
+F,Africa,Chad,TCD,152
+F,Africa,Comoros,COM,152
+F,Africa,Democratic Republic of the Congo,COD,152
+F,Africa,Djibouti,DJI,152
+F,Africa,Eritrea,ERI,152
+F,Africa,Ethiopia,ETH,152
+F,Africa,Gambia,GMB,152
+F,Africa,Guinea,GIN,152
+F,Africa,Guinea-Bissau,GNB,152
+F,Africa,Lesotho,LSO,152
+F,Africa,Liberia,LBR,152
+F,Africa,Madagascar,MDG,152
+F,Africa,Malawi,MWI,152
+F,Africa,Mali,MLI,152
+F,Africa,Mauritania,MRT,152
+F,Africa,Mozambique,MOZ,152
+F,Africa,Niger,NER,152
+F,Africa,Rwanda,RWA,152
+F,Africa,Senegal,SEN,152
+F,Africa,Sierra Leone,SLE,152
+F,Africa,Somalia,SOM,152
+F,Africa,South Sudan,SSD,152
+F,Africa,Sudan,SDN,152
+F,Africa,Togo,TGO,152
+F,Africa,Uganda,UGA,152
+F,Africa,United Republic of Tanzania,TZA,152
+F,Africa,Zambia,ZMB,152
+F,East Asia,Cambodia,KHM,152
+F,East Asia,Kiribati,KIR,152
+F,East Asia,Lao People’s Democratic Republic,LAO,152
+F,East Asia,Myanmar,MMR,152
+F,East Asia,Solomon Islands,SLB,152
+F,East Asia,Timor-Leste,TLS,152
+F,East Asia,Tuvalu,TUV,152
+F,South Asia,Afghanistan,AFG,152
+F,South Asia,Bangladesh,BGD,152
+F,South Asia,Nepal,NPL,152
+F,Western Asia,Yemen,YEM,152
+F,Latin America and the Caribbean,Haiti,HTI,152
+G,United Nations members,Antigua and Barbuda,ATG,152
+G,United Nations members,Bahamas,BHS,152
+G,United Nations members,Barbados,BRB,152
+G,United Nations members,Belize,BLZ,152
+G,United Nations members,Cabo Verde,CPV,152
+G,United Nations members,Comoros,COM,152
+G,United Nations members,Cuba,CUB,152
+G,United Nations members,Dominica,DMA,152
+G,United Nations members,Dominican Republic,DOM,152
+G,United Nations members,Federated States of Micronesia,FSM,152
+G,United Nations members,Fiji,FJI,152
+G,United Nations members,Grenada,GRD,152
+G,United Nations members,Guinea-Bissau,GNB,152
+G,United Nations members,Guyana,GUY,152
+G,United Nations members,Haiti,HTI,152
+G,United Nations members,Jamaica,JAM,152
+G,United Nations members,Kiribati,KIR,152
+G,United Nations members,Maldives,MDV,152
+G,United Nations members,Marshall Islands,MHL,152
+G,United Nations members,Mauritius,MUS,152
+G,United Nations members,Nauru,NRU,152
+G,United Nations members,Palau,PLW,152
+G,United Nations members,Papua New Guinea,PNG,152
+G,United Nations members,Saint Kitts and Nevis,KNA,152
+G,United Nations members,Saint Lucia,LCA,152
+G,United Nations members,Saint Vincent and the Grenadines,VCT,152
+G,United Nations members,Samoa,WSM,152
+G,United Nations members,Sao Tome and Príncipe,STP,152
+G,United Nations members,Seychelles,SYC,152
+G,United Nations members,Singapore,SGP,152
+G,United Nations members,Solomon Islands,SLB,152
+G,United Nations members,Suriname,SUR,152
+G,United Nations members,Timor-Leste,TLS,152
+G,United Nations members,Tonga,TON,152
+G,United Nations members,Trinidad and Tobago,TTO,152
+G,United Nations members,Tuvalu,TUV,152
+G,United Nations members,Vanuatu,VUT,152
+G,Non-United Nations members/Associate members of the Regional Commissions,American Samoa,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Anguilla,AIA,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Aruba,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Bermuda,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,British Virgin Islands,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Cayman Islands,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Commonwealth of Northern Marianas,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Cook Islands,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Curaçao,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,French Polynesia,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Guadeloupe,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Guam,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Martinique,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Montserrat,MSR,152
+G,Non-United Nations members/Associate members of the Regional Commissions,New Caledonia,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Niue,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Puerto Rico,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Sint Maarten,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,Turks and Caicos Islands,,152
+G,Non-United Nations members/Associate members of the Regional Commissions,U.S. Virgin Islands,,152
+H,Landlocked developing countries,Afghanistan,AFG,152
+H,Landlocked developing countries,Armenia,ARM,152
+H,Landlocked developing countries,Azerbaijan,AZE,152
+H,Landlocked developing countries,Bhutan,BTN,152
+H,Landlocked developing countries,Bolivia (Plurinational State of),BOL,152
+H,Landlocked developing countries,Botswana,BWA,152
+H,Landlocked developing countries,Burkina Faso,BFA,152
+H,Landlocked developing countries,Burundi,BDI,152
+H,Landlocked developing countries,Central African Republic,CAF,152
+H,Landlocked developing countries,Chad,TCD,152
+H,Landlocked developing countries,Eswatini,SWZ,152
+H,Landlocked developing countries,Ethiopia,ETH,152
+H,Landlocked developing countries,Kazakhstan,KAZ,152
+H,Landlocked developing countries,Kyrgyzstan,KGZ,152
+H,Landlocked developing countries,Lao People’s Democratic Republic,LAO,152
+H,Landlocked developing countries,Lesotho,LSO,152
+H,Landlocked developing countries,Malawi,MWI,152
+H,Landlocked developing countries,Mali,MLI,152
+H,Landlocked developing countries,Mongolia,MNG,152
+H,Landlocked developing countries,Nepal,NPL,152
+H,Landlocked developing countries,Niger,NER,152
+H,Landlocked developing countries,North Macedonia,MKD,152
+H,Landlocked developing countries,Paraguay,PRY,152
+H,Landlocked developing countries,Republic of Moldova,MDA,152
+H,Landlocked developing countries,Rwanda,RWA,152
+H,Landlocked developing countries,South Sudan,SSD,152
+H,Landlocked developing countries,Tajikistan,TJK,152
+H,Landlocked developing countries,Turkmenistan,TKM,152
+H,Landlocked developing countries,Uganda,UGA,152
+H,Landlocked developing countries,Uzbekistan,UZB,152
+H,Landlocked developing countries,Zambia,ZMB,152
+H,Landlocked developing countries,Zimbabwe,ZWE,152

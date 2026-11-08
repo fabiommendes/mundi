@@ -31,9 +31,15 @@ Rule ids, stable and short; tests and callers match on them, never on the messag
 ``relation_cycle``, ``partition_single_parent``, ``reserved_name``,
 ``country_outside_spine``, ``namespace_reserved_tag``, ``namespace_overlap``,
 ``namespace_region_type``, ``namespace_region_mismatch``, ``dropped_threshold``,
-``level_partition``, ``reachability``, ``continent_complete``,
+``level_partition``, ``reachability``, ``group_member``, ``continent_complete``,
 ``additivity_overlap``, ``fill_relation``, ``retired_parent``,
 ``column_unique_per_universe``.
+
+``reachability`` exempts regions of type ``country_group`` (REQ-55): a group is a set of
+countries, not an area, so it has no partition parent. ``group_member`` is the rule that
+replaces it for them: every group needs at least one member in an overlay relation that the
+package itself owns, and every member must be a region the spine (or a dependency) holds,
+current or retired.
 
 Spine-only rules (``spine=True``): ``default_root`` (REQ-29), ``default_one_parent``
 (REQ-30), ``m49_tree`` (REQ-61), ``composite_overlap`` (REQ-48), ``sovereignty_dual``
@@ -118,6 +124,7 @@ _ROOT = "XX"
 _NO_DEFAULT_EDGE = frozenset({"continent", "m49_area"})
 _CODE_ALIAS_KINDS = frozenset({"former_code", "iso3166_2_dual", "legacy_0x", "alternate_code"})
 _KEY_COLUMNS = frozenset({"id", "year"})
+_COUNTRY_GROUP = "country_group"
 
 
 @dataclass(frozen=True)
@@ -195,7 +202,8 @@ def validate(
     current country must have a ``continent`` row. ``spine=False`` validates a package:
     ids must fall in its own namespaces or in ``known_ids``, no region has
     ``type = country``, REQ-26 runs for the levels its namespaces declare (REQ-56) and
-    every region must be reachable from the spine through a partition (REQ-55).
+    every region must be reachable from the spine through a partition (REQ-55), except the
+    ``country_group`` regions, which need members instead (``group_member``).
 
     ``dropped`` is the ``_mundi_dropped`` frame (``source_id``, ``row``, ``reason``,
     ``raw``). ``dropped_thresholds`` gives, per ``source_id``, the largest fraction of
@@ -457,6 +465,7 @@ class _Ctx:
         self.check_dropped(dropped, thresholds)
         self.coverage = self.check_levels()
         self.check_reachability()
+        self.check_groups()
         self.check_continents()
         self.check_fill_policies()
         self.check_retired_parents()
@@ -978,13 +987,68 @@ class _Ctx:
                         reached.add(c)
                         if c in below:
                             stack.append(c)
-        lost = sorted(self.own_ids - reached)
+        lost = sorted(self.own_ids - reached - self.group_ids())
         if lost:
             self.fail(
                 "reachability",
                 "region",
                 lost,
                 "regions with no partition path to a spine region (REQ-55)",
+            )
+
+    def group_ids(self) -> set[str]:
+        """The package's own regions of type ``country_group``."""
+        region = self.table("region", ("id", "type"))
+        if region is None:
+            return set()
+        mask = _bools(_obj(region["type"]) == _COUNTRY_GROUP)
+        return set(_obj(region["id"])[mask].tolist())
+
+    # ---- REQ-55: a country group has members instead of a partition parent
+
+    def check_groups(self) -> None:
+        """A group has a member in an overlay of its own package; members are spine regions."""
+        groups = self.group_ids()
+        if self.spine or not groups:
+            return
+        own_overlays = {
+            r.relation
+            for r in self.loaded.relations
+            if r.kind == "overlay" and r.owner == self.meta.provider
+        }
+        relation = self.table("relation", ("child", "parent", "relation"))
+        members: dict[str, set[str]] = {g: set() for g in groups}
+        if relation is not None:
+            for child, parent, name in zip(
+                _obj(relation["child"]).tolist(),
+                _obj(relation["parent"]).tolist(),
+                _obj(relation["relation"]).tolist(),
+                strict=True,
+            ):
+                if name in own_overlays and parent in members and isinstance(child, str):
+                    members[parent].add(child)
+        empty = sorted(g for g, found in members.items() if not found)
+        if empty:
+            self.fail(
+                "group_member",
+                "region",
+                empty,
+                "country groups with no member in an overlay relation of this package (REQ-55)",
+            )
+        foreign = sorted(
+            {
+                m
+                for found in members.values()
+                for m in found
+                if m in self.own_ids or m not in self.known
+            }
+        )
+        if foreign:
+            self.fail(
+                "group_member",
+                "relation",
+                foreign,
+                "members of a country group that are not regions of the spine (REQ-55)",
             )
 
     # ---- current regions under retired parents

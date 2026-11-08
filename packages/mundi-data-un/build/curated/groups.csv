@@ -1,0 +1,34 @@
+key,name,table,path,_prov
+AFRICA,Africa,C,Africa,1
+ASIA,Asia,C,Asia,1
+CAFR,Central Africa,C,Africa > Central Africa,1
+CARIB,Caribbean,C,Latin America and the Caribbean > Caribbean,1
+CIS,Commonwealth of Independent States and Georgia,B,Commonwealth of Independent States and Georgia,1
+DAPAC,Developed Asia and the Pacific,A,Developed Asia and the Pacific,1
+DEVED,Developed economies,A,\N,1
+DEVING,Developing economies,C,\N,1
+EAFR,East Africa,C,Africa > East Africa,1
+EASIA,East Asia,C,Asia > East Asia,1
+EU,European Union,A,Europe > European Union,1
+EUROPE,Europe,A,Europe,1
+FUEL,Fuel-exporting countries,D,\N,1
+HIC,High-income economies,E,High-income,1
+LAC,Latin America and the Caribbean,C,Latin America and the Caribbean,1
+LDC,Least developed countries,F,\N,1
+LIC,Low-income economies,E,Low-income,1
+LLDC,Landlocked developing countries,H,\N,1
+LMIC,Lower-middle-income economies,E,Lower-middle-income,1
+MAJDEV,Major developed economies (G7),A,Major developed economies (G7),1
+MCAM,Mexico and Central America,C,Latin America and the Caribbean > Mexico and Central America,1
+NAFR,North Africa,C,Africa > North Africa,1
+NAMER,Northern America,A,Northern America,1
+OTHEU,Other Europe,A,Europe > Other Europe,1
+SAFR,Southern Africa,C,Africa > Southern Africa,1
+SAMER,South America,C,Latin America and the Caribbean > South America,1
+SASIA,South Asia,C,Asia > South Asia,1
+SEE,South-Eastern Europe,B,South-Eastern Europe,1
+SIDS,Small island developing States,G,\N,1
+TRANS,Economies in transition,B,\N,1
+UMIC,Upper-middle-income economies,E,Upper-middle-income,1
+WAFR,West Africa,C,Africa > West Africa,1
+WASIA,Western Asia,C,Asia > Western Asia,1

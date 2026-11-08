@@ -1,0 +1,28 @@
+# The WESP groups that become regions XX-WESP:<key> (type country_group). Read by prepare,
+# not shipped. A group's members are the countries of the transcription rows of `table`
+# whose group path equals `path` or starts with `path > `; a null `path` is the whole table.
+primary_key = ["key"]
+
+[[columns]]
+name = "key"
+dtype = "string"
+nullable = false
+doc = "WESP short code minted by mundi: the code part of the id (upper case letters, 2 to 8)."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "Name of the group: the heading printed in the annex, or a mundi name for a whole table."
+
+[[columns]]
+name = "table"
+dtype = "category"
+nullable = false
+doc = "Table of the annex that defines the group."
+levels = ["A", "B", "C", "D", "E", "F", "G", "H"]
+
+[[columns]]
+name = "path"
+dtype = "string"
+doc = "Heading path in the transcription (nested headings joined by ' > '); null for the table."
