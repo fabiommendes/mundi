@@ -1,0 +1,43 @@
+# Append-only (REQ-23). Read by prepare, not shipped.
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "Region id (G1)."
+
+[[columns]]
+name = "system"
+dtype = "string"
+nullable = false
+doc = "world, continent, user_assigned or a namespace prefix."
+
+[[columns]]
+name = "key"
+dtype = "string"
+doc = "Upstream key matched to this id."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "Name when minted, for review."
+
+[[columns]]
+name = "reason"
+dtype = "category"
+nullable = false
+doc = "Why the row exists."
+levels = ["minted", "disambiguation", "user_assigned"]
+
+[[columns]]
+name = "effective"
+dtype = "date"
+doc = "Not null iff reason is disambiguation."
+
+[[columns]]
+name = "minted_in"
+dtype = "string"
+nullable = false
+doc = "Version of the release that added the row."

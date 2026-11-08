@@ -1,0 +1,213 @@
+id,development,region,income,fuel_exporter,ldc,sids,lldc,_prov
+AE,developing,Western Asia,high,true,false,false,false,1
+AF,developing,South Asia,low,false,true,false,true,1
+AG,\N,\N,\N,\N,false,true,false,1
+AI,\N,\N,\N,\N,false,true,false,1
+AL,transition,South-Eastern Europe,upper_middle,false,false,false,false,1
+AM,transition,Commonwealth of Independent States and Georgia,upper_middle,false,false,false,true,1
+AO,developing,Southern Africa,lower_middle,true,true,false,false,1
+AR,developing,South America,upper_middle,false,false,false,false,1
+AS,\N,\N,\N,\N,false,true,false,1
+AT,developed,European Union,high,false,false,false,false,1
+AU,developed,Developed Asia and the Pacific,high,true,false,false,false,1
+AW,\N,\N,\N,\N,false,true,false,1
+AZ,transition,Commonwealth of Independent States and Georgia,upper_middle,true,false,false,true,1
+BA,transition,South-Eastern Europe,upper_middle,false,false,false,false,1
+BB,developing,Caribbean,high,false,false,true,false,1
+BD,developing,South Asia,lower_middle,false,true,false,false,1
+BE,developed,European Union,high,false,false,false,false,1
+BF,developing,West Africa,low,false,true,false,true,1
+BG,developed,European Union,high,false,false,false,false,1
+BH,developing,Western Asia,high,true,false,false,false,1
+BI,developing,East Africa,low,false,true,false,true,1
+BJ,developing,West Africa,lower_middle,false,true,false,false,1
+BM,\N,\N,\N,\N,false,true,false,1
+BN,developing,East Asia,high,true,false,false,false,1
+BO,developing,South America,lower_middle,false,false,false,true,1
+BR,developing,South America,upper_middle,false,false,false,false,1
+BS,developing,Caribbean,high,false,false,true,false,1
+BT,developing,South Asia,lower_middle,false,false,false,true,1
+BW,developing,Southern Africa,upper_middle,false,false,false,true,1
+BY,transition,Commonwealth of Independent States and Georgia,upper_middle,false,false,false,false,1
+BZ,developing,Caribbean,upper_middle,false,false,true,false,1
+CA,developed,Northern America,high,true,false,false,false,1
+CD,developing,East Africa,low,false,true,false,false,1
+CF,developing,Central Africa,low,false,true,false,true,1
+CG,developing,Central Africa,lower_middle,true,false,false,false,1
+CH,developed,Other Europe,high,false,false,false,false,1
+CI,developing,West Africa,lower_middle,false,false,false,false,1
+CK,\N,\N,\N,\N,false,true,false,1
+CL,developing,South America,high,false,false,false,false,1
+CM,developing,Central Africa,lower_middle,true,false,false,false,1
+CN,developing,East Asia,upper_middle,false,false,false,false,1
+CO,developing,South America,upper_middle,true,false,false,false,1
+CR,developing,Mexico and Central America,high,false,false,false,false,1
+CU,developing,Mexico and Central America,upper_middle,false,false,true,false,1
+CV,developing,West Africa,upper_middle,false,false,true,false,1
+CW,\N,\N,\N,\N,false,true,false,1
+CY,developed,European Union,high,false,false,false,false,1
+CZ,developed,European Union,high,false,false,false,false,1
+DE,developed,European Union,high,false,false,false,false,1
+DJ,developing,East Africa,lower_middle,false,true,false,false,1
+DK,developed,European Union,high,false,false,false,false,1
+DM,\N,\N,\N,\N,false,true,false,1
+DO,developing,Mexico and Central America,upper_middle,false,false,true,false,1
+DZ,developing,North Africa,upper_middle,true,false,false,false,1
+EC,developing,South America,upper_middle,true,false,false,false,1
+EE,developed,European Union,high,false,false,false,false,1
+EG,developing,North Africa,lower_middle,false,false,false,false,1
+ER,developing,East Africa,low,false,true,false,false,1
+ES,developed,European Union,high,false,false,false,false,1
+ET,developing,East Africa,\N,false,true,false,true,1
+FI,developed,European Union,high,false,false,false,false,1
+FJ,developing,East Asia,upper_middle,false,false,true,false,1
+FM,\N,\N,\N,\N,false,true,false,1
+FR,developed,European Union,high,false,false,false,false,1
+GA,developing,Central Africa,upper_middle,true,false,false,false,1
+GB,developed,Other Europe,high,false,false,false,false,1
+GD,\N,\N,\N,\N,false,true,false,1
+GE,transition,Commonwealth of Independent States and Georgia,upper_middle,false,false,false,false,1
+GH,developing,West Africa,lower_middle,true,false,false,false,1
+GM,developing,West Africa,low,false,true,false,false,1
+GN,developing,West Africa,lower_middle,false,true,false,false,1
+GP,\N,\N,\N,\N,false,true,false,1
+GQ,developing,Central Africa,upper_middle,true,false,false,false,1
+GR,developed,European Union,high,false,false,false,false,1
+GT,developing,Mexico and Central America,upper_middle,false,false,false,false,1
+GU,\N,\N,\N,\N,false,true,false,1
+GW,developing,West Africa,low,false,true,true,false,1
+GY,developing,Caribbean,high,true,false,true,false,1
+HK,developing,East Asia,high,false,false,false,false,1
+HN,developing,Mexico and Central America,lower_middle,false,false,false,false,1
+HR,developed,European Union,high,false,false,false,false,1
+HT,developing,Mexico and Central America,lower_middle,false,true,true,false,1
+HU,developed,European Union,high,false,false,false,false,1
+ID,developing,East Asia,upper_middle,true,false,false,false,1
+IE,developed,European Union,high,false,false,false,false,1
+IL,developing,Western Asia,high,false,false,false,false,1
+IN,developing,South Asia,lower_middle,false,false,false,false,1
+IQ,developing,Western Asia,upper_middle,true,false,false,false,1
+IR,developing,South Asia,upper_middle,true,false,false,false,1
+IS,developed,Other Europe,high,false,false,false,false,1
+IT,developed,European Union,high,false,false,false,false,1
+JM,developing,Caribbean,upper_middle,false,false,true,false,1
+JO,developing,Western Asia,lower_middle,false,false,false,false,1
+JP,developed,Developed Asia and the Pacific,high,false,false,false,false,1
+KE,developing,East Africa,lower_middle,false,false,false,false,1
+KG,transition,Commonwealth of Independent States and Georgia,lower_middle,false,false,false,true,1
+KH,developing,East Asia,lower_middle,false,true,false,false,1
+KI,developing,East Asia,lower_middle,false,true,true,false,1
+KM,developing,East Africa,lower_middle,false,true,true,false,1
+KN,\N,\N,\N,\N,false,true,false,1
+KP,developing,East Asia,low,false,false,false,false,1
+KR,developed,Developed Asia and the Pacific,high,false,false,false,false,1
+KW,developing,Western Asia,high,true,false,false,false,1
+KY,\N,\N,\N,\N,false,true,false,1
+KZ,transition,Commonwealth of Independent States and Georgia,upper_middle,true,false,false,true,1
+LA,developing,East Asia,lower_middle,false,true,false,true,1
+LB,developing,Western Asia,lower_middle,false,false,false,false,1
+LC,\N,\N,\N,\N,false,true,false,1
+LK,developing,South Asia,lower_middle,false,false,false,false,1
+LR,developing,West Africa,low,false,true,false,false,1
+LS,developing,Southern Africa,lower_middle,false,true,false,true,1
+LT,developed,European Union,high,false,false,false,false,1
+LU,developed,European Union,high,false,false,false,false,1
+LV,developed,European Union,high,false,false,false,false,1
+LY,developing,North Africa,upper_middle,true,false,false,false,1
+MA,developing,North Africa,lower_middle,false,false,false,false,1
+MD,transition,Commonwealth of Independent States and Georgia,upper_middle,false,false,false,true,1
+ME,transition,South-Eastern Europe,upper_middle,false,false,false,false,1
+MG,developing,East Africa,low,false,true,false,false,1
+MH,\N,\N,\N,\N,false,true,false,1
+MK,transition,South-Eastern Europe,upper_middle,false,false,false,true,1
+ML,developing,West Africa,low,false,true,false,true,1
+MM,developing,East Asia,lower_middle,false,true,false,false,1
+MN,developing,East Asia,upper_middle,true,false,false,true,1
+MP,\N,\N,\N,\N,false,true,false,1
+MQ,\N,\N,\N,\N,false,true,false,1
+MR,developing,North Africa,lower_middle,false,true,false,false,1
+MS,\N,\N,\N,\N,false,true,false,1
+MT,developed,European Union,high,false,false,false,false,1
+MU,developing,Southern Africa,upper_middle,false,false,true,false,1
+MV,developing,South Asia,upper_middle,false,false,true,false,1
+MW,developing,Southern Africa,low,false,true,false,true,1
+MX,developing,Mexico and Central America,upper_middle,false,false,false,false,1
+MY,developing,East Asia,upper_middle,false,false,false,false,1
+MZ,developing,Southern Africa,low,true,true,false,false,1
+NA,developing,Southern Africa,lower_middle,false,false,false,false,1
+NC,\N,\N,\N,\N,false,true,false,1
+NE,developing,West Africa,low,false,true,false,true,1
+NG,developing,West Africa,lower_middle,true,false,false,false,1
+NI,developing,Mexico and Central America,lower_middle,false,false,false,false,1
+NL,developed,European Union,high,false,false,false,false,1
+NO,developed,Other Europe,high,true,false,false,false,1
+NP,developing,South Asia,lower_middle,false,true,false,true,1
+NR,\N,\N,\N,\N,false,true,false,1
+NU,\N,\N,\N,\N,false,true,false,1
+NZ,developed,Developed Asia and the Pacific,high,false,false,false,false,1
+OM,developing,Western Asia,high,true,false,false,false,1
+PA,developing,Mexico and Central America,high,false,false,false,false,1
+PE,developing,South America,upper_middle,false,false,false,false,1
+PF,\N,\N,\N,\N,false,true,false,1
+PG,developing,East Asia,lower_middle,true,false,true,false,1
+PH,developing,East Asia,lower_middle,false,false,false,false,1
+PK,developing,South Asia,lower_middle,false,false,false,false,1
+PL,developed,European Union,high,false,false,false,false,1
+PR,\N,\N,\N,\N,false,true,false,1
+PS,developing,Western Asia,lower_middle,false,false,false,false,1
+PT,developed,European Union,high,false,false,false,false,1
+PW,\N,\N,\N,\N,false,true,false,1
+PY,developing,South America,upper_middle,false,false,false,true,1
+QA,developing,Western Asia,high,true,false,false,false,1
+RO,developed,European Union,high,false,false,false,false,1
+RS,transition,South-Eastern Europe,upper_middle,false,false,false,false,1
+RU,transition,Commonwealth of Independent States and Georgia,high,true,false,false,false,1
+RW,developing,East Africa,low,false,true,false,true,1
+SA,developing,Western Asia,high,true,false,false,false,1
+SB,developing,East Asia,lower_middle,false,true,true,false,1
+SC,\N,\N,\N,\N,false,true,false,1
+SD,developing,North Africa,low,false,true,false,false,1
+SE,developed,European Union,high,false,false,false,false,1
+SG,developing,East Asia,high,false,false,true,false,1
+SI,developed,European Union,high,false,false,false,false,1
+SK,developed,European Union,high,false,false,false,false,1
+SL,developing,West Africa,low,false,true,false,false,1
+SN,developing,West Africa,lower_middle,false,true,false,false,1
+SO,developing,East Africa,low,false,true,false,false,1
+SR,developing,Caribbean,upper_middle,false,false,true,false,1
+SS,developing,East Africa,low,true,true,false,true,1
+ST,developing,Central Africa,lower_middle,false,false,true,false,1
+SV,developing,Mexico and Central America,upper_middle,false,false,false,false,1
+SX,\N,\N,\N,\N,false,true,false,1
+SY,developing,Western Asia,low,false,false,false,false,1
+SZ,developing,Southern Africa,lower_middle,false,false,false,true,1
+TC,\N,\N,\N,\N,false,true,false,1
+TD,developing,Central Africa,low,true,true,false,true,1
+TG,developing,West Africa,low,false,true,false,false,1
+TH,developing,East Asia,upper_middle,false,false,false,false,1
+TJ,transition,Commonwealth of Independent States and Georgia,lower_middle,false,false,false,true,1
+TL,developing,East Asia,lower_middle,true,true,true,false,1
+TM,transition,Commonwealth of Independent States and Georgia,upper_middle,true,false,false,true,1
+TN,developing,North Africa,lower_middle,false,false,false,false,1
+TO,\N,\N,\N,\N,false,true,false,1
+TR,developing,Western Asia,upper_middle,false,false,false,false,1
+TT,developing,Caribbean,high,true,false,true,false,1
+TV,\N,\N,\N,\N,true,true,false,1
+TW,developing,East Asia,high,false,false,false,false,1
+TZ,developing,East Africa,lower_middle,false,true,false,false,1
+UA,transition,Commonwealth of Independent States and Georgia,upper_middle,false,false,false,false,1
+UG,developing,East Africa,low,false,true,false,true,1
+US,developed,Northern America,high,false,false,false,false,1
+UY,developing,South America,high,false,false,false,false,1
+UZ,transition,Commonwealth of Independent States and Georgia,lower_middle,false,false,false,true,1
+VC,\N,\N,\N,\N,false,true,false,1
+VE,developing,South America,\N,true,false,false,false,1
+VG,\N,\N,\N,\N,false,true,false,1
+VI,\N,\N,\N,\N,false,true,false,1
+VN,developing,East Asia,lower_middle,false,false,false,false,1
+VU,developing,East Asia,lower_middle,false,false,true,false,1
+WS,developing,East Asia,upper_middle,false,false,true,false,1
+YE,developing,Western Asia,low,false,true,false,false,1
+ZA,developing,Southern Africa,upper_middle,false,false,false,false,1
+ZM,developing,Southern Africa,lower_middle,false,true,false,true,1
+ZW,developing,Southern Africa,lower_middle,false,false,false,true,1
