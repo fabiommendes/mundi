@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m2]
 relatedTo: [0008-provider-ids-per-dataset-distributions-per-publisher, 0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria, 0012-downloaded-sources-cache]
 kind: task
 milestone: M2
 created: 2026-11-08
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # mundi-data-un: wesp provider from the WESP 2026 annex
@@ -38,3 +39,8 @@ Architecture, round 13: `m2-wesp` review, RETURNED for one fix. Everything else 
 - D2 answer: `code("XX/WESP:Least developed countries")` failing is by design (typed segments resolve through partitions, REQ-39); `code("XX-WESP:LDC")` is the route.
 - D1 is a real gap, filed separately: the hatch hook builds one provider per distribution, ADR 0008 puts `wpp` and `wesp` in `mundi-data-un`.
 Integrator: isolated commit c7b76d7 (data-un pyproject); `.gitattributes` line `packages/**/build/transcription/*.csv text eol=lf`; glossary term `country_group` (propose via r2 glossary).
+
+---
+by: claude
+
+Architecture, round 13: `m2-wesp` ACCEPTED after acb33a1 (README example selects the spine by provider id). Merged after `m2-spine-release`; the integrator commit c7b76d7 was corrected on merge: `spine_version` and `built_against.mundi-spine` = 2026.11.0, `dependencies = ["mundi>=1.0.0a1,<2"]`, package version 2026.11.0. Recorded by the coordinator from the member's report.

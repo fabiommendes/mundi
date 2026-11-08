@@ -27,7 +27,7 @@ milestone ships it, and are skipped.
 ## Install
 
 ```sh
-pip install mundi
+pip install --pre mundi
 ```
 
 `mundi` depends on `mundi-spine`, which holds the identity and hierarchy of every
@@ -39,7 +39,7 @@ pandas 2.2 or later.
 ```python
 >>> import mundi
 >>> mundi.__version__
-'1.0.0a0'
+'1.0.0a1'
 
 ```
 

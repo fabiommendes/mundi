@@ -87,7 +87,8 @@ def test_the_source_entry_pins_the_pdf_as_a_restricted_risk_manual_source() -> N
     assert entry.attribution == (
         "United Nations, World Economic Situation and Prospects 2026, statistical annex"
     )
-    assert len(entry.sha256) == 64 and entry.retrieved == "2026-11-08"
+    assert entry.sha256 is not None and len(entry.sha256) == 64
+    assert entry.retrieved == "2026-11-08"
 
 
 def test_the_cached_pdf_matches_the_pin_when_present() -> None:
@@ -95,6 +96,7 @@ def test_the_cached_pdf_matches_the_pin_when_present() -> None:
     from mundi_build.sources import cache_dir
 
     (entry,) = load_sources(ROOT / "build" / "sources.toml")
+    assert entry.sha256 is not None
     path = cache_dir() / "wesp" / f"{entry.sha256[:12]}-download"
     if not path.is_file():
         pytest.skip("the WESP 2026 PDF is not in the sources cache")

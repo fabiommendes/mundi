@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m1]
 relatedTo: [spine-data-build-from-iso-codes-m49-and-continents]
 kind: task
 milestone: M2
 created: 2026-11-08
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # Spine first release follow-ups: citations, curated source hash, licences, version, admin_levels review

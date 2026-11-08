@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mundi-data-un"
-version = "2026.11.0a0"
+version = "2026.11.0"
 description = "United Nations data (WPP, WESP) for mundi."
 license = { text = "MIT" }
 requires-python = ">=3.12"
@@ -63,9 +63,9 @@ import_package = "mundi_data_un"
 schema_dir = "schema"
 data_dir = "data"
 sources = "build/sources.toml"
-spine_version = "2026.11.0a0"
+spine_version = "2026.11.0"
 spine_root = "../mundi-spine"
-dependencies = ["mundi>=1.0.0a0,<2"]
+dependencies = ["mundi>=1.0.0a1,<2"]
 
 [tool.mundi.built_against]
-mundi-spine = "2026.11.0a0"
+mundi-spine = "2026.11.0"

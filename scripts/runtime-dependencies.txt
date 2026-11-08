@@ -1,4 +1,4 @@
 # Runtime dependencies of `mundi` (ADR 0002, C0002.2). scripts/data_checks.py compares
 # [project.dependencies] of pyproject.toml with these lines; adding one needs a new ADR.
 pandas>=2.2
-mundi-spine
+mundi-spine>=2026.11.0

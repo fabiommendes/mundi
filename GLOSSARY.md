@@ -34,6 +34,10 @@ A set of codes issued by one authority for one kind of region, identified in reg
 - related: Namespace, Region id
 - code: dev/spec/region-id-grammar-and-spine-data-model.md
 
+## Country group
+
+a region of type country_group (for example a WESP group, id XX-WESP:LDC) that is a set of countries, not an area. It has no partition parent (REQ-55 exemption) and its members are linked through an overlay relation of the owning package.
+
 ## Distribution
 
 A PyPI package that ships one or more providers (mundi-data-un ships wpp and wesp). Distributions start per publisher and may split without renaming any provider.

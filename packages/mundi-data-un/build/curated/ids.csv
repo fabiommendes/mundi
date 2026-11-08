@@ -1,34 +1,34 @@
 id,system,key,name,reason,effective,minted_in,_prov
-XX-WESP:AFRICA,XX-WESP,AFRICA,Africa,minted,\N,2026.11.0a0,1
-XX-WESP:ASIA,XX-WESP,ASIA,Asia,minted,\N,2026.11.0a0,1
-XX-WESP:CAFR,XX-WESP,CAFR,Central Africa,minted,\N,2026.11.0a0,1
-XX-WESP:CARIB,XX-WESP,CARIB,Caribbean,minted,\N,2026.11.0a0,1
-XX-WESP:CIS,XX-WESP,CIS,Commonwealth of Independent States and Georgia,minted,\N,2026.11.0a0,1
-XX-WESP:DAPAC,XX-WESP,DAPAC,Developed Asia and the Pacific,minted,\N,2026.11.0a0,1
-XX-WESP:DEVED,XX-WESP,DEVED,Developed economies,minted,\N,2026.11.0a0,1
-XX-WESP:DEVING,XX-WESP,DEVING,Developing economies,minted,\N,2026.11.0a0,1
-XX-WESP:EAFR,XX-WESP,EAFR,East Africa,minted,\N,2026.11.0a0,1
-XX-WESP:EASIA,XX-WESP,EASIA,East Asia,minted,\N,2026.11.0a0,1
-XX-WESP:EU,XX-WESP,EU,European Union,minted,\N,2026.11.0a0,1
-XX-WESP:EUROPE,XX-WESP,EUROPE,Europe,minted,\N,2026.11.0a0,1
-XX-WESP:FUEL,XX-WESP,FUEL,Fuel-exporting countries,minted,\N,2026.11.0a0,1
-XX-WESP:HIC,XX-WESP,HIC,High-income economies,minted,\N,2026.11.0a0,1
-XX-WESP:LAC,XX-WESP,LAC,Latin America and the Caribbean,minted,\N,2026.11.0a0,1
-XX-WESP:LDC,XX-WESP,LDC,Least developed countries,minted,\N,2026.11.0a0,1
-XX-WESP:LIC,XX-WESP,LIC,Low-income economies,minted,\N,2026.11.0a0,1
-XX-WESP:LLDC,XX-WESP,LLDC,Landlocked developing countries,minted,\N,2026.11.0a0,1
-XX-WESP:LMIC,XX-WESP,LMIC,Lower-middle-income economies,minted,\N,2026.11.0a0,1
-XX-WESP:MAJDEV,XX-WESP,MAJDEV,Major developed economies (G7),minted,\N,2026.11.0a0,1
-XX-WESP:MCAM,XX-WESP,MCAM,Mexico and Central America,minted,\N,2026.11.0a0,1
-XX-WESP:NAFR,XX-WESP,NAFR,North Africa,minted,\N,2026.11.0a0,1
-XX-WESP:NAMER,XX-WESP,NAMER,Northern America,minted,\N,2026.11.0a0,1
-XX-WESP:OTHEU,XX-WESP,OTHEU,Other Europe,minted,\N,2026.11.0a0,1
-XX-WESP:SAFR,XX-WESP,SAFR,Southern Africa,minted,\N,2026.11.0a0,1
-XX-WESP:SAMER,XX-WESP,SAMER,South America,minted,\N,2026.11.0a0,1
-XX-WESP:SASIA,XX-WESP,SASIA,South Asia,minted,\N,2026.11.0a0,1
-XX-WESP:SEE,XX-WESP,SEE,South-Eastern Europe,minted,\N,2026.11.0a0,1
-XX-WESP:SIDS,XX-WESP,SIDS,Small island developing States,minted,\N,2026.11.0a0,1
-XX-WESP:TRANS,XX-WESP,TRANS,Economies in transition,minted,\N,2026.11.0a0,1
-XX-WESP:UMIC,XX-WESP,UMIC,Upper-middle-income economies,minted,\N,2026.11.0a0,1
-XX-WESP:WAFR,XX-WESP,WAFR,West Africa,minted,\N,2026.11.0a0,1
-XX-WESP:WASIA,XX-WESP,WASIA,Western Asia,minted,\N,2026.11.0a0,1
+XX-WESP:AFRICA,XX-WESP,AFRICA,Africa,minted,\N,2026.11.0,1
+XX-WESP:ASIA,XX-WESP,ASIA,Asia,minted,\N,2026.11.0,1
+XX-WESP:CAFR,XX-WESP,CAFR,Central Africa,minted,\N,2026.11.0,1
+XX-WESP:CARIB,XX-WESP,CARIB,Caribbean,minted,\N,2026.11.0,1
+XX-WESP:CIS,XX-WESP,CIS,Commonwealth of Independent States and Georgia,minted,\N,2026.11.0,1
+XX-WESP:DAPAC,XX-WESP,DAPAC,Developed Asia and the Pacific,minted,\N,2026.11.0,1
+XX-WESP:DEVED,XX-WESP,DEVED,Developed economies,minted,\N,2026.11.0,1
+XX-WESP:DEVING,XX-WESP,DEVING,Developing economies,minted,\N,2026.11.0,1
+XX-WESP:EAFR,XX-WESP,EAFR,East Africa,minted,\N,2026.11.0,1
+XX-WESP:EASIA,XX-WESP,EASIA,East Asia,minted,\N,2026.11.0,1
+XX-WESP:EU,XX-WESP,EU,European Union,minted,\N,2026.11.0,1
+XX-WESP:EUROPE,XX-WESP,EUROPE,Europe,minted,\N,2026.11.0,1
+XX-WESP:FUEL,XX-WESP,FUEL,Fuel-exporting countries,minted,\N,2026.11.0,1
+XX-WESP:HIC,XX-WESP,HIC,High-income economies,minted,\N,2026.11.0,1
+XX-WESP:LAC,XX-WESP,LAC,Latin America and the Caribbean,minted,\N,2026.11.0,1
+XX-WESP:LDC,XX-WESP,LDC,Least developed countries,minted,\N,2026.11.0,1
+XX-WESP:LIC,XX-WESP,LIC,Low-income economies,minted,\N,2026.11.0,1
+XX-WESP:LLDC,XX-WESP,LLDC,Landlocked developing countries,minted,\N,2026.11.0,1
+XX-WESP:LMIC,XX-WESP,LMIC,Lower-middle-income economies,minted,\N,2026.11.0,1
+XX-WESP:MAJDEV,XX-WESP,MAJDEV,Major developed economies (G7),minted,\N,2026.11.0,1
+XX-WESP:MCAM,XX-WESP,MCAM,Mexico and Central America,minted,\N,2026.11.0,1
+XX-WESP:NAFR,XX-WESP,NAFR,North Africa,minted,\N,2026.11.0,1
+XX-WESP:NAMER,XX-WESP,NAMER,Northern America,minted,\N,2026.11.0,1
+XX-WESP:OTHEU,XX-WESP,OTHEU,Other Europe,minted,\N,2026.11.0,1
+XX-WESP:SAFR,XX-WESP,SAFR,Southern Africa,minted,\N,2026.11.0,1
+XX-WESP:SAMER,XX-WESP,SAMER,South America,minted,\N,2026.11.0,1
+XX-WESP:SASIA,XX-WESP,SASIA,South Asia,minted,\N,2026.11.0,1
+XX-WESP:SEE,XX-WESP,SEE,South-Eastern Europe,minted,\N,2026.11.0,1
+XX-WESP:SIDS,XX-WESP,SIDS,Small island developing States,minted,\N,2026.11.0,1
+XX-WESP:TRANS,XX-WESP,TRANS,Economies in transition,minted,\N,2026.11.0,1
+XX-WESP:UMIC,XX-WESP,UMIC,Upper-middle-income economies,minted,\N,2026.11.0,1
+XX-WESP:WAFR,XX-WESP,WAFR,West Africa,minted,\N,2026.11.0,1
+XX-WESP:WASIA,XX-WESP,WASIA,Western Asia,minted,\N,2026.11.0,1

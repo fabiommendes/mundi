@@ -9,7 +9,7 @@ from mundi._resolve import code
 from mundi._search import search
 from mundi._verify import VerifyReport, verify
 
-__version__ = "1.0.0a0"
+__version__ = "1.0.0a1"
 
 __all__ = [
     "ProviderInfo",

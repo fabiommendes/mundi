@@ -79,11 +79,11 @@ def test_entry_point_metadata_and_inputs(wheel: Path, tmp_path: Path) -> None:
     assert "[mundi.data]" in text and "wesp = mundi_data_un" in text
     requires = sorted(line for line in info.splitlines() if line.startswith("Requires-Dist"))
     assert requires == [
-        "Requires-Dist: mundi-spine>=2026.11.0a0",
-        "Requires-Dist: mundi<2,>=1.0.0a0",
+        "Requires-Dist: mundi-spine>=2026.11.0",
+        "Requires-Dist: mundi<2,>=1.0.0a1",
     ]
     meta = read_meta(tmp_path / "data.sqlite")
-    assert meta["provider"] == "wesp" and meta["built_against_spine"] == "2026.11.0a0"
+    assert meta["provider"] == "wesp" and meta["built_against_spine"] == "2026.11.0"
     check_metadata(wheel, root=ROOT)
 
 

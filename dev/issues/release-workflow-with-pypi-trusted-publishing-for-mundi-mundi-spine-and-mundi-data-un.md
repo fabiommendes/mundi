@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m2]
 relatedTo: [0006-mundi-spine-is-its-own-distribution-with-its-own-version, 0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria]
 kind: task
 milestone: M2
 created: 2026-11-08
 creator: Architecture
+closed: 2026-11-08
 ---
 
 # Release workflow with PyPI trusted publishing for mundi, mundi-spine and mundi-data-un
