@@ -465,3 +465,33 @@ def test_the_loader_applies_the_name_rules(tmp_path: Path) -> None:
     two = ID_COLUMN + '[[columns]]\nname = "ID"\ndtype = "string"\n'
     with pytest.raises(SchemaError, match="case-insensitively"):
         load_schema(write(tmp_path, table(columns=two)))
+
+
+TWO_COLUMNS = ID_COLUMN + '\n[[columns]]\nname = "parent"\ndtype = "string"\n'
+
+
+def test_indexes_default_to_none(tmp_path: Path) -> None:
+    assert load_schema(write(tmp_path, table())).indexes == ()
+
+
+def test_indexes_are_loaded_in_order(tmp_path: Path) -> None:
+    extra = 'indexes = [["parent", "id"], ["parent"]]'
+    schema = load_schema(write(tmp_path, table(extra, TWO_COLUMNS)))
+    assert schema.indexes == (("parent", "id"), ("parent",))
+
+
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        ('indexes = "parent"', "list of column lists"),
+        ("indexes = [[]]", "at least one column"),
+        ('indexes = [["nope"]]', "not found"),
+        ('indexes = [["parent", "parent"]]', "repeats a column"),
+        ('indexes = [["parent"], ["parent"]]', "declared twice"),
+        ("indexes = [[1]]", "list of strings"),
+        ('indexes = ["parent"]', "list of strings"),
+    ],
+)
+def test_indexes_reject_bad_declarations(tmp_path: Path, extra: str, message: str) -> None:
+    with pytest.raises(SchemaError, match=message):
+        load_schema(write(tmp_path, table(extra, TWO_COLUMNS)))

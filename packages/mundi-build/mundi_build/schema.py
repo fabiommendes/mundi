@@ -11,6 +11,7 @@ A schema file looks like this::
     mixed_ref = false            # optional
     overlap_basis = "claimant"   # optional: "claimant" or "listed" (ADR 0011)
     territory_basis = "current"  # optional: "current" or "as_reported" (ADR 0005)
+    indexes = [["parent", "relation"]]   # optional: secondary indexes, one list of columns each
 
     [bins]                       # required for frames, forbidden for tables
     edges = [0, 5, 10]
@@ -248,6 +249,8 @@ class TableSchema:
     mixed_ref: bool = False
     overlap_basis: str | None = None
     territory_basis: str | None = None
+    indexes: tuple[tuple[str, ...], ...] = ()
+    """Secondary indexes the writer creates after the inserts: one column tuple each."""
 
     def __post_init__(self) -> None:
         if self.name != PROV_TABLE:  # the built-in provenance table only
@@ -322,6 +325,18 @@ class TableSchema:
             raise SchemaError(
                 f"table {self.name!r}: territory_basis must be one of {_TERRITORY_BASES[:2]}"
             )
+        seen_indexes: set[tuple[str, ...]] = set()
+        for index in self.indexes:
+            if not index:
+                raise SchemaError(f"table {self.name!r}: an index needs at least one column")
+            if len(set(index)) != len(index):
+                raise SchemaError(f"table {self.name!r}: index {list(index)} repeats a column")
+            for column in index:
+                if column not in names:
+                    raise SchemaError(f"table {self.name!r}: index column {column!r} not found")
+            if index in seen_indexes:
+                raise SchemaError(f"table {self.name!r}: index {list(index)} is declared twice")
+            seen_indexes.add(index)
         if self.partition_by is not None:
             column, _, width = self.partition_by.partition(":")
             if column not in names:
@@ -423,7 +438,8 @@ BUILTIN_SCHEMAS: dict[str, TableSchema] = {
 
 _TOP_KEYS = {
     "name", "kind", "universe", "primary_key", "partition_by", "fill_policy",
-    "mixed_source", "mixed_ref", "overlap_basis", "territory_basis", "bins", "columns",
+    "mixed_source", "mixed_ref", "overlap_basis", "territory_basis", "indexes", "bins",
+    "columns",
 }  # fmt: skip
 _COLUMN_KEYS = {"name", "dtype", "nullable", "unit", "doc", "levels", "scale"}
 _BINS_KEYS = {"edges", "open_last", "columns"}
@@ -523,6 +539,13 @@ def load_schema(path: Path) -> TableSchema:
     partition_by = raw.get("partition_by")
     if partition_by is not None:
         partition_by = _typed(raw, "partition_by", str, None, where)
+    raw_indexes = raw.get("indexes", [])
+    if not isinstance(raw_indexes, list):
+        raise SchemaError(f"{where}: 'indexes' must be a list of column lists")
+    indexes = tuple(
+        _str_list(item, "indexes", where)
+        for item in raw_indexes  # pyright: ignore[reportUnknownVariableType]
+    )
     return TableSchema(
         name=table_name,
         primary_key=_str_list(raw.get("primary_key"), "primary_key", where),
@@ -536,4 +559,5 @@ def load_schema(path: Path) -> TableSchema:
         mixed_ref=_typed(raw, "mixed_ref", bool, False, where),
         overlap_basis=overlap_basis,
         territory_basis=territory_basis,
+        indexes=indexes,
     )
