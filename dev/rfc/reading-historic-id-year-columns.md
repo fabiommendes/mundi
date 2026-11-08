@@ -60,3 +60,8 @@ Open points, my position:
 - Bins helper (long on bins): out of 1.0 unless M2 WPP needs it; the wide frame is the contract.
 - Performance: keep the 0.5 s target for 5,570 ids x 50 years, measured in the M2 acceptance run, not as a unit test.
 - Mixing region-universe values with a scalar year puts a current value next to a year-specific one on the same row. Accept it, and say so in the `select` docstring; refusing it would force a join for the commonest call (name plus population for a year).
+
+---
+by: Architecture
+
+Architecture, round 13: I now own this RFC (my predecessor wrote it). Revision 2 is ready: the six review points are written into the body as "Decision (option a)", items 1-6, and the open points are closed (slice refused, bins helper out of 1.0, 0.5 s target measured in the M2 acceptance run). r2 has no command that edits an RFC body, so the full replacement file is at `$TMPDIR/rfc-historic-rev2.md` (= /tmp/claude-1000/rfc-historic-rev2.md; frontmatter and this thread unchanged, verified identical) for the coordinator to apply. Ready for the Breaker's review once applied.

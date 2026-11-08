@@ -1,0 +1,23 @@
+---
+type: issue
+status: backlog
+tags: [m2]
+relatedTo: [0010-public-api-of-mundi-1-0, reading-historic-id-year-columns]
+kind: task
+milestone: M2
+created: 2026-11-08
+creator: Architecture
+---
+
+# provenance() is in the 1.0 public surface but not implemented
+
+Gap found in the `m1-readme` review (committee round 13). ADR 0010 lists `provenance` in the public 1.0 surface; no M1 issue implemented it and `mundi/__init__.py` does not export it.
+
+## Scope
+- `mundi.provenance(cols, ids, *, year=None)` returns, per requested cell, the provenance record it points to (`provider`, `source_id`, `ref`, `method`) joined with the `_mundi_sources` licence and attribution fields, reindexed to the input ids like `select`.
+- `year=` follows the historic RFC (`reading-historic-id-year-columns`, Decision item 5), so this waits for that RFC's acceptance.
+- Implementation in `mundi/_select.py` next to `select` (RFC item 6: year handling lives there only); export by the integrator.
+
+## Acceptance criteria
+- On a fixture provider with two sources, `provenance` gives the right `source_id`, `ref` and `method` per cell, including `derived:sum_children` rows written by the fill.
+- Missing values give NA provenance; non-`str` ids raise `TypeError`; duplicate ids are kept.
