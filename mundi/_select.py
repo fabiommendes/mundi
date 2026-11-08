@@ -10,9 +10,8 @@ Column references in part (a) of the core reads:
   of a historic read is an open API decision);
 * a bare identity name (``name``, ``type``, ...): read from the ``region`` tables of the
   enabled providers, the spine first. Ids are unique across providers, so at most one
-  row answers.
-
-Short names, ``bind`` and the DSL arrive with part (b), which replaces ``_resolve`` only.
+  row answers;
+* a short name, which ``mundi._names`` resolves (uniqueness, ``bind``, strict mode).
 
 Everything is read through ``mundi._providers.query``, so a read sees one consistent
 snapshot. The catalog of columns is rebuilt when the snapshot changes.
@@ -24,7 +23,7 @@ import datetime as dt
 import itertools
 import json
 import threading
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -32,7 +31,6 @@ import pandas as pd
 
 from mundi import _providers
 from mundi._providers import SPINE_PROVIDER
-from mundi.errors import ProviderDisabled, ProviderNotInstalled
 
 __all__ = [
     "IDENTITY_COLUMNS",
@@ -233,66 +231,11 @@ def generation() -> int:
     return _catalog().generation
 
 
-def _resolve(cols: Sequence[str]) -> list[ColumnRef]:
-    """Resolve column references. Part (b) replaces this function (short names, ``bind``)."""
-    cat = _catalog()
-    return [_resolve_one(cat, col) for col in cols]
+def _resolve(cols: Sequence[str], bind: Mapping[str, str] | None = None) -> list[ColumnRef]:
+    """Resolve column references (``mundi._names``: qualified and short names, ``bind``)."""
+    from mundi import _names  # here, not at the top: ``_names`` imports this module
 
-
-def _resolve_one(cat: _Catalog, col: str) -> ColumnRef:
-    if not isinstance(col, str):  # pyright: ignore[reportUnnecessaryIsInstance]
-        raise TypeError(f"column names must be str, got {type(col).__name__}: {col!r}")
-    ref = cat.refs.get(col)
-    if ref is not None:
-        return ref
-    provider, dot, column = col.partition(".")
-    if dot:
-        ref = _qualified(cat, provider, column)
-    elif col in IDENTITY_COLUMNS:
-        ref = _identity(cat, col)
-    else:
-        raise NotImplementedError(
-            f"short column name {col!r}: only qualified names ('provider.column') and the "
-            "identity columns work for now"
-        )
-    cat.refs[col] = ref
-    return ref
-
-
-def _qualified(cat: _Catalog, provider: str, column: str) -> ColumnRef:
-    p = cat.snap.get(provider)
-    if p is None:
-        raise ProviderNotInstalled(f"no provider {provider!r} installed")
-    if p.reason is not None:
-        raise ProviderDisabled(provider, p.reason)
-    infos = cat.data[provider].get(column)
-    if not infos:
-        raise KeyError(f"provider {provider!r} has no column {column!r}")
-    for info in infos:
-        if info.universe == _REGION_UNIVERSE:
-            return ColumnRef(provider, info.table, column, info.dtype, info.universe, info.levels)
-    raise NotImplementedError(
-        f"column {provider}.{column} is in a {infos[0].universe!r} table; reading historic "
-        "data needs the year argument of the M2 API, which is not decided yet"
-    )
-
-
-def _identity(cat: _Catalog, column: str) -> ColumnRef:
-    sources = cat.region_sources(column)
-    if not sources:
-        if SPINE_PROVIDER not in cat.snap:
-            raise ProviderNotInstalled(f"no provider {SPINE_PROVIDER!r} installed")
-        spine = cat.snap[SPINE_PROVIDER]
-        if spine.reason is not None:
-            raise ProviderDisabled(SPINE_PROVIDER, spine.reason)
-        raise KeyError(f"no installed provider has the identity column {column!r}")
-    first = cat.region[sources[0][0]][column]
-    levels: list[str] = []
-    for provider, _ in sources:
-        levels.extend(lv for lv in cat.region[provider][column].levels if lv not in levels)
-    return ColumnRef(
-        sources[0][0], _REGION_TABLE, column, first.dtype, _REGION_UNIVERSE, tuple(levels)
-    )
+    return _names.resolve(cols, bind=bind)
 
 
 def _sources(cat: _Catalog, ref: ColumnRef) -> list[tuple[str, str]]:
@@ -388,9 +331,11 @@ def _values(refs: Sequence[ColumnRef], ids: list[str]) -> list[list[Any]]:
     return result
 
 
-def values(cols: Sequence[str], ids: Iterable[str]) -> tuple[list[ColumnRef], list[list[Any]]]:
+def values(
+    cols: Sequence[str], ids: Iterable[str], *, bind: Mapping[str, str] | None = None
+) -> tuple[list[ColumnRef], list[list[Any]]]:
     """Resolve ``cols`` and read their raw Python values for ``ids`` (``None`` when missing)."""
-    refs = _resolve(_check_cols(cols))
+    refs = _resolve(_check_cols(cols), bind)
     return refs, _values(refs, check_ids(ids))
 
 
@@ -402,18 +347,21 @@ def _check_cols(cols: Sequence[str]) -> Sequence[str]:
     return list(cols)
 
 
-def select(cols: Sequence[str], ids: Iterable[str]) -> pd.DataFrame:
+def select(
+    cols: Sequence[str], ids: Iterable[str], *, bind: Mapping[str, str] | None = None
+) -> pd.DataFrame:
     """Read ``cols`` for ``ids``: one statement per ``(provider, table)``, ids via ``json_each``.
 
     The result has one row per input id, in the input order, duplicates kept, indexed by
     ``id``. A value that does not exist is NA (``pd.NA``, ``NaT`` for dates). Columns are
     cast to the schema dtypes (ADR 0002). Non-``str`` ids raise ``TypeError``. Retired
     regions are reached: validity filters belong to ``regions()`` and ``children()``.
-    Column references: see the module docstring.
+    Column references: see the module docstring. ``bind`` maps short names to qualified
+    ones for this call and wins over ``mundi.bind``.
     """
     names = _check_cols(cols)
     id_list = check_ids(ids)
-    refs = _resolve(names)
+    refs = _resolve(names, bind)
     columns = _values(refs, id_list)
     index = pd.Index(id_list, name="id")
     series: list[pd.Series] = []
@@ -430,7 +378,7 @@ def select(cols: Sequence[str], ids: Iterable[str]) -> pd.DataFrame:
 def lookup(col: str, id: str) -> Any:
     """One indexed lookup: the Python value of ``col`` for ``id``, ``None`` when missing."""
     cat = _catalog()
-    ref = _resolve_one(cat, col)
+    ref = _resolve([col])[0]
     column = _quote(ref.column)
     for provider, table in _sources(cat, ref):
         rows = _providers.query(

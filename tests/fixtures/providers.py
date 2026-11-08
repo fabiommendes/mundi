@@ -138,21 +138,23 @@ def reserved_tags_table(tags: Sequence[str]) -> TableInput:
     return TableInput(schema, frame)
 
 
-def value_table(name: str = "t", values: Mapping[str, int] | None = None) -> TableInput:
-    """A data table ``name(id, value)``; ``values`` maps id to an integer."""
+def value_table(
+    name: str = "t", values: Mapping[str, int] | None = None, column: str = "value"
+) -> TableInput:
+    """A data table ``name(id, <column>)``; ``values`` maps id to an integer."""
     values = {"A": 1, "B": 2} if values is None else values
     schema = TableSchema(
         name,
         ("id",),
         (
             ColumnSpec("id", "string", nullable=False),
-            ColumnSpec("value", "Int64", nullable=False),
+            ColumnSpec(column, "Int64", nullable=False),
         ),
     )
     frame = pd.DataFrame(
         {
             "id": _strings(list(values)),
-            "value": pd.Series(list(values.values()), dtype="Int64"),
+            column: pd.Series(list(values.values()), dtype="Int64"),
             "_prov": _prov_frame(len(values)),
         }
     )
