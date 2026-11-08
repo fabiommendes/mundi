@@ -38,10 +38,10 @@ ships it in the wheel, and a metadata hook that sets
     [tool.hatch.metadata.hooks.mundi]  # enables the metadata hook
 
     [project.entry-points."mundi.data"]
-    un = "mundi_data_un"
+    wesp = "mundi_data_un"
 
     [tool.mundi]
-    provider = "un"                  # required
+    provider = "wesp"                # required
     import_package = "mundi_data_un"  # required: where data.sqlite goes
     schema_dir = "data"              # default "data", relative to the project root
     data_dir = "data"                # default "data"
@@ -52,6 +52,46 @@ ships it in the wheel, and a metadata hook that sets
 
     [tool.mundi.built_against]       # optional: dist -> version, stored in _mundi_meta
     mundi-spine = "2026.11.0"
+
+Several providers in one distribution (ADR 0007, 0008). The distribution-wide keys
+(``spine_version``, ``spine_root``, ``built_against``, ``dependencies``) stay in
+``[tool.mundi]`` and each provider is a ``[[tool.mundi.providers]]`` entry with its own
+``provider``, ``import_package`` (dotted, e.g. ``mundi_data_un.wesp``), ``schema_dir``,
+``data_dir`` and ``sources``::
+
+    [project.entry-points."mundi.data"]
+    wpp = "mundi_data_un.wpp"
+    wesp = "mundi_data_un.wesp"
+
+    [tool.mundi]
+    spine_version = "2026.11.0"
+    spine_root = "../mundi-spine"
+
+    [[tool.mundi.providers]]
+    provider = "wpp"
+    import_package = "mundi_data_un.wpp"
+    schema_dir = "wpp/schema"
+    data_dir = "wpp/data"
+    sources = "wpp/sources.toml"
+
+    [[tool.mundi.providers]]
+    provider = "wesp"
+    import_package = "mundi_data_un.wesp"
+    schema_dir = "wesp/schema"
+    data_dir = "wesp/data"
+    sources = "wesp/sources.toml"
+
+The single form above stays valid (the spine uses it); mixing the two in one file is an
+error. ``read_configs`` returns one ``PackageConfig`` per provider and ``read_config(root,
+provider=None)`` the one that is named (or the only one). The build hook writes one
+``data.sqlite`` per provider at ``<import_package path>/data.sqlite``, each through the
+same pipeline (``build_package(root, provider=...)``; ``build_distribution`` builds all).
+Two providers cannot share an id, an import package or a ``data_dir``. Every provider
+needs a ``mundi.data`` entry point named after it whose value is its ``import_package``.
+The wheel has one ``Requires-Dist: mundi-spine>=<spine_version>``; ``check_metadata``
+checks every provider file in it. For the required excludes a recursive pattern declared
+for a parent package (``/mundi_data_un/**/*.csv``) covers its subpackages, while
+``data.sqlite`` is excluded per provider package.
 
 ``[tool.mundi]`` rejects unknown keys. ``package`` and ``data_version`` come from
 ``[project]``. ``spine_version`` becomes both ``_mundi_meta.built_against_spine`` and the
@@ -145,15 +185,18 @@ from mundi_build.validate import Report, ValidationError, validate
 
 __all__ = [
     "DATA_FILE",
+    "ENTRY_POINT_GROUP",
     "MundiBuildHook",
     "MundiBuildWarning",
     "MundiMetadataHook",
     "PackageConfig",
     "PackageError",
+    "build_distribution",
     "build_package",
     "check_metadata",
     "edge_hash",
     "read_config",
+    "read_configs",
 ]
 
 DATA_FILE = "data.sqlite"
@@ -161,17 +204,12 @@ DATA_FILE = "data.sqlite"
 
 SPINE_DIST = "mundi-spine"
 
-_KEYS = {
-    "provider",
-    "import_package",
-    "schema_dir",
-    "data_dir",
-    "sources",
-    "spine_version",
-    "spine_root",
-    "built_against",
-    "dependencies",
-}
+ENTRY_POINT_GROUP = "mundi.data"
+_PROVIDER_KEYS = frozenset({"provider", "import_package", "schema_dir", "data_dir", "sources"})
+_DISTRIBUTION_KEYS = frozenset(
+    {"providers", "spine_version", "spine_root", "built_against", "dependencies"}
+)
+_KEYS = _PROVIDER_KEYS | _DISTRIBUTION_KEYS
 SPINE_PROVIDER = "mundi"
 _SDIST_EXCLUDES = ("**/*.tmp", "**/*-journal", "data.sqlite")
 _WHEEL_EXCLUDES = ("**/*.csv", "**/*.schema.toml", *_SDIST_EXCLUDES)
@@ -189,13 +227,21 @@ class MundiBuildWarning(UserWarning):
 
 @dataclass(frozen=True)
 class PackageConfig:
-    """A data package's ``pyproject.toml`` read for the build. Paths are absolute."""
+    """One provider of a data distribution, read from its ``pyproject.toml``.
+
+    A distribution with several providers yields one ``PackageConfig`` per provider:
+    ``root``, ``package``, ``data_version`` and the distribution-wide fields
+    (``spine_version``, ``spine_root``, ``built_against``, ``dependencies``) repeat in
+    each, and ``provider``, ``import_package``, ``schema_dir``, ``data_dir`` and
+    ``sources`` are the provider's own. Paths are absolute.
+    """
 
     root: Path
     package: str
     data_version: str
     provider: str
     import_package: str
+    """The dotted import package that holds this provider's ``data.sqlite``."""
     schema_dir: Path
     data_dir: Path
     sources: Path | None
@@ -206,12 +252,57 @@ class PackageConfig:
     built_against: dict[str, str]
     dependencies: tuple[str, ...]
 
+    @property
+    def import_dir(self) -> Path:
+        """The directory of ``import_package`` in the source tree."""
+        return self.root.joinpath(*self.import_package.split("."))
+
+    @property
+    def data_path(self) -> Path:
+        """Where the editable build publishes this provider's ``data.sqlite``."""
+        return self.import_dir / DATA_FILE
+
+    @property
+    def wheel_member(self) -> str:
+        """The path of this provider's ``data.sqlite`` inside a wheel."""
+        return f"{self.import_package.replace('.', '/')}/{DATA_FILE}"
+
 
 # ------------------------------------------------------------------------ config
 
 
-def read_config(root: Path) -> PackageConfig:
-    """Read and validate ``[project]`` and ``[tool.mundi]`` of ``root/pyproject.toml``."""
+def read_config(root: Path, provider: str | None = None) -> PackageConfig:
+    """The ``PackageConfig`` of one provider of the distribution at ``root``.
+
+    Without ``provider`` the distribution must have exactly one; otherwise the error lists
+    the provider ids. See ``read_configs`` for the validation.
+    """
+    configs = read_configs(root)
+    if provider is None:
+        if len(configs) != 1:
+            raise PackageError(
+                f"{Path(root) / 'pyproject.toml'}: {len(configs)} providers "
+                f"({', '.join(c.provider for c in configs)}); name one"
+            )
+        return configs[0]
+    for config in configs:
+        if config.provider == provider:
+            return config
+    raise PackageError(
+        f"{Path(root) / 'pyproject.toml'}: no provider {provider!r} "
+        f"(has {', '.join(c.provider for c in configs)})"
+    )
+
+
+def read_configs(root: Path) -> tuple[PackageConfig, ...]:
+    """Read and validate ``[project]`` and ``[tool.mundi]`` of ``root/pyproject.toml``.
+
+    Returns one ``PackageConfig`` per provider, in file order. The single form puts
+    ``provider``, ``import_package`` and the other provider keys directly in
+    ``[tool.mundi]``; the list form has one ``[[tool.mundi.providers]]`` entry per
+    provider. Mixing both is an error. Every provider needs a ``mundi.data`` entry point
+    named after it whose value is its ``import_package``.
+    """
     root = Path(root).resolve()
     path = root / "pyproject.toml"
     try:
@@ -237,19 +328,14 @@ def read_config(root: Path) -> PackageConfig:
     if unknown:
         raise PackageError(f"{path}: unknown [tool.mundi] keys: {', '.join(unknown)}")
 
-    provider = _text(path, table, "provider", required=True)
-    import_package = _text(path, table, "import_package", required=True)
-    assert provider is not None and import_package is not None
-    if not import_package.isidentifier():
-        raise PackageError(f"{path}: import_package {import_package!r} is not a package name")
-    schema_dir = _inside(path, root, _text(path, table, "schema_dir") or _DEFAULT_DATA_DIR)
-    data_dir = _inside(path, root, _text(path, table, "data_dir") or _DEFAULT_DATA_DIR)
-    explicit_sources = _text(path, table, "sources")
-    sources = _inside(path, root, explicit_sources or _DEFAULT_SOURCES)
-    if not sources.is_file():
-        if explicit_sources is not None:
-            raise PackageError(f"{path}: sources file {explicit_sources!r} not found")
-        sources = None
+    entries = _provider_entries(path, table)
+    ids = [_text(path, entry, "provider", required=True, where=where) for entry, where in entries]
+    if "providers" in table and SPINE_PROVIDER in ids:
+        raise PackageError(
+            f"{path}: the spine (provider = {SPINE_PROVIDER!r}) uses the single form of "
+            "[tool.mundi], not [[tool.mundi.providers]]"
+        )
+    is_spine = ids == [SPINE_PROVIDER]
 
     spine_version = _text(path, table, "spine_version")
     if spine_version is not None:
@@ -266,7 +352,7 @@ def read_config(root: Path) -> PackageConfig:
         )
     spine_root_text = _text(path, table, "spine_root")
     spine_root: Path | None = None
-    if provider == SPINE_PROVIDER:
+    if is_spine:
         if spine_root_text is not None or spine_version is not None:
             raise PackageError(
                 f"{path}: the spine itself (provider = {SPINE_PROVIDER!r}) sets neither "
@@ -291,30 +377,133 @@ def read_config(root: Path) -> PackageConfig:
             raise PackageError(
                 f"{path}: do not list {SPINE_DIST} in dependencies; spine_version sets its bound"
             )
-    return PackageConfig(
-        root=root,
-        package=name,
-        data_version=version,
-        provider=provider,
-        import_package=import_package,
-        schema_dir=schema_dir,
-        data_dir=data_dir,
-        sources=sources,
-        spine_version=spine_version,
-        spine_root=spine_root,
-        built_against=built_against,
-        dependencies=tuple(dependencies),
+
+    configs: list[PackageConfig] = []
+    for entry, where in entries:
+        provider = _text(path, entry, "provider", required=True, where=where)
+        import_package = _text(path, entry, "import_package", required=True, where=where)
+        assert provider is not None and import_package is not None
+        if not all(part.isidentifier() for part in import_package.split(".")):
+            raise PackageError(
+                f"{path}: {where} import_package {import_package!r} is not a package name "
+                "(identifiers separated by dots)"
+            )
+        schema_dir = _inside(
+            path, root, _text(path, entry, "schema_dir", where=where) or _DEFAULT_DATA_DIR
+        )
+        data_dir = _inside(
+            path, root, _text(path, entry, "data_dir", where=where) or _DEFAULT_DATA_DIR
+        )
+        explicit_sources = _text(path, entry, "sources", where=where)
+        sources = _inside(path, root, explicit_sources or _DEFAULT_SOURCES)
+        if not sources.is_file():
+            if explicit_sources is not None:
+                raise PackageError(f"{path}: sources file {explicit_sources!r} not found")
+            sources = None
+        configs.append(
+            PackageConfig(
+                root=root,
+                package=name,
+                data_version=version,
+                provider=provider,
+                import_package=import_package,
+                schema_dir=schema_dir,
+                data_dir=data_dir,
+                sources=sources,
+                spine_version=spine_version,
+                spine_root=spine_root,
+                built_against=dict(built_against),
+                dependencies=tuple(dependencies),
+            )
+        )
+    _check_distinct(path, configs)
+    _check_entry_points(path, project, configs)
+    return tuple(configs)
+
+
+def _provider_entries(path: Path, table: dict[str, Any]) -> list[tuple[dict[str, Any], str]]:
+    """The provider tables with a label for messages: the single form or the list form."""
+    single = sorted(set(table) & _PROVIDER_KEYS)
+    if "providers" not in table:
+        return [({k: table[k] for k in single}, "[tool.mundi]")]
+    if single:
+        raise PackageError(
+            f"{path}: [tool.mundi] mixes [[tool.mundi.providers]] with the single-provider "
+            f"keys {', '.join(single)}; use one form"
+        )
+    listed: object = table["providers"]
+    if not isinstance(listed, list) or not listed:
+        raise PackageError(f"{path}: [tool.mundi] providers must be a non-empty list of tables")
+    entries: list[tuple[dict[str, Any], str]] = []
+    for number, item in enumerate(listed, 1):  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
+        where = f"[[tool.mundi.providers]] #{number}"
+        if not isinstance(item, dict):
+            raise PackageError(f"{path}: {where} must be a table")
+        entry = {str(k): v for k, v in item.items()}  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
+        unknown = sorted(set(entry) - _PROVIDER_KEYS)
+        if unknown:
+            raise PackageError(
+                f"{path}: unknown {where} keys: {', '.join(unknown)} "
+                f"(allowed: {', '.join(sorted(_PROVIDER_KEYS))}; the distribution-wide keys "
+                "belong to [tool.mundi])"
+            )
+        entries.append((entry, where))
+    return entries
+
+
+def _check_distinct(path: Path, configs: list[PackageConfig]) -> None:
+    """No two providers of a distribution share an id, an import package or a data dir."""
+    for label, values in (
+        ("provider id", [c.provider for c in configs]),
+        ("import_package", [c.import_package for c in configs]),
+        ("data_dir", [str(c.data_dir) for c in configs]),
+    ):
+        for value in values:
+            if values.count(value) > 1:
+                raise PackageError(f"{path}: two providers share the {label} {value!r}")
+
+
+def _check_entry_points(
+    path: Path, project: Mapping[str, Any], configs: list[PackageConfig]
+) -> None:
+    """Each provider has a ``mundi.data`` entry point named after it, valued ``import_package``."""
+    group: object = project.get("entry-points", {}).get(ENTRY_POINT_GROUP, {})
+    declared = (
+        {str(k): str(v) for k, v in group.items()}  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
+        if isinstance(group, dict)
+        else {}
     )
+    for config in configs:
+        value = declared.get(config.provider)
+        if value is None:
+            raise PackageError(
+                f"{path}: provider {config.provider!r} has no entry point; add to "
+                f'[project.entry-points."{ENTRY_POINT_GROUP}"]: '
+                f'{config.provider} = "{config.import_package}"'
+            )
+        module = value.partition(":")[0].partition("[")[0].strip()
+        if module != config.import_package:
+            raise PackageError(
+                f"{path}: entry point {config.provider} = {value!r} differs from the "
+                f"import_package {config.import_package!r} of the provider"
+            )
 
 
-def _text(path: Path, table: Mapping[str, Any], key: str, *, required: bool = False) -> str | None:
+def _text(
+    path: Path,
+    table: Mapping[str, Any],
+    key: str,
+    *,
+    required: bool = False,
+    where: str = "[tool.mundi]",
+) -> str | None:
     value = table.get(key)
     if value is None:
         if required:
-            raise PackageError(f"{path}: [tool.mundi] {key} is required")
+            raise PackageError(f"{path}: {where} {key} is required")
         return None
     if not isinstance(value, str) or not value:
-        raise PackageError(f"{path}: [tool.mundi] {key} must be a non-empty string")
+        raise PackageError(f"{path}: {where} {key} must be a non-empty string")
     return value
 
 
@@ -346,24 +535,50 @@ def _inside(path: Path, root: Path, relative: str) -> Path:
 # ------------------------------------------------------------------------- build
 
 
-def build_package(root: Path, *, editable: bool = False, output: Path | None = None) -> Path:
-    """Build ``data.sqlite`` for the package at ``root`` and return its path.
+def build_package(
+    root: Path,
+    *,
+    provider: str | None = None,
+    editable: bool = False,
+    output: Path | None = None,
+) -> Path:
+    """Build the ``data.sqlite`` of one provider of the package at ``root``; return its path.
 
     The single build pipeline: read ``[tool.mundi]``, load the committed tables, write
     the file through ``writer.build`` (which publishes with ``os.replace``). It always
-    rebuilds. ``output`` is the published path. Without it, ``editable=True`` writes
-    ``<root>/<import_package>/data.sqlite`` in the source tree; ``editable=False``
-    needs an explicit ``output`` (a wheel build must not write into the source tree).
+    rebuilds. ``provider`` names the provider; it may be omitted when the distribution has
+    only one (``build_distribution`` builds all). ``output`` is the published path. Without
+    it, ``editable=True`` writes ``<root>/<import_package path>/data.sqlite`` in the source
+    tree; ``editable=False`` needs an explicit ``output`` (a wheel build must not write
+    into the source tree).
     """
-    return _build(read_config(root), editable=editable, output=output)
+    return _build(read_config(root, provider), editable=editable, output=output)
+
+
+def build_distribution(
+    root: Path, *, editable: bool = False, output_dir: Path | None = None
+) -> dict[str, Path]:
+    """Build every provider of the package at ``root``; return ``{provider: data.sqlite}``.
+
+    Each file goes through ``build_package``. With ``output_dir`` the files are
+    ``<output_dir>/<provider>/data.sqlite``; without it ``editable=True`` publishes each
+    into its import package, and ``editable=False`` is an error.
+    """
+    built: dict[str, Path] = {}
+    for config in read_configs(root):
+        target = None if output_dir is None else Path(output_dir) / config.provider / DATA_FILE
+        if target is not None:
+            target.parent.mkdir(parents=True, exist_ok=True)
+        built[config.provider] = _build(config, editable=editable, output=target)
+    return built
 
 
 def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Path:
     if output is None:
         if not editable:
             raise PackageError("a non-editable build needs an explicit output path")
-        output = config.root / config.import_package / DATA_FILE
-    if not (config.root / config.import_package).is_dir():
+        output = config.data_path
+    if not config.import_dir.is_dir():
         raise PackageError(f"import package directory {config.import_package!r} not found")
     inputs = _input_files(config)
     _refuse_crlf(config, inputs)
@@ -568,35 +783,52 @@ class MundiBuildHook(BuildHookInterface[Any]):
         self._scratch: Path | None = None
 
     def initialize(self, version: str, build_data: dict[str, Any]) -> None:
-        config = read_config(Path(self.root))
+        configs = read_configs(Path(self.root))
         if self.target_name == "sdist":
-            self._require_excludes(config.import_package, _SDIST_EXCLUDES)
+            for config in configs:
+                self._require_excludes(config.import_package, _SDIST_EXCLUDES)
             return
         if self.target_name != "wheel":
             return
-        self._require_excludes(config.import_package, _WHEEL_EXCLUDES)
+        for config in configs:
+            self._require_excludes(config.import_package, _WHEEL_EXCLUDES)
         if version == "editable":
-            _build(config, editable=True, output=None)
+            for config in configs:
+                _build(config, editable=True, output=None)
             return
         self._scratch = Path(tempfile.mkdtemp(prefix="mundi-build-"))
         try:
-            built = _build(config, editable=False, output=self._scratch / DATA_FILE)
+            for config in configs:
+                target = self._scratch / config.provider / DATA_FILE
+                target.parent.mkdir()
+                built = _build(config, editable=False, output=target)
+                build_data["force_include"][str(built)] = config.wheel_member
         except BaseException:
             self._cleanup()
             raise
-        build_data["force_include"][str(built)] = f"{config.import_package}/{DATA_FILE}"
 
     def _require_excludes(self, import_package: str, patterns: tuple[str, ...]) -> None:
         """Fail unless the target excludes ``patterns`` (scoped to the import package).
 
         Reads the effective ``exclude`` the way hatchling does: the target's own list when
-        it has one, else the one of ``[tool.hatch.build]``. Nothing is injected.
+        it has one, else the one of ``[tool.hatch.build]``. Nothing is injected. For a
+        dotted ``import_package`` a recursive pattern (``**/...``) also counts when it is
+        declared for an ancestor package, because it already matches below it;
+        ``data.sqlite`` must be excluded for the package itself.
         """
         target = self.build_config.target_config
         declared: object = target.get("exclude", self.build_config.build_config.get("exclude", []))
         have = {p for p in declared if isinstance(p, str)} if isinstance(declared, list) else set()  # pyright: ignore[reportUnknownVariableType]
-        required = [f"/{import_package}/{p}" for p in patterns]
-        missing = [p for p in required if p not in have]
+        parts = import_package.split(".")
+        ancestors = ["/".join(parts[:n]) for n in range(1, len(parts) + 1)]
+        missing: list[str] = []
+        for pattern in patterns:
+            own = f"/{'/'.join(parts)}/{pattern}"
+            accepted = {own}
+            if pattern.startswith("**/"):
+                accepted.update(f"/{ancestor}/{pattern}" for ancestor in ancestors)
+            if not accepted & have:
+                missing.append(own)
         if missing:
             snippet = "\n".join(
                 [f"[tool.hatch.build.targets.{self.target_name}]", "exclude = ["]
@@ -624,7 +856,7 @@ class MundiMetadataHook(MetadataHookInterface):
     PLUGIN_NAME = "mundi"
 
     def update(self, metadata: dict[str, Any]) -> None:
-        config = read_config(Path(self.root))
+        config = read_configs(Path(self.root))[0]  # the spine bound is distribution-wide
         dependencies = list(config.dependencies)
         if config.spine_version is not None:
             dependencies.append(f"{SPINE_DIST}>={config.spine_version}")
@@ -643,19 +875,22 @@ def hatch_register_metadata_hook() -> type[MundiMetadataHook]:
 
 # ------------------------------------------------------------------------- check
 
-_DATA_MEMBER = re.compile(r"[^/]+/data\.sqlite")
+_DATA_MEMBER = re.compile(r"[^/]+(?:/[^/]+)*/data\.sqlite")
 _METADATA_MEMBER = re.compile(r"[^/]+\.dist-info/METADATA")
 
 
 def check_metadata(wheel: Path, *, root: Path | None = None) -> None:
-    """Assert that a built wheel agrees with the ``data.sqlite`` inside it.
+    """Assert that a built wheel agrees with every ``data.sqlite`` inside it.
 
-    Raises ``PackageError`` when the wheel has no single ``<package>/data.sqlite``, when
-    its name or version differ from ``_mundi_meta``, or when its ``Requires-Dist`` for
-    ``mundi-spine`` is not exactly ``>=built_against_spine`` (and absent when that is
-    null). With ``root`` (the package source directory), it also raises when the inputs
-    recorded in ``_mundi_meta.inputs`` differ from the committed files: a different file
-    set, size or sha256 (ADR 0001, B3).
+    A wheel carries one ``<import package path>/data.sqlite`` per provider. Raises
+    ``PackageError`` when it has none, when two files are the same provider, when its name
+    or version differ from the ``_mundi_meta`` of any file, or when its single
+    ``Requires-Dist`` for ``mundi-spine`` is not exactly ``>=built_against_spine`` of every
+    file (and absent when that is null). With ``root`` (the package source directory), it
+    also raises when the wheel files are not exactly the providers of ``root`` at their
+    ``import_package`` paths, or when the inputs recorded in a file's ``_mundi_meta.inputs``
+    differ from the committed files of its provider: a different file set, size or sha256
+    (ADR 0001, B3).
     """
     wheel = Path(wheel)
     try:
@@ -664,34 +899,29 @@ def check_metadata(wheel: Path, *, root: Path | None = None) -> None:
         raise PackageError(f"{wheel}: not a readable wheel: {exc}") from exc
     with archive, tempfile.TemporaryDirectory(prefix="mundi-check-") as scratch:
         names = archive.namelist()
-        data = [n for n in names if _DATA_MEMBER.fullmatch(n)]
-        if len(data) != 1:
-            raise PackageError(f"{wheel}: expected one <package>/{DATA_FILE}, found {data}")
+        data = sorted(n for n in names if _DATA_MEMBER.fullmatch(n))
+        if not data:
+            raise PackageError(f"{wheel}: expected a <package>/{DATA_FILE}, found none")
         metadata_files = [n for n in names if _METADATA_MEMBER.fullmatch(n)]
         if len(metadata_files) != 1:
             raise PackageError(f"{wheel}: expected one dist-info/METADATA, found {metadata_files}")
-        extracted = Path(scratch) / DATA_FILE
-        extracted.write_bytes(archive.read(data[0]))
         message = email.parser.BytesParser().parsebytes(archive.read(metadata_files[0]))
-        try:
-            meta = writer.read_meta(extracted)
-        except Exception as exc:  # sqlite3 errors and the like: the file is unusable
-            raise PackageError(f"{wheel}: {DATA_FILE} is not a readable mundi file: {exc}") from exc
+        metas: dict[str, dict[str, Any]] = {}
+        for number, member in enumerate(data):
+            extracted = Path(scratch) / str(number) / DATA_FILE
+            extracted.parent.mkdir()
+            extracted.write_bytes(archive.read(member))
+            try:
+                metas[member] = writer.read_meta(extracted)
+            except Exception as exc:  # sqlite3 errors and the like: the file is unusable
+                raise PackageError(
+                    f"{wheel}: {member} is not a readable mundi file: {exc}"
+                ) from exc
 
-    package, data_version = str(meta["package"]), str(meta["data_version"])
-    if canonicalize_name(message.get("Name", "")) != canonicalize_name(package):
-        raise PackageError(f"{wheel}: Name {message.get('Name')!r} != _mundi_meta {package!r}")
-    try:
-        same_version = Version(message.get("Version", "")) == Version(data_version)
-    except InvalidVersion:
-        same_version = False
-    if not same_version:
-        raise PackageError(
-            f"{wheel}: Version {message.get('Version')!r} != _mundi_meta data_version "
-            f"{data_version!r}"
-        )
-
-    spine = meta["built_against_spine"]
+    providers = [str(meta["provider"]) for meta in metas.values()]
+    for provider in providers:
+        if providers.count(provider) > 1:
+            raise PackageError(f"{wheel}: two {DATA_FILE} files are the provider {provider!r}")
     bounds: list[str] = []
     for text in message.get_all("Requires-Dist", []):
         try:
@@ -700,16 +930,46 @@ def check_metadata(wheel: Path, *, root: Path | None = None) -> None:
             raise PackageError(f"{wheel}: invalid Requires-Dist {text!r}: {exc}") from exc
         if canonicalize_name(requirement.name) == SPINE_DIST:
             bounds.append(str(text))
-    if spine is None:
-        if bounds:
-            raise PackageError(f"{wheel}: built_against_spine is null but requires {bounds}")
-    elif not (len(bounds) == 1 and _is_lower_bound(bounds[0], str(spine))):
-        raise PackageError(
-            f"{wheel}: Requires-Dist for {SPINE_DIST} is {bounds}, expected "
-            f"'{SPINE_DIST}>={spine}' (built_against_spine)"
-        )
+    for member, meta in metas.items():
+        package, data_version = str(meta["package"]), str(meta["data_version"])
+        if canonicalize_name(message.get("Name", "")) != canonicalize_name(package):
+            raise PackageError(
+                f"{wheel}: Name {message.get('Name')!r} != _mundi_meta {package!r} in {member}"
+            )
+        try:
+            same_version = Version(message.get("Version", "")) == Version(data_version)
+        except InvalidVersion:
+            same_version = False
+        if not same_version:
+            raise PackageError(
+                f"{wheel}: Version {message.get('Version')!r} != _mundi_meta data_version "
+                f"{data_version!r} in {member}"
+            )
+        spine = meta["built_against_spine"]
+        if spine is None:
+            if bounds:
+                raise PackageError(f"{wheel}: built_against_spine is null but requires {bounds}")
+        elif not (len(bounds) == 1 and _is_lower_bound(bounds[0], str(spine))):
+            raise PackageError(
+                f"{wheel}: Requires-Dist for {SPINE_DIST} is {bounds}, expected "
+                f"'{SPINE_DIST}>={spine}' (built_against_spine of {member})"
+            )
     if root is not None:
-        _check_inputs(wheel, Path(root), meta["inputs"])
+        configs = read_configs(Path(root))
+        expected = sorted(c.wheel_member for c in configs)
+        if expected != data:
+            raise PackageError(
+                f"{wheel}: {DATA_FILE} files {data} differ from the providers of "
+                f"{Path(root).resolve()}, expected {expected}"
+            )
+        for config in configs:
+            meta = metas[config.wheel_member]
+            if str(meta["provider"]) != config.provider:
+                raise PackageError(
+                    f"{wheel}: {config.wheel_member} is the provider {meta['provider']!r}, "
+                    f"expected {config.provider!r}"
+                )
+            _check_inputs(wheel, config, meta["inputs"])
 
 
 def _is_lower_bound(text: str, version: str) -> bool:
@@ -724,9 +984,8 @@ def _is_lower_bound(text: str, version: str) -> bool:
     )
 
 
-def _check_inputs(wheel: Path, root: Path, recorded: object) -> None:
-    root = root.resolve()
-    config = read_config(root)
+def _check_inputs(wheel: Path, config: PackageConfig, recorded: object) -> None:
+    root = config.root
     committed = {p.relative_to(root).as_posix() for p in _input_files(config)}
     records: dict[str, Any] = {
         r["path"]: r
@@ -736,7 +995,7 @@ def _check_inputs(wheel: Path, root: Path, recorded: object) -> None:
         added = sorted(committed - set(records))
         removed = sorted(set(records) - committed)
         raise PackageError(
-            f"{wheel}: inputs differ from the committed files in {root} "
+            f"{wheel}: inputs of {config.provider!r} differ from the committed files in {root} "
             f"(not recorded: {added}, no longer committed: {removed}); rebuild"
         )
     for relative, record in sorted(records.items()):

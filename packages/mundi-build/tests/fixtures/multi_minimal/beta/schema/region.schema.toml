@@ -1,0 +1,33 @@
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "type"
+dtype = "category"
+nullable = false
+levels = ["world", "continent", "m49_area", "country", "withdrawn_country", "subdivision"]
+
+[[columns]]
+name = "country_id"
+dtype = "string"
+
+[[columns]]
+name = "admin_level"
+dtype = "Int64"
+
+[[columns]]
+name = "valid_from"
+dtype = "date"
+
+[[columns]]
+name = "valid_to"
+dtype = "date"

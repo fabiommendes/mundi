@@ -405,7 +405,7 @@ def test_unknown_tool_mundi_key_fails(project: Path, tmp_path: Path, env: dict[s
     [
         ('provider = "minimal"\n', "", "provider is required"),
         ('import_package = "mundi_data_minimal"\n', "", "import_package is required"),
-        ('import_package = "mundi_data_minimal"', 'import_package = "a.b"', "package name"),
+        ('import_package = "mundi_data_minimal"', 'import_package = "a-b"', "package name"),
         ('schema_dir = "schema"', 'schema_dir = "../outside"', "outside"),
         ('sources = "build/sources.toml"', 'sources = "build/none.toml"', "not found"),
         ('spine_version = "2026.11.0"', 'spine_version = "latest"', "not a version"),

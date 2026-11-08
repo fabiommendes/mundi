@@ -1,0 +1,4 @@
+id,name,type,country_id,admin_level,valid_from,valid_to,_prov
+XX-ITEM:A01,Item A01,subdivision,BR,\N,\N,\N,1
+XX-ITEM:A02,Item A02,subdivision,BR,\N,\N,\N,1
+XX-ITEM:A03,Item A03,subdivision,BR,\N,\N,\N,2

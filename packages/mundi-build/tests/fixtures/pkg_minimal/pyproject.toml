@@ -9,6 +9,9 @@ description = "Fixture data package for the mundi-build hatch hooks."
 requires-python = ">=3.12"
 dynamic = ["dependencies"]
 
+[project.entry-points."mundi.data"]
+minimal = "mundi_data_minimal"
+
 [tool.hatch.build.targets.wheel]
 packages = ["mundi_data_minimal"]
 dev-mode-dirs = ["."]

@@ -1,0 +1,10 @@
+[[source]]
+name = "beta-manual"
+publisher = "Fixture Org"
+dataset = "Beta things"
+url = "https://example.org/fixture/beta-things.pdf"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+retrieved = "2026-01-02"
+license = "CC0 1.0"
+license_status = "open"
+kind = "manual"
