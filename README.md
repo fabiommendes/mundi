@@ -597,8 +597,8 @@ use. `license_status` is `open` when no attribution is required and
 `attribution-required` when it is; `attribution` is the text to credit.
 
 ```python
->>> [(p.provider, p.distribution, p.disabled_reason) for p in mundi.providers()]
-[('mundi', 'mundi-spine', None)]
+>>> [(p.provider, p.disabled_reason) for p in mundi.providers()]
+[('mundi', None)]
 >>> spine = mundi.providers()[0]
 >>> sorted({status for *_, status in spine.licenses})
 ['attribution-required', 'open']
