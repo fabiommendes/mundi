@@ -6,6 +6,7 @@ installed (a bare ``PYTHONPATH`` run), a tiny dist-info that registers the same 
 point is put on the subprocess path instead.
 """
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -18,12 +19,14 @@ from importlib.metadata import entry_points
 from pathlib import Path
 
 import mundi_build
+import pandas as pd
 import pytest
 from mundi_build.hatch import (
     MundiBuildWarning,
     PackageError,
     build_package,
     check_metadata,
+    edge_hash,
     read_config,
 )
 from mundi_build.writer import WriterError, open_built, read_meta
@@ -761,3 +764,46 @@ def test_the_global_exclude_counts_when_the_target_has_none(
     wheel = build_wheel(project, tmp_path / "dist", env)
     with zipfile.ZipFile(wheel) as archive:
         assert not [n for n in archive.namelist() if n.endswith(".csv")]
+
+
+# ------------------------------------------------------------------------- edge_hash
+
+
+def relation_frame(rows: list[tuple[str, str, str]]) -> pd.DataFrame:
+    return pd.DataFrame(rows, columns=["child", "parent", "relation"]).astype("string")
+
+
+def test_edge_hash_is_the_sha256_of_the_sorted_default_lines() -> None:
+    frame = relation_frame(
+        [
+            ("BR-DF", "BR", "default"),
+            ("BR", "XX", "default"),
+            ("BR", "XAS", "continent"),
+            ("BR", "XEU", "continent"),
+        ]
+    )
+    expected = hashlib.sha256(b"BR\tXX\nBR-DF\tBR\n").hexdigest()
+    assert edge_hash(frame) == expected
+    assert edge_hash(frame.iloc[::-1]) == expected
+
+
+def test_edge_hash_ignores_other_relations_and_follows_default_edges() -> None:
+    base = [("BR", "XX", "default"), ("BR-DF", "BR", "default")]
+    plain = edge_hash(relation_frame(base))
+    assert edge_hash(relation_frame([*base, ("BR", "XAS", "continent")])) == plain
+    assert edge_hash(relation_frame([("BR", "XX", "default"), ("BR-DF", "XX", "default")])) != plain
+    empty = edge_hash(relation_frame([("BR", "XAS", "continent")]))
+    assert empty == hashlib.sha256(b"").hexdigest()
+
+
+def test_the_spine_records_its_edge_hash_and_a_package_copies_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pkg = copy_project(tmp_path / "pkg")
+    spine = tmp_path / SPINE.name
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    spine_file = build_package(spine, output=tmp_path / "spine.sqlite")
+    package_file = build_package(pkg, output=tmp_path / "pkg.sqlite")
+    expected = hashlib.sha256(b"BR\tXX\nBR-DF\tBR\n").hexdigest()
+    assert read_meta(spine_file)["edge_hash"] == expected
+    assert read_meta(package_file)["edge_hash"] == expected

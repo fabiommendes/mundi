@@ -1,0 +1,26 @@
+id,admin_level,expected_type,expected_parent,reason,_prov
+AZ-BAB,2,Rayon,AZ-NX,"Subdivision of AZ-NX Naxcivan: second order, though the type is first order elsewhere in AZ",2
+AZ-CUL,2,Rayon,AZ-NX,"Subdivision of AZ-NX Naxcivan: second order, though the type is first order elsewhere in AZ",2
+AZ-KAN,2,Rayon,AZ-NX,"Subdivision of AZ-NX Naxcivan: second order, though the type is first order elsewhere in AZ",2
+AZ-NV,2,Municipality,AZ-NX,"Subdivision of AZ-NX Naxcivan: second order, though the type is first order elsewhere in AZ",2
+AZ-ORD,2,Rayon,AZ-NX,"Subdivision of AZ-NX Naxcivan: second order, though the type is first order elsewhere in AZ",2
+AZ-SAD,2,Rayon,AZ-NX,"Subdivision of AZ-NX Naxcivan: second order, though the type is first order elsewhere in AZ",2
+AZ-SAH,2,Rayon,AZ-NX,"Subdivision of AZ-NX Naxcivan: second order, though the type is first order elsewhere in AZ",2
+AZ-SAR,2,Rayon,AZ-NX,"Subdivision of AZ-NX Naxcivan: second order, though the type is first order elsewhere in AZ",2
+FR-69M,2,Metropolitan collectivity with special status,FR-ARA,Metropolitan collectivity with special status: set to 2 by REQ-52 (the type row gives 1),2
+FR-75C,2,Metropolitan collectivity with special status,FR-IDF,Metropolitan collectivity with special status: set to 2 by REQ-52 (the type row gives 1),2
+IQ-AR,2,Governorate,IQ-KR,"Governorate under IQ-KR: second order, though the type is first order elsewhere in IQ",2
+IQ-DA,2,Governorate,IQ-KR,"Governorate under IQ-KR: second order, though the type is first order elsewhere in IQ",2
+IQ-SU,2,Governorate,IQ-KR,"Governorate under IQ-KR: second order, though the type is first order elsewhere in IQ",2
+RS-01,2,District,RS-VO,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-02,2,District,RS-VO,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-03,2,District,RS-VO,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-04,2,District,RS-VO,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-05,2,District,RS-VO,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-06,2,District,RS-VO,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-07,2,District,RS-VO,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-25,2,District,RS-KM,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-26,2,District,RS-KM,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-27,2,District,RS-KM,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-28,2,District,RS-KM,"District under an autonomous province: second order, first order elsewhere in RS",2
+RS-29,2,District,RS-KM,"District under an autonomous province: second order, first order elsewhere in RS",2

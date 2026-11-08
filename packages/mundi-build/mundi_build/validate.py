@@ -32,7 +32,22 @@ Rule ids, stable and short; tests and callers match on them, never on the messag
 ``country_outside_spine``, ``namespace_reserved_tag``, ``namespace_overlap``,
 ``namespace_region_type``, ``namespace_region_mismatch``, ``dropped_threshold``,
 ``level_partition``, ``reachability``, ``continent_complete``,
-``additivity_overlap``, ``fill_relation``.
+``additivity_overlap``, ``fill_relation``, ``retired_parent``,
+``column_unique_per_universe``.
+
+Spine-only rules (``spine=True``): ``default_root`` (REQ-29), ``default_one_parent``
+(REQ-30), ``m49_tree`` (REQ-61), ``composite_overlap`` (REQ-48), ``sovereignty_dual``
+(REQ-32), ``alias_code`` (REQ-14) and ``derived_consistent`` (the generated committed
+column ``region.parent_id`` equals the ``default`` parent, and the table
+``level_coverage`` equals the coverage the REQ-26 check derives). Each runs only when the
+tables it reads are loaded. ``dual_identities``, a curated table the spine does not ship,
+is read when a caller (``prepare``) passes it.
+
+``column_unique_per_universe`` (ADR 0009, spec round 12 D8) mirrors the core's import
+check: in one package a non-key column name (anything but ``id`` and ``year``) appears at
+most once per universe across its data tables. Identity tables (``region``, ``relation``,
+``aliases``) are not data tables for it, and the spine is exempt (the core never disables
+it and nobody selects its tables by qualified name).
 
 ``additivity_overlap`` covers every non-key ``Int64``/``Float64`` column of every data
 table keyed by ``id``, whatever its ``fill_policy`` (REQ-54: "in a column"): a complete
@@ -56,6 +71,7 @@ from mundi_build.writer import (
     PackageMeta,
     RelationSpec,
     TableInput,
+    sqlite_name,
 )
 
 __all__ = [
@@ -98,6 +114,10 @@ _G1 = (
 _DISAMBIG = r"~[0-9]{4}\Z"
 _CLASSES = {"digits": "[0-9]", "upper": "[A-Z]", "upper_digits": "[A-Z0-9]"}
 _ISO_LEVELS = (1, 2)
+_ROOT = "XX"
+_NO_DEFAULT_EDGE = frozenset({"continent", "m49_area"})
+_CODE_ALIAS_KINDS = frozenset({"former_code", "iso3166_2_dual", "legacy_0x", "alternate_code"})
+_KEY_COLUMNS = frozenset({"id", "year"})
 
 
 @dataclass(frozen=True)
@@ -440,6 +460,13 @@ class _Ctx:
         self.check_continents()
         self.check_fill_policies()
         self.check_retired_parents()
+        self.check_column_uniqueness()
+        if self.spine:
+            self.check_default_tree()
+            self.check_m49_tree()
+            self.check_duals()
+            self.check_alias_codes()
+            self.check_derived()
         self.check_context()
 
     # ---- ADR 0009, provider id
@@ -1042,6 +1069,358 @@ class _Ctx:
                 lost,
                 "current countries with no continent row (REQ-31, F3)",
             )
+
+    # ---- ADR 0009, round 12 D8: column names per universe
+
+    def check_column_uniqueness(self) -> None:
+        """A non-key column name is exported by one table per universe.
+
+        Mirrors the core's import check: the key columns are ``id`` and ``year``, and
+        ``region``, ``relation`` and the ``_mundi_*`` tables are not data tables. The spine
+        is exempt, as it is for the core, which never disables it.
+        """
+        if self.spine:
+            return
+        owners: dict[tuple[str, str], set[str]] = {}
+        for table in self.loaded.tables:
+            schema = table.schema
+            if schema.name in ("region", "relation") or sqlite_name(schema.name).startswith("_"):
+                continue
+            for column in schema.columns:
+                if column.name not in _KEY_COLUMNS:
+                    owners.setdefault((schema.universe, column.name), set()).add(schema.name)
+        for (universe, column), names in sorted(owners.items()):
+            if len(names) > 1:
+                self.fail(
+                    "column_unique_per_universe",
+                    ", ".join(sorted(names)),
+                    (column,),
+                    f"column {column!r} is exported by several tables of the {universe} "
+                    "universe, so provider.column would not mean one thing (ADR 0009)",
+                )
+
+    # ---- spine: REQ-29 and REQ-30, the default tree
+
+    def default_parents(self) -> dict[str, list[str]]:
+        """Child to the list of its ``default`` parents."""
+        edges = self.edges("default")
+        parents: dict[str, list[str]] = {}
+        pairs = zip(_obj(edges["child"]).tolist(), _obj(edges["parent"]).tolist(), strict=True)
+        for child, parent in pairs:
+            parents.setdefault(str(child), []).append(str(parent))
+        return parents
+
+    def check_default_tree(self) -> None:
+        """REQ-29: ``XX`` is the only root and the shape of the tree; REQ-30: one parent."""
+        region = self.table("region", ("id", "type"))
+        if region is None or self.table("relation", ("child", "parent", "relation")) is None:
+            return
+        ids = [str(i) for i in _obj(region["id"]).tolist()]
+        types = _obj(region["type"]).tolist()
+        size = len(ids)
+        level = _levels(region["admin_level"]) if "admin_level" in region.columns else None
+        has_level = level is not None
+        levels = level if level is not None else np.full(size, np.nan)
+        owner = (
+            dict(zip(ids, _obj(region["country_id"]).tolist(), strict=True))
+            if "country_id" in region.columns
+            else None
+        )
+        kind = dict(zip(ids, types, strict=True))
+        depth = dict(zip(ids, levels.tolist(), strict=True))
+        # ISO subdivisions mapped to NA are linked by subdivision_overlay only (REQ-29).
+        unlinked = {
+            i
+            for i, t, v in zip(ids, types, levels.tolist(), strict=True)
+            if t in _NO_DEFAULT_EDGE or (t == "subdivision" and has_level and np.isnan(v))
+        }
+        parents = self.default_parents()
+
+        nodes = set(parents) | {p for ps in parents.values() for p in ps}
+        roots = sorted(n for n in nodes if n not in parents)
+        if roots and roots != [_ROOT]:
+            self.fail("default_root", "relation", roots, f"{_ROOT} is the only root of default")
+        if _ROOT in parents:
+            self.fail("default_root", "relation", (_ROOT,), f"{_ROOT} has a default parent")
+        wrong = sorted(
+            i
+            for i, t in zip(ids, types, strict=True)
+            if t in ("country", "withdrawn_country") and parents.get(i, [_ROOT]) != [_ROOT]
+        )
+        if wrong:
+            self.fail(
+                "default_root",
+                "relation",
+                wrong,
+                f"every current or withdrawn country has default parent {_ROOT}",
+            )
+        linked = sorted(i for i in unlinked if i in parents)
+        if linked:
+            self.fail(
+                "default_root",
+                "relation",
+                linked,
+                "continents, M49 areas and NA-level ISO subdivisions have no default edge",
+            )
+        if owner is not None:
+            misplaced: list[str] = []
+            for i, t in zip(ids, types, strict=True):
+                if t != "subdivision" or i in unlinked or len(parents.get(i, [])) != 1:
+                    continue
+                parent = parents[i][0]
+                inside = (
+                    kind.get(parent) == "subdivision"
+                    and not np.isnan(depth.get(parent, np.nan))
+                    and owner.get(parent) == owner.get(i)
+                )
+                if parent != owner.get(i) and not inside:
+                    misplaced.append(i)
+            if misplaced:
+                self.fail(
+                    "default_root",
+                    "relation",
+                    sorted(misplaced),
+                    "an ISO subdivision with an admin_level has its country or a subdivision "
+                    "of the same country with an admin_level as default parent",
+                )
+        lacking = sorted(
+            i for i in ids if i != _ROOT and i not in unlinked and len(parents.get(i, [])) != 1
+        )
+        if lacking:
+            self.fail(
+                "default_one_parent",
+                "relation",
+                lacking,
+                "every region except XX, continents, M49 areas and NA-level ISO subdivisions "
+                "has exactly one default parent (REQ-30)",
+            )
+
+    # ---- spine: REQ-61, the m49 tree
+
+    def check_m49_tree(self) -> None:
+        """Every M49 area has an ``m49`` child, and the tree joins areas, countries and ``XX``."""
+        region = self.table("region", ("id", "type"))
+        if region is None or self.table("relation", ("child", "parent", "relation")) is None:
+            return
+        kind = dict(
+            zip(
+                [str(i) for i in _obj(region["id"]).tolist()],
+                _obj(region["type"]).tolist(),
+                strict=True,
+            )
+        )
+        areas = {i for i, t in kind.items() if t == "m49_area"}
+        edges = self.edges("m49")
+        childless = sorted(areas - {str(p) for p in edges["parent"]})
+        if childless:
+            self.fail("m49_tree", "relation", childless, "every M49 area has an m49 child (REQ-61)")
+        bad: list[tuple[str, str]] = []
+        for child, parent in zip(edges["child"], edges["parent"], strict=True):
+            up_ok = parent == _ROOT or parent in areas
+            down_ok = child in areas or kind.get(str(child)) in ("country", "withdrawn_country")
+            if not (up_ok and down_ok):
+                bad.append((str(child), str(parent)))
+        if bad:
+            self.fail(
+                "m49_tree",
+                "relation",
+                sorted(bad),
+                "m49 joins M49 areas and countries to M49 areas or XX (REQ-61)",
+            )
+
+    # ---- spine: REQ-12, REQ-32, REQ-48, REQ-54, duals and composites
+
+    def check_duals(self) -> None:
+        relation = self.table("relation", ("child", "parent", "relation"))
+        aliases = self.table("aliases", ("alias", "kind", "id"))
+        overlaps = self.table("territorial_overlaps", ("child", "other", "kind"))
+        sovereignty = {
+            (str(c), str(p)) for c, p in self.edges("sovereignty").itertuples(index=False)
+        }
+        duals: set[tuple[str, str]] = set()  # (iso3166_2 code, canonical id)
+        if aliases is not None:
+            for alias, kind, target in zip(
+                _obj(aliases["alias"]).tolist(),
+                _obj(aliases["kind"]).tolist(),
+                _obj(aliases["id"]).tolist(),
+                strict=True,
+            ):
+                if kind == "iso3166_2_dual":
+                    duals.add((str(alias), str(target)))
+        if relation is not None and aliases is not None:
+            expected = {(target, alias[:2]) for alias, target in duals}
+            if sovereignty != expected:
+                self.fail(
+                    "sovereignty_dual",
+                    "relation",
+                    sorted(sovereignty ^ expected),
+                    "sovereignty has exactly one row per iso3166_2_dual alias: the canonical "
+                    "id to the country that prefixes the alias (REQ-32)",
+                )
+        if overlaps is None:
+            return
+        pairs = {
+            (str(c), str(o), str(k))
+            for c, o, k in zip(
+                _obj(overlaps["child"]).tolist(),
+                _obj(overlaps["other"]).tolist(),
+                _obj(overlaps["kind"]).tolist(),
+                strict=True,
+            )
+        }
+        if relation is not None:
+            written = {
+                (str(c), str(p))
+                for c, p in self.edges("territorial_overlap").itertuples(index=False)
+            }
+            wanted = {(c, o) for c, o, _ in pairs}
+            if written != wanted:
+                self.fail(
+                    "composite_overlap",
+                    "relation",
+                    sorted(written ^ wanted),
+                    "every territorial_overlaps row is a territorial_overlap edge and no other "
+                    "territorial_overlap edge exists (REQ-54)",
+                )
+        parents = self.default_parents()
+        broken: list[tuple[str, str]] = []
+        for child, other, kind in sorted(pairs):
+            if kind != "composite":
+                continue
+            has_alias = any(code == other for code, _ in duals)
+            has_edge = any(c == child for c, _ in sovereignty)
+            parent_ok = not parents or (
+                child not in parents.get(other, []) and parents.get(child) == [_ROOT]
+            )
+            if has_alias or has_edge or not parent_ok:
+                broken.append((child, other))
+        if broken:
+            self.fail(
+                "composite_overlap",
+                "territorial_overlaps",
+                broken,
+                "a composite yields no alias and no sovereignty edge; the subdivision keeps its "
+                "ISO parent and the country sits under XX (REQ-48)",
+            )
+        agreement = self.table("dual_identities", ("iso3166_2", "iso3166_1", "kind"))
+        if agreement is not None:
+            rows = [
+                (str(a), str(b), str(k))
+                for a, b, k in zip(
+                    _obj(agreement["iso3166_2"]).tolist(),
+                    _obj(agreement["iso3166_1"]).tolist(),
+                    _obj(agreement["kind"]).tolist(),
+                    strict=True,
+                )
+            ]
+            dual_rows = {(a, b) for a, b, k in rows if k == "dual"}
+            composite_rows = {(b, a) for a, b, k in rows if k == "composite"}
+            composite_overlaps = {(c, o) for c, o, k in pairs if k == "composite"}
+            if composite_rows != composite_overlaps:
+                self.fail(
+                    "composite_overlap",
+                    "dual_identities",
+                    sorted(composite_rows ^ composite_overlaps),
+                    "dual_identities and territorial_overlaps disagree on the composite rows "
+                    "(REQ-48)",
+                )
+            if aliases is not None and dual_rows != duals:
+                self.fail(
+                    "sovereignty_dual",
+                    "dual_identities",
+                    sorted(dual_rows ^ duals),
+                    "dual_identities rows of kind dual and iso3166_2_dual aliases disagree "
+                    "(REQ-12)",
+                )
+
+    # ---- spine: REQ-14, code aliases
+
+    def check_alias_codes(self) -> None:
+        aliases = self.table("aliases", ("alias", "kind", "id"))
+        if aliases is None:
+            return
+        by_string: dict[str, set[tuple[str, str]]] = {}
+        for alias, kind, target in zip(
+            _obj(aliases["alias"]).tolist(),
+            _obj(aliases["kind"]).tolist(),
+            _obj(aliases["id"]).tolist(),
+            strict=True,
+        ):
+            if kind in _CODE_ALIAS_KINDS:
+                by_string.setdefault(str(alias), set()).add((str(kind), str(target)))
+        equal = sorted(a for a in by_string if a in self.all_ids)
+        if equal:
+            self.fail(
+                "alias_code", "aliases", equal, "a code alias never equals a region id (REQ-14)"
+            )
+        clashing = sorted(
+            a
+            for a, rows in by_string.items()
+            if len({k for k, _ in rows}) > 1
+            or (next(iter(rows))[0] != "former_code" and len({t for _, t in rows}) > 1)
+        )
+        if clashing:
+            self.fail(
+                "alias_code",
+                "aliases",
+                clashing,
+                "a code alias appears under one kind, and only former_code repeats it, once "
+                "per target (REQ-14)",
+            )
+
+    # ---- spine: generated committed columns and tables
+
+    def check_derived(self) -> None:
+        """``region.parent_id`` is the ``default`` parent; ``level_coverage`` is REQ-26's."""
+        region = self.table("region", ("id", "parent_id"))
+        if (
+            region is not None
+            and self.table("relation", ("child", "parent", "relation")) is not None
+        ):
+            parents = self.default_parents()
+            stale = sorted(
+                str(i)
+                for i, p in zip(
+                    _obj(region["id"]).tolist(), _obj(region["parent_id"]).tolist(), strict=True
+                )
+                if len(parents.get(str(i), [])) <= 1
+                and (parents[str(i)][0] if str(i) in parents else None)
+                != (None if p is None or p is pd.NA else str(p))
+            )
+            if stale:
+                self.fail(
+                    "derived_consistent",
+                    "region",
+                    stale,
+                    "region.parent_id differs from the default parent in relation",
+                )
+        stored = self.table("level_coverage", ("country", "admin_level", "leaf_id"))
+        if stored is not None:
+            have = {
+                (str(c), int(k), str(leaf))
+                for c, k, leaf in zip(
+                    _obj(stored["country"]).tolist(),
+                    stored["admin_level"].tolist(),
+                    _obj(stored["leaf_id"]).tolist(),
+                    strict=True,
+                )
+            }
+            derived = {
+                (str(c), int(k), str(leaf))
+                for c, k, leaf in zip(
+                    _obj(self.coverage["country"]).tolist(),
+                    self.coverage["admin_level"].tolist(),
+                    _obj(self.coverage["leaf_id"]).tolist(),
+                    strict=True,
+                )
+            }
+            if have != derived:
+                self.fail(
+                    "derived_consistent",
+                    "level_coverage",
+                    sorted(have ^ derived),
+                    "level_coverage differs from the leaves the REQ-26 check derives",
+                )
 
     # ---- fill_relation and additivity over territorial_overlap
 

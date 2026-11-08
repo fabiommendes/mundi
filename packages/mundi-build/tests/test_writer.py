@@ -1338,3 +1338,46 @@ def test_prov_triples_are_unique_and_refs_are_iso_dates(tmp_path: Path) -> None:
     for ref in ("last tuesday", "2020", "20200101", "2020-13-01", "2020-1-1"):
         with pytest.raises(WriterError, match="ref"):
             build(tmp_path / "d.sqlite", **kwargs(prov=[ProvRecord(1, "src-a", ref, "observed")]))
+
+
+# ------------------------------------------------------------------------ indexes
+
+INDEXED = replace(SCHEMA, name="relation", indexes=(("kind", "name"), ("flag",)))
+
+
+def index_rows(path: Path) -> list[tuple[str, str, str]]:
+    with open_built(path) as con:
+        return con.execute(
+            "SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' "
+            "AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        ).fetchall()
+
+
+def test_indexes_are_created_with_deterministic_names(tmp_path: Path) -> None:
+    out = build(tmp_path / "a.sqlite", **kwargs(tables=[TableInput(INDEXED, make_frame())]))
+    assert [(name, table) for name, table, _ in index_rows(out)] == [
+        ("ix_region_m2m_flag", "region_m2m"),
+        ("ix_region_m2m_kind_name", "region_m2m"),
+    ]
+    assert writer.index_name(INDEXED, ("kind", "name")) == "ix_region_m2m_kind_name"
+
+
+def test_no_indexes_without_the_key(tmp_path: Path) -> None:
+    out = build(tmp_path / "a.sqlite", **kwargs())
+    assert index_rows(out) == []
+
+
+def test_an_index_is_used_by_the_planner(tmp_path: Path) -> None:
+    out = build(tmp_path / "a.sqlite", **kwargs(10, tables=[TableInput(INDEXED, make_frame(10))]))
+    with open_built(out) as con:
+        plan = con.execute(
+            "EXPLAIN QUERY PLAN SELECT id FROM region_m2m WHERE kind = 'a' AND name = 'n1'"
+        ).fetchall()
+    assert any("ix_region_m2m_kind_name" in str(row) for row in plan)
+
+
+def test_indexed_builds_are_byte_identical(tmp_path: Path) -> None:
+    tables = [TableInput(INDEXED, make_frame(50))]
+    one = build(tmp_path / "one.sqlite", **kwargs(tables=tables))
+    two = build(tmp_path / "two.sqlite", **kwargs(tables=tables))
+    assert one.read_bytes() == two.read_bytes()

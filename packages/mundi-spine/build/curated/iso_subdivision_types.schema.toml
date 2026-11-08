@@ -1,0 +1,14 @@
+# REQ-53. Covers every ISO type present among the region rows.
+primary_key = ["iso_type"]
+
+[[columns]]
+name = "iso_type"
+dtype = "string"
+nullable = false
+doc = "ISO 3166-2 type verbatim."
+
+[[columns]]
+name = "subtype"
+dtype = "string"
+nullable = false
+doc = "snake_case level of region.subtype."

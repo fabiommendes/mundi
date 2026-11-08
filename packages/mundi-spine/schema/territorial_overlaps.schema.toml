@@ -1,0 +1,30 @@
+# REQ-54. Each row is also a territorial_overlap row of relation.
+primary_key = ["child", "other"]
+
+[[columns]]
+name = "child"
+dtype = "string"
+nullable = false
+doc = "The ISO 3166-1 or user-assigned side."
+
+[[columns]]
+name = "other"
+dtype = "string"
+nullable = false
+doc = "The ISO 3166-2 side."
+
+[[columns]]
+name = "kind"
+dtype = "category"
+nullable = false
+levels = ["disputed", "composite"]
+
+[[columns]]
+name = "source"
+dtype = "string"
+nullable = false
+doc = "Citation; non-empty."
+
+[[columns]]
+name = "note"
+dtype = "string"

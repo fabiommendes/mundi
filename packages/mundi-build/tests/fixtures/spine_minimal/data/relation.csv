@@ -1,5 +1,4 @@
 child,parent,relation,_prov
-XAS,XX,default,1
 BR,XX,default,1
 BR-DF,BR,default,1
 BR,XAS,continent,1

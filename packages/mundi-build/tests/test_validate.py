@@ -969,7 +969,8 @@ def test_deep_chains_do_not_hit_the_recursion_limit() -> None:
     ids = [f"AA-{np.base_repr(n, 36).zfill(3)}" for n in range(size)]
     rows = [R(i, "subdivision") for i in ids]
     chain = [(ids[n], ids[n - 1], "default") for n in range(1, size)]
-    assert spine_check(rows, chain).ok
+    cycles = ("default_cycle", "relation_cycle", "partition_single_parent")
+    assert not [f for f in spine_check(rows, chain).errors if f.rule in cycles]
     loop = [*chain, (ids[0], ids[-1], "default")]
     cycle = finding(spine_check(rows, loop), "default_cycle")
     assert len(cycle.rows) == 1000 and "3000 rows" in cycle.message

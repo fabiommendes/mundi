@@ -1,0 +1,10 @@
+id,system,key,name,reason,effective,minted_in,_prov
+XAF,continent,\N,Africa,minted,\N,2026.11.0,2
+XAN,continent,\N,Antarctica,minted,\N,2026.11.0,2
+XAS,continent,\N,Asia,minted,\N,2026.11.0,2
+XEU,continent,\N,Europe,minted,\N,2026.11.0,2
+XK,user_assigned,XK,Kosovo,user_assigned,\N,2026.11.0,2
+XNA,continent,\N,North America,minted,\N,2026.11.0,2
+XOC,continent,\N,Oceania,minted,\N,2026.11.0,2
+XSA,continent,\N,South America,minted,\N,2026.11.0,2
+XX,world,\N,World,minted,\N,2026.11.0,2

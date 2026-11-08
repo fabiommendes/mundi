@@ -1,0 +1,28 @@
+# Append-only. Read by the release diff, which is a later issue.
+primary_key = ["id", "change", "effective"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "change"
+dtype = "category"
+nullable = false
+levels = ["added", "removed", "renamed", "reparented", "territory_change"]
+
+[[columns]]
+name = "effective"
+dtype = "date"
+nullable = false
+
+[[columns]]
+name = "source"
+dtype = "string"
+nullable = false
+doc = "Citation; non-empty (REQ-50)."
+
+[[columns]]
+name = "note"
+dtype = "string"

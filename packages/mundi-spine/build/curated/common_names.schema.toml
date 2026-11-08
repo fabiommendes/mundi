@@ -1,0 +1,23 @@
+# Append-only. Becomes common_name aliases.
+primary_key = ["name", "id"]
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "A country."
+
+[[columns]]
+name = "source"
+dtype = "string"
+nullable = false
+doc = "Citation; non-empty (REQ-47)."
+
+[[columns]]
+name = "note"
+dtype = "string"

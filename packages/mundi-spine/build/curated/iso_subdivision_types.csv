@@ -1,0 +1,104 @@
+iso_type,subtype,_prov
+Administration,administration,2
+Administrative atoll,administrative_atoll,2
+Administrative precinct,administrative_precinct,2
+Administrative region,administrative_region,2
+Administrative territory,administrative_territory,2
+Arctic region,arctic_region,2
+Area,area,2
+Autonomous city,autonomous_city,2
+Autonomous city in north africa,autonomous_city_in_north_africa,2
+Autonomous community,autonomous_community,2
+Autonomous district,autonomous_district,2
+Autonomous municipality,autonomous_municipality,2
+Autonomous province,autonomous_province,2
+Autonomous region,autonomous_region,2
+Autonomous republic,autonomous_republic,2
+Autonomous sector,autonomous_sector,2
+Autonomous territorial unit,autonomous_territorial_unit,2
+Borough,borough,2
+Canton,canton,2
+Capital,capital,2
+Capital city,capital_city,2
+Capital district,capital_district,2
+Capital territory,capital_territory,2
+Chain (of islands),chain_of_islands,2
+City,city,2
+City corporation,city_corporation,2
+City municipality,city_municipality,2
+City with county rights,city_with_county_rights,2
+Commune,commune,2
+Council area,council_area,2
+Country,constituent_country,2
+County,county,2
+Decentralized regional entity,decentralized_regional_entity,2
+Department,department,2
+Dependency,dependency,2
+District,district,2
+District municipality,district_municipality,2
+District with special status,district_with_special_status,2
+Districts under republic administration,districts_under_republic_administration,2
+Division,division,2
+Economic prefecture,economic_prefecture,2
+Emirate,emirate,2
+Entity,entity,2
+European collectivity,european_collectivity,2
+Federal capital territory,federal_capital_territory,2
+Federal dependency,federal_dependency,2
+Federal district,federal_district,2
+Federal entity,federal_entity,2
+Federal territory,federal_territory,2
+Free municipal consortium,free_municipal_consortium,2
+Geographical entity,geographical_entity,2
+Geographical region,geographical_region,2
+Geographical unit,geographical_unit,2
+Governorate,governorate,2
+Group of islands (20 inhabited islands),group_of_islands_20_inhabited_islands,2
+Indigenous region,indigenous_region,2
+Island,island,2
+Island council,island_council,2
+"Islands, groups of islands",islands_groups_of_islands,2
+Land,land,2
+Local council,local_council,2
+London borough,london_borough,2
+Metropolitan administration,metropolitan_administration,2
+Metropolitan city,metropolitan_city,2
+Metropolitan collectivity with special status,metropolitan_collectivity_with_special_status,2
+Metropolitan department,metropolitan_department,2
+Metropolitan district,metropolitan_district,2
+Metropolitan region,metropolitan_region,2
+Municipality,municipality,2
+Oblast,oblast,2
+Pakistan administered area,pakistan_administered_area,2
+Parish,parish,2
+Popularate,popularate,2
+Prefecture,prefecture,2
+Province,province,2
+Quarter,quarter,2
+Rayon,rayon,2
+Region,region,2
+Regional state,regional_state,2
+Republic,republic,2
+Rural municipality,rural_municipality,2
+Self-governed part,self_governed_part,2
+Special administrative city,special_administrative_city,2
+Special administrative region,special_administrative_region,2
+Special city,special_city,2
+Special island authority,special_island_authority,2
+Special municipality,special_municipality,2
+Special region,special_region,2
+Special self-governing city,special_self_governing_city,2
+Special self-governing province,special_self_governing_province,2
+State,state,2
+State city,state_city,2
+Territorial unit,territorial_unit,2
+Territory,territory,2
+Town,town,2
+Town council,town_council,2
+Two-tier county,two_tier_county,2
+Union territory,union_territory,2
+Unitary authority,unitary_authority,2
+Urban community,urban_community,2
+Urban municipality,urban_municipality,2
+Voivodship,voivodship,2
+Ward,ward,2

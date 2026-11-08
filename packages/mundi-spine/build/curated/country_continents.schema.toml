@@ -1,0 +1,23 @@
+# REQ-31: complete, the primary continent included. Becomes continent relation rows.
+primary_key = ["country", "continent"]
+
+[[columns]]
+name = "country"
+dtype = "string"
+nullable = false
+doc = "A current country."
+
+[[columns]]
+name = "continent"
+dtype = "string"
+nullable = false
+doc = "A continent id (X plus two letters)."
+
+[[columns]]
+name = "source"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "note"
+dtype = "string"

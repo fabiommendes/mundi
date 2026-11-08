@@ -9,6 +9,9 @@ no wall clock is read. Tables are created in SQLite name order, rows go in prima
 ``_mundi_dropped`` rows in (source_id, row, reason, raw) order, so the same inputs give
 the same bytes whatever the order of the lists and frames.
 
+A table whose schema declares ``indexes`` gets one ``CREATE INDEX`` per column list,
+after its rows are inserted, named ``ix_<sqlite table>_<column>_...`` (``index_name``).
+
 Storage of the dtypes: ``Int64`` INTEGER, ``Float64`` REAL, ``boolean`` INTEGER 0/1,
 ``string`` and ``category`` TEXT, ``date`` ISO ``YYYY-MM-DD`` TEXT, ``wkb`` BLOB. NA is
 SQL NULL. SQLite cannot store a NaN (it turns into NULL), so a ``Float64`` NaN makes
@@ -58,6 +61,7 @@ __all__ = [
     "TableInput",
     "WriterError",
     "build",
+    "index_name",
     "load_tables",
     "open_built",
     "read_meta",
@@ -122,6 +126,15 @@ and ``_mundi_relations``.
 def sqlite_name(table: str) -> str:
     """The SQLite table name of the committed table ``table`` (see ``SQLITE_NAMES``)."""
     return SQLITE_NAMES.get(table, table)
+
+
+def index_name(schema: TableSchema, columns: Sequence[str]) -> str:
+    """The deterministic SQLite name of a secondary index: ``ix_<table>_<column>_...``.
+
+    ``<table>`` is the SQLite table name (``region_m2m`` for ``relation``), so the
+    index of ``indexes = [["parent", "relation"]]`` is ``ix_region_m2m_parent_relation``.
+    """
+    return "_".join(("ix", sqlite_name(schema.name), *columns))
 
 
 class WriterError(ValueError):
@@ -458,6 +471,9 @@ def _insert_table(con: sqlite3.Connection, table: _Prepared) -> None:
     con.execute(_table_ddl(table.schema))
     marks = ",".join("?" * (len(table.schema.columns) + 1))
     con.executemany(f'INSERT INTO "{name}" VALUES ({marks})', table.rows())
+    for columns in table.schema.indexes:
+        listed = ", ".join(f'"{c}"' for c in columns)
+        con.execute(f'CREATE INDEX "{index_name(table.schema, columns)}" ON "{name}" ({listed})')
 
 
 # ------------------------------------------------------------------------ prepare

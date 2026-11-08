@@ -1,0 +1,361 @@
+country,subdivision_type,admin_level,_prov
+AD,Parish,1,2
+AE,Emirate,1,2
+AF,Province,1,2
+AG,Dependency,1,2
+AG,Parish,1,2
+AL,County,1,2
+AM,City,1,2
+AM,Region,1,2
+AO,Province,1,2
+AR,City,1,2
+AR,Province,1,2
+AT,State,1,2
+AU,State,1,2
+AU,Territory,1,2
+AZ,Autonomous republic,1,2
+AZ,Municipality,1,2
+AZ,Rayon,1,2
+BA,District with special status,1,2
+BA,Entity,1,2
+BB,Parish,1,2
+BD,District,2,2
+BD,Division,1,2
+BE,Province,2,2
+BE,Region,1,2
+BF,Province,2,2
+BF,Region,1,2
+BG,District,1,2
+BH,Governorate,1,2
+BI,Province,1,2
+BJ,Department,1,2
+BN,District,1,2
+BO,Department,1,2
+BQ,Special municipality,1,2
+BR,Federal district,1,2
+BR,State,1,2
+BS,District,1,2
+BS,Island,1,2
+BT,District,1,2
+BW,City,1,2
+BW,District,1,2
+BW,Town,1,2
+BY,City,1,2
+BY,Oblast,1,2
+BZ,District,1,2
+CA,Province,1,2
+CA,Territory,1,2
+CD,City,1,2
+CD,Province,1,2
+CF,Commune,1,2
+CF,Economic prefecture,1,2
+CF,Prefecture,1,2
+CG,Department,1,2
+CH,Canton,1,2
+CI,Autonomous district,1,2
+CI,District,1,2
+CL,Region,1,2
+CM,Region,1,2
+CN,Autonomous region,1,2
+CN,Municipality,1,2
+CN,Province,1,2
+CO,Capital district,1,2
+CO,Department,1,2
+CR,Province,1,2
+CU,Province,1,2
+CU,Special municipality,1,2
+CV,Geographical region,1,2
+CV,Municipality,2,2
+CY,District,1,2
+CZ,Capital city,1,2
+CZ,District,2,2
+CZ,Region,1,2
+DE,Land,1,2
+DJ,City,1,2
+DJ,Region,1,2
+DK,Region,1,2
+DM,Parish,1,2
+DO,District,2,2
+DO,Province,2,2
+DO,Region,1,2
+DZ,Province,1,2
+EC,Province,1,2
+EE,County,1,2
+EE,Rural municipality,2,2
+EE,Urban municipality,2,2
+EG,Governorate,1,2
+ER,Region,1,2
+ES,Autonomous city in north africa,1,2
+ES,Autonomous community,1,2
+ES,Province,2,2
+ET,Administration,1,2
+ET,Regional state,1,2
+FI,Region,1,2
+FJ,Dependency,1,2
+FJ,Division,1,2
+FJ,Province,2,2
+FM,State,1,2
+FR,Dependency,1,2
+FR,European collectivity,\N,2
+FR,Metropolitan collectivity with special status,1,2
+FR,Metropolitan department,2,2
+FR,Metropolitan region,1,2
+GA,Province,1,2
+GB,City corporation,2,2
+GB,Council area,2,2
+GB,Country,1,2
+GB,District,2,2
+GB,London borough,2,2
+GB,Metropolitan district,2,2
+GB,Province,1,2
+GB,Two-tier county,2,2
+GB,Unitary authority,2,2
+GD,Dependency,1,2
+GD,Parish,1,2
+GE,Autonomous republic,1,2
+GE,City,1,2
+GE,Region,1,2
+GH,Region,1,2
+GL,Municipality,1,2
+GM,City,1,2
+GM,Division,1,2
+GN,Administrative region,1,2
+GN,Governorate,1,2
+GN,Prefecture,2,2
+GQ,Province,2,2
+GQ,Region,1,2
+GR,Administrative region,1,2
+GR,Self-governed part,1,2
+GT,Department,1,2
+GW,Autonomous sector,1,2
+GW,Province,1,2
+GW,Region,2,2
+GY,Region,1,2
+HN,Department,1,2
+HR,City,1,2
+HR,County,1,2
+HT,Department,1,2
+HU,Capital city,1,2
+HU,City with county rights,1,2
+HU,County,1,2
+ID,Capital district,2,2
+ID,Geographical unit,1,2
+ID,Province,2,2
+ID,Special region,2,2
+IE,County,2,2
+IE,Province,1,2
+IL,District,1,2
+IN,State,1,2
+IN,Union territory,1,2
+IQ,Governorate,1,2
+IQ,Region,1,2
+IR,Province,1,2
+IS,Municipality,2,2
+IS,Region,1,2
+IT,Autonomous province,2,2
+IT,Autonomous region,1,2
+IT,Decentralized regional entity,2,2
+IT,Free municipal consortium,2,2
+IT,Metropolitan city,2,2
+IT,Province,2,2
+IT,Region,1,2
+JM,Parish,1,2
+JO,Governorate,1,2
+JP,Prefecture,1,2
+KE,County,1,2
+KG,City,1,2
+KG,Region,1,2
+KH,Autonomous municipality,1,2
+KH,Province,1,2
+KI,Group of islands (20 inhabited islands),1,2
+KM,Island,1,2
+KN,Parish,2,2
+KN,State,1,2
+KP,Capital city,1,2
+KP,Metropolitan city,1,2
+KP,Province,1,2
+KP,Special city,1,2
+KR,Metropolitan city,1,2
+KR,Province,1,2
+KR,Special city,1,2
+KR,Special self-governing city,1,2
+KR,Special self-governing province,1,2
+KW,Governorate,1,2
+KZ,City,1,2
+KZ,Region,1,2
+LA,Prefecture,1,2
+LA,Province,1,2
+LB,Governorate,1,2
+LC,District,1,2
+LI,Commune,1,2
+LK,District,2,2
+LK,Province,1,2
+LR,County,1,2
+LS,District,1,2
+LT,City municipality,2,2
+LT,County,1,2
+LT,District municipality,2,2
+LT,Municipality,2,2
+LU,Canton,1,2
+LV,Municipality,1,2
+LV,State city,1,2
+LY,Popularate,1,2
+MA,Prefecture,2,2
+MA,Province,2,2
+MA,Region,1,2
+MC,Quarter,1,2
+MD,Autonomous territorial unit,1,2
+MD,City,1,2
+MD,District,1,2
+MD,Territorial unit,1,2
+ME,Municipality,1,2
+MG,Province,1,2
+MH,Chain (of islands),1,2
+MH,Municipality,2,2
+MK,Municipality,1,2
+ML,District,1,2
+ML,Region,1,2
+MM,Region,1,2
+MM,State,1,2
+MM,Union territory,1,2
+MN,Capital city,1,2
+MN,Province,1,2
+MR,Region,1,2
+MT,Local council,1,2
+MU,Dependency,1,2
+MU,District,1,2
+MV,Administrative atoll,1,2
+MV,City,1,2
+MW,District,2,2
+MW,Region,1,2
+MX,Federal entity,1,2
+MX,State,1,2
+MY,Federal territory,1,2
+MY,State,1,2
+MZ,City,1,2
+MZ,Province,1,2
+NA,Region,1,2
+NE,Region,1,2
+NE,Urban community,1,2
+NG,Capital territory,1,2
+NG,State,1,2
+NI,Autonomous region,1,2
+NI,Department,1,2
+NL,Province,1,2
+NL,Special municipality,1,2
+NO,Arctic region,1,2
+NO,County,1,2
+NP,Province,1,2
+NR,District,1,2
+NZ,Region,1,2
+NZ,Special island authority,1,2
+OM,Governorate,1,2
+PA,Indigenous region,1,2
+PA,Province,1,2
+PE,Municipality,1,2
+PE,Region,1,2
+PG,Autonomous region,1,2
+PG,District,1,2
+PG,Province,1,2
+PH,Province,2,2
+PH,Region,1,2
+PK,Federal capital territory,1,2
+PK,Pakistan administered area,1,2
+PK,Province,1,2
+PL,Voivodship,1,2
+PS,Governorate,1,2
+PT,Autonomous region,1,2
+PT,District,1,2
+PW,State,1,2
+PY,Capital,1,2
+PY,Department,1,2
+QA,Municipality,1,2
+RO,Department,1,2
+RO,Municipality,1,2
+RS,Autonomous province,1,2
+RS,City,1,2
+RS,District,1,2
+RU,Administrative region,1,2
+RU,Administrative territory,1,2
+RU,Autonomous city,1,2
+RU,Autonomous district,1,2
+RU,Autonomous region,1,2
+RU,Republic,1,2
+RW,City,1,2
+RW,Province,1,2
+SA,Region,1,2
+SB,Capital territory,1,2
+SB,Province,1,2
+SC,District,1,2
+SD,State,1,2
+SE,County,1,2
+SG,District,1,2
+SH,Geographical entity,1,2
+SI,Municipality,1,2
+SI,Urban municipality,1,2
+SK,Region,1,2
+SL,Area,1,2
+SL,Province,1,2
+SM,Municipality,1,2
+SN,Region,1,2
+SO,Region,1,2
+SR,District,1,2
+SS,State,1,2
+ST,Autonomous region,1,2
+ST,District,1,2
+SV,Department,1,2
+SY,Province,1,2
+SZ,Region,1,2
+TD,Province,1,2
+TG,Region,1,2
+TH,Metropolitan administration,1,2
+TH,Province,1,2
+TH,Special administrative city,1,2
+TJ,Autonomous region,1,2
+TJ,Capital territory,1,2
+TJ,Districts under republic administration,1,2
+TJ,Region,1,2
+TL,Municipality,1,2
+TL,Special administrative region,1,2
+TM,City,1,2
+TM,Region,1,2
+TN,Governorate,1,2
+TO,Division,1,2
+TR,Province,1,2
+TT,Borough,1,2
+TT,City,1,2
+TT,Region,1,2
+TT,Ward,1,2
+TV,Island council,1,2
+TV,Town council,1,2
+TW,City,1,2
+TW,County,1,2
+TW,Special municipality,1,2
+TZ,Region,1,2
+UA,City,1,2
+UA,Region,1,2
+UA,Republic,1,2
+UG,City,2,2
+UG,District,2,2
+UG,Geographical region,1,2
+UM,"Islands, groups of islands",1,2
+US,District,1,2
+US,State,1,2
+UY,Department,1,2
+UZ,City,1,2
+UZ,Region,1,2
+UZ,Republic,1,2
+VC,Parish,1,2
+VE,Capital district,1,2
+VE,Federal dependency,1,2
+VE,State,1,2
+VN,Municipality,1,2
+VN,Province,1,2
+VU,Province,1,2
+WF,Administrative precinct,1,2
+WS,District,1,2
+YE,Governorate,1,2
+YE,Municipality,1,2
+ZA,Province,1,2
+ZM,Province,1,2
+ZW,Province,1,2

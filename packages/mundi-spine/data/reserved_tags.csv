@@ -1,0 +1,2 @@
+tag,reason,_prov
+SUS,The 0.x BR-SUS:<uf><nn> ids were alphabetical and are not portable to 1.0 (REQ-43).,2
