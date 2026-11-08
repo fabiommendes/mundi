@@ -51,15 +51,14 @@ attribution = "United Nations Statistics Division, Standard country or area code
 kind = "http"
 
 # The curated tables of this directory tree: build/curated/ and the hand-edited tables
-# of data/. They live in this repository; there is no upstream file, so the hash is the
-# all-zero placeholder and `retrieved` is the date the curated tables were last reviewed.
+# of data/. They live in this repository, so there is no upstream file: no url and no
+# sha256 (ADR 0012, kind "curated"). The bytes are pinned by the `_mundi_inputs` of the
+# built file; `retrieved` is the date of the last curation review.
 [[source]]
 name = "mundi-curated"
 publisher = "mundi maintainers"
 dataset = "Curated spine tables (ids, duals, overlaps, admin levels, continents, ...)"
-url = "https://github.com/pydemic/mundi/tree/main/packages/mundi-spine"
-sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
 retrieved = "2026-11-08"
 license = "MIT"
 license_status = "open"
-kind = "manual"
+kind = "curated"

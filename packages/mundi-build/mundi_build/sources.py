@@ -18,13 +18,17 @@ are built, so a wheel builds offline and identically on every machine::
     license_status = "attribution-required"   # "open", "attribution-required" or
                                               # "restricted-risk"
     attribution = "..."      # required when license_status is "attribution-required"
-    kind = "http"            # "http", "ftp" or "manual"
+    kind = "http"            # "http", "ftp", "manual" or "curated"
     # optional: publisher, dataset, revision
     # optional, for text sources, filled from `python -m mundi_build sources sniff FILE`
     # when the hash is updated:
     encoding = "utf-8"       # "utf-8", "cp1252" or "iso-8859-1"
     separator = ","          # "," or ";"
     quoting = "none"         # "none" or "quoted"
+
+A ``curated`` source is a table kept in the repository itself: it has neither ``url`` nor
+``sha256`` (a placeholder hash would be false provenance), ``retrieved`` is the date of the
+last curation review, and the bytes are pinned by the ``_mundi_inputs`` of the built file.
 """
 
 from __future__ import annotations
@@ -68,8 +72,8 @@ __all__ = [
     "source_record",
 ]
 
-Kind = Literal["http", "ftp", "manual"]
-_KINDS = ("http", "ftp", "manual")
+Kind = Literal["http", "ftp", "manual", "curated"]
+_KINDS = ("http", "ftp", "manual", "curated")
 LICENSE_STATUSES = ("open", "attribution-required", "restricted-risk")
 ENCODINGS = ("utf-8", "cp1252", "iso-8859-1")
 SEPARATORS = (",", ";")
@@ -82,6 +86,7 @@ _SCHEMES = {
     "ftp": ("ftp",),
     "manual": ("http", "https", "ftp", ""),
 }
+_PINNED = ("url", "sha256")
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 _SHA_PREFIX_LEN = 12
 _CACHE_MARKER = ".mundi-cache"
@@ -109,15 +114,18 @@ class LayoutMismatchError(SourceError):
 
 @dataclass(frozen=True)
 class SourceEntry:
-    """One raw input listed in ``build/sources.toml``."""
+    """One raw input listed in ``build/sources.toml``.
+
+    ``url`` and ``sha256`` are ``None`` exactly for ``kind = "curated"``.
+    """
 
     name: str
-    url: str
-    sha256: str
     license: str
     kind: Kind
     retrieved: str
     license_status: str
+    url: str | None = None
+    sha256: str | None = None
     attribution: str | None = None
     publisher: str | None = None
     dataset: str | None = None
@@ -156,7 +164,8 @@ def load_sources(path: str | Path) -> list[SourceEntry]:
     ``retrieved`` that is not an ISO date, a missing or unknown ``license_status``,
     a missing ``attribution`` for ``attribution-required``, an ``encoding``,
     ``separator`` or ``quoting`` that ``sniff`` cannot return, or a
-    ``www.ibge.gov.br`` URL.
+    ``www.ibge.gov.br`` URL, or a ``curated`` entry that has a ``url`` or a ``sha256``
+    (the other kinds need both).
     """
     path = Path(path)
     with path.open("rb") as handle:
@@ -185,12 +194,21 @@ def _parse_entry(path: Path, index: int, raw: Any) -> SourceEntry:
     if isinstance(raw.get("retrieved"), dt.date) and not isinstance(raw["retrieved"], dt.datetime):
         raw = {**raw, "retrieved": raw["retrieved"].isoformat()}  # unquoted TOML date
     known = {f.name for f in fields(SourceEntry)}
-    _check_fields(raw, f"{path}: source {label!r}", known, ("name", *_ROW_REQUIRED, "kind"))
-    kind = raw["kind"]
+    kind = raw.get("kind")
+    curated = kind == "curated"
+    _check_fields(
+        raw,
+        f"{path}: source {label!r}",
+        known,
+        ("name", *_ROW_REQUIRED, "kind"),
+        pinned=not curated,
+    )
     if kind not in _KINDS:
         raise SourceError(
             f"{path}: source {label!r} has unknown kind {kind!r} (expected one of {_KINDS})"
         )
+    if curated:
+        return SourceEntry(**raw)
     parts = urlsplit(raw["url"])
     if parts.scheme not in _SCHEMES[kind]:
         raise SourceError(
@@ -199,7 +217,7 @@ def _parse_entry(path: Path, index: int, raw: Any) -> SourceEntry:
     return SourceEntry(**raw)
 
 
-_ROW_REQUIRED = ("url", "sha256", "license", "retrieved", "license_status")
+_ROW_REQUIRED = ("license", "retrieved", "license_status")
 _ROW_FIELDS = frozenset(
     {
         "source_id", "publisher", "dataset", "revision", "url", "license", "attribution",
@@ -209,13 +227,28 @@ _ROW_FIELDS = frozenset(
 
 
 def _check_fields(
-    raw: Mapping[str, Any], where: str, known: Collection[str], required: Sequence[str]
+    raw: Mapping[str, Any],
+    where: str,
+    known: Collection[str],
+    required: Sequence[str],
+    *,
+    pinned: bool,
 ) -> None:
-    """The rules every source record obeys, whether read from TOML or built for SQLite."""
+    """The rules every source record obeys, whether read from TOML or built for SQLite.
+
+    ``pinned`` says the record has a ``url`` and a ``sha256``; otherwise it has neither.
+    """
     unknown = sorted(set(raw) - set(known))
     if unknown:
         raise SourceError(f"{where} has unknown keys: {', '.join(unknown)}")
-    for key in required:
+    if not pinned:
+        extra = [key for key in _PINNED if raw.get(key) is not None]
+        if extra:
+            raise SourceError(
+                f"{where}: a curated source has no {' or '.join(extra)}; "
+                f"the bytes are pinned by the _mundi_inputs of the built file"
+            )
+    for key in (*required, *(_PINNED if pinned else ())):
         if not isinstance(raw.get(key), str) or not raw[key]:
             raise SourceError(f"{where} is missing required string {key!r}")
     for key in ("attribution", "publisher", "dataset", "revision"):
@@ -232,7 +265,7 @@ def _check_fields(
         raise SourceError(
             f"{where}: retrieved {raw['retrieved']!r} is not an ISO date (YYYY-MM-DD)"
         )
-    if not _SHA256_RE.fullmatch(raw["sha256"]):
+    if pinned and not _SHA256_RE.fullmatch(raw["sha256"]):
         raise SourceError(f"{where}: sha256 must be 64 lowercase hex digits")
     status = raw["license_status"]
     if status not in LICENSE_STATUSES:
@@ -241,16 +274,18 @@ def _check_fields(
         raise SourceError(
             f"{where}: license_status 'attribution-required' needs a non-empty 'attribution'"
         )
-    if _refused_host(raw["url"]):
+    if pinned and _refused_host(raw["url"]):
         raise SourceError(f"{where}: {_refusal(raw['url'])}")
 
 
 def check_source_row(row: Mapping[str, Any]) -> None:
     """Check one ``_mundi_sources`` row against the rules of ``load_sources``.
 
-    ``row`` has the keys of ``source_record`` output. Raises ``SourceError`` on an
-    unknown key, a missing or empty ``source_id``, ``url``, ``license``,
-    ``license_status``, ``retrieved`` or ``sha256``, a malformed ``sha256`` or
+    ``row`` has the keys of ``source_record`` output. A row with neither ``url`` nor
+    ``sha256`` is a curated source; any other row needs both. Raises ``SourceError`` on an
+    unknown key, a missing or empty ``source_id``, ``license``, ``license_status``,
+    ``retrieved``, ``url`` or ``sha256`` (unless the row is curated), a row with only one
+    of ``url`` and ``sha256``, a malformed ``sha256`` or
     ``retrieved``, a ``license_status`` outside ``LICENSE_STATUSES``, a missing
     ``attribution`` for ``attribution-required``, an ``encoding``, ``separator`` or
     ``quoting`` outside ``ENCODINGS``, ``SEPARATORS`` and ``QUOTINGS``, or a refused
@@ -260,7 +295,10 @@ def check_source_row(row: Mapping[str, Any]) -> None:
     """
     source_id = row.get("source_id")
     label = source_id if isinstance(source_id, str) and source_id else repr(dict(row))
-    _check_fields(row, f"source {label!r}", _ROW_FIELDS, ("source_id", *_ROW_REQUIRED))
+    pinned = row.get("url") is not None or row.get("sha256") is not None
+    _check_fields(
+        row, f"source {label!r}", _ROW_FIELDS, ("source_id", *_ROW_REQUIRED), pinned=pinned
+    )
 
 
 def _normalize_host(url: str) -> str:
@@ -290,10 +328,10 @@ def _valid_date(text: str) -> bool:
     return True
 
 
-def _filename(entry: SourceEntry) -> str:
-    candidate = PurePosixPath(unquote(urlsplit(entry.url).path)).name or entry.name
+def _filename(entry: SourceEntry, url: str) -> str:
+    candidate = PurePosixPath(unquote(urlsplit(url).path)).name or entry.name
     if candidate in (".", "..") or "/" in candidate or "\\" in candidate:
-        raise SourceError(f"{entry.name}: cannot derive a safe file name from {entry.url!r}")
+        raise SourceError(f"{entry.name}: cannot derive a safe file name from {url!r}")
     return candidate
 
 
@@ -339,9 +377,12 @@ def fetch(entry: SourceEntry, provider: str) -> Path:
     partial file; a fresh download that mismatches raises ``HashMismatchError`` telling
     the maintainer to review the hash in ``sources.toml``. ``kind = "manual"`` entries are
     never downloaded. File system errors in the cache are ``SourceError`` with the path.
+    A ``curated`` entry has no file to fetch and raises ``SourceError``.
     """
+    if entry.url is None or entry.sha256 is None:
+        raise SourceError(f"{entry.name}: a {entry.kind} source has no file to fetch")
     _check_provider(provider)
-    filename = _filename(entry)
+    filename = _filename(entry, entry.url)
     root = cache_dir()
     _ensure_root(root)
     target = root / provider / f"{entry.sha256[:_SHA_PREFIX_LEN]}-{filename}"

@@ -22,7 +22,7 @@ Baalbek-Hermel,former_name,LB-BH,2026-02-17,pycountry 24.6.1 name,5
 Baf,former_name,CY-05,2026-02-17,pycountry 24.6.1 name,5
 Belgorodskaja oblast',former_name,RU-BEL,2026-02-17,pycountry 24.6.1 name,5
 Bolivarian Republic of Venezuela,common_name,VE,\N,pycountry 26.2.16 official_name,1
-Bolivia,common_name,BO,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Bolivia,common_name,BO,\N,"iso-codes ISO 3166-1 common_name field for BO ('Bolivia'), as packaged in pycountry-26.2.16",2
 British Virgin Islands,common_name,VG,\N,pycountry 26.2.16 official_name,1
 Brjanskaja oblast',former_name,RU-BRY,2026-02-17,pycountry 24.6.1 name,5
 "Burjatija, Respublika",former_name,RU-BU,2026-02-17,pycountry 24.6.1 name,5
@@ -35,13 +35,13 @@ Chuyskaya oblast',former_name,KG-C,2026-02-17,pycountry 24.6.1 name,5
 Commonwealth of Dominica,common_name,DM,\N,pycountry 26.2.16 official_name,1
 Commonwealth of the Bahamas,common_name,BS,\N,pycountry 26.2.16 official_name,1
 Commonwealth of the Northern Mariana Islands,common_name,MP,\N,pycountry 26.2.16 official_name,1
-Czech Republic,common_name,CZ,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
-DR Congo,common_name,CD,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Czech Republic,common_name,CZ,\N,"iso-codes ISO 3166-1 official_name field for CZ ('Czech Republic'), as packaged in pycountry-26.2.16; also the FCDO official name 'The Czech Republic'",2
+DR Congo,common_name,CD,\N,"Abbreviation of the ISO 3166-1 English short name 'Congo, The Democratic Republic of the' (iso-codes, as packaged in pycountry-26.2.16)",2
 Debubawi K’eyyĭḥ Baḥri,former_name,ER-DK,2026-02-17,pycountry 24.6.1 name,5
 Democratic People's Republic of Korea,common_name,KP,\N,pycountry 26.2.16 official_name,1
 Democratic Republic of Sao Tome and Principe,common_name,ST,\N,pycountry 26.2.16 official_name,1
 Democratic Republic of Timor-Leste,common_name,TL,\N,pycountry 26.2.16 official_name,1
-Democratic Republic of the Congo,common_name,CD,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Democratic Republic of the Congo,common_name,CD,\N,"UK FCDO, Geographical names and information, FCDO_Geographical_Names_Index_July2026.csv (https://www.gov.uk/government/publications/geographical-names-and-information), retrieved 2026-11-08: row CD, Official name 'The Democratic Republic of the Congo'",2
 Democratic Socialist Republic of Sri Lanka,common_name,LK,\N,pycountry 26.2.16 official_name,1
 Dzhalal-Abadskaya oblast',former_name,KG-J,2026-02-17,pycountry 24.6.1 name,5
 Eastern Republic of Uruguay,common_name,UY,\N,pycountry 26.2.16 official_name,1
@@ -89,13 +89,13 @@ Hunin,former_name,PE-JUN,2026-02-17,pycountry 24.6.1 name,5
 Hwanghae-bukto,former_name,KP-06,2026-02-17,pycountry 24.6.1 name,5
 Hwanghae-namdo,former_name,KP-05,2026-02-17,pycountry 24.6.1 name,5
 H̱efa,former_name,IL-HA,2026-02-17,pycountry 24.6.1 name,5
-IN-CT,former_code,IN-CG,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
-IN-OR,former_code,IN-OD,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
-IN-TG,former_code,IN-TS,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
-IN-UT,former_code,IN-UK,2023-11-23,"ISO 3166-2 change history for IN, issued 2023-11-23 (change of subdivision codes), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:IN; newsletter number to be confirmed on the ISO Online Browsing Platform",2
+IN-CT,former_code,IN-CG,2023-11-23,"ISO Online Browsing Platform, ISO 3166-2:IN, change history entry of 2023-11-23: change of subdivision code, IN-CT Chhattisgarh to IN-CG Chhattisgarh",2
+IN-OR,former_code,IN-OD,2023-11-23,"ISO Online Browsing Platform, ISO 3166-2:IN, change history entry of 2023-11-23: change of subdivision code, IN-OR Odisha to IN-OD Odisha",2
+IN-TG,former_code,IN-TS,2023-11-23,"ISO Online Browsing Platform, ISO 3166-2:IN, change history entry of 2023-11-23: change of subdivision code, IN-TG Telangana to IN-TS Telangana",2
+IN-UT,former_code,IN-UK,2023-11-23,"ISO Online Browsing Platform, ISO 3166-2:IN, change history entry of 2023-11-23: change of subdivision code, IN-UT Uttarakhand to IN-UK Uttarakhand",2
 Independent State of Papua New Guinea,common_name,PG,\N,pycountry 26.2.16 official_name,1
 Independent State of Samoa,common_name,WS,\N,pycountry 26.2.16 official_name,1
-Iran,common_name,IR,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Iran,common_name,IR,\N,"iso-codes ISO 3166-1 common_name field for IR ('Iran'), as packaged in pycountry-26.2.16",2
 Irkutskaja oblast',former_name,RU-IRK,2026-02-17,pycountry 24.6.1 name,5
 Islamic Republic of Afghanistan,common_name,AF,\N,pycountry 26.2.16 official_name,1
 Islamic Republic of Iran,common_name,IR,\N,pycountry 26.2.16 official_name,1
@@ -136,7 +136,7 @@ Kurganskaja oblast',former_name,RU-KGN,2026-02-17,pycountry 24.6.1 name,5
 Kurskaja oblast',former_name,RU-KRS,2026-02-17,pycountry 24.6.1 name,5
 Kyrgyz Republic,common_name,KG,\N,pycountry 26.2.16 official_name,1
 Kyzylordinskaja oblast',former_name,KZ-43,2026-02-17,pycountry 24.6.1 name,5
-Laos,common_name,LA,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Laos,common_name,LA,\N,"iso-codes ISO 3166-1 common_name field for LA ('Laos'), as packaged in pycountry-26.2.16",2
 Lautein,former_name,TL-LA,2026-02-17,pycountry 24.6.1 name,5
 Lebanese Republic,common_name,LB,\N,pycountry 26.2.16 official_name,1
 Leningradskaja oblast',former_name,RU-LEN,2026-02-17,pycountry 24.6.1 name,5
@@ -146,9 +146,9 @@ Lipeckaja oblast',former_name,RU-LIP,2026-02-17,pycountry 24.6.1 name,5
 Macao Special Administrative Region of China,common_name,MO,\N,pycountry 26.2.16 official_name,1
 Magadanskaja oblast',former_name,RU-MAG,2026-02-17,pycountry 24.6.1 name,5
 "Marij Èl, Respublika",former_name,RU-ME,2026-02-17,pycountry 24.6.1 name,5
-Micronesia,common_name,FM,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Micronesia,common_name,FM,\N,"Leading words of the ISO 3166-1 English short name 'Micronesia, Federated States of' (iso-codes, as packaged in pycountry-26.2.16)",2
 Minskaja oblast',former_name,BY-MI,2026-02-17,pycountry 24.6.1 name,5
-Moldova,common_name,MD,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Moldova,common_name,MD,\N,"iso-codes ISO 3166-1 common_name field for MD ('Moldova'), as packaged in pycountry-26.2.16",2
 "Mordovija, Respublika",former_name,RU-MO,2026-02-17,pycountry 24.6.1 name,5
 Moskovskaja oblast',former_name,RU-MOS,2026-02-17,pycountry 24.6.1 name,5
 Murmanskaja oblast',former_name,RU-MUR,2026-02-17,pycountry 24.6.1 name,5
@@ -158,7 +158,7 @@ NL-SX,iso3166_2_dual,SX,\N,\N,2
 Nafarroa*,former_name,ES-NA,2026-02-17,pycountry 24.6.1 name,5
 Nafarroako Foru Komunitatea*,former_name,ES-NC,2026-02-17,pycountry 24.6.1 name,5
 Neneckij avtonomnyj okrug,former_name,RU-NEN,2026-02-17,pycountry 24.6.1 name,5
-North Korea,common_name,KP,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+North Korea,common_name,KP,\N,"iso-codes ISO 3166-1 common_name field for KP ('North Korea'), as packaged in pycountry-26.2.16",2
 Novgorodskaja oblast',former_name,RU-NGR,2026-02-17,pycountry 24.6.1 name,5
 Novosibirskaja oblast',former_name,RU-NVS,2026-02-17,pycountry 24.6.1 name,5
 Oekusi-Ambenu,former_name,TL-OE,2026-02-17,pycountry 24.6.1 name,5
@@ -168,7 +168,7 @@ Orlovskaja oblast',former_name,RU-ORL,2026-02-17,pycountry 24.6.1 name,5
 P'yǒngan-bukto,former_name,KP-03,2026-02-17,pycountry 24.6.1 name,5
 P'yǒngan-namdo,former_name,KP-02,2026-02-17,pycountry 24.6.1 name,5
 P'yǒngyang,former_name,KP-01,2026-02-17,pycountry 24.6.1 name,5
-Palestine,common_name,PS,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Palestine,common_name,PS,\N,"UK FCDO, Geographical names and information, FCDO_Geographical_Names_Index_July2026.csv (https://www.gov.uk/government/publications/geographical-names-and-information), retrieved 2026-11-08: row PS, Name 'Palestine'",2
 Penzenskaja oblast',former_name,RU-PNZ,2026-02-17,pycountry 24.6.1 name,5
 People's Democratic Republic of Algeria,common_name,DZ,\N,pycountry 26.2.16 official_name,1
 People's Republic of Bangladesh,common_name,BD,\N,pycountry 26.2.16 official_name,1
@@ -273,7 +273,7 @@ Republic of the Sudan,common_name,SD,\N,pycountry 26.2.16 official_name,1
 Rjazanskaja oblast',former_name,RU-RYA,2026-02-17,pycountry 24.6.1 name,5
 Romssa ja Finnmárkku,former_name,NO-54,2026-02-17,pycountry 24.6.1 name,5
 Rostovskaja oblast',former_name,RU-ROS,2026-02-17,pycountry 24.6.1 name,5
-Russia,common_name,RU,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Russia,common_name,RU,\N,"UK FCDO, Geographical names and information, FCDO_Geographical_Names_Index_July2026.csv (https://www.gov.uk/government/publications/geographical-names-and-information), retrieved 2026-11-08: row RU, Name 'Russia'",2
 Rwandese Republic,common_name,RW,\N,pycountry 26.2.16 official_name,1
 Ryanggang-do,former_name,KP-10,2026-02-17,pycountry 24.6.1 name,5
 Sahalinskaja oblast',former_name,RU-SAK,2026-02-17,pycountry 24.6.1 name,5
@@ -286,7 +286,7 @@ Severo-Kazahstanskaja oblast',former_name,KZ-59,2026-02-17,pycountry 24.6.1 name
 Slovak Republic,common_name,SK,\N,pycountry 26.2.16 official_name,1
 Smolenskaja oblast',former_name,RU-SMO,2026-02-17,pycountry 24.6.1 name,5
 Socialist Republic of Viet Nam,common_name,VN,\N,pycountry 26.2.16 official_name,1
-South Korea,common_name,KR,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+South Korea,common_name,KR,\N,"iso-codes ISO 3166-1 common_name field for KR ('South Korea'), as packaged in pycountry-26.2.16",2
 State of Israel,common_name,IL,\N,pycountry 26.2.16 official_name,1
 State of Kuwait,common_name,KW,\N,pycountry 26.2.16 official_name,1
 State of Qatar,common_name,QA,\N,pycountry 26.2.16 official_name,1
@@ -295,17 +295,17 @@ Stoĕng Trêng,former_name,KH-19,2026-02-17,pycountry 24.6.1 name,5
 Sultanate of Oman,common_name,OM,\N,pycountry 26.2.16 official_name,1
 Sverdlovskaja oblast',former_name,RU-SVE,2026-02-17,pycountry 24.6.1 name,5
 Swiss Confederation,common_name,CH,\N,pycountry 26.2.16 official_name,1
-Syria,common_name,SY,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
-Taiwan,common_name,TW,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Syria,common_name,SY,\N,"iso-codes ISO 3166-1 common_name field for SY ('Syria'), as packaged in pycountry-26.2.16",2
+Taiwan,common_name,TW,\N,"iso-codes ISO 3166-1 common_name field for TW ('Taiwan'), as packaged in pycountry-26.2.16",2
 Tambovskaja oblast',former_name,RU-TAM,2026-02-17,pycountry 24.6.1 name,5
-Tanzania,common_name,TZ,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Tanzania,common_name,TZ,\N,"iso-codes ISO 3166-1 common_name field for TZ ('Tanzania'), as packaged in pycountry-26.2.16",2
 Tjumenskaja oblast',former_name,RU-TYU,2026-02-17,pycountry 24.6.1 name,5
 Togolese Republic,common_name,TG,\N,pycountry 26.2.16 official_name,1
 Tomskaja oblast',former_name,RU-TOM,2026-02-17,pycountry 24.6.1 name,5
 Trööndelage,former_name,NO-50,2026-02-17,pycountry 24.6.1 name,5
 Tul'skaja oblast',former_name,RU-TUL,2026-02-17,pycountry 24.6.1 name,5
 Turkestankaya oblast',former_name,KZ-61,2026-02-17,pycountry 24.6.1 name,5
-Turkey,common_name,TR,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Turkey,common_name,TR,\N,"UK FCDO, Geographical names and information, FCDO_Geographical_Names_Index_July2026.csv (https://www.gov.uk/government/publications/geographical-names-and-information), retrieved 2026-11-08: row TR, Name 'Turkey'",2
 Tverskaja oblast',former_name,RU-TVE,2026-02-17,pycountry 24.6.1 name,5
 US-AS,iso3166_2_dual,AS,\N,\N,2
 US-GU,iso3166_2_dual,GU,\N,\N,2
@@ -322,15 +322,15 @@ United Mexican States,common_name,MX,\N,pycountry 26.2.16 official_name,1
 United Republic of Tanzania,common_name,TZ,\N,pycountry 26.2.16 official_name,1
 United States of America,common_name,US,\N,pycountry 26.2.16 official_name,1
 Val d'Aoste,former_name,IT-23,2026-02-17,pycountry 24.6.1 name,5
-Venezuela,common_name,VE,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
-Vietnam,common_name,VN,\N,"mundi maintainers: English short or conventional name in common use, not an ISO field",2
+Venezuela,common_name,VE,\N,"iso-codes ISO 3166-1 common_name field for VE ('Venezuela'), as packaged in pycountry-26.2.16",2
+Vietnam,common_name,VN,\N,"iso-codes ISO 3166-1 common_name field for VN ('Vietnam'), as packaged in pycountry-26.2.16",2
 Vikeke,former_name,TL-VI,2026-02-17,pycountry 24.6.1 name,5
 Virgin Islands of the United States,common_name,VI,\N,pycountry 26.2.16 official_name,1
 Vladimirskaja oblast',former_name,RU-VLA,2026-02-17,pycountry 24.6.1 name,5
 Volgogradskaja oblast',former_name,RU-VGG,2026-02-17,pycountry 24.6.1 name,5
 Vologodskaja oblast',former_name,RU-VLG,2026-02-17,pycountry 24.6.1 name,5
-ZA-GT,former_code,ZA-GP,2020-03-02,"ISO Online Browsing Platform, ISO 3166-2:ZA, change effective 2020-03-02 (change of subdivision code from ZA-GT to ZA-GP, ZA-NL to ZA-KZN; update code source), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:ZA",2
-ZA-NL,former_code,ZA-KZN,2020-03-02,"ISO Online Browsing Platform, ISO 3166-2:ZA, change effective 2020-03-02 (change of subdivision code from ZA-GT to ZA-GP, ZA-NL to ZA-KZN; update code source), as listed on https://en.wikipedia.org/wiki/ISO_3166-2:ZA",2
+ZA-GT,former_code,ZA-GP,2020-03-02,"ISO Online Browsing Platform, ISO 3166-2:ZA, change history entry of 2020-03-02: change of subdivision code, ZA-GT Gauteng to ZA-GP Gauteng",2
+ZA-NL,former_code,ZA-KZN,2020-03-02,"ISO Online Browsing Platform, ISO 3166-2:ZA, change history entry of 2020-03-02: change of subdivision code, ZA-NL KwaZulu-Natal to ZA-KZN KwaZulu-Natal",2
 Zabajkal'skij kraj,former_name,RU-ZAB,2026-02-17,pycountry 24.6.1 name,5
 the State of Eritrea,common_name,ER,\N,pycountry 26.2.16 official_name,1
 the State of Palestine,common_name,PS,\N,pycountry 26.2.16 official_name,1
