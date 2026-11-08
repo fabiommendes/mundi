@@ -7,7 +7,7 @@ import checks disabled shows up as a ``provider_disabled`` finding carrying the 
 
 The core never imports ``mundi_build``, so these checks are implemented here over the
 built SQLite files. They reuse the ``mundi_build.validate`` rule ids where the rule is
-the same, and ``tests/test_verify_conformance.py`` runs one table of cases through both
+the same, and ``tests/test_verify.py`` runs one table of cases through both
 implementations and asserts the same verdict, so they cannot drift apart.
 
 Rules (ids shared with ``mundi_build.validate``):

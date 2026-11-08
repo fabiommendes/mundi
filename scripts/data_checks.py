@@ -19,9 +19,10 @@ wheels
     unpacked, and the root `[project.dependencies]` equal `runtime-dependencies.txt` (C0002.2).
 double-build
     Build every data package twice in separate processes and compare the bytes. Under
-    libfaketime at two distant dates when `faketime` is installed, otherwise a message says
+    libfaketime at two distant dates when `faketime` is installed. Without it, a message says
     the clock part was skipped (the builds still differ if they read the clock with
-    sub-second resolution).
+    sub-second resolution), except when the environment variable `CI` is set: then the step
+    fails.
 verify
     `mundi.verify()` over the freshly built files.
 hashes
@@ -252,6 +253,14 @@ def check_allowlist(pyproject: Path, allowlist: Path) -> None:
     print(f"runtime dependencies match the allowlist: {sorted(want)}")
 
 
+def find_faketime() -> str | None:
+    """The path of `faketime`; `None` outside CI when it is missing, an error in CI."""
+    found = shutil.which("faketime")
+    if found is None and os.environ.get("CI"):
+        raise CheckFailed("faketime is required in CI (install libfaketime): none found on PATH")
+    return found
+
+
 def double_build(
     packages: Sequence[PackageConfig],
     out: Path,
@@ -377,7 +386,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 elif step == "wheels":
                     wheels(root, packages, out)
                 elif step == "double-build":
-                    double_build(packages, out, faketime=shutil.which("faketime"))
+                    double_build(packages, out, faketime=find_faketime())
                 elif step == "verify":
                     verify(files)
                 elif step == "hashes":
