@@ -382,8 +382,7 @@ def prepare(root: Path, lookup: Lookup) -> dict[str, pd.DataFrame]:
         members[str(key)] = found
     for table, group in sorted(present):
         if table in "ABC" and not any(
-            str(t) == table
-            and (pd.isna(p) or group == p or group.startswith(f"{p}{PATH_SEPARATOR}"))
+            str(t) == table and not pd.isna(p) and group == p
             for t, p in zip(groups["table"], groups["path"], strict=True)
         ):
             problems.append(f"table {table} group {group!r} is in no group of groups.csv")
