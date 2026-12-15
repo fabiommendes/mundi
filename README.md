@@ -318,8 +318,13 @@ ValueError: valid_at applies to regions() without ids; explicit ids reach retire
 | `column=value`, `column__op=value` | a filter on an identity column or a data column |
 | `bind={...}` | short names to qualified ones for this call |
 
+A wrong argument never gives an empty set. An id that names no region raises
+`UnknownRegion` in `country=`, `parent_id=`, `continent=` and `m49=` alike. Ids are
+not folded to upper case there, so `country="br"` raises; `code()` turns a name or a
+code into an id. An operator outside the closed set raises `ValueError` that lists it.
+
 `countries()` is `regions(type="country")` and takes the same constraints, minus
-`admin_level`, `country`, `cover` and `parent_id`. It rejects `type=`.
+`admin_level`, `country` and `cover`, which raise `TypeError`. It rejects `type=`.
 
 ```python
 >>> mundi.regions(parent_id="BR", admin_level=1) == mundi.region("BR").children()
@@ -332,6 +337,18 @@ True
 Traceback (most recent call last):
     ...
 ValueError: countries() fixes type='country'; use regions() to filter by type
+>>> mundi.countries(admin_level=1)
+Traceback (most recent call last):
+    ...
+TypeError: countries() does not take admin_level; use regions() for level filters
+>>> mundi.regions(country="br")
+Traceback (most recent call last):
+    ...
+mundi.errors.UnknownRegion: country: no region with id 'br' (ids are exact, not case-folded; code() resolves names and codes to ids)
+>>> mundi.regions(name__contains="Bra")
+Traceback (most recent call last):
+    ...
+ValueError: unknown operator 'contains' in filter 'name__contains': the closed set is eq ne gt ge lt le in isnull
 
 ```
 
@@ -458,9 +475,17 @@ Without it, every `region[col]` is a separate lookup.
 `max(col)` and `min(col)` return the region with the largest or smallest value (ties
 go to the lowest id; `None` when every value is missing). `aggregate(col)` sums a
 numeric column; `aggregate(col, weights=other)` gives the mean of `col` weighted by
-`other`. A set taken from an overlay relation (such as `continent`) cannot be
-summed, because its members overlap: `aggregate(col)` raises
-`OverlayAggregationError` (a `ValueError`). A weighted mean is allowed.
+`other`.
+
+A sum never counts a territory twice. `aggregate(col)` raises
+`OverlayAggregationError` (a `ValueError`) when the set was taken from an overlay
+relation (such as `continent`), whose members overlap, and also when a member lies
+inside another member through a partition relation, at any depth: a state with its
+country, a municipality with the world. The set of `regions(country="BR")` holds `BR`
+and its states, so it cannot be summed; `regions(country="BR", admin_level=1)` can. The
+error shows one such pair. The check reads the relations of the installed providers
+for the members, so it does not depend on how the set was built, and it applies with
+and without `year=`. A weighted mean is allowed.
 
 `aggregate` is missing (`None`) when any member lacks a value, because a partial sum
 is not a total and looks like one. For a weighted mean, a member that lacks the
@@ -471,11 +496,15 @@ value missing or a zero weight sum, with or without `skipna`.
 ```python
 >>> mundi.regions(country="BR", admin_level=1).aggregate("admin_level")
 27
->>> world_and_brazil = mundi.regions(["XX", "BR"])  # the world has no admin_level
->>> world_and_brazil.aggregate("admin_level") is None
+>>> brazil_and_area = mundi.regions(["BR", "XX-M49:015"])  # an M49 area has no admin_level
+>>> brazil_and_area.aggregate("admin_level") is None
 True
->>> world_and_brazil.aggregate("admin_level", skipna=True)
+>>> brazil_and_area.aggregate("admin_level", skipna=True)
 0
+>>> mundi.regions(country="BR").aggregate("admin_level")
+Traceback (most recent call last):
+    ...
+mundi.errors.OverlayAggregationError: cannot sum 'admin_level': 'BR-AC' lies inside 'BR' ('default' relation) and both are in the set, so it would be counted twice; keep one level, for example with admin_level= (or use weights= for a weighted mean)
 >>> southern_cone.max("long_code")
 Region('UY')
 
