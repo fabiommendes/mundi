@@ -38,7 +38,12 @@ Import checks. Each failure disables that provider only, and the reason shows in
   involved, never the spine;
 * column names (ADR 0009): within one provider and one universe, two data tables must
   not export the same non-key column, or ``provider.column`` would not mean one thing.
-  The provider is disabled. The spine is never disabled.
+  The provider is disabled. The spine is never disabled;
+* table keys (ADR 0004): a data table of the ``historic`` universe has the primary key
+  ``(id, year)``, one of the ``region`` universe has ``(id)``, with ``id`` a ``NOT NULL``
+  ``TEXT`` column and ``year`` a ``NOT NULL`` ``INTEGER`` one. Any other key would break
+  "one row per id" or "one row per (id, year)". The provider is disabled. The spine is
+  never disabled.
 
 A table that is absent from a file counts as empty. Each check only considers providers
 that are still enabled when it starts.
@@ -399,6 +404,7 @@ def _take_snapshot() -> dict[str, _Provider]:
     _check_admin_levels(snap)
     _check_aliases(snap)
     _check_columns(snap)
+    _check_table_keys(snap)
     for provider in snap.values():
         if provider.enabled:
             _check_inputs(provider)
@@ -700,6 +706,54 @@ def _check_columns(snap: dict[str, _Provider]) -> None:
                 f"column {column!r} is exported by several tables of the {universe} universe: "
                 f"{_listing(sorted(tables))}"
             )
+
+
+_EXPECTED_KEYS = {"region": ("id",), "historic": ("id", "year")}
+_KEY_SQL_TYPES = {"id": "TEXT", "year": "INTEGER"}
+
+
+def _check_table_keys(snap: dict[str, _Provider]) -> None:
+    """Disable a provider with a data table whose key is not ``(id)`` or ``(id, year)``."""
+    for p in snap.values():
+        if p.provider == SPINE_PROVIDER or not p.enabled:
+            continue
+        try:
+            problem = _key_problem(p)
+        except sqlite3.Error as exc:
+            p.disable(f"import check failed: {exc}")
+            continue
+        if problem is not None:
+            p.disable(problem)
+
+
+def _key_problem(p: _Provider) -> str | None:
+    """Describe the first data table of ``p`` with a wrong key, or ``None``."""
+    universes: dict[str, str] = {}
+    nullable: set[tuple[str, str]] = set()
+    rows = p.run("SELECT table_name, column_name, universe, nullable FROM _mundi_columns")
+    for table, column, universe, is_nullable in rows:
+        if is_data_table(table) and column not in KEY_COLUMNS:
+            universes[table] = universe
+        if is_nullable:
+            nullable.add((table, column))
+    for table, universe in sorted(universes.items()):
+        expected = _EXPECTED_KEYS.get(universe)
+        info = p.run('SELECT name, type, "notnull", pk FROM pragma_table_info(?)', (table,))
+        if expected is None or not info:  # a table that is absent from the file counts as empty
+            continue
+        key = tuple(name for name, _, _, pk in sorted(info, key=lambda r: r[3]) if pk)
+        where = f"table {table!r} of the {universe} universe"
+        if key != expected:
+            return (
+                f"{where} must have the primary key ({', '.join(expected)}), "
+                f"found ({', '.join(key)})"
+            )
+        for name, sql_type, notnull, _ in info:
+            if name in expected and (
+                not notnull or (table, name) in nullable or sql_type.upper() != _KEY_SQL_TYPES[name]
+            ):
+                return f"{where}: key column {name!r} must be {_KEY_SQL_TYPES[name]} NOT NULL"
+    return None
 
 
 def _package_root(path: Path) -> Path | None:

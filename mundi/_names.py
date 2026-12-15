@@ -4,13 +4,16 @@ A column reference is one of:
 
 * ``provider.column``: always works. A provider that is not installed raises
   ``ProviderNotInstalled`` (naming the distribution for a first-party provider), never
-  "unknown column";
+  "unknown column". A column is read in the universe the call selects (``region`` without
+  ``year=``, ``historic`` with it); one that exists only in the other universe raises
+  ``OtherUniverseColumn``;
 * a reserved identity name (``name``, ``type``, ...): read from the ``region`` tables, the
   spine first;
 * a short name: the binding of the call, else the binding of the process (``bind``), else
   the only enabled provider that exports it in the requested universe. Several providers
-  raise ``AmbiguousColumn`` and none raise ``UnknownColumn``. The error happens at use and
-  never at import.
+  raise ``AmbiguousColumn`` and none raise ``UnknownColumn``. A name exported only in the
+  other universe raises ``OtherUniverseColumn``. The error happens at use and never at
+  import.
 
 With ``MUNDI_STRICT_NAMES=1`` a short name that is not bound raises ``StrictNameError``,
 which suggests the qualified name. Reserved identity names are not provider columns and
@@ -41,6 +44,7 @@ __all__ = [
     "ENV_STRICT_NAMES",
     "OPERATORS",
     "RESERVED_NAMES",
+    "OtherUniverseColumn",
     "bind",
     "resolve",
 ]
@@ -55,6 +59,17 @@ _REGION_UNIVERSE = "region"
 _HISTORIC_UNIVERSE = "historic"
 _REGION_TABLE = "region"
 _TRUTHY = frozenset({"1", "true", "yes", "on"})
+
+
+class OtherUniverseColumn(ValueError):
+    """A column exists, but only in the universe that the call does not read (ADR 0009)."""
+
+    def __init__(self, message: str, column: str, universe: str) -> None:
+        super().__init__(message)
+        self.column = column
+        self.universe = universe
+        """The universe where the column exists."""
+
 
 _bind_lock = threading.Lock()
 _process_binds: dict[str, str] = {}
@@ -79,7 +94,7 @@ def bind(**short_names: str) -> None:
         provider, _, column = target.partition(".")
         entry = cat.snap.get(provider)
         if entry is not None and entry.reason is None:
-            _qualified(cat, provider, column)
+            _check_exists(cat, provider, column)
     with _bind_lock:
         _process_binds.update(checked)
 
@@ -118,56 +133,76 @@ def resolve(
 ) -> list[ColumnRef]:
     """Resolve column references, in order. See the module docstring for the rules.
 
-    ``bind`` is the per-call binding and wins over the process binding. ``universe`` is
-    ``region``; ``historic`` raises ``NotImplementedError`` until its API is decided.
+    ``bind`` is the per-call binding and wins over the process binding. ``universe`` is the
+    universe the call reads: ``region`` (no ``year=``) or ``historic`` (``year=`` given).
+    Reserved identity names resolve in both, as region-table columns.
     """
-    if universe == _HISTORIC_UNIVERSE:
-        raise NotImplementedError(
-            "reading the historic universe needs the year argument of the M2 API, which is "
-            "not decided yet"
-        )
-    if universe != _REGION_UNIVERSE:
+    if universe not in (_REGION_UNIVERSE, _HISTORIC_UNIVERSE):
         raise ValueError(f"unknown universe {universe!r}: use 'region' or 'historic'")
     call_binds = {} if bind is None else _check_bind(bind)
     cat = _select._catalog()  # pyright: ignore[reportPrivateUsage]
-    return [_resolve_one(cat, col, call_binds) for col in cols]
+    return [_resolve_one(cat, col, call_binds, universe) for col in cols]
 
 
-def _resolve_one(cat: _Catalog, col: str, call_binds: Mapping[str, str]) -> ColumnRef:
+def _resolve_one(
+    cat: _Catalog, col: str, call_binds: Mapping[str, str], universe: str
+) -> ColumnRef:
     if not isinstance(col, str):  # pyright: ignore[reportUnnecessaryIsInstance]
         raise TypeError(f"column names must be str, got {type(col).__name__}: {col!r}")
-    ref = cat.refs.get(col)
+    ref = cat.refs.get((col, universe))
     if ref is not None:
         return ref
     provider, dot, column = col.partition(".")
     if dot:
-        ref = _qualified(cat, provider, column)
+        ref = _qualified(cat, provider, column, universe)
     elif col in IDENTITY_COLUMNS:
         ref = _identity(cat, col)
     elif col in RESERVED_NAMES:
         raise UnknownColumn(f"{col!r} is a reserved name and is not readable as a column")
     else:
-        return _short(cat, col, call_binds)
-    cat.refs[col] = ref
+        return _short(cat, col, call_binds, universe)
+    cat.refs[(col, universe)] = ref
     return ref
 
 
-def _qualified(cat: _Catalog, provider: str, column: str) -> ColumnRef:
+def _check_provider(cat: _Catalog, provider: str) -> None:
     p = cat.snap.get(provider)
     if p is None:
         raise _firstparty.not_installed(provider)
     if p.reason is not None:
         raise ProviderDisabled(provider, p.reason)
+
+
+def _check_exists(cat: _Catalog, provider: str, column: str) -> None:
+    """``UnknownColumn`` unless ``provider`` exports ``column`` in some universe."""
+    _check_provider(cat, provider)
+    if not cat.data[provider].get(column):
+        raise UnknownColumn(f"provider {provider!r} has no column {column!r}")
+
+
+def _qualified(
+    cat: _Catalog, provider: str, column: str, universe: str, *, short: str | None = None
+) -> ColumnRef:
+    """``provider.column`` in ``universe``; ``short`` is the name that was bound to it, if any."""
+    _check_provider(cat, provider)
     infos = list(cat.data[provider].get(column, ()))
     if not infos:
         raise UnknownColumn(f"provider {provider!r} has no column {column!r}")
     for info in infos:
-        if info.universe == _REGION_UNIVERSE:
+        if info.universe == universe:
             return ColumnRef(provider, info.table, column, info.dtype, info.universe, info.levels)
-    raise NotImplementedError(
-        f"column {provider}.{column} is in a {infos[0].universe!r} table; reading historic "
-        "data needs the year argument of the M2 API, which is not decided yet"
-    )
+    other = infos[0].universe
+    qualified = f"{provider}.{column}"
+    if short is not None:
+        message = (
+            f"{short!r} is bound to {qualified}, a column of the {other} universe, but this "
+            f"call reads the {universe} universe"
+        )
+    elif universe == _REGION_UNIVERSE:
+        message = f"pass year= to read historic column {qualified}"
+    else:
+        message = f"{qualified} is not a historic column; read it without year= in a second call"
+    raise OtherUniverseColumn(message, qualified, other)
 
 
 def _identity(cat: _Catalog, column: str) -> ColumnRef:
@@ -195,37 +230,37 @@ def _strict() -> bool:
     return os.environ.get(ENV_STRICT_NAMES, "").strip().lower() in _TRUTHY
 
 
-def _exports(cat: _Catalog, short: str) -> tuple[list[str], list[str]]:
-    """Enabled providers exporting ``short`` in the region universe, and in another only."""
+def _exports(cat: _Catalog, short: str, universe: str) -> tuple[list[str], list[str]]:
+    """Enabled providers exporting ``short`` in ``universe``, and in another universe only."""
     here: list[str] = []
     elsewhere: list[str] = []
     for provider, columns in cat.data.items():
         infos: list[_Info] = list(columns.get(short, ()))
-        if any(i.universe == _REGION_UNIVERSE for i in infos):
+        if any(i.universe == universe for i in infos):
             here.append(provider)
         elif infos:
             elsewhere.append(provider)
     return sorted(here), sorted(elsewhere)
 
 
-def _short(cat: _Catalog, short: str, call_binds: Mapping[str, str]) -> ColumnRef:
+def _short(cat: _Catalog, short: str, call_binds: Mapping[str, str], universe: str) -> ColumnRef:
     target = call_binds.get(short)
     if target is None:
         with _bind_lock:
             target = _process_binds.get(short)
     if target is not None:
         provider, _, column = target.partition(".")
-        return _qualified(cat, provider, column)
-    here, elsewhere = _exports(cat, short)
-    if _strict() and (here or elsewhere):
-        names = [f"{p}.{short}" for p in here or elsewhere]
+        return _qualified(cat, provider, column, universe, short=short)
+    here, elsewhere = _exports(cat, short, universe)
+    if _strict() and here:
+        names = [f"{p}.{short}" for p in here]
         raise StrictNameError(
             f"short column name {short!r} is not allowed with {ENV_STRICT_NAMES}=1; "
             f"use {_either(names)}",
             names,
         )
     if len(here) == 1:
-        return _qualified(cat, here[0], short)
+        return _qualified(cat, here[0], short, universe)
     if here:
         names = [f"{p}.{short}" for p in here]
         raise AmbiguousColumn(
@@ -234,7 +269,18 @@ def _short(cat: _Catalog, short: str, call_binds: Mapping[str, str]) -> ColumnRe
             names,
         )
     if elsewhere:
-        return _qualified(cat, elsewhere[0], short)  # raises: historic data is not readable yet
+        other = _HISTORIC_UNIVERSE if universe == _REGION_UNIVERSE else _REGION_UNIVERSE
+        names = [f"{p}.{short}" for p in elsewhere]
+        hint = (
+            "pass year= to read it"
+            if universe == _REGION_UNIVERSE
+            else "read it without year= in a second call"
+        )
+        raise OtherUniverseColumn(
+            f"column {short!r} exists only in the {other} universe ({', '.join(names)}); {hint}",
+            short,
+            other,
+        )
     raise UnknownColumn(f"no enabled provider exports a column {short!r}")
 
 

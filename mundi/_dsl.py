@@ -242,7 +242,13 @@ def find(
         explicit.append(("country_id", "eq", country))
     clauses = [(k, Clause(*parse_key(k), v)) for k, v in filters.items()]
     names = [name for name, _, _ in explicit] + [c.name for _, c in clauses]
-    refs = dict(zip(names, _names.resolve(names, bind=bind), strict=True))
+    try:
+        refs = dict(zip(names, _names.resolve(names, bind=bind), strict=True))
+    except _names.OtherUniverseColumn as exc:
+        raise ValueError(
+            f"filters on historic columns are not supported ({exc.column}, {exc.universe} "
+            "universe); select with year= and filter the frame"
+        ) from None
     if parent_id is not None:
         _check_parent(parent_id)
         refs["parent_id"] = _names.resolve(["parent_id"])[0]

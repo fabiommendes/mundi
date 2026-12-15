@@ -5,13 +5,14 @@ batch-first through one primitive).
 
 Column references in part (a) of the core reads:
 
-* ``provider.column``: a column of a data table of the ``region`` universe. A column that
-  exists only in a ``historic`` table raises ``NotImplementedError`` (the year argument
-  of a historic read is an open API decision);
+* ``provider.column``: a column of a data table of the ``region`` universe, or, with
+  ``year=``, of the ``historic`` universe (RFC ``reading-historic-id-year-columns``). A
+  column that exists only in the other universe raises ``ValueError``;
 * a bare identity name (``name``, ``type``, ...): read from the ``region`` tables of the
   enabled providers, the spine first. Ids are unique across providers, so at most one
-  row answers;
-* a short name, which ``mundi._names`` resolves (uniqueness, ``bind``, strict mode).
+  row answers. With ``year=`` it is repeated on every row of its id;
+* a short name, which ``mundi._names`` resolves (uniqueness, ``bind``, strict mode) within
+  the universe of the call.
 
 Everything is read through ``mundi._providers.query``, so a read sees one consistent
 snapshot. The catalog of columns is rebuilt when the snapshot changes.
@@ -22,11 +23,13 @@ from __future__ import annotations
 import datetime as dt
 import itertools
 import json
+import numbers
 import threading
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from mundi import _providers
@@ -35,6 +38,7 @@ from mundi._providers import SPINE_PROVIDER
 __all__ = [
     "IDENTITY_COLUMNS",
     "ColumnRef",
+    "YearArg",
     "pandas_dtype",
     "select",
 ]
@@ -54,9 +58,15 @@ IDENTITY_COLUMNS = (
 )
 """Columns of the ``region`` table that ADR 0009 reserves; they are read by bare name."""
 
+Year = int | np.integer[Any]
+"""A year of ``year=``: an ``int``, or a numpy integer."""
+YearArg = Year | Iterable[Year]
+"""The ``year=`` argument: one year or an iterable of years (see ``as_years``)."""
+
 _REGION_TABLE = "region"
 _RELATION_TABLE = "region_m2m"
 _REGION_UNIVERSE = "region"
+_HISTORIC_UNIVERSE = "historic"
 _DATE_FORMAT = "%Y-%m-%d"
 
 
@@ -174,7 +184,7 @@ class _Catalog:
         self.region: dict[str, dict[str, _Info]] = {}
         self.relation_providers: list[str] = []
         self.relations: dict[str, str] = {}
-        self.refs: dict[str, ColumnRef] = {}
+        self.refs: dict[tuple[str, str], ColumnRef] = {}  # (name, universe) to its reference
         names = sorted(snap, key=lambda n: (n != SPINE_PROVIDER, n))
         for name in names:
             if snap[name].enabled:
@@ -231,11 +241,15 @@ def generation() -> int:
     return _catalog().generation
 
 
-def _resolve(cols: Sequence[str], bind: Mapping[str, str] | None = None) -> list[ColumnRef]:
+def _resolve(
+    cols: Sequence[str],
+    bind: Mapping[str, str] | None = None,
+    universe: str = _REGION_UNIVERSE,
+) -> list[ColumnRef]:
     """Resolve column references (``mundi._names``: qualified and short names, ``bind``)."""
     from mundi import _names  # here, not at the top: ``_names`` imports this module
 
-    return _names.resolve(cols, bind=bind)
+    return _names.resolve(cols, bind=bind, universe=universe)
 
 
 def _sources(cat: _Catalog, ref: ColumnRef) -> list[tuple[str, str]]:
@@ -267,6 +281,43 @@ def _plain(value: object) -> str:
     if not isinstance(value, str):
         raise TypeError(f"ids must be str, got {type(value).__name__}: {value!r}")
     return str.__str__(value)
+
+
+def as_years(year: object) -> tuple[list[int], bool]:
+    """The years of a ``year=`` argument, ascending and unique, and whether it was a scalar.
+
+    Accepts an ``int`` (numpy integers included) or an iterable of integers that is not a
+    ``str`` or ``bytes`` (``range``, ``list``, ``set``, ``np.ndarray``, ``pd.Index``,
+    ``pd.Series``, an ``Int64`` array). ``bool``, ``str``, ``float`` and ``slice`` raise
+    ``TypeError`` (a slice would be exclusive in Python and inclusive in pandas); a missing
+    element raises ``ValueError``.
+    """
+    if _is_missing(year):
+        raise ValueError("year must not be missing")
+    if _is_year(year):
+        return [int(year)], True  # pyright: ignore[reportArgumentType]
+    if isinstance(year, (str, bytes, slice)) or not isinstance(year, Iterable):
+        raise TypeError(
+            f"year must be an int or an iterable of ints, got {type(year).__name__}: {year!r}"
+        )
+    found: set[int] = set()
+    for item in year:  # pyright: ignore[reportUnknownVariableType]
+        if _is_missing(item):
+            raise ValueError("year must not contain missing values")
+        if not _is_year(item):
+            raise TypeError(f"years must be ints, got {type(item).__name__}: {item!r}")  # pyright: ignore[reportUnknownArgumentType]
+        found.add(int(item))  # pyright: ignore[reportUnknownArgumentType]
+    return sorted(found), False
+
+
+def _is_year(value: object) -> bool:
+    return isinstance(value, numbers.Integral) and not isinstance(value, (bool, np.bool_))
+
+
+def _is_missing(value: object) -> bool:
+    if value is None or value is pd.NA or value is pd.NaT:
+        return True
+    return isinstance(value, (float, np.floating)) and bool(np.isnan(value))
 
 
 def as_date(value: dt.date | str | None) -> dt.date:
@@ -348,22 +399,57 @@ def _check_cols(cols: Sequence[str]) -> Sequence[str]:
 
 
 def select(
-    cols: Sequence[str], ids: Iterable[str], *, bind: Mapping[str, str] | None = None
+    cols: Sequence[str],
+    ids: Iterable[str],
+    *,
+    bind: Mapping[str, str] | None = None,
+    year: YearArg | None = None,
 ) -> pd.DataFrame:
     """Read ``cols`` for ``ids``: one statement per ``(provider, table)``, ids via ``json_each``.
 
-    The result has one row per input id, in the input order, duplicates kept, indexed by
-    ``id``. A value that does not exist is NA (``pd.NA``, ``NaT`` for dates). Columns are
-    cast to the schema dtypes (ADR 0002). Non-``str`` ids raise ``TypeError``. Retired
-    regions are reached: validity filters belong to ``regions()`` and ``children()``.
-    Column references: see the module docstring. ``bind`` maps short names to qualified
-    ones for this call and wins over ``mundi.bind``.
+    Without ``year`` the result has one row per input id, in the input order, duplicates
+    kept, indexed by ``id`` (dtype ``STRING_DTYPE``), and reads the ``region`` universe. A
+    value that does not exist is NA (``pd.NA``, ``NaT`` for dates). Columns are cast to the
+    schema dtypes (ADR 0002). Non-``str`` ids raise ``TypeError``. Retired regions are
+    reached: validity filters belong to ``regions()`` and ``children()``. Column
+    references: see the module docstring. ``bind`` maps short names to qualified ones for
+    this call and wins over ``mundi.bind``.
+
+    With ``year`` the call reads the ``historic`` universe, and only historic columns and
+    the identity columns (``IDENTITY_COLUMNS``) are allowed. An identity value is repeated
+    on every row of its id. A scalar year gives one row per input id, indexed by ``id``. An
+    iterable of years (see ``as_years``) gives the full grid, ``len(ids) * len(unique
+    years)`` rows indexed by ``(id, year)``: ids in input order, years ascending, NA where
+    a value is missing. ``valid_at`` plays no part: a historic row can lie outside the
+    validity of its region. With duplicate ids the ``(id, year)`` index is not unique, so
+    ``.loc`` returns several rows and ``.unstack()`` raises.
+
+    Raises:
+        TypeError: ``ids`` or ``year`` have the wrong type.
+        ValueError: ``year`` has a missing element, or a column belongs to the other
+            universe (a historic column without ``year``, a region column with it).
     """
     names = _check_cols(cols)
     id_list = check_ids(ids)
+    if year is None:
+        return _select_region(names, id_list, bind)
+    years, scalar = as_years(year)
+    return _select_historic(names, id_list, years, scalar, bind)
+
+
+def _select_region(
+    names: Sequence[str], id_list: list[str], bind: Mapping[str, str] | None
+) -> pd.DataFrame:
     refs = _resolve(names, bind)
     columns = _values(refs, id_list)
-    index = pd.Index(id_list, name="id")
+    index = pd.Index(id_list, dtype=STRING_DTYPE, name="id")
+    return _frame(names, refs, columns, index)
+
+
+def _frame(
+    names: Sequence[str], refs: Sequence[ColumnRef], columns: Sequence[Any], index: pd.Index
+) -> pd.DataFrame:
+    """The columns cast to their schema dtypes, all sharing ``index``."""
     series: list[pd.Series] = []
     for name, ref, vals in zip(names, refs, columns, strict=True):
         cast = _cast(vals, ref.dtype, ref.levels)
@@ -375,15 +461,110 @@ def select(
     return pd.concat(series, axis=1)
 
 
-def lookup(col: str, id: str) -> Any:
-    """One indexed lookup: the Python value of ``col`` for ``id``, ``None`` when missing."""
+def _select_historic(
+    names: Sequence[str],
+    id_list: list[str],
+    years: list[int],
+    scalar: bool,
+    bind: Mapping[str, str] | None,
+) -> pd.DataFrame:
+    refs = _resolve(names, bind, _HISTORIC_UNIVERSE)
+    unique = list(dict.fromkeys(id_list))
+    width = len(years)
+    identity = iter(_values([r for r in refs if r.universe == _REGION_UNIVERSE], id_list))
+    grid = iter(
+        _historic_grid([r for r in refs if r.universe == _HISTORIC_UNIVERSE], unique, years)
+    )
+    # The grid row (unique ids x years) that each output row reads.
+    rows = (pd.Index(unique).get_indexer(id_list)[:, None] * width + np.arange(width)).ravel()
+    columns: list[Any] = []
+    for ref in refs:
+        if ref.universe == _REGION_UNIVERSE:  # an identity value repeats on the rows of its id
+            values = np.empty(len(id_list), dtype=object)
+            values[:] = next(identity)
+            columns.append(np.repeat(values, width))
+        else:
+            columns.append(next(grid)[rows])
+    ids_index = pd.Index(id_list, dtype=STRING_DTYPE, name="id")
+    if scalar:
+        return _frame(names, refs, columns, ids_index)
+    index = pd.MultiIndex.from_arrays(
+        [
+            ids_index.repeat(width),
+            pd.Index(np.tile(np.array(years, dtype="int64"), len(id_list)), name="year"),
+        ]
+    )
+    return _frame(names, refs, columns, index)
+
+
+def _historic_grid(refs: Sequence[ColumnRef], unique: list[str], years: list[int]) -> list[Any]:
+    """Object arrays over the grid ``unique ids x years`` (``None`` where missing), one per ref.
+
+    One statement per ``(provider, table)``; ids and years are bound through ``json_each``
+    and served by the ``(id, year)`` primary key.
+    """
+    width = len(years)
+    size = len(unique) * width
+    groups: dict[tuple[str, str], set[str]] = {}
+    for ref in refs:
+        groups.setdefault((ref.provider, ref.sqlite_table), set()).add(ref.column)
+    found: dict[tuple[str, str, str], np.ndarray[Any, Any]] = {}
+    if unique and years:
+        id_payload = json.dumps(unique, separators=(",", ":"))
+        year_payload = json.dumps(years, separators=(",", ":"))
+        id_index = pd.Index(unique)
+        year_array = np.array(years, dtype="int64")
+        for (provider, table), columns in groups.items():
+            ordered = sorted(columns)
+            select_list = ", ".join(_quote(c) for c in ordered)
+            # The range lets SQLite scan the years of an id in key order; the unary plus keeps
+            # the exact years as a filter instead of one key lookup per (id, year) pair.
+            rows = _providers.query(
+                provider,
+                f'SELECT "id", "year", {select_list} FROM {_quote(table)} '
+                'WHERE "id" IN (SELECT value FROM json_each(?)) '
+                'AND "year" BETWEEN ? AND ? AND +"year" IN (SELECT value FROM json_each(?))',
+                (id_payload, years[0], years[-1], year_payload),
+            )
+            if not rows:
+                continue
+            transposed = list(zip(*rows, strict=True))
+            at = id_index.get_indexer(transposed[0]) * width + np.searchsorted(
+                year_array, np.array(transposed[1], dtype="int64")
+            )
+            for j, name in enumerate(ordered, start=2):
+                grid = np.full(size, None, dtype=object)
+                grid[at] = np.array(transposed[j], dtype=object)
+                found[(provider, table, name)] = grid
+    empty = np.full(size, None, dtype=object)
+    return [found.get((r.provider, r.sqlite_table, r.column), empty) for r in refs]
+
+
+def lookup(col: str, id: str, *, year: YearArg | None = None) -> Any:
+    """One indexed lookup: the Python value of ``col`` for ``id``, ``None`` when missing.
+
+    With a scalar ``year`` it reads the historic universe and gives the value of that year.
+    With an iterable of years it gives the ``Series`` of ``select``, indexed by ``year``.
+    """
+    if year is None:
+        return _lookup_row(col, id, _REGION_UNIVERSE, None)
+    years, scalar = as_years(year)
+    if scalar:
+        return _lookup_row(col, id, _HISTORIC_UNIVERSE, years[0])
+    return select([col], [id], year=years)[col].droplevel("id")
+
+
+def _lookup_row(col: str, id: str, universe: str, year: int | None) -> Any:
     cat = _catalog()
-    ref = _resolve([col])[0]
+    ref = _resolve([col], None, universe)[0]
     column = _quote(ref.column)
+    sql = f'SELECT {column} FROM {{table}} WHERE "id" = ?'
+    params: tuple[Any, ...] = (id,)
+    if year is not None and ref.universe == _HISTORIC_UNIVERSE:
+        sql += ' AND "year" = ?'
+        params = (id, year)
     for provider, table in _sources(cat, ref):
-        rows = _providers.query(
-            provider, f'SELECT {column} FROM {_quote(table)} WHERE "id" = ?', (id,)
-        )
+        rows = _providers.query(provider, sql.format(table=_quote(table)), params)
         if rows:
             return scalar(rows[0][0], ref.dtype)
     return None
