@@ -8,6 +8,7 @@ version = "2026.11.0"
 description = "United Nations data (WPP, WESP) for mundi."
 license = "MIT AND CC-BY-3.0-IGO AND LicenseRef-UN-WESP-2026"
 license-files = ["LICENSE*", "NOTICE"]
+readme = "README.md"
 requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -17,6 +18,9 @@ classifiers = [
 # `mundi` comes from [tool.mundi] dependencies and `mundi-spine>=<spine_version>` from the
 # metadata hook, so the wheel bound and `built_against_spine` cannot disagree.
 dynamic = ["dependencies"]
+
+[project.urls]
+Homepage = "https://github.com/fabiommendes/mundi"
 
 [project.entry-points."mundi.data"]
 wpp = "mundi_data_un.wpp"

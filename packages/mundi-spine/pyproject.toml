@@ -8,6 +8,7 @@ version = "2026.11.0"
 description = "The mundi spine: region identity and hierarchy shared by all mundi data distributions."
 license = "MIT AND LGPL-2.1-only"
 license-files = ["LICENSE*", "NOTICE"]
+readme = "README.md"
 requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -15,6 +16,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/fabiommendes/mundi"
 
 [project.entry-points."mundi.data"]
 mundi = "mundi_spine"
