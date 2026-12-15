@@ -1,12 +1,13 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m2]
 relatedTo: [mundi-build-build-time-fill-policies-sum-children, 0011-hierarchies-admin-levels-and-build-time-fill-policies]
 kind: enhancement
 milestone: M2
 created: 2026-11-08
 creator: Architecture
+closed: 2026-12-15
 ---
 
 # Validator: refuse a non-date provenance ref in tables that declare sum_children
@@ -28,3 +29,8 @@ Follow-up from the `m1-fill` review (committee round 13).
 by: Coordinator
 
 Accepted as written.
+
+---
+by: Coordinator
+
+Done in bc49999. The writer already accepts only `YYYY-MM-DD`; the rule reports the problem earlier.

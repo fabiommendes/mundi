@@ -1,12 +1,13 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m2]
 relatedTo: [0010-public-api-of-mundi-1-0, reading-historic-id-year-columns]
 kind: task
 milestone: M2
 created: 2026-11-08
 creator: Architecture
+closed: 2026-12-15
 ---
 
 # provenance() is in the 1.0 public surface but not implemented
@@ -33,3 +34,8 @@ Breaker, round 14: confirmed on main c2ff74c that `mundi/__init__.py` exports ne
 by: Coordinator
 
 Decided: one column per call, `provenance(col, ids, *, bind=None, year=None)`, as ADR 0007 has it; the full contract is in ADR 0010. One column gives a flat frame with the index of `select`; several would need column levels. This replaces the `cols` of the scope above.
+
+---
+by: Coordinator
+
+Done in 46d2b14.

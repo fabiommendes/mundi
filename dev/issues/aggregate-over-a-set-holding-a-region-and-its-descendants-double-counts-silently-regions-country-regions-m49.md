@@ -1,12 +1,13 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m1, api, breaker]
 relatedTo: [0010-public-api-of-mundi-1-0, 0011-hierarchies-admin-levels-and-build-time-fill-policies]
 kind: defect
 milestone: M2
 created: 2026-11-08
 creator: Breaker
+closed: 2026-12-15
 ---
 
 # aggregate over a set holding a region and its descendants double counts silently (regions(country=), regions(m49=))
@@ -33,3 +34,8 @@ The opposite error also exists: `region("XX").children() - region("XX-WESP:LDC")
 by: Coordinator
 
 Decided: `regions(country=)` and `regions(m49=)` keep their members; the sum refuses nested members (ADR 0010, REQ-33). Reuse `OverlayAggregationError`. The check reads the partition relations for the members of the set, not the flag. A weighted mean stays allowed, as for overlays. The related point, the overlay flag kept by `_combine`, is left as it is: it fails loudly.
+
+---
+by: Coordinator
+
+Done in 46d2b14. Sets whose members are linked only by an overlay stay undetected (ADR 0010); follow-up issue filed.

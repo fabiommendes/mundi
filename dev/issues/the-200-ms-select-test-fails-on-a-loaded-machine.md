@@ -1,12 +1,13 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m2, tests]
 kind: defect
 priority: low
 milestone: M2
 created: 2026-12-15
 creator: Coordinator
+closed: 2026-12-15
 ---
 
 # The 200 ms select test fails on a loaded machine
@@ -19,3 +20,8 @@ Options: measure CPU time (`time.process_time`) instead of wall time, or compare
 by: Coordinator
 
 Decided: measure CPU time (`time.process_time`) in the three tests of the file and keep the limits.
+
+---
+by: Coordinator
+
+Done in 46d2b14: the tests measure CPU time, limits unchanged.

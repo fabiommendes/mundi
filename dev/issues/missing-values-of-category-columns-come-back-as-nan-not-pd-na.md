@@ -1,6 +1,6 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m1, api, breaker]
 relatedTo: [0010-public-api-of-mundi-1-0, 0002-python-3-12-floor-and-runtime-dependency-policy]
 kind: defect
@@ -8,6 +8,7 @@ priority: low
 milestone: M2
 created: 2026-11-08
 creator: Breaker
+closed: 2026-12-15
 ---
 
 # Missing values of category columns come back as NaN, not pd.NA
@@ -32,3 +33,8 @@ ADR 0010 (missing value marker), ADR 0002 C0002.1.
 by: Coordinator
 
 Decided: document it. `pd.Categorical` cannot hold `pd.NA`, and reading categories as strings would lose the levels and their order. ADR 0010 now states the marker per dtype: NaN for category, NaT for date, `pd.NA` for the rest. Remaining work: the docstring of `select`, the README, and a test per dtype on pandas 2.2 and 3.
+
+---
+by: Coordinator
+
+Done in 46d2b14.

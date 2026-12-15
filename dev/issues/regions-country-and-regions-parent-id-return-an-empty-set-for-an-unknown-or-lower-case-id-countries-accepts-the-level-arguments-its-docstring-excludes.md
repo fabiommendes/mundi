@@ -1,6 +1,6 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m1, api, breaker]
 relatedTo: [0010-public-api-of-mundi-1-0]
 kind: defect
@@ -8,6 +8,7 @@ priority: low
 milestone: M2
 created: 2026-11-08
 creator: Breaker
+closed: 2026-12-15
 ---
 
 # regions(country=) and regions(parent_id=) return an empty set for an unknown or lower-case id; countries() accepts the level arguments its docstring excludes
@@ -31,3 +32,8 @@ ADR 0010 (closed DSL; `regions(parent_id=<continent>)` raises rather than return
 by: Coordinator
 
 Decided as expected in the issue (ADR 0010).
+
+---
+by: Coordinator
+
+Done in 46d2b14. A region of the wrong type also raises `ValueError`.

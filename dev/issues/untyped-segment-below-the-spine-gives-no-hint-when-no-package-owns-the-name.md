@@ -1,6 +1,6 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m2]
 relatedTo: [code-resolution-and-search, 0010-public-api-of-mundi-1-0]
 kind: defect
@@ -8,6 +8,7 @@ priority: low
 milestone: M2
 created: 2026-11-08
 creator: Architecture
+closed: 2026-12-15
 ---
 
 # Untyped segment below the spine gives no hint when no package owns the name
@@ -22,3 +23,8 @@ Found in the `m1-readme` review (committee round 13). With only the spine instal
 by: Coordinator
 
 Accepted as written.
+
+---
+by: Coordinator
+
+Done in bc49999.
