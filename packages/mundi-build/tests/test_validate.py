@@ -1008,6 +1008,35 @@ def test_fill_relation_must_be_a_declared_partition() -> None:
     assert check(clean_package(table)).ok
 
 
+def with_ref(data: LoadedTables, ref: str) -> LoadedTables:
+    return replace(data, prov=[ProvRecord(1, "src-a", ref, "observed")])
+
+
+def test_sum_children_table_with_a_non_date_ref_fails_naming_the_prov() -> None:
+    data = with_ref(clean_package(pop_table([(DF_MUN, 2020, 1)])), "latest")
+    found = finding(check(data), "fill_ref_not_date", "pop")
+    assert found.rows == (1,)
+    assert "latest" in found.message
+
+
+@pytest.mark.parametrize("ref", ["2020", "2020-07", "2020-07-01"])
+def test_sum_children_table_with_a_date_ref_passes(ref: str) -> None:
+    data = with_ref(clean_package(pop_table([(DF_MUN, 2020, 1)])), ref)
+    assert "fill_ref_not_date" not in rules(check(data))
+
+
+@pytest.mark.parametrize("ref", ["2020-13", "2020-02-30"])
+def test_an_impossible_date_is_not_a_date_ref(ref: str) -> None:
+    data = with_ref(clean_package(pop_table([(DF_MUN, 2020, 1)])), ref)
+    assert "fill_ref_not_date" in rules(check(data))
+
+
+def test_table_without_a_fill_policy_is_not_checked_for_the_ref() -> None:
+    plain = replace(POP, fill_policy="none")
+    data = with_ref(clean_package(pop_table([(DF_MUN, 2020, 1)], plain)), "latest")
+    assert "fill_ref_not_date" not in rules(check(data))
+
+
 # -------------------------------------------------------------------------- performance
 
 

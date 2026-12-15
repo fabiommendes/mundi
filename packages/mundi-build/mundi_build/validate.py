@@ -32,7 +32,7 @@ Rule ids, stable and short; tests and callers match on them, never on the messag
 ``country_outside_spine``, ``namespace_reserved_tag``, ``namespace_overlap``,
 ``namespace_region_type``, ``namespace_region_mismatch``, ``dropped_threshold``,
 ``level_partition``, ``reachability``, ``group_member``, ``continent_complete``,
-``additivity_overlap``, ``fill_relation``, ``retired_parent``,
+``additivity_overlap``, ``fill_relation``, ``fill_ref_not_date``, ``retired_parent``,
 ``column_unique_per_universe``.
 
 ``reachability`` exempts regions of type ``country_group`` (REQ-55): a group is a set of
@@ -70,6 +70,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from mundi_build.fill import reference_date
 from mundi_build.schema import _OPERATORS, PROV_COLUMN, string_dtype  # pyright: ignore[reportPrivateUsage]
 from mundi_build.writer import (
     LoadedTables,
@@ -1501,8 +1502,29 @@ class _Ctx:
                     (relation,),
                     f"fill_policy sum_children({relation}) needs a declared partition, found {state}",
                 )
+            if relation is not None:
+                self.check_fill_refs(table)
             if schema.overlap_basis is None and pairs and schema.name not in self.broken:
                 self.check_additivity(table, pairs)
+
+    def check_fill_refs(self, table: TableInput) -> None:
+        """``fill_ref_not_date``: the build-time fill reads its reference date from the ``ref``.
+
+        ``apply_fills`` leaves a group whose ``ref`` is not a date empty without a word, so a
+        table that declares ``sum_children`` must point only to provenance records with a date.
+        """
+        refs = {r.prov: r.ref for r in self.loaded.prov}
+        used = {p for p in table.frame[PROV_COLUMN].dropna().astype(object).tolist() if p in refs}
+        bad = sorted(p for p in used if reference_date(refs[p]) is None)
+        if bad:
+            listed = ", ".join(f"{p} (ref {refs[p]!r})" for p in bad)
+            self.fail(
+                "fill_ref_not_date",
+                table.schema.name,
+                bad,
+                f"fill_policy sum_children needs a ref in YYYY, YYYY-MM or YYYY-MM-DD; "
+                f"_prov with another ref: {listed}",
+            )
 
     def overlap_pairs(self) -> list[tuple[str, str, set[str], set[str]]]:
         """``(child, other, ids of the child side, ids of the other side)`` per overlap.

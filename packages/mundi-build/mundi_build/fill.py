@@ -181,7 +181,8 @@ def _day(value: Any) -> np.datetime64:
     return np.datetime64(pd.Timestamp(value).date().isoformat(), "D")
 
 
-def _reference_date(ref: str) -> np.datetime64 | None:
+def reference_date(ref: str) -> np.datetime64 | None:
+    """The day a provenance ``ref`` (``YYYY``, ``YYYY-MM`` or ``YYYY-MM-DD``) stands for, else ``None``."""
     found = _REF.match(ref)
     if found is None:
         return None
@@ -228,7 +229,7 @@ def _fill_table(
     while True:
         additions: list[Any] = []
         for ref in sorted({r for r in work[_REFC].tolist() if isinstance(r, str)}):
-            moment = _reference_date(ref)
+            moment = reference_date(ref)
             if moment is None:
                 continue
             if ref not in by_moment:
