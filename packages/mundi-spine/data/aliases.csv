@@ -84,6 +84,7 @@ Hanty-Mansijskij avtonomnyj okrug,former_name,RU-KHM,2026-02-17,pycountry 24.6.1
 Hashemite Kingdom of Jordan,common_name,JO,\N,pycountry 26.2.16 official_name,1
 Hellenic Republic,common_name,GR,\N,pycountry 26.2.16 official_name,1
 Herêm-î Kurdistan,former_name,IQ-KR,2026-02-17,pycountry 24.6.1 name,5
+Holy See,common_name,VA,\N,"UN Statistics Division, Standard country or area codes for statistical use (M49), https://unstats.un.org/unsd/methodology/m49/overview/, retrieved 2026-11-08 (sha256 b9048114f6e7f2abda83bf03d4263c9d7cd1bd7230e3d0461025ee7839a7a1fb): row 336, Country or Area 'Holy See', ISO-alpha2 VA",2
 Hong Kong Special Administrative Region of China,common_name,HK,\N,pycountry 26.2.16 official_name,1
 Hunin,former_name,PE-JUN,2026-02-17,pycountry 24.6.1 name,5
 Hwanghae-bukto,former_name,KP-06,2026-02-17,pycountry 24.6.1 name,5

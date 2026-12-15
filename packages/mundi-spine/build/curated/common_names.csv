@@ -3,6 +3,7 @@ Bolivia,BO,"iso-codes ISO 3166-1 common_name field for BO ('Bolivia'), as packag
 Czech Republic,CZ,"iso-codes ISO 3166-1 official_name field for CZ ('Czech Republic'), as packaged in pycountry-26.2.16; also the FCDO official name 'The Czech Republic'",\N,2
 DR Congo,CD,"Abbreviation of the ISO 3166-1 English short name 'Congo, The Democratic Republic of the' (iso-codes, as packaged in pycountry-26.2.16)",abbreviation not found in an official list: the FCDO name is 'Congo (Democratic Republic)',2
 Democratic Republic of the Congo,CD,"UK FCDO, Geographical names and information, FCDO_Geographical_Names_Index_July2026.csv (https://www.gov.uk/government/publications/geographical-names-and-information), retrieved 2026-11-08: row CD, Official name 'The Democratic Republic of the Congo'",\N,2
+Holy See,VA,"UN Statistics Division, Standard country or area codes for statistical use (M49), https://unstats.un.org/unsd/methodology/m49/overview/, retrieved 2026-11-08 (sha256 b9048114f6e7f2abda83bf03d4263c9d7cd1bd7230e3d0461025ee7839a7a1fb): row 336, Country or Area 'Holy See', ISO-alpha2 VA",\N,2
 Iran,IR,"iso-codes ISO 3166-1 common_name field for IR ('Iran'), as packaged in pycountry-26.2.16",\N,2
 Laos,LA,"iso-codes ISO 3166-1 common_name field for LA ('Laos'), as packaged in pycountry-26.2.16",\N,2
 Micronesia,FM,"Leading words of the ISO 3166-1 English short name 'Micronesia, Federated States of' (iso-codes, as packaged in pycountry-26.2.16)",short form not found in an official list: the FCDO name is 'Federated States of Micronesia',2

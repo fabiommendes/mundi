@@ -150,13 +150,17 @@ Puerto Rico, whose id is `PR`:
 A single name resolves among the world, the continents and the countries, and
 nothing else. Comparison ignores case but keeps accents; if nothing matches that
 way, declared aliases are tried (current and former names), and last a form of
-the name without accents.
+the name without accents. White space around a name (a no-break space too) is
+ignored, and the typographic quotes `‘`, `’` and `ʼ` count as the apostrophe `'`,
+as in the UN sources. This holds for names in paths (`"Brazil / Pará"`) and in
+`search()` too; white space inside a name is kept, and a string with nothing but
+white space raises `UnknownRegion`.
 
 ```python
 >>> mundi.code("Brazil"), mundi.code("brazil")
 ('BR', 'BR')
->>> mundi.code("Cote d'Ivoire"), mundi.code("Côte d'Ivoire")
-('CI', 'CI')
+>>> mundi.code("Cote d'Ivoire"), mundi.code("Côte d'Ivoire"), mundi.code("Côte d’Ivoire ")
+('CI', 'CI', 'CI')
 >>> mundi.code("World")
 'XX'
 
@@ -240,13 +244,15 @@ mundi.errors.ProviderNotInstalled: provider 'dtb' is not installed: install mund
 An untyped name below the spine raises. With the data package installed, the
 error is `UntypedSegmentError` and lists the systems where the name exists, so
 you can pick one (needs `mundi-data-ibge`, M3). Without it, the spine knows no
-such subdivision and the error is `UnknownRegion`:
+such subdivision and the error is `UnknownRegion`, which says that regions
+below ISO 3166-2 subdivisions need a typed segment `SYSTEM:name` and which
+packages provide the systems of the country:
 
 ```python
->>> mundi.code("Brazil/Brasília")
+>>> mundi.code("Brazil/Brasília")  # doctest: +ELLIPSIS
 Traceback (most recent call last):
     ...
-mundi.errors.UnknownRegion: no subdivision named 'Brasília' below BR
+mundi.errors.UnknownRegion: no subdivision named 'Brasília' below BR; regions below ISO 3166-2 subdivisions need a typed segment, written SYSTEM:name (systems of BR: ... from mundi-data-datasus; ... from mundi-data-ibge)
 
 ```
 
