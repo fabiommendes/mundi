@@ -17,6 +17,8 @@ Amended in committee round 7 (Breaker C0004.1, C0004.2).
 
 Amended in committee round 11 (D2: byte identity within one environment, content identity across environments).
 
+Amended on acceptance of RFC `reading-historic-id-year-columns` (table keys per universe).
+
 ## Context
 
 Processed data must be reviewable and reproducible. Raw sources never enter git or a wheel (AGENTS.md). Default pandas CSV reading corrupts our data: `NA` (Namibia) is read as NaN, `076` becomes 76.0, `Int64` becomes float64, and empty and missing strings collapse into one (R8). The Brazilian municipal projection alone is 29 MB of CSV (R12). Natural Earth at 1:10m is 31.2 MiB installed (R11).
@@ -39,6 +41,7 @@ Processed data must be reviewable and reproducible. Raw sources never enter git 
   - `r2 check` checks every committed table three ways: bytes are unchanged by decode then encode; `decode(encode(df))` equals `df` in values and dtypes; every decoded string is NFC (B4).
 - Provenance is stored normalized in git as in the SQLite: a `_prov.csv` table plus an integer `_prov` column per row (B6, see ADR 0007).
 - Tables of kind `frame` are wide on the bin axis and long on year. M2 and M3 use 5-year age bins.
+- Table keys are fixed by universe. A table with `universe = "historic"` has `primary_key = ["id", "year"]`, with `id` a non-nullable string and `year` a non-nullable Int64. A region-universe table that exports columns has `primary_key = ["id"]`. The schema loader refuses any other key, and the core import check disables a provider that has one. Identity, relation and metadata tables, and the spine, are exempt. There are no other key axes in 1.0: sex, age and projection variant are columns or separate tables, with one frame table per sex.
 - `schema.toml` declares the bin edges of each `frame` table and whether the last bin is open-ended (WPP and Census 2022 end at 100+, the IBGE projections at 90+). Comparing or joining frames with different edges raises an error; nothing reindexes silently (C0004.1).
 - Values are scaled to persons at build time (WPP publishes thousands with three decimals). The build fails if a scaled value is not an integer, so nothing is rounded (C0004.2).
 - Partitioning uses a key declared in `schema.toml` (`partition_by = "year:10"` or a column such as `state`), never one derived from size. File names are ASCII, `<table>--<key>.csv`. Changing the key is a schema change (B16).
