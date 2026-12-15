@@ -138,6 +138,14 @@ def _spine_strings() -> list[str]:
 def test_no_spine_name_or_alias_changes_its_answer(monkeypatch: pytest.MonkeyPatch) -> None:
     strings = _spine_strings()
     assert len(strings) > 5000
+    # A bare name never gives a subdivision, so each one is also read below its country.
+    strings += [
+        f"{country}/{name}"
+        for country, name in _providers.query(
+            "mundi", "SELECT country_id, name FROM region WHERE type = 'subdivision'"
+        )
+        if "/" not in name
+    ]
     assert all(s == s.strip() for s in strings)
 
     def outcomes() -> dict[str, tuple[str, Any]]:
