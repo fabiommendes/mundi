@@ -1,12 +1,13 @@
 ---
 type: issue
-status: backlog
+status: completed
 tags: [m2]
 relatedTo: [reading-historic-id-year-columns, 0010-public-api-of-mundi-1-0]
 kind: enhancement
 milestone: M2
 created: 2026-11-08
 creator: Architecture
+closed: 2026-12-15
 ---
 
 # RegionSet.aggregate without year sums partial coverage silently
