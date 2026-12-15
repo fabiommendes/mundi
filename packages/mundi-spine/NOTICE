@@ -1,0 +1,13 @@
+mundi-spine: code and curated tables are MIT (see LICENSE). The data also comes from
+third parties, under their own terms:
+
+- pycountry 26.2.16 and 24.6.1 (https://github.com/pycountry/pycountry), with data from
+  the Debian iso-codes project: ISO 3166 country and subdivision codes and names.
+  LGPL-2.1-only; the full text is in LICENSE.LGPL-2.1.txt. Modified by mundi: merged,
+  retyped and completed with curated tables. The tables and the scripts that build them
+  are in packages/mundi-spine of https://github.com/fabiommendes/mundi.
+- United Nations Statistics Division, Standard country or area codes for statistical use
+  (M49), https://unstats.un.org/unsd/methodology/m49/overview/. Geographic areas and
+  numeric codes. Copyright United Nations (https://www.un.org/en/about-us/copyright).
+
+`mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

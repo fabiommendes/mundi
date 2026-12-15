@@ -1,0 +1,33 @@
+"""The data packages ship the licence texts of the sources they redistribute."""
+
+from __future__ import annotations
+
+import tomllib
+from pathlib import Path
+
+import pytest
+
+PACKAGES = Path(__file__).parent.parent / "packages"
+
+
+@pytest.mark.parametrize(
+    ("package", "licence", "credited"),
+    [
+        ("mundi-spine", "LGPL-2.1-only", ["pycountry", "iso-codes", "M49"]),
+        ("mundi-data-un", "CC-BY-3.0-IGO", ["World Population Prospects", "All rights reserved"]),
+    ],
+)
+def test_a_data_package_declares_and_credits_its_sources(
+    package: str, licence: str, credited: list[str]
+) -> None:
+    folder = PACKAGES / package
+    project = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert licence in project["license"].split(" AND ")
+    assert project["license-files"] == ["LICENSE*", "NOTICE"]
+    notice = (folder / "NOTICE").read_text(encoding="utf-8")
+    assert all(text in notice for text in credited)
+
+
+def test_the_spine_ships_the_full_lgpl_text() -> None:
+    text = (PACKAGES / "mundi-spine" / "LICENSE.LGPL-2.1.txt").read_text(encoding="utf-8")
+    assert "GNU LESSER GENERAL PUBLIC LICENSE" in text and "END OF TERMS AND CONDITIONS" in text

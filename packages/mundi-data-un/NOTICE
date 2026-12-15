@@ -1,0 +1,15 @@
+mundi-data-un: the code is MIT (see LICENSE). The data comes from the United Nations,
+under its own terms. The United Nations does not endorse this package.
+
+- wpp: United Nations, Department of Economic and Social Affairs, Population Division
+  (2024). World Population Prospects 2024, Online Edition, with the interim update for
+  Togo of January 2026. Copyright (c) 2024 by United Nations, made available under a
+  Creative Commons license CC BY 3.0 IGO
+  (http://creativecommons.org/licenses/by/3.0/igo/). Modified by mundi: values scaled
+  from thousands to persons and the World total recomputed as the sum of the countries.
+- wesp: United Nations, World Economic Situation and Prospects 2026, statistical annex.
+  Copyright (c) United Nations, 2026. All rights reserved. mundi ships the country
+  classifications of the annex, transcribed by hand, and none of its text. The MIT
+  licence does not apply to them.
+
+`mundi.provenance()` and `mundi.providers()` give the source and licence of the data.
