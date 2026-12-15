@@ -15,6 +15,7 @@ from mundi_build.schema import (
     FrameBins,
     SchemaError,
     TableSchema,
+    check_exported_key,
     load_schema,
 )
 
@@ -281,15 +282,39 @@ def test_fill_relation_is_parsed() -> None:
     assert simple(fill_policy="sum_children(m49_2)").fill_relation == "m49_2"
 
 
+def historic(key: tuple[str, ...] = ("id", "year"), **kwargs: Any) -> TableSchema:
+    columns = (
+        ColumnSpec("id", "string", nullable=False),
+        ColumnSpec("year", "Int64", nullable=False),
+        ColumnSpec("variant", "string", nullable=False),
+        ColumnSpec("x", "Int64"),
+    )
+    return TableSchema("t", key, columns, universe="historic", **kwargs)
+
+
+def test_a_historic_table_is_keyed_by_id_and_year() -> None:
+    assert historic().primary_key == ("id", "year")
+
+
 @pytest.mark.parametrize(
-    "key", [("id",), ("year",), ("id", "year")], ids=["no year", "year only", "both"]
+    "key",
+    [("id",), ("year",), ("year", "id"), ("id", "year", "variant")],
+    ids=["no year", "year only", "reversed", "extra axis"],
 )
-def test_historic_needs_a_year_key(key: tuple[str, ...]) -> None:
-    if "year" in key:
-        assert simple(universe="historic", primary_key=key).universe == "historic"
-    else:
-        with pytest.raises(SchemaError, match="historic"):
-            simple(universe="historic", primary_key=key)
+def test_a_historic_table_with_another_key_is_refused(key: tuple[str, ...]) -> None:
+    with pytest.raises(SchemaError, match="keyed by exactly"):
+        historic(key)
+
+
+@pytest.mark.parametrize(
+    "id_column",
+    [ColumnSpec("id", "string"), ColumnSpec("id", "Int64", nullable=False)],
+    ids=["nullable", "not string"],
+)
+def test_historic_id_must_be_a_non_nullable_string(id_column: ColumnSpec) -> None:
+    columns = (id_column, ColumnSpec("year", "Int64", nullable=False))
+    with pytest.raises(SchemaError, match="'id' must be a non-nullable string"):
+        TableSchema("t", ("id", "year"), columns, universe="historic")
 
 
 @pytest.mark.parametrize(
@@ -298,9 +323,43 @@ def test_historic_needs_a_year_key(key: tuple[str, ...]) -> None:
     ids=["nullable", "not Int64"],
 )
 def test_historic_year_must_be_non_nullable_int64(year: ColumnSpec) -> None:
-    columns = (ColumnSpec("id", "string"), year)
+    columns = (ColumnSpec("id", "string", nullable=False), year)
     with pytest.raises(SchemaError, match="year"):
         TableSchema("t", ("id", "year"), columns, universe="historic")
+
+
+def region_table(name: str, key: tuple[str, ...], *, id_nullable: bool = False) -> TableSchema:
+    columns = (
+        ColumnSpec("id", "string", nullable=id_nullable),
+        ColumnSpec("year", "Int64", nullable=False),
+        ColumnSpec("x", "Int64"),
+    )
+    return TableSchema(name, key, columns)
+
+
+def test_a_region_table_that_exports_columns_is_keyed_by_id() -> None:
+    check_exported_key(region_table("pop", ("id",)))
+
+
+def test_a_series_keyed_table_without_a_universe_is_refused() -> None:
+    with pytest.raises(SchemaError, match='universe = "historic"'):
+        check_exported_key(region_table("pop", ("id", "year")))
+    with pytest.raises(SchemaError, match='universe = "historic"'):
+        check_exported_key(region_table("region", ("id", "year")))
+
+
+def test_a_region_table_needs_a_non_nullable_string_id() -> None:
+    with pytest.raises(SchemaError, match="'id' must be a non-nullable string"):
+        check_exported_key(region_table("pop", ("id",), id_nullable=True))
+
+
+@pytest.mark.parametrize("name", ["relation", "aliases", "level_coverage", "edge_changes"])
+def test_relation_and_metadata_tables_keep_their_keys(name: str) -> None:
+    check_exported_key(region_table(name, ("id", "year")))
+
+
+def test_a_historic_table_passes_the_exported_key_check() -> None:
+    check_exported_key(historic())
 
 
 def frame_schema(bins: FrameBins) -> TableSchema:

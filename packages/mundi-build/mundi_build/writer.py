@@ -46,6 +46,7 @@ from mundi_build.schema import (
     SQLITE_TYPES,
     ColumnSpec,
     TableSchema,
+    check_exported_key,
     load_schema,
 )
 from mundi_build.sources import SourceError, check_source_row
@@ -248,7 +249,7 @@ def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
     schema_dir, data_dir = Path(schema_dir), Path(data_dir)
     tables = [
         TableInput(schema, codec.read_table(schema, data_dir))
-        for schema in (load_schema(p) for p in sorted(schema_dir.glob("*.schema.toml")))
+        for schema in _load_schemas(schema_dir)
     ]
     namespaces: list[NamespaceSpec] = []
     if (data_dir / f"{CODE_SYSTEMS_SCHEMA.name}.csv").is_file():
@@ -279,6 +280,14 @@ def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
         )
     ]
     return LoadedTables(tables, records, namespaces, relations)
+
+
+def _load_schemas(schema_dir: Path) -> list[TableSchema]:
+    """Every ``*.schema.toml`` of a package, with the key of each exported table checked."""
+    schemas = [load_schema(p) for p in sorted(schema_dir.glob("*.schema.toml"))]
+    for schema in schemas:
+        check_exported_key(schema)
+    return schemas
 
 
 def _py(value: object) -> Any:

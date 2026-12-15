@@ -9,10 +9,12 @@ are read with ONE ``mundi._select.select`` call per accessor call, aligned to ``
     df.mundi[..., "population"]       # df with the columns appended on the right
     df.mundi["population", ...]       # df with the columns prepended on the left
     df.mundi.select("population", bind={"population": "wpp.population"})
+    df.mundi.select("wpp.population", year=2020)   # historic column of one year
     df.mundi.code("country_name")     # names or codes to region ids
 
-A frame whose ids live in a column is the user's ``set_index``. Historic columns wait for
-their RFC and ``geometry`` belongs to M4.
+A frame whose ids live in a column is the user's ``set_index``. A frame indexed by
+``(id, year)``, as ``mundi.select(..., year=range(...))`` returns, takes its ids from the
+``id`` level. ``geometry`` belongs to M4.
 """
 
 from __future__ import annotations
@@ -47,24 +49,61 @@ class MundiAccessor:
     def __init__(self, obj: pd.DataFrame) -> None:
         self._df = obj
 
-    def _read(self, cols: str | list[str], bind: Mapping[str, str] | None) -> pd.DataFrame:
-        """One ``select`` call for the index ids; the result is indexed like the frame."""
+    def _ids(self) -> pd.Index:
+        """The ids the frame holds: its index, or the ``id`` level of a ``MultiIndex``."""
+        index = self._df.index
+        if isinstance(index, pd.MultiIndex) and "id" in index.names:
+            return index.get_level_values("id")
+        return index
+
+    def _read(
+        self,
+        cols: str | list[str],
+        bind: Mapping[str, str] | None,
+        year: _select.YearArg | None = None,
+    ) -> pd.DataFrame:
+        """One ``select`` call for the ids of the frame; the result is indexed like the frame."""
         names = [cols] if isinstance(cols, str) else cols
-        out = _select.select(names, self._df.index, bind=bind)
-        out.index = self._df.index
+        index = self._df.index
+        if year is not None and not _select.as_years(year)[1]:
+            raise ValueError(
+                "df.mundi.select takes a single year: several years cannot align to the "
+                "index of the frame; use mundi.select(cols, ids, year=...)"
+            )
+        if (
+            year is None
+            and isinstance(index, pd.MultiIndex)
+            and "year" in index.names
+            and any(name not in _select.IDENTITY_COLUMNS for name in names)
+        ):
+            raise ValueError(
+                "the frame has a year level, so a provider column read without year= would "
+                "repeat its current value on every year; use mundi.select(cols, ids, year=...) "
+                "or read identity columns only"
+            )
+        out = _select.select(names, self._ids(), bind=bind, year=year)
+        out.index = index
         return out
 
     def select(
-        self, cols: str | list[str], *, bind: Mapping[str, str] | None = None
+        self,
+        cols: str | list[str],
+        *,
+        bind: Mapping[str, str] | None = None,
+        year: _select.Year | None = None,
     ) -> pd.Series | pd.DataFrame:
         """Read ``cols`` for the ids in the index; same result as ``df.mundi[cols]``.
 
         A ``str`` gives a Series, a list a DataFrame, both aligned to ``df.index``. ``bind``
         maps short names to qualified ones for this call and wins over ``mundi.bind``.
-        Non-``str`` index values raise ``TypeError``.
+        ``year`` reads historic columns for that year; several years raise ``ValueError``,
+        since the result could not align to the index (use ``mundi.select``). A
+        ``MultiIndex`` with an ``id`` level supplies the ids from that level. If it also has a
+        ``year`` level, a read without ``year`` accepts identity columns only (``ValueError``
+        otherwise). Non-``str`` ids raise ``TypeError``.
         """
         checked = _check_cols(cols)
-        out = self._read(checked, bind)
+        out = self._read(checked, bind, year)
         return out.iloc[:, 0] if isinstance(checked, str) else out
 
     def __getitem__(self, key: object) -> pd.Series | pd.DataFrame:

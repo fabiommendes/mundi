@@ -286,7 +286,7 @@ def test_identity_column_without_the_spine(tmp_path: Path) -> None:
         sel(["name"], ["BR"])
 
 
-def test_historic_column_is_not_implemented(tmp_path: Path) -> None:
+def test_historic_column_without_year_raises(tmp_path: Path) -> None:
     hist = typed_table(
         "pophist",
         (
@@ -300,7 +300,7 @@ def test_historic_column_is_not_implemented(tmp_path: Path) -> None:
     )
     path = make_provider(tmp_path, "histx", data_version=SPINE_VERSION, tables=[hist])
     _providers._set_registry({"histx": path})
-    with pytest.raises(NotImplementedError, match="histx.deaths"):
+    with pytest.raises(ValueError, match="pass year= to read historic column histx.deaths"):
         sel(["histx.deaths"], ["BR"])
 
 

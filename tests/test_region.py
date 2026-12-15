@@ -324,7 +324,8 @@ def test_aggregate_sum() -> None:
     assert type(both.aggregate("popx.population")) is int
     assert both.aggregate("popx.density") == 0.5
     assert RegionSet(["BR-SP"]).aggregate("popx.population") is None
-    assert region("BR").children().aggregate("popx.population") == 35  # NA skipped
+    assert region("BR").children().aggregate("popx.population") is None  # a member lacks a value
+    assert region("BR").children().aggregate("popx.population", skipna=True) == 35
 
 
 def test_aggregate_refuses_a_non_numeric_column() -> None:
@@ -348,7 +349,7 @@ def test_weighted_mean_over_an_overlay_works() -> None:
 
 
 def test_sum_over_a_partition_works_and_overlay_flag_survives_set_operations() -> None:
-    assert region("BR").children().aggregate("popx.population") == 35
+    assert region("BR").children().aggregate("popx.population", skipna=True) == 35
     continent = region("XSA").children("continent")
     mixed = continent | region("BR").children()
     assert mixed.relation is None

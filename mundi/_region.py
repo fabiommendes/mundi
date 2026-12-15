@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from typing import Any, Self
+from typing import Any, Self, overload
 from weakref import WeakValueDictionary
 
+import numpy as np
 import pandas as pd
 
 from mundi import _dsl, _select
@@ -76,6 +77,18 @@ class Region:
             return _select.lookup(col, self._id)
         except TypeError:  # unhashable: let the lookup report it
             return _select.lookup(col, self._id)
+
+    def get(self, col: str, *, year: _select.YearArg | None = None) -> Any:
+        """The value of ``col``, as ``region[col]``, or its value in ``year`` (historic column).
+
+        Without ``year`` it is ``region[col]``. With a scalar ``year`` it is the value of
+        that year, ``None`` when missing. With an iterable of years it is a ``Series``
+        indexed by ``year`` (``int64``) and named ``col``, with the schema dtype of the
+        column. See ``mundi.select`` for the accepted years and the columns allowed.
+        """
+        if year is None:
+            return self[col]
+        return _select.lookup(col, self._id, year=year)
 
     def __getattr__(self, name: str) -> Any:
         if name in _select.IDENTITY_COLUMNS:
@@ -268,14 +281,19 @@ class RegionSet:
     # -- reads
 
     def to_dataframe(
-        self, cols: Sequence[str] = (), *, bind: Mapping[str, str] | None = None
+        self,
+        cols: Sequence[str] = (),
+        *,
+        bind: Mapping[str, str] | None = None,
+        year: _select.YearArg | None = None,
     ) -> pd.DataFrame:
         """``cols`` for every region, indexed by id, one ``select`` call.
 
         ``bind`` maps short names to qualified ones for this call (``mundi.bind`` is the
-        process-wide form).
+        process-wide form). ``year`` reads historic columns, as in ``mundi.select``: the
+        index is then ``id`` for a scalar year and ``(id, year)`` for an iterable.
         """
-        return _select.select(cols, self._ids, bind=bind)
+        return _select.select(cols, self._ids, bind=bind, year=year)
 
     def prefetch(self, cols: Sequence[str]) -> RegionSet:
         """Read ``cols`` once and cache them on the regions of this set; return the set.
@@ -314,17 +332,58 @@ class RegionSet:
                 best, best_id = value, id
         return None if best_id is None else _get(best_id, False)
 
+    @overload
     def aggregate(
-        self, col: str, weights: str | None = None, *, bind: Mapping[str, str] | None = None
-    ) -> float | int | None:
+        self,
+        col: str,
+        weights: str | None = None,
+        *,
+        bind: Mapping[str, str] | None = None,
+        year: _select.Year | None = None,
+        skipna: bool = False,
+    ) -> float | int | None: ...
+
+    @overload
+    def aggregate(
+        self,
+        col: str,
+        weights: str | None = None,
+        *,
+        bind: Mapping[str, str] | None = None,
+        year: Iterable[_select.Year],
+        skipna: bool = False,
+    ) -> pd.Series: ...
+
+    def aggregate(
+        self,
+        col: str,
+        weights: str | None = None,
+        *,
+        bind: Mapping[str, str] | None = None,
+        year: _select.YearArg | None = None,
+        skipna: bool = False,
+    ) -> float | int | pd.Series | None:
         """Sum ``col`` over the set, or its mean weighted by the column ``weights``.
 
-        Without ``weights`` the result is the sum of the non-missing values: an ``int``
-        for an ``Int64`` column, a ``float`` otherwise. It raises ``ValueError`` when
-        the set came from an overlay relation (ADR 0011, REQ-33): the members overlap,
-        so the sum counts regions twice (``OverlayAggregationError``, a ``ValueError``). With ``weights`` it is ``sum(col * w) / sum(w)``
-        over the regions that have both values, allowed over an overlay. The result is
-        ``None`` when there is nothing to aggregate. Both columns must be numeric.
+        Without ``weights`` the result is the sum: an ``int`` for an ``Int64`` column, a
+        ``float`` otherwise. With ``weights`` it is ``sum(col * w) / sum(w)``. The result
+        is missing (``None``) when any member lacks a value (for ``weights``, also a
+        weight), because a partial sum is a coverage artefact, not a total; ``skipna=True``
+        aggregates the members that have the values. It is also missing when there is
+        nothing to aggregate: an empty set, every value missing or a zero weight sum. A
+        world total comes from the provider's own ``XX`` row.
+
+        With ``year`` the columns are historic (see ``mundi.select``) and every year is
+        aggregated on its own. A scalar year gives a scalar. An iterable of years gives a
+        ``Series`` indexed by ``year`` (``int64``) and named ``col``, where a missing result
+        is ``pd.NA``. Its dtype is ``Int64`` for the sum of an ``Int64`` column and
+        ``Float64`` otherwise.
+
+        Raises:
+            OverlayAggregationError: the set came from an overlay relation, whose members
+                overlap, so a sum counts regions twice (a weighted mean is allowed).
+            TypeError: a column is not numeric.
+            OverflowError: a yearly sum does not fit in the ``Int64`` of the ``Series``.
         """
         if weights is None and self._overlay:
             raise OverlayAggregationError(
@@ -332,21 +391,79 @@ class RegionSet:
                 "members overlap (use weights= for a weighted mean)"
             )
         names = [col] if weights is None else [col, weights]
-        refs, columns = _select.values(names, self._ids, bind=bind)
-        for ref in refs:
-            if ref.dtype not in ("Int64", "Float64", "boolean"):
-                raise TypeError(f"cannot aggregate {ref.dtype} column {ref.provider}.{ref.column}")
+        wanted: int | list[int] | None = None
+        width = 1
+        if year is not None:  # read once: `year` may be a one-shot iterator
+            years, scalar = _select.as_years(year)
+            wanted = years[0] if scalar else years
+            width = len(years)
+        frame = _select.select(names, self._ids, bind=bind, year=wanted)
+        for name, dtype in zip(names, frame.dtypes, strict=True):
+            if not isinstance(dtype, (pd.Int64Dtype, pd.Float64Dtype, pd.BooleanDtype)):
+                raise TypeError(f"cannot aggregate {dtype} column {name!r}")
+        values = [_numbers(frame.iloc[:, k], len(self._ids), width) for k in range(len(names))]
         if weights is None:
-            present = [v for v in columns[0] if v is not None]
-            if not present:
+            data, mask = _total(*values[0], skipna=skipna)
+            integer = isinstance(frame.dtypes.iloc[0], pd.Int64Dtype)
+        else:
+            data, mask = _weighted_mean(values[0], values[1], skipna=skipna)
+            integer = False
+        if not isinstance(wanted, list):
+            if mask[0]:
                 return None
-            total = sum(present)
-            return int(total) if refs[0].dtype == "Int64" else float(total)
-        pairs = [(v, w) for v, w in zip(*columns, strict=True) if v is not None and w is not None]
-        denominator = sum(w for _, w in pairs)
-        if not pairs or denominator == 0:
-            return None
-        return float(sum(v * w for v, w in pairs) / denominator)
+            return int(data[0]) if integer else float(data[0])
+        index = pd.Index(np.array(wanted, dtype="int64"), name="year")
+        if not integer:
+            return pd.Series(
+                pd.arrays.FloatingArray(data.astype("float64"), mask), index=index, name=col
+            )
+        try:
+            exact = np.array(data.tolist(), dtype="int64")
+        except OverflowError as exc:
+            raise OverflowError(f"a yearly sum of {col!r} does not fit in Int64") from exc
+        return pd.Series(pd.arrays.IntegerArray(exact, mask), index=index, name=col)
+
+
+def _numbers(column: pd.Series, members: int, width: int) -> tuple[np.ndarray, np.ndarray]:  # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
+    """``(values, missing)`` of a column as ``members x width`` arrays; missing values are 0.
+
+    ``Int64`` values stay Python ints, because an ``int64`` sum wraps around silently.
+    A ``RegionSet`` has unique ids, so the frame of ``select`` is the grid in id-major order.
+    """
+    missing = column.isna().to_numpy()
+    kind = "object" if isinstance(column.dtype, pd.Int64Dtype) else "float64"
+    data = column.to_numpy(dtype=kind, na_value=0)
+    return data.reshape(members, width), missing.reshape(members, width)
+
+
+def _total(
+    data: np.ndarray,
+    missing: np.ndarray,
+    *,
+    skipna: bool,  # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
+) -> tuple[np.ndarray, np.ndarray]:  # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
+    """The sum over the members (axis 0) and where it is missing."""
+    present = ~missing
+    usable = present.any(axis=0) & (present.all(axis=0) | skipna)
+    return data.sum(axis=0), ~usable
+
+
+def _weighted_mean(
+    values: tuple[np.ndarray, np.ndarray],  # pyright: ignore[reportMissingTypeArgument]
+    weights: tuple[np.ndarray, np.ndarray],  # pyright: ignore[reportMissingTypeArgument]
+    *,
+    skipna: bool,
+) -> tuple[np.ndarray, np.ndarray]:  # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
+    """The weighted mean over the members (axis 0) and where it is missing."""
+    (v, v_missing), (w, w_missing) = values, weights
+    v, w = v.astype("float64"), w.astype("float64")
+    both = ~(v_missing | w_missing)
+    total = np.where(both, w, 0).sum(axis=0)
+    usable = both.any(axis=0) & (both.all(axis=0) | skipna) & (total != 0)
+    numerator = np.where(both, v * w, 0).sum(axis=0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        mean = numerator / total
+    return mean, ~usable
 
 
 def _listing(ids: Sequence[str]) -> str:

@@ -202,7 +202,7 @@ def test_a_disabled_provider_is_not_a_candidate(tmp_path: Path) -> None:
         pop(["ibgepop.population"])
 
 
-def test_a_short_name_only_in_the_historic_universe_is_not_readable_yet(tmp_path: Path) -> None:
+def test_a_short_name_only_in_the_historic_universe_needs_year(tmp_path: Path) -> None:
     cols = (
         ColumnSpec("id", "string", nullable=False),
         ColumnSpec("year", "Int64", nullable=False),
@@ -217,10 +217,10 @@ def test_a_short_name_only_in_the_historic_universe_is_not_readable_yet(tmp_path
     )
     path = make_provider(tmp_path, "histx", data_version=SPINE_VERSION, tables=[hist])
     _providers._set_registry({"mundi": make_names_spine(tmp_path), "histx": path})
-    with pytest.raises(NotImplementedError, match="histx.deaths"):
+    with pytest.raises(ValueError, match="historic universe.*histx.deaths.*year="):
         _select.select(["deaths"], ["BR"])
-    with pytest.raises(NotImplementedError):
-        _names.resolve(["name"], universe="historic")
+    assert _select.select(["deaths"], ["BR"], year=2000)["deaths"].tolist() == [1]
+    assert [r.column for r in _names.resolve(["name"], universe="historic")] == ["name"]
     with pytest.raises(ValueError, match="universe"):
         _names.resolve(["name"], universe="other")
 
@@ -407,4 +407,4 @@ def test_aggregating_an_overlay_raises_overlay_aggregation_error(tmp_path: Path)
     with pytest.raises(OverlayAggregationError, match="overlay") as info:
         members.aggregate("wpp.population")
     assert isinstance(info.value, ValueError)
-    assert region("XX").children("default").aggregate("wpp.population") == 3
+    assert region("XX").children("default").aggregate("wpp.population", skipna=True) == 3

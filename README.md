@@ -16,6 +16,7 @@ milestone ships it, and are skipped.
 - [Finding a region: `code()`](#finding-a-region-code)
 - [Many regions: `regions()` and `countries()`](#many-regions-regions-and-countries)
 - [Region sets](#region-sets)
+- [Historic columns: `year=`](#historic-columns-year)
 - [Data frames: the `df.mundi` accessor](#data-frames-the-dfmundi-accessor)
 - [Fuzzy matching: `search()`](#fuzzy-matching-search)
 - [Providers, licences and attribution](#providers-licences-and-attribution)
@@ -459,13 +460,28 @@ numeric column; `aggregate(col, weights=other)` gives the mean of `col` weighted
 summed, because its members overlap: `aggregate(col)` raises
 `OverlayAggregationError` (a `ValueError`). A weighted mean is allowed.
 
+`aggregate` is missing (`None`) when any member lacks a value, because a partial sum
+is not a total and looks like one. For a weighted mean, a member that lacks the
+weight counts too. Pass `skipna=True` to aggregate the members that have values.
+The result is also `None` when there is nothing to aggregate: an empty set, every
+value missing or a zero weight sum, with or without `skipna`.
+
 ```python
 >>> mundi.regions(country="BR", admin_level=1).aggregate("admin_level")
 27
+>>> world_and_brazil = mundi.regions(["XX", "BR"])  # the world has no admin_level
+>>> world_and_brazil.aggregate("admin_level") is None
+True
+>>> world_and_brazil.aggregate("admin_level", skipna=True)
+0
 >>> southern_cone.max("long_code")
 Region('UY')
 
 ```
+
+A world total is not a sum over `countries()`: some countries have no data. Read it
+from the provider's own row for the world, `XX`, or from a total that the package
+computed when it was built.
 
 Population-style aggregation needs a data package:
 
@@ -478,6 +494,98 @@ Population-style aggregation needs a data package:
 ```
 
 Both need `mundi-data-un` (M2).
+
+## Historic columns: `year=`
+
+A data column is either a current value per region or a series per region and year.
+The call decides which one it reads:
+
+- Without `year=`, a call reads the current (region) columns. A column that exists
+  only as a series raises `ValueError`.
+- With `year=`, a call reads the series (historic) columns, and nothing else. A
+  current provider column raises `ValueError`, so a row never pairs values of
+  different years, and a package that adds a series next to a current column does
+  not change what an existing call means. The identity columns (`name`, `type`, ...)
+  are allowed and repeat on every year of their region.
+
+`mundi.select(cols, ids, *, bind=None, year=None)` is the read primitive behind
+`to_dataframe()`, `Region.get()` and the accessor. Ids keep their order and
+repeats. A missing value is `<NA>`.
+
+- `year=2020` (an `int`): one row per id, indexed by `id`.
+- `year=range(2000, 2021)` (any iterable of integers: a list, a `set`, a numpy array,
+  a pandas Index or Series): the full grid, `len(ids) * len(years)` rows indexed by
+  `(id, year)`. Years are ascending and unique, and a row without data is `<NA>`.
+  With repeated ids the index is not unique, so `.loc` returns several rows and
+  `.unstack()` raises.
+- A `bool`, a `str`, a `float` or a `slice` raises `TypeError`; a missing year raises
+  `ValueError`.
+
+```python
+>>> mundi.select(["name"], ["BR", "AR"], year=2020).index.tolist()
+['BR', 'AR']
+>>> grid = mundi.select(["name", "type"], ["BR", "AR"], year=range(2000, 2003))
+>>> list(grid.index.names), len(grid)
+(['id', 'year'], 6)
+>>> grid.index.tolist()[:4]
+[('BR', 2000), ('BR', 2001), ('BR', 2002), ('AR', 2000)]
+>>> grid["name"].tolist()[:4]
+['Brazil', 'Brazil', 'Brazil', 'Argentina']
+>>> mundi.select(["name"], ["BR"], year="2020")
+Traceback (most recent call last):
+    ...
+TypeError: year must be an int or an iterable of ints, got str: '2020'
+
+```
+
+`year` selects data and `valid_at` selects regions; they are independent. A series
+can have rows for years outside the validity of its region (a country measured on
+today's borders), and explicit ids reach retired regions.
+
+With a package that ships series, such as the `wpp` provider of `mundi-data-un` (M2),
+the calls look like this. They are skipped here:
+
+```python
+>>> mundi.select(["name", "wpp.population"], ["BR", "AR"], year=range(2000, 2021))  # doctest: +SKIP
+>>> mundi.region("BR").get("wpp.population", year=2020)  # doctest: +SKIP
+>>> mundi.region("BR").get("wpp.population", year=range(2000, 2021))  # doctest: +SKIP
+>>> mundi.countries().to_dataframe(["wpp.population"], year=2020)  # doctest: +SKIP
+>>> mundi.select(["wpp.population"], ["BR"], year=2020)  # doctest: +SKIP
+>>> mundi.select(["wpp.population"], ["BR"])  # doctest: +SKIP
+Traceback (most recent call last):
+    ...
+ValueError: pass year= to read historic column wpp.population
+
+```
+
+`Region.get(col, year=...)` returns the value of one year (`None` when missing), or a
+`Series` indexed by `year` for several years. `RegionSet.to_dataframe(cols, year=...)`
+returns the frame of `select`.
+
+`RegionSet.aggregate(col, weights=None, *, year=None, skipna=False)` aggregates each
+year on its own, under the rule of [Region sets](#reading-columns): the result of a
+year is missing when any member lacks a value that year, unless `skipna=True`. The
+membership of a series changes by year (a municipality created in 2001 has no value
+before; a country that split has none after), so a partial sum would show jumps that
+are coverage artefacts. A scalar year gives a scalar. An iterable gives a `Series`
+indexed by `year` and named after the column. A world total comes from the provider's
+`XX` row, not from a sum over `countries()`.
+
+For a frame, `df.mundi.select(cols, year=2020)` aligns the columns of one year to the
+index. Several years cannot align to it and raise `ValueError`: use `mundi.select`.
+A frame indexed by `(id, year)`, like the result of `select`, reads its ids from the
+`id` level, so `grid.mundi["name"]` works. Such a frame accepts identity columns
+without `year=`; a provider column without `year=` would repeat today's value on every
+year, so it raises `ValueError`.
+
+```python
+>>> grid.mundi["name"].tolist()[-2:]
+['Argentina', 'Argentina']
+>>> import pandas as pd
+>>> pd.DataFrame({"x": [1, 2]}, index=["BR", "CL"]).mundi.select(["name"], year=2020)["name"].tolist()
+['Brazil', 'Chile']
+
+```
 
 ## Data frames: the `df.mundi` accessor
 
@@ -631,6 +739,11 @@ one for you, so the same line of code gives the same number on every machine.
   name is used, never at import.
 - Installing a package can therefore turn a working short name into an error. The
   fix is one explicit edit.
+- A short name resolves among the columns of the universe that the call reads
+  (current columns without [`year=`](#historic-columns-year), series columns with
+  it), so adding a series for a name never changes a call that has no `year=`. A name
+  that exists only in the other universe raises `ValueError`, and a `bind` target in
+  the other universe raises too.
 - Identity names (`name`, `type`, `subtype`, `parent_id`, `country_id`,
   `admin_level`, `short_code`, `long_code`, `numeric_code`, `valid_from`,
   `valid_to`, `geometry`, and the operator names) are reserved: no provider can
