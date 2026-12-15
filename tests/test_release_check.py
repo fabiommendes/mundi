@@ -562,12 +562,11 @@ def test_build_checks_builds_and_uploads_without_publishing() -> None:
 
 def test_the_workflow_does_not_hard_code_the_repository() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert "<OWNER>/<REPO>" in text
     assert "github.com/" not in text
     assert "pydemic" not in text
     for line in text.splitlines():
         if not line.lstrip().startswith("#"):
-            assert "<OWNER>" not in line
+            assert "fabiommendes" not in line
 
 
 def test_untrusted_values_are_passed_through_env_not_interpolated_into_scripts() -> None:

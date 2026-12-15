@@ -23,7 +23,7 @@ classifiers = [
 dependencies = ["pandas>=2.2", "mundi-spine>=2026.11.0"]
 
 [project.urls]
-Homepage = "https://github.com/pydemic/mundi"
+Homepage = "https://github.com/fabiommendes/mundi"
 
 [project.optional-dependencies]
 geo = ["geopandas>=1.0", "shapely>=2"]

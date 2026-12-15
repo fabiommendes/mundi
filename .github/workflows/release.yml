@@ -19,7 +19,7 @@
 # Authentication is PyPI trusted publishing (OIDC), no API tokens. Only the `publish` job has
 # `id-token: write`, and it runs in the GitHub environment `pypi`, whose required reviewer
 # is the human. Settings, the same for the three PyPI projects:
-#   repository   <OWNER>/<REPO>   (placeholder: the GitHub repository is not decided yet)
+#   repository   fabiommendes/mundi
 #   workflow     release.yml
 #   environment  pypi
 # Nothing below depends on the repository name.
