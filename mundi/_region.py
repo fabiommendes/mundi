@@ -24,6 +24,7 @@ from mundi.errors import OverlayAggregationError, UnknownRegion
 __all__ = ["Region", "RegionSet", "countries", "region", "regions"]
 
 _LISTING_LIMIT = 5
+_COUNTRIES_REFUSED = frozenset({"admin_level", "country", "cover"})
 _interned: WeakValueDictionary[tuple[int, str], Region] = WeakValueDictionary()
 
 
@@ -569,8 +570,17 @@ def countries(
     """The regions of type ``country`` valid at ``valid_at`` that satisfy the filters.
 
     Same filters as ``regions()``, minus the level ones (``admin_level``, ``country``,
-    ``cover``) and ``parent_id``. ``type`` cannot be a filter: it is fixed.
+    ``cover``). ``type`` cannot be a filter: it is fixed.
+
+    Raises:
+        TypeError: a level argument (``admin_level``, ``country`` or ``cover``) was given.
+        ValueError: ``type`` was given.
     """
+    refused = sorted(_COUNTRIES_REFUSED & filters.keys())
+    if refused:
+        raise TypeError(
+            f"countries() does not take {', '.join(refused)}; use regions() for level filters"
+        )
     if "type" in filters:
         raise ValueError("countries() fixes type='country'; use regions() to filter by type")
     return regions(

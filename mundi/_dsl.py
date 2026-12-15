@@ -62,6 +62,11 @@ def parse_key(key: str) -> tuple[str, str]:
     op = "eq"
     if len(segments) > 1 and segments[-1] in _names.OPERATORS:
         op = segments.pop()
+    elif _has_unknown_operator(bool(dot), segments):
+        raise ValueError(
+            f"unknown operator {segments[-1]!r} in filter {key!r}: the closed set is "
+            f"{' '.join(_names.OPERATORS)}"
+        )
     if any(not s or "." in s for s in segments) or (dot and not provider):
         raise ValueError(f"malformed filter {key!r}")
     if dot:
@@ -73,6 +78,17 @@ def parse_key(key: str) -> tuple[str, str]:
             f"malformed filter {key!r}: expected 'provider__column[__op]' (operators do not chain)"
         )
     return ".".join(segments), op
+
+
+def _has_unknown_operator(qualified_by_dot: bool, segments: list[str]) -> bool:
+    """Whether a key with no known operator ends in a segment that can only be one.
+
+    ``provider__column`` also has two segments, so without a dot the key has an unknown
+    operator only when its first segment is a reserved identity name (``name__contains``).
+    """
+    if len(segments) != 2 or not all(segments):
+        return False
+    return qualified_by_dot or segments[0] in _select.IDENTITY_COLUMNS
 
 
 # ------------------------------------------------------------------------ values
@@ -190,7 +206,10 @@ def _check_known(id: str, what: str) -> None:
     if not isinstance(id, str):  # pyright: ignore[reportUnnecessaryIsInstance]
         raise TypeError(f"{what} must be a region id (str), got {type(id).__name__}: {id!r}")
     if not _select.known_ids([id]):
-        raise UnknownRegion(f"{what}: no region with id {id!r}")
+        raise UnknownRegion(
+            f"{what}: no region with id {id!r} (ids are exact, not case-folded; "
+            "code() resolves names and codes to ids)"
+        )
 
 
 def _check_parent(parent_id: str) -> None:
@@ -249,7 +268,10 @@ def find(
             f"filters on historic columns are not supported ({exc.column}, {exc.universe} "
             "universe); select with year= and filter the frame"
         ) from None
+    if country is not None:
+        _check_known(country, "country")
     if parent_id is not None:
+        _check_known(parent_id, "parent_id")
         _check_parent(parent_id)
         refs["parent_id"] = _names.resolve(["parent_id"])[0]
     if continent is not None:
