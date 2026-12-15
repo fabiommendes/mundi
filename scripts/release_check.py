@@ -26,7 +26,8 @@ metadata
     sdist are valid core metadata (what `twine check` would verify without the README render).
 floors
     A distribution other than `mundi-spine` has a `mundi-spine>=<floor>` requirement and
-    no exact pin (ADR 0006).
+    no exact pin (ADR 0006). A data wheel (any distribution but `mundi` and `mundi-spine`)
+    also has a `mundi>=<floor>` requirement; an upper bound is allowed.
 reproducibility
     The files of `--rebuild-dir` are the files of `DIST_DIR`, byte for byte (ADR 0004).
 
@@ -60,6 +61,7 @@ SIZE_BUDGET = 25 * 1024 * 1024
 """Unpacked size of a wheel, in bytes (ADR 0004)."""
 FORBIDDEN_SUFFIXES = (".csv", ".schema.toml", "-journal", ".tmp")
 SPINE = "mundi-spine"
+CORE = "mundi"
 CONTENT_TYPES = ("text/plain", "text/x-rst", "text/markdown")
 
 
@@ -281,6 +283,7 @@ def _check_message(artifact: str, message: Message, dist: Distribution, version:
             problems.append(f"{artifact}: Requires-Python {python!r} is invalid")
 
     spine: list[Requirement] = []
+    core: list[Requirement] = []
     for text in message.get_all("Requires-Dist", []):
         try:
             requirement = Requirement(str(text))
@@ -289,12 +292,17 @@ def _check_message(artifact: str, message: Message, dist: Distribution, version:
             continue
         if canonicalize_name(requirement.name) == SPINE:
             spine.append(requirement)
+        elif canonicalize_name(requirement.name) == CORE:
+            core.append(requirement)
     if dist.name != SPINE:
         operators = [s.operator for r in spine for s in r.specifier]
         if ">=" not in operators:
             problems.append(f"{artifact}: no '{SPINE}>=<floor>' in Requires-Dist (ADR 0006)")
         if "==" in operators or "===" in operators:
             problems.append(f"{artifact}: {SPINE} must have a floor, not an exact pin (ADR 0006)")
+    core_operators = [s.operator for r in core for s in r.specifier]
+    if dist.name not in (CORE, SPINE) and ">=" not in core_operators:
+        problems.append(f"{artifact}: no '{CORE}>=<floor>' in Requires-Dist (data wheel)")
     return problems
 
 

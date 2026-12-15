@@ -12,7 +12,6 @@ import importlib.util
 import io
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -25,6 +24,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
+import yaml
 from mundi_build.hatch import PackageConfig, build_package, read_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,7 +100,10 @@ def data_wheel(
     directory.mkdir(parents=True, exist_ok=True)
     wheel = directory / f"{config.import_package}-{config.data_version}-py3-none-any.whl"
     text = metadata or metadata_text(
-        config.package, config.data_version, f"mundi-spine>={config.spine_version}"
+        config.package,
+        config.data_version,
+        f"mundi-spine>={config.spine_version}",
+        "mundi>=1.0.0a1,<2",
     )
     with zipfile.ZipFile(wheel, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.write(sqlite, f"{config.import_package}/data.sqlite")
@@ -198,6 +201,39 @@ def test_data_metadata_floor_must_equal_built_against_spine(
         tmp_path / "dist", config.package, tag_of(built), tmp_path / "rebuild"
     )
     assert any("Requires-Dist for mundi-spine" in p for p in problems)
+
+
+def test_a_data_wheel_without_a_core_floor_fails(
+    tmp_path: Path, built: tuple[PackageConfig, Path], data_dist: Any
+) -> None:
+    config, _ = built
+    for name in ("dist", "rebuild"):
+        text = metadata_text(
+            config.package, config.data_version, f"mundi-spine>={config.spine_version}"
+        )
+        data_wheel(tmp_path / name, built, metadata=text)
+    problems = rc.check_release(
+        tmp_path / "dist", config.package, tag_of(built), tmp_path / "rebuild"
+    )
+    assert any("no 'mundi>=<floor>'" in p for p in problems)
+
+
+def test_a_data_wheel_with_a_core_floor_and_an_upper_bound_passes(
+    tmp_path: Path, built: tuple[PackageConfig, Path], data_dist: Any
+) -> None:
+    config, _ = built
+    for name in ("dist", "rebuild"):
+        text = metadata_text(
+            config.package,
+            config.data_version,
+            f"mundi-spine>={config.spine_version}",
+            "mundi>=1.0.0a1,<2",
+        )
+        data_wheel(tmp_path / name, built, metadata=text)
+    problems = rc.check_release(
+        tmp_path / "dist", config.package, tag_of(built), tmp_path / "rebuild"
+    )
+    assert problems == []
 
 
 def test_data_metadata_name_must_agree_with_the_data(
@@ -464,88 +500,12 @@ def test_a_real_spine_wheel_fails_with_a_stray_csv(
 # ------------------------------------------------------------- workflow structure
 
 
-def _scalar(text: str) -> Any:
-    text = text.strip()
-    if text[:1] == text[-1:] and text[:1] in "\"'" and len(text) >= 2:
-        return text[1:-1]
-    if text.startswith("[") and text.endswith("]"):
-        return [_scalar(p) for p in text[1:-1].split(",") if p.strip()]
-    if text.isdigit():
-        return int(text)
-    return {"true": True, "false": False}.get(text, text)
-
-
-def parse_yaml(text: str) -> Any:
-    """A parser for the YAML subset ``release.yml`` is written in (PyYAML is not a dependency).
-
-    Block mappings, block sequences (of scalars or mappings), ``|`` literal blocks, quoted and
-    plain scalars, flow lists on one line, full-line comments. ``test_the_yaml_subset_parser...``
-    compares it with PyYAML when that is installed.
-    """
-    lines = [
-        (len(raw) - len(raw.lstrip(" ")), raw.strip(), raw)
-        for raw in text.splitlines()
-        if raw.strip() and not raw.lstrip().startswith("#")
-    ]
-    position = 0
-
-    def block(indent: int) -> Any:
-        return sequence(indent) if lines[position][1].startswith("- ") else mapping(indent)
-
-    def sequence(indent: int) -> list[Any]:
-        nonlocal position
-        items: list[Any] = []
-        while (
-            position < len(lines)
-            and lines[position][0] == indent
-            and lines[position][1].startswith("- ")
-        ):
-            rest = lines[position][1][2:]
-            if re.match(r"[\w.\-/]+:( |$)", rest):
-                lines[position] = (indent + 2, rest, " " * (indent + 2) + rest)
-                items.append(mapping(indent + 2))
-            else:
-                items.append(_scalar(rest))
-                position += 1
-        return items
-
-    def mapping(indent: int) -> dict[str, Any]:
-        nonlocal position
-        result: dict[str, Any] = {}
-        while position < len(lines) and lines[position][0] == indent:
-            match = re.fullmatch(r"([\w.\-/]+):(?: (.*))?", lines[position][1])
-            assert match, f"cannot parse {lines[position][1]!r}"
-            key, value = match.group(1), (match.group(2) or "").strip()
-            position += 1
-            if value == "|":
-                body: list[str] = []
-                while position < len(lines) and lines[position][0] > indent:
-                    body.append(lines[position][2])
-                    position += 1
-                width = min(len(b) - len(b.lstrip(" ")) for b in body)
-                result[key] = "\n".join(b[width:] for b in body) + "\n"
-            elif value:
-                result[key] = _scalar(value)
-            elif position < len(lines) and lines[position][0] > indent:
-                result[key] = block(lines[position][0])
-            else:
-                result[key] = None
-        return result
-
-    return block(lines[0][0])
-
-
 def workflow() -> dict[str, Any]:
-    parsed = parse_yaml(WORKFLOW.read_text(encoding="utf-8"))
+    parsed = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     assert isinstance(parsed, dict)
+    # YAML 1.1 reads the key `on` as the boolean True.
+    parsed["on"] = parsed.pop(True)
     return parsed
-
-
-def test_the_yaml_subset_parser_agrees_with_pyyaml_when_installed() -> None:
-    yaml = pytest.importorskip("yaml")
-    expected = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    expected["on"] = expected.pop(True)
-    assert workflow() == expected
 
 
 def test_the_workflow_triggers_on_the_three_tag_prefixes_and_on_dispatch() -> None:
