@@ -25,13 +25,16 @@ import math
 from collections import deque
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from mundi import _names, _providers, _select
 from mundi._select import ColumnRef
 from mundi.errors import UnknownRegion
+
+if TYPE_CHECKING:
+    from mundi._select import _Catalog  # pyright: ignore[reportPrivateUsage]
 
 __all__ = ["Clause", "find", "parse_key"]
 
@@ -41,6 +44,12 @@ _CONTINENT_RELATION = "continent"
 _M49_RELATION = "m49"
 _M49_TYPE = "m49_area"
 _CONTINENT_TYPE = "continent"
+_ID_ARGUMENT_TYPES = {
+    "country": ("country", "withdrawn_country"),
+    "continent": (_CONTINENT_TYPE,),
+    "m49": (_M49_TYPE, "world"),
+}
+"""Region types each id argument accepts; the world is the root of the ``m49`` partition."""
 _COVERAGE_TABLE = "level_coverage"
 
 
@@ -62,6 +71,8 @@ def parse_key(key: str) -> tuple[str, str]:
     op = "eq"
     if len(segments) > 1 and segments[-1] in _names.OPERATORS:
         op = segments.pop()
+    elif _has_unknown_operator(bool(dot), segments):
+        raise _unknown_operator(key, segments[-1])
     if any(not s or "." in s for s in segments) or (dot and not provider):
         raise ValueError(f"malformed filter {key!r}")
     if dot:
@@ -73,6 +84,35 @@ def parse_key(key: str) -> tuple[str, str]:
             f"malformed filter {key!r}: expected 'provider__column[__op]' (operators do not chain)"
         )
     return ".".join(segments), op
+
+
+def _unknown_operator(key: str, op: str) -> ValueError:
+    return ValueError(
+        f"unknown operator {op!r} in filter {key!r}: the closed set is {' '.join(_names.OPERATORS)}"
+    )
+
+
+def _check_operator(cat: _Catalog, key: str, name: str, bind: Mapping[str, str] | None) -> None:
+    """``ValueError`` when ``key`` is ``column__something`` and not ``provider__column``.
+
+    ``parse_key`` reads both as ``provider.column``; only the catalog tells them apart.
+    """
+    first, _, second = name.partition(".")
+    if not second or "." in key or first in cat.snap:
+        return
+    if _names.is_short_name(cat, first, bind):
+        raise _unknown_operator(key, second)
+
+
+def _has_unknown_operator(qualified_by_dot: bool, segments: list[str]) -> bool:
+    """Whether a key with no known operator ends in a segment that can only be one.
+
+    ``provider__column`` also has two segments, so without a dot the key has an unknown
+    operator only when its first segment is a reserved identity name (``name__contains``).
+    """
+    if len(segments) != 2 or not all(segments):
+        return False
+    return qualified_by_dot or segments[0] in _select.IDENTITY_COLUMNS
 
 
 # ------------------------------------------------------------------------ values
@@ -190,7 +230,20 @@ def _check_known(id: str, what: str) -> None:
     if not isinstance(id, str):  # pyright: ignore[reportUnnecessaryIsInstance]
         raise TypeError(f"{what} must be a region id (str), got {type(id).__name__}: {id!r}")
     if not _select.known_ids([id]):
-        raise UnknownRegion(f"{what}: no region with id {id!r}")
+        raise UnknownRegion(
+            f"{what}: no region with id {id!r} (ids are exact, not case-folded; "
+            "code() resolves names and codes to ids)"
+        )
+
+
+def _check_type(id: str, what: str) -> None:
+    """``ValueError`` when the region ``id`` cannot be the argument ``what``, such as a state."""
+    kind = _select.lookup("type", id)
+    accepted = _ID_ARGUMENT_TYPES[what]
+    if kind not in accepted:
+        raise ValueError(
+            f"{what}: {id!r} is a region of type {kind!r}, expected {' or '.join(accepted)}"
+        )
 
 
 def _check_parent(parent_id: str) -> None:
@@ -241,6 +294,8 @@ def find(
     if country is not None:
         explicit.append(("country_id", "eq", country))
     clauses = [(k, Clause(*parse_key(k), v)) for k, v in filters.items()]
+    for key, clause in clauses:
+        _check_operator(cat, key, clause.name, bind)
     names = [name for name, _, _ in explicit] + [c.name for _, c in clauses]
     try:
         refs = dict(zip(names, _names.resolve(names, bind=bind), strict=True))
@@ -249,13 +304,19 @@ def find(
             f"filters on historic columns are not supported ({exc.column}, {exc.universe} "
             "universe); select with year= and filter the frame"
         ) from None
+    if country is not None:
+        _check_known(country, "country")
+        _check_type(country, "country")
     if parent_id is not None:
+        _check_known(parent_id, "parent_id")
         _check_parent(parent_id)
         refs["parent_id"] = _names.resolve(["parent_id"])[0]
     if continent is not None:
         _check_known(continent, "continent")
+        _check_type(continent, "continent")
     if m49 is not None:
         _check_known(m49, "m49")
+        _check_type(m49, "m49")
 
     result = set(_select.valid_ids(None, day) if ids is None else ids)
     core: set[str] | None = None

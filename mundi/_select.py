@@ -27,7 +27,7 @@ import numbers
 import threading
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -37,9 +37,11 @@ from mundi._providers import SPINE_PROVIDER
 
 __all__ = [
     "IDENTITY_COLUMNS",
+    "PROVENANCE_COLUMNS",
     "ColumnRef",
     "YearArg",
     "pandas_dtype",
+    "provenance",
     "select",
 ]
 
@@ -63,6 +65,22 @@ Year = int | np.integer[Any]
 YearArg = Year | Iterable[Year]
 """The ``year=`` argument: one year or an iterable of years (see ``as_years``)."""
 
+PROVENANCE_COLUMNS = (
+    "provider",
+    "source_id",
+    "ref",
+    "method",
+    "publisher",
+    "dataset",
+    "revision",
+    "url",
+    "license",
+    "license_status",
+    "attribution",
+)
+"""Columns of the frame ``provenance`` returns."""
+
+_PROV_COLUMN = "_prov"
 _REGION_TABLE = "region"
 _RELATION_TABLE = "region_m2m"
 _REGION_UNIVERSE = "region"
@@ -360,19 +378,8 @@ def _values(refs: Sequence[ColumnRef], ids: list[str]) -> list[list[Any]]:
     if unique:
         payload = json.dumps(unique, separators=(",", ":"))
         for (provider, table), names in groups.items():
-            columns = sorted(names)
-            select_list = ", ".join(_quote(c) for c in columns)
-            rows = _providers.query(
-                provider,
-                f'SELECT "id", {select_list} FROM {_quote(table)} '
-                'WHERE "id" IN (SELECT value FROM json_each(?))',
-                (payload,),
-            )
-            if not rows:
-                continue
-            transposed = list(zip(*rows, strict=True))
-            for j, name in enumerate(columns, start=1):
-                maps[(provider, table, name)] = dict(zip(transposed[0], transposed[j], strict=True))
+            found = _region_rows(provider, table, sorted(names), payload)
+            maps.update({(provider, table, name): by_id for name, by_id in found.items()})
     result: list[list[Any]] = []
     for ref in refs:
         merged: dict[str, Any] = {}
@@ -380,6 +387,29 @@ def _values(refs: Sequence[ColumnRef], ids: list[str]) -> list[list[Any]]:
             merged.update(maps.get((provider, table, ref.column), ()))
         result.append(list(map(merged.get, ids)))
     return result
+
+
+def _region_rows(
+    provider: str, table: str, columns: list[str], payload: str
+) -> dict[str, dict[str, Any]]:
+    """``{column: {id: value}}`` of one table for the ids of the JSON array ``payload``.
+
+    One statement; an id the table lacks is absent from every inner mapping.
+    """
+    select_list = ", ".join(_quote(c) for c in columns)
+    rows = _providers.query(
+        provider,
+        f'SELECT "id", {select_list} FROM {_quote(table)} '
+        'WHERE "id" IN (SELECT value FROM json_each(?))',
+        (payload,),
+    )
+    if not rows:
+        return {}
+    transposed = list(zip(*rows, strict=True))
+    return {
+        name: dict(zip(transposed[0], transposed[j], strict=True))
+        for j, name in enumerate(columns, start=1)
+    }
 
 
 def values(
@@ -409,8 +439,10 @@ def select(
 
     Without ``year`` the result has one row per input id, in the input order, duplicates
     kept, indexed by ``id`` (dtype ``STRING_DTYPE``), and reads the ``region`` universe. A
-    value that does not exist is NA (``pd.NA``, ``NaT`` for dates). Columns are cast to the
-    schema dtypes (ADR 0002). Non-``str`` ids raise ``TypeError``. Retired regions are
+    value that does not exist is ``pd.NA``, except where pandas has no such marker: it is
+    ``NaN`` in a ``category`` column (a ``pd.Categorical`` cannot hold ``pd.NA``) and
+    ``NaT`` in a ``date`` column. Test for it with ``isna()``, never with ``is pd.NA``.
+    Columns are cast to the schema dtypes (ADR 0002). Non-``str`` ids raise ``TypeError``. Retired regions are
     reached: validity filters belong to ``regions()`` and ``children()``. Column
     references: see the module docstring. ``bind`` maps short names to qualified ones for
     this call and wins over ``mundi.bind``.
@@ -435,6 +467,123 @@ def select(
         return _select_region(names, id_list, bind)
     years, scalar = as_years(year)
     return _select_historic(names, id_list, years, scalar, bind)
+
+
+Cell = tuple[str, int] | None
+"""Where a value came from: ``(provider, _prov)``, or ``None`` when the value is missing."""
+
+
+def provenance(
+    col: str,
+    ids: Iterable[str],
+    *,
+    bind: Mapping[str, str] | None = None,
+    year: YearArg | None = None,
+) -> pd.DataFrame:
+    """Say where each value of the column ``col`` came from, for ``ids``.
+
+    The result has the index ``select([col], ids, bind=bind, year=year)`` has (same rows,
+    same order, duplicates kept) and the columns ``PROVENANCE_COLUMNS``: the ``provider``
+    that holds the value; ``source_id``, ``ref`` (the reference date, ``datetime64[s]``)
+    and ``method`` (``observed``, ``projected``, ``estimated`` or ``derived:<policy>``) of
+    the record the value points to; and the fields of that source in ``_mundi_sources``
+    (``publisher``, ``dataset``, ``revision``, ``url``, ``license``, ``license_status``,
+    ``attribution``). Where the value is missing the whole row is missing: ``pd.NA``, and
+    ``NaT`` in ``ref``.
+
+    Without ``year`` it reads a region-universe column or an identity column. With
+    ``year`` it reads a historic column only, over the grid of ``select``.
+
+    Raises:
+        TypeError: ``col`` is not a ``str`` (one column per call), or ``ids`` or ``year``
+            have the wrong type.
+        ValueError: ``year`` has a missing element, the column belongs to the other
+            universe, or ``year`` is given with an identity column.
+    """
+    if not isinstance(col, str):  # pyright: ignore[reportUnnecessaryIsInstance]
+        raise TypeError(
+            f"provenance reads one column per call: col must be a str, got {type(col).__name__}"
+        )
+    id_list = check_ids(ids)
+    if year is None:
+        ref = _resolve([col], bind)[0]
+        by_id = _region_cells(ref, list(dict.fromkeys(id_list)))
+        return _provenance_frame(
+            [by_id[i] for i in id_list], pd.Index(id_list, dtype=STRING_DTYPE, name="id")
+        )
+    years, scalar = as_years(year)
+    ref = _resolve([col], bind, _HISTORIC_UNIVERSE)[0]
+    if ref.universe != _HISTORIC_UNIVERSE:
+        raise ValueError(
+            f"{col!r} is an identity column: with year= provenance reads historic columns only"
+        )
+    rows, index = _historic_layout(id_list, years, scalar)
+    grid = _historic_provenance_cells(ref, list(dict.fromkeys(id_list)), years)
+    return _provenance_frame([grid[i] for i in rows], index)
+
+
+def _region_cells(ref: ColumnRef, unique: list[str]) -> dict[str, Cell]:
+    """The cell of each id for a region-universe column; the first source with a row wins."""
+    cells: dict[str, Cell] = {i: None for i in unique}
+    if not unique:
+        return cells
+    payload = json.dumps(unique, separators=(",", ":"))
+    decided: set[str] = set()
+    for provider, table in _sources(_catalog(), ref):
+        found = _region_rows(provider, table, sorted({ref.column, _PROV_COLUMN}), payload)
+        if not found:
+            continue
+        for id, value in found[ref.column].items():
+            if id not in decided:
+                decided.add(id)
+                cells[id] = None if value is None else (provider, found[_PROV_COLUMN][id])
+    return cells
+
+
+def _historic_provenance_cells(ref: ColumnRef, unique: list[str], years: list[int]) -> list[Cell]:
+    """The cell of each point of the grid ``unique ids x years`` of a historic column."""
+    found = _historic_cells([ref], unique, years, extra=(_PROV_COLUMN,))
+    key = (ref.provider, ref.sqlite_table)
+    values = found.get((*key, ref.column))
+    prov = found.get((*key, _PROV_COLUMN))
+    if values is None or prov is None:
+        return [None] * (len(unique) * len(years))
+    return [
+        None if value is None else (ref.provider, int(record))
+        for value, record in zip(values, prov, strict=True)
+    ]
+
+
+def _provenance_frame(cells: Sequence[Cell], index: pd.Index) -> pd.DataFrame:
+    """The frame of ``PROVENANCE_COLUMNS`` for ``cells``: one statement per provider."""
+    wanted: dict[str, set[int]] = {}
+    for cell in cells:
+        if cell is not None:
+            wanted.setdefault(cell[0], set()).add(cell[1])
+    records: dict[Cell, tuple[Any, ...]] = {}
+    for provider, prov_ids in wanted.items():
+        rows = _providers.query(
+            provider, _PROVENANCE_SQL, (json.dumps(sorted(prov_ids), separators=(",", ":")),)
+        )
+        records.update({(provider, row[0]): (provider, *row[1:]) for row in rows})
+    nothing = (None,) * len(PROVENANCE_COLUMNS)
+    table = [nothing if cell is None else records[cell] for cell in cells]
+    columns = list(zip(*table, strict=True)) if table else [()] * len(PROVENANCE_COLUMNS)
+    series: list[pd.Series] = []
+    for name, vals in zip(PROVENANCE_COLUMNS, columns, strict=True):
+        cast = _cast(list(vals), "date" if name == "ref" else "string", ())
+        cast.index = index
+        cast.name = name
+        series.append(cast)
+    return pd.concat(series, axis=1)
+
+
+_PROVENANCE_SQL = (
+    'SELECT p."prov", p."source_id", p."ref", p."method", s."publisher", s."dataset", '
+    's."revision", s."url", s."license", s."license_status", s."attribution" '
+    'FROM "_mundi_prov" p JOIN "_mundi_sources" s ON s."source_id" = p."source_id" '
+    'WHERE p."prov" IN (SELECT value FROM json_each(?))'
+)
 
 
 def _select_region(
@@ -475,8 +624,7 @@ def _select_historic(
     grid = iter(
         _historic_grid([r for r in refs if r.universe == _HISTORIC_UNIVERSE], unique, years)
     )
-    # The grid row (unique ids x years) that each output row reads.
-    rows = (pd.Index(unique).get_indexer(id_list)[:, None] * width + np.arange(width)).ravel()
+    rows, index = _historic_layout(id_list, years, scalar)
     columns: list[Any] = []
     for ref in refs:
         if ref.universe == _REGION_UNIVERSE:  # an identity value repeats on the rows of its id
@@ -485,23 +633,50 @@ def _select_historic(
             columns.append(np.repeat(values, width))
         else:
             columns.append(next(grid)[rows])
+    return _frame(names, refs, columns, index)
+
+
+def _historic_layout(
+    id_list: list[str], years: list[int], scalar: bool
+) -> tuple[np.ndarray[Any, Any], pd.Index]:
+    """The grid row that each output row reads, and the index of the result.
+
+    The grid is ``unique ids x years`` in id-major order (see ``_historic_grid``); the
+    index is ``id`` for a scalar year and ``(id, year)`` otherwise (RFC item 11).
+    """
+    unique = list(dict.fromkeys(id_list))
+    width = len(years)
+    rows = (pd.Index(unique).get_indexer(id_list)[:, None] * width + np.arange(width)).ravel()
     ids_index = pd.Index(id_list, dtype=STRING_DTYPE, name="id")
     if scalar:
-        return _frame(names, refs, columns, ids_index)
+        return rows, ids_index
     index = pd.MultiIndex.from_arrays(
         [
             ids_index.repeat(width),
             pd.Index(np.tile(np.array(years, dtype="int64"), len(id_list)), name="year"),
         ]
     )
-    return _frame(names, refs, columns, index)
+    return rows, index
 
 
 def _historic_grid(refs: Sequence[ColumnRef], unique: list[str], years: list[int]) -> list[Any]:
-    """Object arrays over the grid ``unique ids x years`` (``None`` where missing), one per ref.
+    """Object arrays over the grid ``unique ids x years`` (``None`` where missing), one per ref."""
+    found = _historic_cells(refs, unique, years)
+    empty = np.full(len(unique) * len(years), None, dtype=object)
+    return [found.get((r.provider, r.sqlite_table, r.column), empty) for r in refs]
 
-    One statement per ``(provider, table)``; ids and years are bound through ``json_each``
-    and served by the ``(id, year)`` primary key.
+
+def _historic_cells(
+    refs: Sequence[ColumnRef],
+    unique: list[str],
+    years: list[int],
+    extra: Sequence[str] = (),
+) -> dict[tuple[str, str, str], np.ndarray[Any, Any]]:
+    """The grid arrays of ``refs`` and of the ``extra`` columns of their tables.
+
+    Keys are ``(provider, table, column)``; a table with no row in the grid is absent. One
+    statement per ``(provider, table)``; ids and years are bound through ``json_each`` and
+    served by the ``(id, year)`` primary key.
     """
     width = len(years)
     size = len(unique) * width
@@ -515,7 +690,7 @@ def _historic_grid(refs: Sequence[ColumnRef], unique: list[str], years: list[int
         id_index = pd.Index(unique)
         year_array = np.array(years, dtype="int64")
         for (provider, table), columns in groups.items():
-            ordered = sorted(columns)
+            ordered = sorted(columns | set(extra))
             select_list = ", ".join(_quote(c) for c in ordered)
             # The range lets SQLite scan the years of an id in key order; the unary plus keeps
             # the exact years as a filter instead of one key lookup per (id, year) pair.
@@ -536,8 +711,7 @@ def _historic_grid(refs: Sequence[ColumnRef], unique: list[str], years: list[int
                 grid = np.full(size, None, dtype=object)
                 grid[at] = np.array(transposed[j], dtype=object)
                 found[(provider, table, name)] = grid
-    empty = np.full(size, None, dtype=object)
-    return [found.get((r.provider, r.sqlite_table, r.column), empty) for r in refs]
+    return found
 
 
 def lookup(col: str, id: str, *, year: YearArg | None = None) -> Any:
@@ -631,6 +805,59 @@ def relation_kind(relation: str) -> str:
         known = ", ".join(sorted(_catalog().relations)) or "none"
         raise ValueError(f"unknown relation {relation!r} (declared: {known})")
     return kind
+
+
+class NestedMembers(NamedTuple):
+    """A member of a set that lies inside another member, through a partition relation."""
+
+    descendant: str
+    ancestor: str
+    relation: str
+
+
+def find_nested(ids: Iterable[str], /) -> NestedMembers | None:
+    """One pair of ``ids`` where the first lies below the second in a partition relation.
+
+    Ancestors are followed at any depth, through the partition relations of every enabled
+    provider (``region_m2m``), so ``XX`` and a state of a country are found as well as a
+    municipality and its state. The walk goes upward from the members, one statement per
+    provider and level, and visits each region once: its cost depends on the number of
+    members and ancestors, not on the size of the tables. Validity dates are ignored: a
+    retired member still counts the territory twice. When several pairs exist, the
+    smallest ``(descendant, ancestor)`` of the first level that has one is returned.
+    """
+    cat = _catalog()
+    members = frozenset(ids)
+    partitions = sorted(r for r, kind in cat.relations.items() if kind == "partition")
+    if len(members) < 2 or not partitions:
+        return None
+    relation_payload = json.dumps(partitions, separators=(",", ":"))
+    origin = {i: i for i in members}  # a region reached while walking up, to its member
+    frontier = sorted(members)
+    while frontier:
+        payload = json.dumps(frontier, separators=(",", ":"))
+        edges: list[tuple[str, str, str]] = []
+        for provider in cat.relation_providers:
+            edges += _providers.query(
+                provider,
+                'SELECT "child", "parent", "relation" FROM "region_m2m" '
+                'WHERE "child" IN (SELECT value FROM json_each(?)) '
+                'AND "relation" IN (SELECT value FROM json_each(?))',
+                (payload, relation_payload),
+            )
+        found = [
+            NestedMembers(origin[child], parent, relation)
+            for child, parent, relation in edges
+            if parent in members and parent != origin[child]
+        ]
+        if found:
+            return min(found)
+        frontier = []
+        for child, parent, _ in sorted(edges):
+            if parent not in origin:
+                origin[parent] = origin[child]
+                frontier.append(parent)
+    return None
 
 
 def children_ids(parent: str, relation: str, day: dt.date) -> list[str]:

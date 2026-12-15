@@ -146,12 +146,16 @@ def typed_table(
     *,
     universe: str = "region",
     primary_key: Sequence[str] = ("id",),
+    prov: Sequence[int] | None = None,
 ) -> TableInput:
-    """A data table. ``data`` maps column name to values; ``id`` must be among the columns."""
+    """A data table. ``data`` maps column name to values; ``id`` must be among the columns.
+
+    ``prov`` gives the ``_prov`` of each row (all 1 by default).
+    """
     n = len(data["id"])
     frame = pd.DataFrame(
         {c.name: _column(c, data[c.name]) for c in columns}
-        | {"_prov": pd.Series([1] * n, dtype="Int64")}
+        | {"_prov": pd.Series([1] * n if prov is None else list(prov), dtype="Int64")}
     )
     schema = TableSchema(name, tuple(primary_key), tuple(columns), universe=universe)
     return TableInput(schema, frame)

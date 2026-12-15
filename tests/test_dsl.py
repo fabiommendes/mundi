@@ -273,7 +273,35 @@ def test_parent_id(world: Path) -> None:
     assert ids(parent_id="BR") == ["BR-NEW", "BR-RJ", "BR-SP"]
     assert ids(parent_id="BR", valid_at="2022-12-31") == ["BR-OLD", "BR-RJ", "BR-SP"]
     assert ids(parent_id="XX", type="country") == ALL_COUNTRIES
-    assert ids(parent_id="NOWHERE") == []
+
+
+@pytest.mark.parametrize("argument", ["country", "parent_id", "continent", "m49"])
+@pytest.mark.parametrize("wrong", ["br", "Brazil", "ZZ", "xaf"])
+def test_an_id_argument_that_names_no_region_raises(world: Path, argument: str, wrong: str) -> None:
+    with pytest.raises(UnknownRegion, match=r"code\(\)"):
+        regions(**{argument: wrong})  # pyright: ignore[reportArgumentType]
+
+
+@pytest.mark.parametrize(
+    ("argument", "wrong"),
+    [
+        ("country", "BR-SP"),
+        ("country", "XSA"),
+        ("country", "XX"),
+        ("continent", "BR"),
+        ("continent", "XX-M49:002"),
+        ("m49", "BR"),
+        ("m49", "XSA"),
+    ],
+)
+def test_an_id_argument_of_the_wrong_type_raises(world: Path, argument: str, wrong: str) -> None:
+    with pytest.raises(ValueError, match=f"{argument}: {wrong!r} is a region of type"):
+        regions(**{argument: wrong})  # pyright: ignore[reportArgumentType]
+
+
+def test_an_unknown_id_argument_raises_with_explicit_ids_too(world: Path) -> None:
+    with pytest.raises(UnknownRegion):
+        regions(["BR"], country="ZZ")
 
 
 def test_parent_id_of_a_continent_points_to_continent(world: Path) -> None:
@@ -292,7 +320,6 @@ def test_continent_filter(world: Path) -> None:
     assert ids(continent="XSA") == ["AR", "BR"]
     assert ids(continent="XEU") == ["BE"]
     assert ids(continent="XSA", wpp__population__gt=100) == ["BR"]
-    assert ids(continent="BR") == []  # a country has no continent members
     with pytest.raises(UnknownRegion):
         regions(continent="XZZ")
 
@@ -366,6 +393,25 @@ def test_countries(world: Path) -> None:
     )
     with pytest.raises(ValueError, match="type"):
         countries(type="subdivision")
+
+
+@pytest.mark.parametrize("argument", [{"admin_level": 1}, {"country": "BR"}, {"cover": True}])
+def test_countries_refuses_the_level_arguments(world: Path, argument: dict[str, Any]) -> None:
+    with pytest.raises(TypeError, match=next(iter(argument))):
+        countries(**argument)
+
+
+@pytest.mark.parametrize(
+    "key", ["name__contains", "wpp.population__contains", "population__contains"]
+)
+def test_an_unknown_operator_lists_the_closed_set(world: Path, key: str) -> None:
+    with pytest.raises(ValueError, match=r"eq ne gt ge lt le in isnull"):
+        regions(**{key: "Bra"})  # pyright: ignore[reportArgumentType]
+
+
+def test_an_unknown_operator_on_a_bound_name_lists_the_closed_set(world: Path) -> None:
+    with pytest.raises(ValueError, match=r"eq ne gt ge lt le in isnull"):
+        regions(people__contains=1, bind={"people": "wpp.population"})
 
 
 def test_countries_with_bind(tmp_path: Path) -> None:
