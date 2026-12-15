@@ -43,3 +43,10 @@ Design (Architecture, round 11): (1) `fill_policy` must match `none` or `sum_chi
 by: Architecture
 
 Fixed on branch `m1-fix-codec` (737173c..d95e04b); reviewed and accepted by Architecture, round 11 (check.sh 227 passed; pandas 2.2.3 224 passed). Close on merge.
+
+---
+by: claude
+
+by: Breaker
+
+Breaker, round 14 (ran, `/tmp/claude-1000/rfc-year/key.py` with `/tmp/claude-1000/rfc-year/k/*.schema.toml`): `load_schema` accepts a historic table with `primary_key = ["id", "year", "variant"]`, and one with `primary_key = ["year"]` and a nullable `id`. The core import check and validate.py do not refuse them either. This breaks the `(id, year)` premise of RFC `reading-historic-id-year-columns` (objection K1/B1 there). If the RFC is accepted with the fix I proposed, the check belongs here: a historic table's primary key is exactly `["id", "year"]`, with `id` non-nullable.

@@ -21,6 +21,8 @@ Amended in committee round 9 (Breaker C9.2, C9.6; head grammar aligned with spec
 
 Amended in committee round 12 (D7: `name_key` is never stored in a data file).
 
+Amended on acceptance of RFC `reading-historic-id-year-columns` (the `year=` argument, `skipna=` in `aggregate`, `select` public).
+
 ## Context
 
 The legacy `code()` resolves by substring match and row order: `code("Ira")` returns `AE`, and `code("Brazil/35")` returns a non-existent id (F2). Per-region attribute access is about 95 times slower than a batch read (F18). `hasattr` raises `ValueError` (F19). Names are not unique inside a country (5473 in Brazil), and accent folding merges distinct names (R9, R10).
@@ -36,7 +38,7 @@ For `code()` paths:
 ## Decision
 
 - Public 1.0 surface:
-  - `region`, `code`, `regions`, `countries`, `search`, `providers`, `provenance`, `verify`, `bind`, `close`;
+  - `region`, `code`, `regions`, `countries`, `select`, `search`, `providers`, `provenance`, `verify`, `bind`, `close`;
   - `Region`, `RegionSet`, the `DataFrame.mundi` accessor;
   - `RegionSet.to_geodataframe()` and `df.mundi.geometry(...)` with `mundi[geo]`.
   The version becomes 1.0.0.
@@ -61,14 +63,20 @@ For `code()` paths:
   2. declared aliases;
   3. `name_key` (NFKD, marks stripped, plus a transliteration table), which only yields candidates.
   More than one candidate raises `AmbiguousRegion`. Error classes live in `mundi.errors`, all subclasses of `LookupError` through `RegionLookupError`: `UnknownRegion`, `AmbiguousRegion` (carries the candidates), `UntypedSegmentError` (carries the systems where the name exists, counting only systems with a region valid today), `ProviderNotInstalled` (carries the distribution) and `LegacyIdError` (spec O20). Fuzzy matching lives in `search(text, *, country=None, types=None, providers=None)`. It returns candidates ordered by score descending, then `admin_level`, then id ascending, with a `provider` column. Its results depend on the installed providers, and its documentation says so. `code()` never calls `search()` (B15).
-- Reads go batch-first through one primitive, `select(cols, ids)`:
+- Reads go batch-first through one primitive, `select(cols, ids, *, bind=None, year=None)`:
   - one statement per provider table, with ids bound through `json_each`;
   - non-`str` ids raise `TypeError`;
   - the result is reindexed to the input order, with duplicates kept and NA where there is no value.
   `RegionSet` and the accessor call it once per call. `Region.__getitem__` is a single indexed lookup. `RegionSet.prefetch(cols)` serves loops.
 - An unknown attribute raises `AttributeError`. A missing value is `None` on a `Region` and `pd.NA` in frames, which holds because of the explicit dtype casts in ADR 0002 (C0002.1, C0010.2).
 - `providers()` returns, per provider, the licence, `attribution` and `license_status` from `_mundi_sources`, so users can meet attribution duties (C0010.3).
-- `RegionSet.aggregate(col, weights=...)` replaces the `pop-sum` and `pop-mean` modes.
+- `RegionSet.aggregate(col, weights=None, *, year=None, skipna=False)` replaces the `pop-sum` and `pop-mean` modes. The result is missing when any member lacks a value; `skipna=True` aggregates the values present.
+- Historic columns are read with `year=`; RFC `reading-historic-id-year-columns` has the full rules:
+  - an `int` gives one row per id; an iterable of ints gives the full `(id, year)` grid, with NA where a row is missing;
+  - without `year=` only region-universe columns are read, and with it only historic columns plus the identity columns, broadcast per id. There is no implicit latest year;
+  - `Region.get`, `RegionSet.to_dataframe`, `RegionSet.aggregate` and `df.mundi.select` take `year=`; `region[col]` and `df.mundi[cols]` do not;
+  - the accessor reads the ids from the `id` level of a `MultiIndex`; when the index also has a `year` level, a read without `year=` accepts identity columns only;
+  - DSL filters on columns that exist only in the historic universe raise `ValueError`.
 
 - `name_key` is never stored in a data file (committee D7, round 12). Name lookup compares `name_key(x)` with `name_key(name)`, both computed by the installed core when it builds its in-memory name index on the first lookup by name. The transliteration table is part of the core's contract and changes only in a core major. `region.parent_id` is generated and committed, and the build checks that it equals the `default` parent.
 

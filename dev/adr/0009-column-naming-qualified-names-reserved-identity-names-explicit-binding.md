@@ -17,6 +17,8 @@ Amended in committee round 7 (Breaker C0009.1, C0009.2).
 
 Amended in committee round 12 (D8: column names unique per (provider, universe)).
 
+Amended on acceptance of RFC `reading-historic-id-year-columns` (short names and bindings resolve within one universe).
+
 ## Context
 
 Several providers export the same concept: `population` from `wpp` and `ibgepop`, `income_group` from `wesp` and `wdi`. Implicit precedence (install order, "more specific wins", a config file) makes the same line of code return different numbers on two machines, which is F5 moved to runtime. An error on ambiguity means installing a package can break code that uses short names (R7). In the kwargs DSL, `regions(un.x=...)` is not valid Python.
@@ -42,6 +44,7 @@ Several providers export the same concept: `population` from `wpp` and `ibgepop`
 - DSL syntax is `provider__column[__operator]`, parsed from the right. The last segment is an operator when it is in the closed set. The first segment is a provider when it matches an installed provider id or an id in the core's first-party table, so `wdi__population__gt` without WDI installed gives the "install mundi-data-worldbank" error, not a column lookup (C0009.2). The dict form `**{"wpp.population__gt": n}` is equivalent.
 
 - Within one provider a column name is unique per universe (region, historic) (committee D8, round 12). `<provider>.<column>` reads the region-universe column unless the call selects the historic universe (`year=`, see RFC `reading-historic-id-year-columns`). The core enforces this at import; the validator rule matches.
+- Short names and bindings resolve within the universe the call selects: historic with `year=`, region without it. Ambiguity and strict mode apply inside that universe. A name or a binding target that exists only in the other universe raises `ValueError` naming it, with no fallback. `mundi.bind` accepts a target that exists in either universe.
 
 ## Consequences
 
