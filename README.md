@@ -495,6 +495,26 @@ True
 
 ```
 
+### Missing values
+
+A missing value is `None` on a `Region`. In a frame it is `pd.NA`, except where pandas
+has no such marker: `NaN` in a `category` column (a `pd.Categorical` cannot hold
+`pd.NA`, and reading categories as strings would lose their levels and order) and
+`NaT` in a `date` column. Test for it with `isna()`, which works for every dtype,
+and never with `is pd.NA`.
+
+```python
+>>> import pandas as pd
+>>> brazil = mundi.regions(["BR", "BR-PI"]).to_dataframe(["subtype", "valid_to", "admin_level"])
+>>> brazil["subtype"].isna().tolist(), brazil["valid_to"].isna().tolist()
+([True, False], [True, True])
+>>> brazil["subtype"].iloc[0] is pd.NA, brazil["valid_to"].iloc[0] is pd.NaT
+(False, True)
+>>> mundi.region("BR").subtype is None
+True
+
+```
+
 ## Historic columns: `year=`
 
 A data column is either a current value per region or a series per region and year.
@@ -510,7 +530,8 @@ The call decides which one it reads:
 
 `mundi.select(cols, ids, *, bind=None, year=None)` is the read primitive behind
 `to_dataframe()`, `Region.get()` and the accessor. Ids keep their order and
-repeats. A missing value is `<NA>`.
+repeats. A missing value is `<NA>`, with the exceptions of the section on missing
+values above.
 
 - `year=2020` (an `int`): one row per id, indexed by `id`.
 - `year=range(2000, 2021)` (any iterable of integers: a list, a `set`, a numpy array,

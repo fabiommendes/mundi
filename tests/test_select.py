@@ -82,16 +82,31 @@ def test_string_dtype_is_the_python_na_flavour_on_every_pandas() -> None:
     assert dtype.na_value is pd.NA
 
 
-def test_missing_values_are_pd_na_never_nan(world: Path) -> None:
-    """The last popx row is NA in every column; an unknown id is NA too."""
+def test_the_missing_marker_per_dtype(world: Path) -> None:
+    """The last popx row is NA in every column; an unknown id is NA too (ADR 0010).
+
+    ``pd.NA`` everywhere except where pandas has no such marker: NaN in a category column
+    and ``NaT`` in a date column. ``isna()`` holds for every dtype.
+    """
     cols = ["popx.population", "popx.density", "popx.label", "popx.flag"]
     df = sel([*cols, "popx.kind", "popx.since"], [IDS[-1], "BR-MUN:9999999"])
     for col in cols:
         assert df[col].iloc[0] is pd.NA, col
         assert df[col].iloc[1] is pd.NA, col
-    assert bool(df["popx.kind"].isna().all())
-    assert bool(df["popx.since"].isna().all())
+    for value in df["popx.kind"]:
+        assert isinstance(value, float) and np.isnan(value)
+        assert value is not pd.NA
+    for value in df["popx.since"]:
+        assert value is pd.NaT
+    assert df.isna().all().all()
     assert df["popx.label"].dtype == _select.STRING_DTYPE
+
+
+def test_the_missing_marker_of_a_category_identity_column(world: Path) -> None:
+    df = sel(["subtype", "valid_to"], ["XX", "BR-SP"])
+    assert df["subtype"].iloc[0] is not pd.NA
+    assert bool(df["subtype"].isna().iloc[0]) and not bool(df["subtype"].isna().iloc[1])
+    assert df["valid_to"].iloc[1] is pd.NaT
 
 
 def test_string_column_na_is_not_nan_even_when_every_value_is_missing(world: Path) -> None:

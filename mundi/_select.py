@@ -409,8 +409,10 @@ def select(
 
     Without ``year`` the result has one row per input id, in the input order, duplicates
     kept, indexed by ``id`` (dtype ``STRING_DTYPE``), and reads the ``region`` universe. A
-    value that does not exist is NA (``pd.NA``, ``NaT`` for dates). Columns are cast to the
-    schema dtypes (ADR 0002). Non-``str`` ids raise ``TypeError``. Retired regions are
+    value that does not exist is ``pd.NA``, except where pandas has no such marker: it is
+    ``NaN`` in a ``category`` column (a ``pd.Categorical`` cannot hold ``pd.NA``) and
+    ``NaT`` in a ``date`` column. Test for it with ``isna()``, never with ``is pd.NA``.
+    Columns are cast to the schema dtypes (ADR 0002). Non-``str`` ids raise ``TypeError``. Retired regions are
     reached: validity filters belong to ``regions()`` and ``children()``. Column
     references: see the module docstring. ``bind`` maps short names to qualified ones for
     this call and wins over ``mundi.bind``.
