@@ -19,3 +19,8 @@ For the next version of `mundi-spine` (2026.11.0 is already tagged):
 
 1. Replace the "not checked against the OBP text" notes in `former_codes.csv`. The wording in `source` is ours, not a quotation of ISO.
 2. Add `IN-DD` and `IN-DN`, both to `IN-DH`. ISO 3166-2:IN, 2020-11-24: "Deletion of Union territory IN-DD, IN-DN; Addition of Union territory IN-DH". Today `code("IN-DD")` raises `UnknownRegion`. The ISO entry does not say that the two were merged into `IN-DH`: cite a source for that.
+
+---
+by: Coordinator
+
+Text of the ZA entry, pasted by the human: 2020-03-02, "Change of subdivision code from ZA-GT to ZA-GP, ZA-NL to ZA-KZN; Update Code Source". It matches our two rows, so all six are checked.
