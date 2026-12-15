@@ -91,7 +91,7 @@ needs a ``mundi.data`` entry point named after it whose value is its ``import_pa
 The wheel has one ``Requires-Dist: mundi-spine>=<spine_version>``; ``check_metadata``
 checks every provider file in it. For the required excludes a recursive pattern declared
 for a parent package (``/mundi_data_un/**/*.csv``) covers its subpackages, while
-``data.sqlite`` is excluded per provider package.
+``data.sqlite`` is excluded recursively from the top-level package.
 
 ``[tool.mundi]`` rejects unknown keys. ``package`` and ``data_version`` come from
 ``[project]``. ``spine_version`` becomes both ``_mundi_meta.built_against_spine`` and the
@@ -452,7 +452,7 @@ def _provider_entries(path: Path, table: dict[str, Any]) -> list[tuple[dict[str,
 
 
 def _check_distinct(path: Path, configs: list[PackageConfig]) -> None:
-    """No two providers of a distribution share an id, an import package or a data dir."""
+    """No two providers share an id, an import package or a directory tree of inputs."""
     for label, values in (
         ("provider id", [c.provider for c in configs]),
         ("import_package", [c.import_package for c in configs]),
@@ -461,12 +461,25 @@ def _check_distinct(path: Path, configs: list[PackageConfig]) -> None:
         for value in values:
             if values.count(value) > 1:
                 raise PackageError(f"{path}: two providers share the {label} {value!r}")
+    for config in configs:
+        for other in configs:
+            if other is config:
+                continue
+            for mine in (config.schema_dir, config.data_dir):
+                for theirs in (other.schema_dir, other.data_dir):
+                    if theirs.is_relative_to(mine):
+                        raise PackageError(
+                            f"{path}: {theirs.relative_to(config.root)} of provider "
+                            f"{other.provider!r} is inside {mine.relative_to(config.root)} of "
+                            f"provider {config.provider!r}, whose build reads it recursively; "
+                            "use separate directories"
+                        )
 
 
 def _check_entry_points(
     path: Path, project: Mapping[str, Any], configs: list[PackageConfig]
 ) -> None:
-    """Each provider has a ``mundi.data`` entry point named after it, valued ``import_package``."""
+    """The ``mundi.data`` entry points are exactly the providers, each valued ``import_package``."""
     group: object = project.get("entry-points", {}).get(ENTRY_POINT_GROUP, {})
     declared = (
         {str(k): str(v) for k, v in group.items()}  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
@@ -487,6 +500,12 @@ def _check_entry_points(
                 f"{path}: entry point {config.provider} = {value!r} differs from the "
                 f"import_package {config.import_package!r} of the provider"
             )
+    orphans = sorted(set(declared) - {c.provider for c in configs})
+    if orphans:
+        raise PackageError(
+            f"{path}: {ENTRY_POINT_GROUP} entry points without a provider in [tool.mundi]: "
+            f"{', '.join(orphans)}; add the provider or remove the entry point"
+        )
 
 
 def _text(
@@ -813,8 +832,9 @@ class MundiBuildHook(BuildHookInterface[Any]):
         Reads the effective ``exclude`` the way hatchling does: the target's own list when
         it has one, else the one of ``[tool.hatch.build]``. Nothing is injected. For a
         dotted ``import_package`` a recursive pattern (``**/...``) also counts when it is
-        declared for an ancestor package, because it already matches below it;
-        ``data.sqlite`` must be excluded for the package itself.
+        declared for an ancestor package, because it already matches below it.
+        ``data.sqlite`` must then be excluded recursively from the top-level package: an
+        earlier layout may have left one in any package of the tree.
         """
         target = self.build_config.target_config
         declared: object = target.get("exclude", self.build_config.build_config.get("exclude", []))
@@ -824,6 +844,8 @@ class MundiBuildHook(BuildHookInterface[Any]):
         missing: list[str] = []
         for pattern in patterns:
             own = f"/{'/'.join(parts)}/{pattern}"
+            if pattern == DATA_FILE and len(parts) > 1:
+                own = f"/{parts[0]}/**/{DATA_FILE}"
             accepted = {own}
             if pattern.startswith("**/"):
                 accepted.update(f"/{ancestor}/{pattern}" for ancestor in ancestors)

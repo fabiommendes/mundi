@@ -43,14 +43,14 @@ exclude = [
     "/mundi_data_un/**/*.schema.toml",
     "/mundi_data_un/**/*.tmp",
     "/mundi_data_un/**/*-journal",
-    "/mundi_data_un/wesp/data.sqlite",
+    "/mundi_data_un/**/data.sqlite",
 ]
 
 [tool.hatch.build.targets.sdist]
 exclude = [
     "/mundi_data_un/**/*.tmp",
     "/mundi_data_un/**/*-journal",
-    "/mundi_data_un/wesp/data.sqlite",
+    "/mundi_data_un/**/data.sqlite",
 ]
 
 [tool.hatch.build.hooks.mundi]

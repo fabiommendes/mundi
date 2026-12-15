@@ -31,7 +31,7 @@ SPINE = TESTS_DIR / "fixtures" / "spine_minimal"
 EPOCH = 1_700_000_000
 ALPHA_MEMBER = "mundi_data_multi/alpha/data.sqlite"
 BETA_MEMBER = "mundi_data_multi/beta/data.sqlite"
-BUILD_SNIPPET = "import sys, hatchling.build as b; print(b.build_wheel(sys.argv[1]))"
+BUILD_SNIPPET = "import sys, hatchling.build as b; print(getattr(b, sys.argv[2])(sys.argv[1]))"
 
 
 def copy_project(destination: Path) -> Path:
@@ -65,10 +65,12 @@ def env(tmp_path: Path) -> dict[str, str]:
     return {**base, "PYTHONPATH": os.pathsep.join(paths), "SOURCE_DATE_EPOCH": str(EPOCH)}
 
 
-def run_wheel(project: Path, out: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+def run_wheel(
+    project: Path, out: Path, env: dict[str, str], *, kind: str = "wheel"
+) -> subprocess.CompletedProcess[str]:
     out.mkdir(parents=True, exist_ok=True)
     return subprocess.run(
-        [sys.executable, "-c", BUILD_SNIPPET, str(out)],
+        [sys.executable, "-c", BUILD_SNIPPET, str(out), f"build_{kind}"],
         cwd=project,
         env=env,
         capture_output=True,
@@ -202,6 +204,21 @@ def test_a_provider_without_an_entry_point_fails(project: Path) -> None:
 def test_an_entry_point_that_differs_from_the_import_package_fails(project: Path) -> None:
     edit_config(project, 'beta = "mundi_data_multi.beta"', 'beta = "mundi_data_multi"')
     with pytest.raises(PackageError, match=r"entry point beta = 'mundi_data_multi' differs"):
+        read_configs(project)
+
+
+def test_an_entry_point_without_a_provider_fails(project: Path) -> None:
+    line = 'beta = "mundi_data_multi.beta"\n'
+    edit_config(project, line, line + 'gamma = "mundi_data_multi.gamma"\n')
+    with pytest.raises(PackageError, match=r"without a provider.*: gamma;"):
+        read_configs(project)
+
+
+@pytest.mark.parametrize("key", ["data_dir", "schema_dir"])
+def test_a_provider_cannot_nest_its_inputs_in_those_of_another(project: Path, key: str) -> None:
+    old = f'{key} = "beta/{key.removesuffix("_dir")}"'
+    edit_config(project, old, f'{key} = "alpha/data/beta"')
+    with pytest.raises(PackageError, match=r"of provider 'beta' is inside .*provider 'alpha'"):
         read_configs(project)
 
 
@@ -363,23 +380,46 @@ def test_a_floor_that_disagrees_with_a_provider_file_fails(
         check_metadata(lower)
 
 
-def test_the_wheel_build_needs_the_excludes_of_every_provider(
+def test_the_wheel_build_needs_a_recursive_exclude_of_the_built_file(
     project: Path, tmp_path: Path, env: dict[str, str]
 ) -> None:
     edit_config(
         project,
+        '    "/mundi_data_multi/**/data.sqlite",\n]\n\n[tool.hatch.build.targets.sdist]',
+        '    "/mundi_data_multi/alpha/data.sqlite",\n'
         '    "/mundi_data_multi/beta/data.sqlite",\n]\n\n[tool.hatch.build.targets.sdist]',
-        "]\n\n[tool.hatch.build.targets.sdist]",
     )
     result = run_wheel(project, tmp_path / "dist", env)
     assert result.returncode != 0
-    assert "/mundi_data_multi/beta/data.sqlite" in result.stderr
+    assert "exclude lacks /mundi_data_multi/**/data.sqlite" in result.stderr
+
+
+def test_a_stale_file_of_an_earlier_layout_stays_out_of_the_wheel(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    (project / "mundi_data_multi" / "data.sqlite").write_bytes(b"stale")
+    (project / "mundi_data_multi" / "alpha" / "data.sqlite").write_bytes(b"stale")
+    wheel = build_wheel(project, tmp_path / "dist", env)
+    with zipfile.ZipFile(wheel) as archive:
+        found = sorted(n for n in archive.namelist() if n.endswith("data.sqlite"))
+        assert found == [ALPHA_MEMBER, BETA_MEMBER]
+        assert archive.read(ALPHA_MEMBER) != b"stale"
+
+
+def test_the_editable_hook_builds_every_provider(
+    project: Path, tmp_path: Path, env: dict[str, str]
+) -> None:
+    result = run_wheel(project, tmp_path / "dist", env, kind="editable")
+    assert result.returncode == 0, result.stderr
+    for provider in ("alpha", "beta"):
+        built = project / "mundi_data_multi" / provider / "data.sqlite"
+        assert read_meta(built)["provider"] == provider
 
 
 def test_a_recursive_exclude_of_the_parent_package_covers_its_subpackages(
     project: Path, tmp_path: Path, env: dict[str, str]
 ) -> None:
-    # The fixture already relies on it: only data.sqlite is listed per subpackage.
+    # The fixture already relies on it: no exclude is listed per subpackage.
     text = (project / "pyproject.toml").read_text()
     assert '"/mundi_data_multi/alpha/**/*.csv"' not in text
     build_wheel(project, tmp_path / "dist", env)
