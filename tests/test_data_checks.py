@@ -19,7 +19,7 @@ from types import ModuleType
 
 import pytest
 from mundi_build.codec import read_table, write_table
-from mundi_build.hatch import PackageConfig, build_package
+from mundi_build.hatch import PackageConfig, build_package, read_config
 from mundi_build.schema import BUILTIN_SCHEMAS, load_schema
 
 from mundi import _providers
@@ -163,7 +163,7 @@ def synthetic_wheel(
 ) -> Path:
     """A wheel-shaped zip of a data package, without hatchling: data, METADATA, padding."""
     directory.mkdir(parents=True, exist_ok=True)
-    config = dc.read_config(project)
+    config = read_config(project)
     built = build_package(project, output=directory / f"{config.provider}.sqlite")
     wheel = directory / f"{config.import_package}-{config.data_version}-py3-none-any.whl"
     requires = f"Requires-Dist: mundi-spine>={spine_bound}\n" if config.spine_version else ""
@@ -432,3 +432,57 @@ def test_verify_step_fails_on_a_cross_provider_orphan(
     con.close()
     with pytest.raises(dc.CheckFailed, match="verify"):
         dc.verify({"mundi": replaced, "minimal": files["minimal"]})
+
+
+# ------------------------------------------------------------- several providers
+
+
+@pytest.fixture
+def multi_workspace(tmp_path: Path) -> Path:
+    """A workspace with the spine and ``multi``, a distribution with two providers."""
+    root = tmp_path / "multi_ws"
+    root.mkdir()
+    ignore = shutil.ignore_patterns("data.sqlite*", "__pycache__")
+    shutil.copytree(FIXTURES / "spine_minimal", root / "spine_minimal", ignore=ignore)
+    shutil.copytree(FIXTURES / "multi_minimal", root / "multi_minimal", ignore=ignore)
+    (root / "pyproject.toml").write_text(
+        '[tool.uv.workspace]\nmembers = ["spine_minimal", "multi_minimal"]\n', encoding="utf-8"
+    )
+    for config in dc.data_packages(root):
+        schemas = [load_schema(p) for p in sorted(config.schema_dir.glob("*.schema.toml"))]
+        schemas += [
+            s for s in BUILTIN_SCHEMAS.values() if (config.data_dir / f"{s.name}.csv").is_file()
+        ]
+        for schema in schemas:
+            write_table(read_table(schema, config.data_dir), schema, config.data_dir)
+    return root
+
+
+def test_every_provider_of_a_distribution_is_checked(
+    multi_workspace: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    packages = dc.data_packages(multi_workspace)
+    assert sorted(p.provider for p in packages) == ["alpha", "beta", "mundi"]
+    for config in packages:  # an editable build, as `uv sync` makes it
+        build_package(config.root, provider=config.provider, editable=True)
+    steps = ["roundtrip", "build", "stale-editable", "double-build", "verify", "hashes"]
+    assert dc.main(["--root", str(multi_workspace), "--out", str(tmp_path / "o"), *steps]) == 0
+    out = capsys.readouterr().out
+    assert out.count("canonical-dump sha256") == 3
+    assert "mundi-data-multi alpha: editable data.sqlite is current" in out
+    assert "mundi-data-multi beta: editable data.sqlite is current" in out
+    assert "mundi-data-multi beta: two builds are byte-identical" in out
+    assert "verify: ok" in out
+
+
+def test_a_stale_editable_file_of_one_provider_is_named(
+    multi_workspace: Path, tmp_path: Path
+) -> None:
+    packages = dc.data_packages(multi_workspace)
+    for config in packages:
+        build_package(config.root, provider=config.provider, editable=True)
+    edit(multi_workspace / "multi_minimal" / "beta" / "data" / "things.csv", ",30,", ",31,")
+    out = tmp_path / "o"
+    dc.build(packages, out)
+    with pytest.raises(dc.CheckFailed, match=r"mundi-data-multi beta: the editable .*beta"):
+        dc.stale_editable(packages, out)

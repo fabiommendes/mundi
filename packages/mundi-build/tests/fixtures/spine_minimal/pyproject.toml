@@ -9,6 +9,9 @@ description = "Fixture spine for the mundi-build hatch hooks."
 requires-python = ">=3.12"
 dynamic = ["dependencies"]
 
+[project.entry-points."mundi.data"]
+mundi = "mundi_spine"
+
 [tool.hatch.build.targets.wheel]
 packages = ["mundi_spine"]
 dev-mode-dirs = ["."]

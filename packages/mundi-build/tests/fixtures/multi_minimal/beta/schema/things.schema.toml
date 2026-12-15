@@ -1,0 +1,13 @@
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "Thing id."
+
+[[columns]]
+name = "m"
+dtype = "Int64"
+unit = "units"
+doc = "A count."

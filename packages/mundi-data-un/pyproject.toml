@@ -19,7 +19,7 @@ classifiers = [
 dynamic = ["dependencies"]
 
 [project.entry-points."mundi.data"]
-wesp = "mundi_data_un"
+wesp = "mundi_data_un.wesp"
 
 [tool.uv.sources]
 mundi = { workspace = true }
@@ -43,14 +43,14 @@ exclude = [
     "/mundi_data_un/**/*.schema.toml",
     "/mundi_data_un/**/*.tmp",
     "/mundi_data_un/**/*-journal",
-    "/mundi_data_un/data.sqlite",
+    "/mundi_data_un/**/data.sqlite",
 ]
 
 [tool.hatch.build.targets.sdist]
 exclude = [
     "/mundi_data_un/**/*.tmp",
     "/mundi_data_un/**/*-journal",
-    "/mundi_data_un/data.sqlite",
+    "/mundi_data_un/**/data.sqlite",
 ]
 
 [tool.hatch.build.hooks.mundi]
@@ -58,14 +58,16 @@ exclude = [
 [tool.hatch.metadata.hooks.mundi]
 
 [tool.mundi]
-provider = "wesp"
-import_package = "mundi_data_un"
-schema_dir = "schema"
-data_dir = "data"
-sources = "build/sources.toml"
 spine_version = "2026.11.0"
 spine_root = "../mundi-spine"
 dependencies = ["mundi>=1.0.0a1,<2"]
 
 [tool.mundi.built_against]
 mundi-spine = "2026.11.0"
+
+[[tool.mundi.providers]]
+provider = "wesp"
+import_package = "mundi_data_un.wesp"
+schema_dir = "schema"
+data_dir = "data"
+sources = "build/sources.toml"

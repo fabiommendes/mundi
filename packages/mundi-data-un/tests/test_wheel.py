@@ -15,7 +15,7 @@ from mundi_build.writer import read_meta
 ROOT = Path(__file__).resolve().parent.parent
 EPOCH = 1_767_225_600
 BUDGET = 25 * 1024 * 1024
-MEMBER = "mundi_data_un/data.sqlite"
+MEMBER = "mundi_data_un/wesp/data.sqlite"
 
 
 @pytest.fixture(scope="module")
@@ -54,8 +54,9 @@ def test_the_wheel_ships_only_the_code_and_the_built_file(wheel: Path) -> None:
     package = [n for n in names if n.startswith("mundi_data_un/")]
     assert package == [
         "mundi_data_un/__init__.py",
-        "mundi_data_un/data.sqlite",
         "mundi_data_un/py.typed",
+        "mundi_data_un/wesp/__init__.py",
+        "mundi_data_un/wesp/data.sqlite",
     ]
     assert not [
         n for n in names if n.endswith((".csv", ".pdf", ".schema.toml", ".tmp", "-journal"))
@@ -76,7 +77,7 @@ def test_entry_point_metadata_and_inputs(wheel: Path, tmp_path: Path) -> None:
         (metadata,) = [n for n in archive.namelist() if n.endswith("METADATA")]
         info = archive.read(metadata).decode()
         (tmp_path / "data.sqlite").write_bytes(archive.read(MEMBER))
-    assert "[mundi.data]" in text and "wesp = mundi_data_un" in text
+    assert "[mundi.data]" in text and "wesp = mundi_data_un.wesp" in text
     requires = sorted(line for line in info.splitlines() if line.startswith("Requires-Dist"))
     assert requires == [
         "Requires-Dist: mundi-spine>=2026.11.0",
