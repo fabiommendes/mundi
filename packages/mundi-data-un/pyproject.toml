@@ -19,6 +19,7 @@ classifiers = [
 dynamic = ["dependencies"]
 
 [project.entry-points."mundi.data"]
+wpp = "mundi_data_un.wpp"
 wesp = "mundi_data_un.wesp"
 
 [tool.uv.sources]
@@ -26,13 +27,17 @@ mundi = { workspace = true }
 mundi-build = { workspace = true }
 mundi-spine = { workspace = true }
 
-# The editable build reads the committed tables, so uv must rebuild when they change.
+# The editable build reads the committed tables, so uv must rebuild when they change. The
+# inputs of `wpp` live under `wpp/` because the two providers cannot nest their input folders.
 [tool.uv]
 cache-keys = [
     { file = "pyproject.toml" },
     { file = "build/sources.toml" },
     { file = "schema/*.schema.toml" },
     { file = "data/*.csv" },
+    { file = "wpp/sources.toml" },
+    { file = "wpp/schema/*.schema.toml" },
+    { file = "wpp/data/*.csv" },
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -71,3 +76,10 @@ import_package = "mundi_data_un.wesp"
 schema_dir = "schema"
 data_dir = "data"
 sources = "build/sources.toml"
+
+[[tool.mundi.providers]]
+provider = "wpp"
+import_package = "mundi_data_un.wpp"
+schema_dir = "wpp/schema"
+data_dir = "wpp/data"
+sources = "wpp/sources.toml"

@@ -29,6 +29,17 @@ def prepare_module() -> ModuleType:
 
 
 @pytest.fixture(scope="session")
+def wpp_prepare_module() -> ModuleType:
+    """``wpp/prepare.py`` loaded by path."""
+    spec = importlib.util.spec_from_file_location("wpp_prepare", ROOT / "wpp" / "prepare.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["wpp_prepare"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="session")
 def built(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, list[str]]:
     """Spine file, wesp file and the build warnings of the latter, built the way the hatch
     hook builds them (validation included)."""
@@ -39,10 +50,33 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, list[st
         spine = build_package(SPINE_ROOT, output=folder / "spine.sqlite")
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            wesp = build_package(ROOT, output=folder / "wesp.sqlite")
+            wesp = build_package(ROOT, provider="wesp", output=folder / "wesp.sqlite")
         return spine, wesp, [str(w.message) for w in caught]
     finally:
         patch.undo()
+
+
+@pytest.fixture(scope="session")
+def built_wpp(
+    built: tuple[Path, Path, list[str]], tmp_path_factory: pytest.TempPathFactory
+) -> tuple[Path, list[str]]:
+    """The wpp file and its build warnings, built after the spine like the wesp one."""
+    patch = pytest.MonkeyPatch()
+    patch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    try:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            wpp = build_package(
+                ROOT, provider="wpp", output=tmp_path_factory.mktemp("wpp") / "wpp.sqlite"
+            )
+        return wpp, [str(w.message) for w in caught]
+    finally:
+        patch.undo()
+
+
+@pytest.fixture
+def wpp_file(built_wpp: tuple[Path, list[str]]) -> Path:
+    return built_wpp[0]
 
 
 @pytest.fixture
@@ -61,9 +95,11 @@ def build_warnings(built: tuple[Path, Path, list[str]]) -> list[str]:
 
 
 @pytest.fixture
-def world(spine_file: Path, wesp_file: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """The core sees the real spine and the built wesp file."""
+def world(
+    spine_file: Path, wesp_file: Path, wpp_file: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[None]:
+    """The core sees the real spine and the built wesp and wpp files."""
     monkeypatch.delenv(_providers.ENV_PROVIDERS_PATH, raising=False)
-    _providers._set_registry({"mundi": spine_file, "wesp": wesp_file})  # pyright: ignore[reportPrivateUsage]
+    _providers._set_registry({"mundi": spine_file, "wesp": wesp_file, "wpp": wpp_file})  # pyright: ignore[reportPrivateUsage]
     yield
     _providers._set_registry(None)  # pyright: ignore[reportPrivateUsage]

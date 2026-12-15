@@ -1,0 +1,31 @@
+# Total population on 1 July by year, 1950-2100: the sum of the 21 age bins, both sexes.
+# Estimates for 1950-2023 and the medium variant for 2024-2100, as WPP publishes its default
+# series. The Togo rows are those of the January 2026 interim update; the World total is the
+# sum of the countries.
+# WPP gives every country its current borders for all years (territory_basis = "current").
+# Kosovo and Serbia are separate WPP areas and Serbia excludes Kosovo: both sides of the spine's
+# territorial_overlap carry values, so the table declares that Kosovo is listed on its own.
+universe = "historic"
+primary_key = ["id", "year"]
+territory_basis = "current"
+overlap_basis = "listed"
+mixed_source = true
+mixed_ref = true
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "A region of the spine: a country or area of WPP, or XX for the world."
+
+[[columns]]
+name = "year"
+dtype = "Int64"
+nullable = false
+doc = "Calendar year; the population is the one on 1 July. Estimates up to 2023, medium variant from 2024."
+
+[[columns]]
+name = "population"
+dtype = "Int64"
+unit = "persons"
+doc = "Total population on 1 July of the year, both sexes. Estimates for 1950-2023, medium variant for 2024-2100."
