@@ -17,8 +17,9 @@
 # at the chosen ref (optionally a tag, in the `tag` input) and stops before the upload.
 #
 # Authentication is PyPI trusted publishing (OIDC), no API tokens. Only the `publish` job has
-# `id-token: write`, and it runs in the GitHub environment `pypi`, whose required reviewer
-# is the human. Settings, the same for the three PyPI projects:
+# `id-token: write`, and it runs in the GitHub environment `pypi`, which accepts only the tags
+# above and asks for no approval: a pushed tag publishes, so review before tagging.
+# Settings, the same for the three PyPI projects:
 #   repository   fabiommendes/mundi
 #   workflow     release.yml
 #   environment  pypi
