@@ -1,4 +1,4 @@
-"""The wesp wheel: contents, installed size, entry point and metadata (ADR 0004, 0007, 0013 M2)."""
+"""The wheel with wpp and wesp: contents, size, entry points and metadata (ADR 0004, 0007)."""
 
 import os
 import subprocess
@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EPOCH = 1_767_225_600
 BUDGET = 25 * 1024 * 1024
 MEMBER = "mundi_data_un/wesp/data.sqlite"
+WPP_MEMBER = "mundi_data_un/wpp/data.sqlite"
 
 
 @pytest.fixture(scope="module")
@@ -57,6 +58,8 @@ def test_the_wheel_ships_only_the_code_and_the_built_file(wheel: Path) -> None:
         "mundi_data_un/py.typed",
         "mundi_data_un/wesp/__init__.py",
         "mundi_data_un/wesp/data.sqlite",
+        "mundi_data_un/wpp/__init__.py",
+        "mundi_data_un/wpp/data.sqlite",
     ]
     assert not [
         n for n in names if n.endswith((".csv", ".pdf", ".schema.toml", ".tmp", "-journal"))
@@ -77,7 +80,8 @@ def test_entry_point_metadata_and_inputs(wheel: Path, tmp_path: Path) -> None:
         (metadata,) = [n for n in archive.namelist() if n.endswith("METADATA")]
         info = archive.read(metadata).decode()
         (tmp_path / "data.sqlite").write_bytes(archive.read(MEMBER))
-    assert "[mundi.data]" in text and "wesp = mundi_data_un.wesp" in text
+    assert "[mundi.data]" in text
+    assert "wesp = mundi_data_un.wesp" in text and "wpp = mundi_data_un.wpp" in text
     requires = sorted(line for line in info.splitlines() if line.startswith("Requires-Dist"))
     assert requires == [
         "Requires-Dist: mundi-spine>=2026.11.0",
@@ -85,6 +89,9 @@ def test_entry_point_metadata_and_inputs(wheel: Path, tmp_path: Path) -> None:
     ]
     meta = read_meta(tmp_path / "data.sqlite")
     assert meta["provider"] == "wesp" and meta["built_against_spine"] == "2026.11.0"
+    with zipfile.ZipFile(wheel) as archive:
+        (tmp_path / "wpp.sqlite").write_bytes(archive.read(WPP_MEMBER))
+    assert read_meta(tmp_path / "wpp.sqlite")["provider"] == "wpp"
     check_metadata(wheel, root=ROOT)
 
 
@@ -92,6 +99,7 @@ def test_two_wheel_builds_hold_the_same_file(
     wheel: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
-    again = build_package(ROOT, output=tmp_path / "data.sqlite")
     with zipfile.ZipFile(wheel) as archive:
-        assert archive.read(MEMBER) == again.read_bytes()
+        for provider, member in (("wesp", MEMBER), ("wpp", WPP_MEMBER)):
+            again = build_package(ROOT, provider=provider, output=tmp_path / f"{provider}.sqlite")
+            assert archive.read(member) == again.read_bytes()
