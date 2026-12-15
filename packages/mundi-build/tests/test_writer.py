@@ -1002,6 +1002,37 @@ def test_load_tables_reads_schema_csv_and_prov(tmp_path: Path) -> None:
         ]
 
 
+def write_keyed(tmp_path: Path, name: str, key: str, *, universe: str | None = None) -> None:
+    universe_line = "" if universe is None else f'universe = "{universe}"\n'
+    (tmp_path / f"{name}.schema.toml").write_text(
+        f"primary_key = [{key}]\n{universe_line}"
+        '[[columns]]\nname = "id"\ndtype = "string"\nnullable = false\n'
+        '[[columns]]\nname = "year"\ndtype = "Int64"\nnullable = false\n'
+        '[[columns]]\nname = "n"\ndtype = "Int64"\n'
+    )
+
+
+def test_load_tables_refuses_a_series_table_without_a_universe(tmp_path: Path) -> None:
+    write_keyed(tmp_path, "pop", '"id", "year"')
+    with pytest.raises(SchemaError, match='pop.*keyed by.*universe = "historic"'):
+        load_tables(tmp_path, tmp_path)
+
+
+def test_load_tables_refuses_a_historic_table_with_another_key(tmp_path: Path) -> None:
+    write_keyed(tmp_path, "pop", '"id", "year", "n"', universe="historic")
+    with pytest.raises(SchemaError, match="keyed by exactly"):
+        load_tables(tmp_path, tmp_path)
+
+
+def test_load_tables_accepts_the_two_keys_and_the_identity_tables(tmp_path: Path) -> None:
+    write_keyed(tmp_path, "series", '"id", "year"', universe="historic")
+    write_keyed(tmp_path, "relation", '"id", "year"')  # identity tables keep their own keys
+    (tmp_path / "_prov.csv").write_text("prov,source_id,ref,method\n")
+    (tmp_path / "series.csv").write_text("id,year,n,_prov\n")
+    (tmp_path / "relation.csv").write_text("id,year,n,_prov\n")
+    assert [t.schema.name for t in load_tables(tmp_path, tmp_path).tables] == ["relation", "series"]
+
+
 def test_load_tables_requires_prov_csv(tmp_path: Path) -> None:
     write_pop(tmp_path, with_prov=False)
     with pytest.raises(WriterError, match="_prov.csv"):

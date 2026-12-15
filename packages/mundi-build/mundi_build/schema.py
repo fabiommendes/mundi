@@ -3,7 +3,7 @@
 A schema file looks like this::
 
     kind = "frame"               # "table" (default) or "frame"
-    universe = "region"          # "region" (default) or "historic"
+    universe = "historic"        # "region" (default) or "historic"
     primary_key = ["id", "year"]
     partition_by = "year:10"     # optional: "<int column>:<width>" or a column name
     fill_policy = "none"         # optional: "none" or "sum_children(<relation>)"
@@ -27,8 +27,11 @@ A schema file looks like this::
     levels = ["a", "b"]          # category only
     scale = 1000                 # optional, Int64 only: multiplier for scale_column
 
-A ``historic`` universe needs a non-nullable ``Int64`` column ``year`` in the primary
-key. The table name is the file name without ``.schema.toml``.
+A ``historic`` table is keyed by exactly ``["id", "year"]``: ``id`` a non-nullable
+``string`` and ``year`` a non-nullable ``Int64``. Other axes (sex, age, variant) are
+columns, never key columns. A ``region`` table that exports columns is keyed by
+``["id"]``; ``check_exported_key`` enforces it for the tables a package ships. The table
+name is the file name without ``.schema.toml``.
 """
 
 from __future__ import annotations
@@ -57,6 +60,7 @@ __all__ = [
     "FrameBins",
     "SchemaError",
     "TableSchema",
+    "check_exported_key",
     "find_control_character",
     "load_schema",
     "string_dtype",
@@ -97,6 +101,13 @@ _OVERLAP_BASES = ("claimant", "listed", None)
 _TERRITORY_BASES = ("current", "as_reported", None)
 _IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
 _TABLE_NAME = re.compile(r"[a-z][a-z0-9_]*\Z")
+_HISTORIC_KEY = ("id", "year")
+_REGION_KEY = ("id",)
+_KEYED_BY_OTHERS = frozenset({
+    "region", "relation", "aliases", "level_coverage", "admin_levels", "territorial_overlaps",
+    "reserved_tags", "edge_changes",
+})  # fmt: skip
+"""Identity, relation and metadata tables: they export no ``provider.column`` and keep their keys."""
 _RESERVED_PREFIX = "sqlite_"
 _SUFFIX = ".schema.toml"
 
@@ -201,6 +212,37 @@ def string_dtype() -> pd.StringDtype:
         return pd.StringDtype("python")
 
 
+def _check_key_column(schema: TableSchema, name: str, dtype: str) -> None:
+    column = schema.column(name)
+    if column.dtype != dtype or column.nullable:
+        raise SchemaError(f"table {schema.name!r}: {name!r} must be a non-nullable {dtype} column")
+
+
+def check_exported_key(schema: TableSchema) -> None:
+    """Refuse a data table of the ``region`` universe that is not keyed by ``["id"]``.
+
+    A ``region`` table keyed by ``(id, year)`` that omits ``universe`` would be read as an
+    implicit latest year (RFC ``reading-historic-id-year-columns``, item 7). Identity,
+    relation and metadata tables are exempt. Historic tables are checked on construction.
+
+    Raises:
+        SchemaError: the key is not ``["id"]`` or ``id`` is not a non-nullable string.
+    """
+    if schema.universe != "region" or schema.name in _KEYED_BY_OTHERS:
+        return
+    if schema.primary_key != _REGION_KEY:
+        hint = (
+            ' (a series keyed by "year" needs universe = "historic")'
+            if ("year" in schema.primary_key)
+            else ""
+        )
+        raise SchemaError(
+            f"table {schema.name!r}: a region table that exports columns is keyed by "
+            f"{list(_REGION_KEY)}, got {list(schema.primary_key)}{hint}"
+        )
+    _check_key_column(schema, "id", "string")
+
+
 @dataclass(frozen=True)
 class FrameBins:
     """Bin edges of a frame, whether the last bin is open (``100+``) and the bin columns.
@@ -300,13 +342,14 @@ class TableSchema:
                 "'sum_children(<relation>)' with a relation matching [a-z][a-z0-9_]*"
             )
         if self.universe == "historic":
-            if "year" not in self.primary_key:
-                raise SchemaError(f"table {self.name!r}: a historic table needs 'year' in its key")
-            year = self.column("year")
-            if year.dtype != "Int64" or year.nullable:
+            if self.primary_key != _HISTORIC_KEY:
                 raise SchemaError(
-                    f"table {self.name!r}: 'year' must be a non-nullable Int64 column"
+                    f"table {self.name!r}: a historic table is keyed by exactly "
+                    f"{list(_HISTORIC_KEY)}, got {list(self.primary_key)}; sex, age and "
+                    "variant go in columns"
                 )
+            _check_key_column(self, "id", "string")
+            _check_key_column(self, "year", "Int64")
         if self.bins is not None:
             for column in self.bins.columns:
                 if column not in names:
