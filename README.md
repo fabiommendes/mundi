@@ -244,13 +244,15 @@ mundi.errors.ProviderNotInstalled: provider 'dtb' is not installed: install mund
 An untyped name below the spine raises. With the data package installed, the
 error is `UntypedSegmentError` and lists the systems where the name exists, so
 you can pick one (needs `mundi-data-ibge`, M3). Without it, the spine knows no
-such subdivision and the error is `UnknownRegion`:
+such subdivision and the error is `UnknownRegion`, which says that regions
+below ISO 3166-2 subdivisions need a typed segment `SYSTEM:name` and which
+packages provide the systems of the country:
 
 ```python
->>> mundi.code("Brazil/Brasília")
+>>> mundi.code("Brazil/Brasília")  # doctest: +ELLIPSIS
 Traceback (most recent call last):
     ...
-mundi.errors.UnknownRegion: no subdivision named 'Brasília' below BR
+mundi.errors.UnknownRegion: no subdivision named 'Brasília' below BR; regions below ISO 3166-2 subdivisions need a typed segment, written SYSTEM:name (systems of BR: ... from mundi-data-datasus; ... from mundi-data-ibge)
 
 ```
 

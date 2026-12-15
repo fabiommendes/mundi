@@ -373,6 +373,17 @@ def test_untyped_segment_without_provider_is_unknown(spine: None) -> None:
     with pytest.raises(UnknownRegion) as info:
         code("Brazil/Brasília")
     assert type(info.value) is UnknownRegion
+    message = str(info.value)
+    assert "typed segment" in message
+    assert "SYSTEM:name" in message
+    assert "mundi-data-ibge" in message
+    assert "MUN" in message
+
+
+def test_untyped_segment_hint_names_no_package_of_a_country_without_systems(spine: None) -> None:
+    with pytest.raises(UnknownRegion, match="typed segment") as info:
+        code("France/Atlantis")
+    assert "mundi-data" not in str(info.value)
 
 
 # --------------------------------------------------------------------- with dtb

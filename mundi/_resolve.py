@@ -497,7 +497,34 @@ def _untyped_segment(parent: str, segment: str) -> str:
             f"code systems {listed}: write {systems[0]}:{segment}",
             systems,
         )
-    raise UnknownRegion(f"no subdivision named {segment!r} below {parent}")
+    raise UnknownRegion(
+        f"no subdivision named {segment!r} below {parent}; regions below ISO 3166-2 "
+        f"subdivisions need a typed segment, written SYSTEM:name{_providing_packages(idx, parent)}"
+    )
+
+
+def _providing_packages(idx: Index, parent: str) -> str:
+    """``" (systems of BR: MUN, ... from mundi-data-ibge; ...)"`` or ``""``.
+
+    Built from the first-party table for the country of ``parent``; empty when it has no
+    system there.
+    """
+    entry = idx.entries[parent]
+    scope = parent if entry.type == "country" else entry.country_id
+    if scope is None:
+        return ""
+    by_distribution: dict[str, list[str]] = {}
+    for row in _firstparty.FIRST_PARTY.values():
+        for namespace in row.systems:
+            if namespace.startswith(f"{scope}-"):
+                by_distribution.setdefault(row.distribution, []).append(namespace[len(scope) + 1 :])
+    if not by_distribution:
+        return ""
+    listed = "; ".join(
+        f"{', '.join(systems)} from {distribution}"
+        for distribution, systems in sorted(by_distribution.items())
+    )
+    return f" (systems of {scope}: {listed})"
 
 
 def _hint_systems(idx: Index, parent: str, segment: str, day: str) -> list[str]:
