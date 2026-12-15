@@ -344,6 +344,8 @@ def test_a_region_table_that_exports_columns_is_keyed_by_id() -> None:
 def test_a_series_keyed_table_without_a_universe_is_refused() -> None:
     with pytest.raises(SchemaError, match='universe = "historic"'):
         check_exported_key(region_table("pop", ("id", "year")))
+    with pytest.raises(SchemaError, match='universe = "historic"'):
+        check_exported_key(region_table("region", ("id", "year")))
 
 
 def test_a_region_table_needs_a_non_nullable_string_id() -> None:
@@ -352,7 +354,7 @@ def test_a_region_table_needs_a_non_nullable_string_id() -> None:
 
 
 @pytest.mark.parametrize("name", ["relation", "aliases", "level_coverage", "edge_changes"])
-def test_identity_relation_and_metadata_tables_keep_their_keys(name: str) -> None:
+def test_relation_and_metadata_tables_keep_their_keys(name: str) -> None:
     check_exported_key(region_table(name, ("id", "year")))
 
 

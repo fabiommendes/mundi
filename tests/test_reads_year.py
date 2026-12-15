@@ -17,7 +17,7 @@ import mundi
 import mundi._accessor
 from mundi import _names, _providers, _select
 from mundi._region import RegionSet, region, regions
-from mundi.errors import AmbiguousColumn, StrictNameError, UnknownColumn
+from mundi.errors import AmbiguousColumn, OverlayAggregationError, StrictNameError, UnknownColumn
 from tests.fixtures.providers import make_provider
 from tests.fixtures.reads import SPINE_VERSION, make_world_spine, typed_table
 
@@ -495,6 +495,85 @@ def test_aggregate_refuses_non_numeric_and_region_columns_with_year(wpp: Path) -
         RegionSet(["BR"]).aggregate("wpp.area", year=2000)
     with pytest.raises(TypeError, match="cannot aggregate"):
         RegionSet(["BR"]).aggregate("name", year=2000)
+
+
+@pytest.fixture
+def big(tmp_path: Path) -> None:
+    """Provider ``big``: values whose products or sums do not fit in 64 bits."""
+    columns = {"gdp": "Int64", "pop": "Int64", "huge": "Int64"}
+    rows = [
+        ("BR", 2000, 20 * 10**12, 300 * 10**6, 6 * 10**18),
+        ("AR", 2000, 10 * 10**12, 1400 * 10**6, 6 * 10**18),
+    ]
+    current = region_table(
+        "current",
+        {name: {row[0]: row[2 + k] for row in rows} for k, name in enumerate(columns)},
+    )
+    tables = [historic_table("h", rows, columns), current]
+    install(tmp_path, big=make_provider(tmp_path, "big", data_version=SPINE_VERSION, tables=tables))
+
+
+@pytest.mark.parametrize("year", [None, 2000])
+def test_aggregate_does_not_wrap_around_at_64_bits(big: None, year: int | None) -> None:
+    rs = RegionSet(["AR", "BR"])
+    mean = rs.aggregate("big.gdp", weights="big.pop", year=year)
+    assert mean == pytest.approx(20e12 * 3 / 17 + 10e12 * 14 / 17)
+    assert rs.aggregate("big.huge", year=year) == 12 * 10**18
+
+
+def test_a_yearly_sum_that_does_not_fit_in_int64_raises(big: None) -> None:
+    with pytest.raises(OverflowError, match="big.huge"):
+        RegionSet(["AR", "BR"]).aggregate("big.huge", year=[2000])
+    assert RegionSet(["AR"]).aggregate("big.huge", year=[2000]).tolist() == [6 * 10**18]
+
+
+def test_every_method_accepts_a_one_shot_iterator_of_years(wpp: Path) -> None:
+    rs = RegionSet(["AR", "BR"])
+    out = rs.aggregate("wpp.population", year=(y for y in (2000, 2001)))
+    assert out.tolist() == [30, pd.NA]
+    empty = RegionSet([]).aggregate("wpp.population", year=iter([2000, 2001]))
+    assert empty.index.tolist() == [2000, 2001]
+    assert empty.isna().all()
+    assert len(rs.to_dataframe(["wpp.population"], year=iter([2000, 2001]))) == 4
+    assert region("BR").get("wpp.population", year=iter([2000, 2001])).tolist() == [10, 11]
+
+
+def test_a_member_without_a_weight_makes_the_mean_missing(tmp_path: Path) -> None:
+    rows = [("BR", 2000, 5, 10.0), ("AR", 2000, None, 30.0)]
+    table = historic_table("h", rows, {"w": "Int64", "v": "Float64"})
+    install(tmp_path, z=make_provider(tmp_path, "z", data_version=SPINE_VERSION, tables=[table]))
+    rs = RegionSet(["AR", "BR"])
+    assert rs.aggregate("z.v", weights="z.w", year=2000) is None
+    assert rs.aggregate("z.v", weights="z.w", year=[2000]).isna().tolist() == [True]
+    assert rs.aggregate("z.v", weights="z.w", year=2000, skipna=True) == 10.0
+
+
+@pytest.mark.parametrize("year", [2000, [2000, 2001]], ids=["scalar", "list"])
+def test_a_yearly_sum_over_an_overlay_is_refused(wpp: Path, year: Any) -> None:
+    overlay = region("XSA").children("continent")
+    with pytest.raises(OverlayAggregationError):
+        overlay.aggregate("wpp.population", year=year)
+
+
+# ------------------------------------------------------------------ alignment
+
+
+def test_a_skipped_year_does_not_leak_into_the_requested_ones(wpp: Path) -> None:
+    out = mundi.select(["wpp.population"], ["BR-SP", "BR"], year=[2000, 2002])
+    assert out["wpp.population"].tolist() == [pd.NA, pd.NA, 10, 12]  # BR-SP has only 2001
+
+
+def test_equal_names_in_several_providers_and_tables_keep_their_values(tmp_path: Path) -> None:
+    def provider(name: str, offset: int) -> Path:
+        tables = [
+            historic_table("h", [("BR", 2000, offset + 1)], {"a": "Int64"}),
+            historic_table("k", [("BR", 2000, offset + 2)], {"b": "Int64"}),
+        ]
+        return make_provider(tmp_path, name, data_version=SPINE_VERSION, tables=tables)
+
+    install(tmp_path, p=provider("p", 10), q=provider("q", 20))
+    out = mundi.select(["p.a", "q.b", "q.a", "p.b"], ["BR"], year=[2000])
+    assert out.iloc[0].tolist() == [11, 22, 21, 12]
 
 
 # ------------------------------------------------------------------ accessor

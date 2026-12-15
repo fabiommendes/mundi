@@ -375,13 +375,15 @@ class RegionSet:
 
         With ``year`` the columns are historic (see ``mundi.select``) and every year is
         aggregated on its own. A scalar year gives a scalar. An iterable of years gives a
-        ``Series`` indexed by ``year`` (``int64``) and named ``col``, with the dtype of the
-        column (``Float64`` for a mean), where a missing result is ``pd.NA``.
+        ``Series`` indexed by ``year`` (``int64``) and named ``col``, where a missing result
+        is ``pd.NA``. Its dtype is ``Int64`` for the sum of an ``Int64`` column and
+        ``Float64`` otherwise.
 
         Raises:
             OverlayAggregationError: the set came from an overlay relation, whose members
                 overlap, so a sum counts regions twice (a weighted mean is allowed).
             TypeError: a column is not numeric.
+            OverflowError: a yearly sum does not fit in the ``Int64`` of the ``Series``.
         """
         if weights is None and self._overlay:
             raise OverlayAggregationError(
@@ -389,12 +391,16 @@ class RegionSet:
                 "members overlap (use weights= for a weighted mean)"
             )
         names = [col] if weights is None else [col, weights]
-        frame = _select.select(names, self._ids, bind=bind, year=year)
+        wanted: int | list[int] | None = None
+        width = 1
+        if year is not None:  # read once: `year` may be a one-shot iterator
+            years, scalar = _select.as_years(year)
+            wanted = years[0] if scalar else years
+            width = len(years)
+        frame = _select.select(names, self._ids, bind=bind, year=wanted)
         for name, dtype in zip(names, frame.dtypes, strict=True):
             if not isinstance(dtype, (pd.Int64Dtype, pd.Float64Dtype, pd.BooleanDtype)):
                 raise TypeError(f"cannot aggregate {dtype} column {name!r}")
-        years = [None] if year is None else _select.as_years(year)[0]
-        width = len(years)
         values = [_numbers(frame.iloc[:, k], len(self._ids), width) for k in range(len(names))]
         if weights is None:
             data, mask = _total(*values[0], skipna=skipna)
@@ -402,26 +408,30 @@ class RegionSet:
         else:
             data, mask = _weighted_mean(values[0], values[1], skipna=skipna)
             integer = False
-        if year is None or _select.as_years(year)[1]:
+        if not isinstance(wanted, list):
             if mask[0]:
                 return None
             return int(data[0]) if integer else float(data[0])
-        index = pd.Index(np.array(years, dtype="int64"), name="year")
-        array = (
-            pd.arrays.IntegerArray(data.astype("int64"), mask)
-            if integer
-            else pd.arrays.FloatingArray(data.astype("float64"), mask)
-        )
-        return pd.Series(array, index=index, name=col)
+        index = pd.Index(np.array(wanted, dtype="int64"), name="year")
+        if not integer:
+            return pd.Series(
+                pd.arrays.FloatingArray(data.astype("float64"), mask), index=index, name=col
+            )
+        try:
+            exact = np.array(data.tolist(), dtype="int64")
+        except OverflowError as exc:
+            raise OverflowError(f"a yearly sum of {col!r} does not fit in Int64") from exc
+        return pd.Series(pd.arrays.IntegerArray(exact, mask), index=index, name=col)
 
 
 def _numbers(column: pd.Series, members: int, width: int) -> tuple[np.ndarray, np.ndarray]:  # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
     """``(values, missing)`` of a column as ``members x width`` arrays; missing values are 0.
 
+    ``Int64`` values stay Python ints, because an ``int64`` sum wraps around silently.
     A ``RegionSet`` has unique ids, so the frame of ``select`` is the grid in id-major order.
     """
     missing = column.isna().to_numpy()
-    kind = "int64" if isinstance(column.dtype, pd.Int64Dtype) else "float64"
+    kind = "object" if isinstance(column.dtype, pd.Int64Dtype) else "float64"
     data = column.to_numpy(dtype=kind, na_value=0)
     return data.reshape(members, width), missing.reshape(members, width)
 
@@ -446,6 +456,7 @@ def _weighted_mean(
 ) -> tuple[np.ndarray, np.ndarray]:  # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
     """The weighted mean over the members (axis 0) and where it is missing."""
     (v, v_missing), (w, w_missing) = values, weights
+    v, w = v.astype("float64"), w.astype("float64")
     both = ~(v_missing | w_missing)
     total = np.where(both, w, 0).sum(axis=0)
     usable = both.any(axis=0) & (both.all(axis=0) | skipna) & (total != 0)

@@ -104,10 +104,10 @@ _TABLE_NAME = re.compile(r"[a-z][a-z0-9_]*\Z")
 _HISTORIC_KEY = ("id", "year")
 _REGION_KEY = ("id",)
 _KEYED_BY_OTHERS = frozenset({
-    "region", "relation", "aliases", "level_coverage", "admin_levels", "territorial_overlaps",
+    "relation", "aliases", "level_coverage", "admin_levels", "territorial_overlaps",
     "reserved_tags", "edge_changes",
 })  # fmt: skip
-"""Identity, relation and metadata tables: they export no ``provider.column`` and keep their keys."""
+"""Relation and metadata tables: they export no ``provider.column`` and keep their keys."""
 _RESERVED_PREFIX = "sqlite_"
 _SUFFIX = ".schema.toml"
 
@@ -222,8 +222,8 @@ def check_exported_key(schema: TableSchema) -> None:
     """Refuse a data table of the ``region`` universe that is not keyed by ``["id"]``.
 
     A ``region`` table keyed by ``(id, year)`` that omits ``universe`` would be read as an
-    implicit latest year (RFC ``reading-historic-id-year-columns``, item 7). Identity,
-    relation and metadata tables are exempt. Historic tables are checked on construction.
+    implicit latest year (RFC ``reading-historic-id-year-columns``, item 7). Relation
+    and metadata tables are exempt. Historic tables are checked on construction.
 
     Raises:
         SchemaError: the key is not ``["id"]`` or ``id`` is not a non-nullable string.
