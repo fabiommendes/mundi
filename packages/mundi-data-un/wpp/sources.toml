@@ -1,0 +1,38 @@
+# Raw inputs of the `wpp` provider (ADR 0012). Only `prepare.py` reads them; the hatch hook
+# records these rows in `_mundi_sources` and never downloads anything. Both files come from
+# population.un.org and sit in the sources cache under the provider folder `wpp`.
+
+# The WPP 2024 medium variant by 5-year age group and sex: estimates 1950-2023 and the medium
+# projection 2024-2100, for 237 countries or areas and 5,000+ aggregates, in thousands of
+# persons with up to three decimals. UTF-8 with a BOM; the ISO2 code of Namibia is `NA`.
+# Togo in this file is the one of July 2024, before the January 2026 interim update, so
+# `prepare.py` replaces every Togo row with the rows of the update below.
+[[source]]
+name = "wpp-2024"
+publisher = "United Nations, Department of Economic and Social Affairs, Population Division"
+dataset = "World Population Prospects 2024, population on 1 July by 5-year age group and sex, medium variant"
+revision = "2024"
+url = "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz"
+sha256 = "a04d7d1486a5eb2832cc812d599448f0a71e8ac9e1e7e6fa4066673d6a2487cd"
+retrieved = "2026-12-15"
+license = "CC BY 3.0 IGO"
+license_status = "attribution-required"
+attribution = "Copyright (c) 2024 by United Nations, made available under a Creative Commons license CC BY 3.0 IGO (http://creativecommons.org/licenses/by/3.0/igo/). United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. Processed by mundi: values scaled from thousands to persons and the World total recomputed as the sum of the countries."
+kind = "http"
+
+# The interim update of 19 January 2026: the 2022 census of Togo counted 8.2 million against
+# the 9.1 million of WPP 2024. The zip holds the medium files with Togo (LocID 768) corrected
+# for 1950-2100; aggregates, including the World row of the file above, are not updated.
+# `prepare.py` reads one member of the zip without extracting it.
+[[source]]
+name = "wpp-2024-togo-update"
+publisher = "United Nations, Department of Economic and Social Affairs, Population Division"
+dataset = "World Population Prospects 2024, interim update for Togo of 19 January 2026 (CSV files, medium variant)"
+revision = "2024-update-2026-01"
+url = "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/WPP2024_CSV_files_update.zip"
+sha256 = "eb7846bf5d937ee15060198e1130e770b885e58c24035b314966681ed929ca9f"
+retrieved = "2026-12-15"
+license = "CC BY 3.0 IGO"
+license_status = "attribution-required"
+attribution = "Copyright (c) 2024 by United Nations, made available under a Creative Commons license CC BY 3.0 IGO (http://creativecommons.org/licenses/by/3.0/igo/). United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition, interim update for Togo (January 2026). Processed by mundi: values scaled from thousands to persons."
+kind = "http"

@@ -1,0 +1,157 @@
+# Male population on 1 July by year and 5-year age bin, 1950-2100. Wide on the bins, long on
+# the year (ADR 0004); one frame per sex, so the key stays (id, year).
+# Estimates for 1950-2023 and the medium variant for 2024-2100, as WPP publishes its default
+# series. The Togo rows are those of the January 2026 interim update; the World total is the
+# sum of the countries.
+# Male plus female bins differ from the published total by a few persons, because WPP rounds
+# each published figure on its own, to the person.
+kind = "frame"
+universe = "historic"
+primary_key = ["id", "year"]
+territory_basis = "current"
+overlap_basis = "listed"
+mixed_source = true
+mixed_ref = true
+
+[bins]
+edges = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
+open_last = true
+columns = ["pop_m_0_4", "pop_m_5_9", "pop_m_10_14", "pop_m_15_19", "pop_m_20_24", "pop_m_25_29", "pop_m_30_34", "pop_m_35_39", "pop_m_40_44", "pop_m_45_49", "pop_m_50_54", "pop_m_55_59", "pop_m_60_64", "pop_m_65_69", "pop_m_70_74", "pop_m_75_79", "pop_m_80_84", "pop_m_85_89", "pop_m_90_94", "pop_m_95_99", "pop_m_100"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "A region of the spine: a country or area of WPP, or XX for the world."
+
+[[columns]]
+name = "year"
+dtype = "Int64"
+nullable = false
+doc = "Calendar year; the population is the one on 1 July."
+
+[[columns]]
+name = "pop_m_0_4"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 0-4."
+
+[[columns]]
+name = "pop_m_5_9"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 5-9."
+
+[[columns]]
+name = "pop_m_10_14"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 10-14."
+
+[[columns]]
+name = "pop_m_15_19"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 15-19."
+
+[[columns]]
+name = "pop_m_20_24"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 20-24."
+
+[[columns]]
+name = "pop_m_25_29"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 25-29."
+
+[[columns]]
+name = "pop_m_30_34"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 30-34."
+
+[[columns]]
+name = "pop_m_35_39"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 35-39."
+
+[[columns]]
+name = "pop_m_40_44"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 40-44."
+
+[[columns]]
+name = "pop_m_45_49"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 45-49."
+
+[[columns]]
+name = "pop_m_50_54"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 50-54."
+
+[[columns]]
+name = "pop_m_55_59"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 55-59."
+
+[[columns]]
+name = "pop_m_60_64"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 60-64."
+
+[[columns]]
+name = "pop_m_65_69"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 65-69."
+
+[[columns]]
+name = "pop_m_70_74"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 70-74."
+
+[[columns]]
+name = "pop_m_75_79"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 75-79."
+
+[[columns]]
+name = "pop_m_80_84"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 80-84."
+
+[[columns]]
+name = "pop_m_85_89"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 85-89."
+
+[[columns]]
+name = "pop_m_90_94"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 90-94."
+
+[[columns]]
+name = "pop_m_95_99"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 95-99."
+
+[[columns]]
+name = "pop_m_100"
+dtype = "Int64"
+unit = "persons"
+doc = "Male population aged 100 and over."
