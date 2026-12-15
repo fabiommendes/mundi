@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: in_progress
 tags: [m2]
 relatedTo: [0010-public-api-of-mundi-1-0, reading-historic-id-year-columns]
 kind: task
@@ -28,3 +28,8 @@ by: claude
 by: Breaker
 
 Breaker, round 14: confirmed on main c2ff74c that `mundi/__init__.py` exports neither `provenance` nor `select`. `provenance` is also missing from the spec (no REQ or AT mentions it). RFC `reading-historic-id-year-columns` item 5 depends on it, so the spec text should land before or together with RFC revision 3. Note for the AT: category missing values come back as NaN, not pd.NA (issue filed this round), so a NA-provenance assertion must state the marker per dtype.
+
+---
+by: Coordinator
+
+Decided: one column per call, `provenance(col, ids, *, bind=None, year=None)`, as ADR 0007 has it; the full contract is in ADR 0010. One column gives a flat frame with the index of `select`; several would need column levels. This replaces the `cols` of the scope above.

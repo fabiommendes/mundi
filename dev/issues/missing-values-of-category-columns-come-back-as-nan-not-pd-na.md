@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: in_progress
 tags: [m1, api, breaker]
 relatedTo: [0010-public-api-of-mundi-1-0, 0002-python-3-12-floor-and-runtime-dependency-policy]
 kind: defect
@@ -27,3 +27,8 @@ ADR 0010: "A missing value is `None` on a `Region` and `pd.NA` in frames, which 
 
 ## Clause
 ADR 0010 (missing value marker), ADR 0002 C0002.1.
+
+---
+by: Coordinator
+
+Decided: document it. `pd.Categorical` cannot hold `pd.NA`, and reading categories as strings would lose the levels and their order. ADR 0010 now states the marker per dtype: NaN for category, NaT for date, `pd.NA` for the rest. Remaining work: the docstring of `select`, the README, and a test per dtype on pandas 2.2 and 3.

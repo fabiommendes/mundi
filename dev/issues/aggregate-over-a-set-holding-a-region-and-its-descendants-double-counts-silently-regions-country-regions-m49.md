@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: in_progress
 tags: [m1, api, breaker]
 relatedTo: [0010-public-api-of-mundi-1-0, 0011-hierarchies-admin-levels-and-build-time-fill-policies]
 kind: defect
@@ -28,3 +28,8 @@ ADR 0010 (`RegionSet.aggregate` replaces `pop-sum`), ADR 0011 / REQ-33 (no doubl
 
 ## Related, lower
 The opposite error also exists: `region("XX").children() - region("XX-WESP:LDC").children(relation="wesp_member")` is flagged as overlay (the flag is OR-ed in `RegionSet._combine`), so a subset of a partition refuses to sum. That one is loud, not silent.
+
+---
+by: Coordinator
+
+Decided: `regions(country=)` and `regions(m49=)` keep their members; the sum refuses nested members (ADR 0010, REQ-33). Reuse `OverlayAggregationError`. The check reads the partition relations for the members of the set, not the flag. A weighted mean stays allowed, as for overlays. The related point, the overlay flag kept by `_combine`, is left as it is: it fails loudly.

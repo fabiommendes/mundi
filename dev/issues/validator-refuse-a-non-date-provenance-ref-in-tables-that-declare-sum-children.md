@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: in_progress
 tags: [m2]
 relatedTo: [mundi-build-build-time-fill-policies-sum-children, 0011-hierarchies-admin-levels-and-build-time-fill-policies]
 kind: enhancement
@@ -23,3 +23,8 @@ Follow-up from the `m1-fill` review (committee round 13).
 - A fixture table with `sum_children(default)` whose rows point to a provenance record with `ref = "latest"` fails the build naming the rule and the `_prov` id.
 - The same table with `ref = "2020"`, `"2020-07"` and `"2020-07-01"` passes.
 - Tables without a fill policy are not checked by this rule.
+
+---
+by: Coordinator
+
+Accepted as written.

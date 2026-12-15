@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: in_progress
 tags: [m2]
 relatedTo: [code-resolution-and-search, 0010-public-api-of-mundi-1-0]
 kind: defect
@@ -17,3 +17,8 @@ Found in the `m1-readme` review (committee round 13). With only the spine instal
 ## Acceptance criteria
 - With only the spine, the message of `code("Brazil/Brasília")` mentions typed segments and gives the `SYSTEM:name` form; the exception class stays `UnknownRegion` (no system is known to carry the name).
 - With the `dtb` fixture installed, the existing `UntypedSegmentError` hint is unchanged.
+
+---
+by: Coordinator
+
+Accepted as written.

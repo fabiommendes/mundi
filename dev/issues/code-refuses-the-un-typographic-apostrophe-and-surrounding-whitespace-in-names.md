@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: in_progress
 tags: [m1, api, breaker, spec]
 relatedTo: [region-id-grammar-and-spine-data-model]
 kind: defect
@@ -26,3 +26,8 @@ REQ-40 step 1 and `name_key` strip leading/trailing whitespace (including NBSP) 
 
 ## Clause
 Spec REQ-40, REQ-47; ADR 0010 name matching.
+
+---
+by: Coordinator
+
+Decided: normalize as proposed, in the three steps and in `name_key` (ADR 0010, REQ-40), so `search()` benefits too. No pair of spine names may become ambiguous because of it: add a test over the whole spine. "Holy See" becomes a common name if a citable source says so (UN M49 or FCDO). "Macau" only with a citation; otherwise leave it out and say so.

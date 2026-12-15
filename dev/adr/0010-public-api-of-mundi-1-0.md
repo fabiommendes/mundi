@@ -23,6 +23,8 @@ Amended in committee round 12 (D7: `name_key` is never stored in a data file).
 
 Amended on acceptance of RFC `reading-historic-id-year-columns` (the `year=` argument, `skipna=` in `aggregate`, `select` public).
 
+Amended on 2026-12-15, with the M2 issues: nested members in `aggregate`, missing markers per dtype, the signature of `provenance`, errors of wrong arguments, and quotes and spaces in names.
+
 ## Context
 
 The legacy `code()` resolves by substring match and row order: `code("Ira")` returns `AE`, and `code("Brazil/35")` returns a non-existent id (F2). Per-region attribute access is about 95 times slower than a batch read (F18). `hasattr` raises `ValueError` (F19). Names are not unique inside a country (5473 in Brazil), and accent folding merges distinct names (R9, R10).
@@ -58,7 +60,7 @@ For `code()` paths:
     ```
     An untyped `seg` may only name an ISO 3166-2 subdivision among the ISO descendants of the previous segment, at any depth, so `France/Ain` (parent FR-ARA) and `France/Bas-Rhin` (under FR-6AE, under FR-GES) resolve; an ambiguous name still raises (C0010.1). Every segment below the spine must be typed, middle segments included: `Brazil/PI/MUN:Bom Jesus/DIST:Bom Jesus`. Each typed segment resolves among the descendants of the previous one, through a partition relation in which that system appears. An ambiguous segment raises with the candidates.
   An untyped segment below the spine raises an error that hints at the systems where the name exists. With a type, a provider that is not installed raises an error naming its distribution. Untyped answers come from the spine only, so they do not change when packages are installed. There is no type preference below the spine.
-- Name matching runs in this order:
+- Names are compared after removing the white space around them (NBSP included) and mapping the quotes U+2018, U+2019 and U+02BC to `'`, so `code("Côte d’Ivoire")` is `CI`. White space around codes and ids is removed too. Name matching then runs in this order:
   1. exact match on `casefold(NFC(name))`, which is accent-sensitive;
   2. declared aliases;
   3. `name_key` (NFKD, marks stripped, plus a transliteration table), which only yields candidates.
@@ -68,9 +70,12 @@ For `code()` paths:
   - non-`str` ids raise `TypeError`;
   - the result is reindexed to the input order, with duplicates kept and NA where there is no value.
   `RegionSet` and the accessor call it once per call. `Region.__getitem__` is a single indexed lookup. `RegionSet.prefetch(cols)` serves loops.
-- An unknown attribute raises `AttributeError`. A missing value is `None` on a `Region` and `pd.NA` in frames, which holds because of the explicit dtype casts in ADR 0002 (C0002.1, C0010.2).
+- An unknown attribute raises `AttributeError`. A missing value is `None` on a `Region`. In frames it is `pd.NA`, which holds because of the explicit dtype casts in ADR 0002 (C0002.1, C0010.2), except where pandas has no such marker: NaN in a `category` column and `NaT` in a `date` column. `isna()` works for every dtype and is what the documentation shows.
 - `providers()` returns, per provider, the licence, `attribution` and `license_status` from `_mundi_sources`, so users can meet attribution duties (C0010.3).
 - `RegionSet.aggregate(col, weights=None, *, year=None, skipna=False)` replaces the `pop-sum` and `pop-mean` modes. The result is missing when any member lacks a value; `skipna=True` aggregates the values present.
+- A sum counts no territory twice. Without `weights`, `aggregate` raises `OverlayAggregationError` when the set came from an overlay, and also when a member is an ancestor of another member through a partition relation, as in `regions(country="BR")`, which holds BR and its states. The message shows one such pair and suggests `admin_level=`. The check runs on the members, so it does not depend on how the set was built.
+- `provenance(col, ids, *, bind=None, year=None)` says where each value came from. It returns a frame with the index of `select` for the same arguments and the columns `provider`, `source_id`, `ref`, `method`, `publisher`, `dataset`, `revision`, `url`, `license`, `license_status` and `attribution`. The row is missing where the value is missing. `year=` selects the universe as in `select`; with it, only historic columns are accepted.
+- A wrong argument never gives an empty set. An id that names no region raises `UnknownRegion` in `country=`, `parent_id=`, `continent=` and `m49=` alike; ids are not folded to upper case there, and the message points to `code()`. `countries()` refuses `admin_level`, `country` and `cover` with `TypeError`. An unknown DSL operator raises `ValueError` listing the closed set.
 - Historic columns are read with `year=`; RFC `reading-historic-id-year-columns` has the full rules:
   - an `int` gives one row per id; an iterable of ints gives the full `(id, year)` grid, with NA where a row is missing;
   - without `year=` only region-universe columns are read, and with it only historic columns plus the identity columns, broadcast per id. There is no implicit latest year;

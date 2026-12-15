@@ -1,6 +1,6 @@
 ---
 type: issue
-status: backlog
+status: in_progress
 tags: [m1, api, breaker]
 relatedTo: [0010-public-api-of-mundi-1-0]
 kind: defect
@@ -26,3 +26,8 @@ An id argument that names no region raises `UnknownRegion`, the same for `countr
 
 ## Clause
 ADR 0010 (closed DSL; `regions(parent_id=<continent>)` raises rather than returning an empty set, C9.6, which sets the rule that a wrong argument must not give an empty set).
+
+---
+by: Coordinator
+
+Decided as expected in the issue (ADR 0010).
