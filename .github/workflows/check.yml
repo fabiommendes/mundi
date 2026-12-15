@@ -62,6 +62,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install libfaketime
+        run: sudo apt-get update -q && sudo apt-get install -y -q faketime
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
