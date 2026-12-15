@@ -283,6 +283,29 @@ def test_provenance_tells_estimates_projections_togo_and_the_derived_world(
     assert prov("current", "XX") == ("wpp-2024", "2026-07-01", "derived:sum_children")
 
 
+def test_mundi_provenance_reads_the_same_records(wpp_file: Path) -> None:
+    """Togo comes from the interim update, the world is derived, years from 2024 are projected."""
+    frame = mundi.provenance("wpp.population", ["BR", "TG", "XX"], year=[2023, 2024])
+    methods = frame["method"].to_numpy().reshape(3, 2).tolist()
+    assert methods == [
+        ["estimated", "projected"],
+        ["estimated", "projected"],
+        ["derived:sum_children", "derived:sum_children"],
+    ]
+    sources = frame["source_id"].to_numpy().reshape(3, 2).tolist()
+    assert sources == [["wpp-2024"] * 2, ["wpp-2024-togo-update"] * 2, ["wpp-2024"] * 2]
+    assert frame.loc[("TG", 2024), "ref"] == pd.Timestamp("2024-07-01")
+    assert set(frame["provider"]) == {"wpp"}
+    assert set(frame["license"]) == {LICENCE}
+    assert set(frame["license_status"]) == {"attribution-required"}
+    assert frame["attribution"].str.len().min() > 0
+
+    current = mundi.provenance("wpp.population", ["BR", "XX"])
+    assert current["method"].tolist() == ["projected", "derived:sum_children"]
+    assert current["ref"].tolist() == [pd.Timestamp("2026-07-01")] * 2
+    assert mundi.provenance("wpp.pop_m_0_4", ["TG"], year=2100)["method"].tolist() == ["projected"]
+
+
 def test_the_file_is_read_only_and_has_no_stray_tables(wpp_file: Path) -> None:
     con = sqlite3.connect(f"file:{wpp_file}?mode=ro", uri=True)
     try:

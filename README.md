@@ -649,6 +649,38 @@ year, so it raises `ValueError`.
 
 ```
 
+## Provenance: `provenance()`
+
+`mundi.provenance(col, ids, *, bind=None, year=None)` says where each value of one
+column came from. It takes the same arguments as `select` and returns a frame with the
+same index (same rows, same order, repeats kept). One column per call: a list of
+columns raises `TypeError`.
+
+The columns are `provider`; `source_id`, `ref` (the reference date, a date column) and
+`method` of the record that the value points to (`observed`, `projected`, `estimated`,
+or `derived:<policy>` for a value computed when the package was built, such as a world
+total); and the fields of that source: `publisher`, `dataset`, `revision`, `url`,
+`license`, `license_status` and `attribution`, the text the licence asks you to
+credit. A row is missing where the value is missing (`pd.NA`, and `NaT` in `ref`).
+
+Without `year=` it reads a current column or an identity column. With `year=` it reads
+a historic column only, over the same grid as `select`.
+
+```python
+>>> prov = mundi.provenance("wpp.population", ["BR", "TG", "XX"], year=[2023, 2024])
+>>> prov[["source_id", "ref", "method"]].loc[("BR", 2024)].tolist()
+['wpp-2024', Timestamp('2024-07-01 00:00:00'), 'projected']
+>>> prov["method"].loc["BR"].tolist(), prov["method"].loc["XX"].tolist()
+(['estimated', 'projected'], ['derived:sum_children', 'derived:sum_children'])
+>>> prov["source_id"].loc["TG"].unique().tolist()
+['wpp-2024-togo-update']
+>>> prov["license"].unique().tolist(), prov["license_status"].unique().tolist()
+(['CC BY 3.0 IGO'], ['attribution-required'])
+>>> mundi.provenance("wpp.population", ["BR", "ZZ"])["method"].isna().tolist()
+[False, True]
+
+```
+
 ## Data frames: the `df.mundi` accessor
 
 Importing `mundi` registers `DataFrame.mundi`. It reads columns for the ids in

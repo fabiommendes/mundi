@@ -179,6 +179,7 @@ def make_provider(
     inputs: Sequence[Path] = (),
     input_root: Path | None = None,
     relations: Sequence[RelationSpec] = (),
+    prov: Sequence[ProvRecord] | None = None,
 ) -> Path:
     """Build ``<tmp_path>/<provider>/data.sqlite`` and return its path.
 
@@ -187,7 +188,8 @@ def make_provider(
     ``_prov`` column must be 1, the only provenance record). ``built_against`` is merged
     over ``{"mundi-spine": built_against_spine}``. ``package`` defaults to
     ``mundi-data-<provider>`` (``mundi-spine`` for the spine). ``relations`` fill
-    ``_mundi_relations``.
+    ``_mundi_relations``. ``prov`` replaces the single default provenance record (id 1,
+    first source, ``observed``); the ``_prov`` column of ``tables`` points into it.
     """
     deps: dict[str, str] = {}
     if built_against_spine is not None:
@@ -203,7 +205,11 @@ def make_provider(
     if reserved_tags:
         all_tables.append(reserved_tags_table(reserved_tags))
     source_rows = list(sources) if sources is not None else [default_source(provider)]
-    prov = [ProvRecord(1, source_rows[0]["source_id"], "2020-01-01", "observed")]
+    records = (
+        list(prov)
+        if prov is not None
+        else [ProvRecord(1, source_rows[0]["source_id"], "2020-01-01", "observed")]
+    )
     meta = PackageMeta(
         package=package,
         provider=provider,
@@ -217,7 +223,7 @@ def make_provider(
         meta=meta,
         tables=all_tables,
         sources=source_rows,
-        prov=prov,
+        prov=records,
         namespaces=[namespace(n, provider) for n in namespaces],
         relations=relations,
         refs=refs,
