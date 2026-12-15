@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 
 from mundi import _firstparty, _providers, _select
 from mundi._providers import SPINE_PROVIDER
-from mundi._text import name_key
+from mundi._text import name_key, tidy
 from mundi.errors import (
     AmbiguousRegion,
     LegacyIdError,
@@ -102,8 +102,8 @@ class Index:
 
 
 def fold(text: str) -> str:
-    """``casefold(NFC(text))``: the key of the exact name match (REQ-40 step 1)."""
-    return unicodedata.normalize("NFC", text).casefold()
+    """``casefold(NFC(tidy(text)))``: the key of the exact name match (REQ-40 step 1)."""
+    return unicodedata.normalize("NFC", tidy(text)).casefold()
 
 
 _index_lock = threading.Lock()
@@ -325,6 +325,7 @@ def code(query: str | int) -> str:
         if not 0 <= query <= 999:
             raise UnknownRegion(f"no numeric code {query}: codes have at most 3 digits")
         query = f"{query:03d}"
+    query = query.strip()
     if not query:
         raise UnknownRegion("empty query")
     if "/" in query:
@@ -335,6 +336,7 @@ def code(query: str | int) -> str:
 def _single(text: str, *, head: bool) -> str:
     """One head or one query without ``/`` (REQ-36). ``head`` restricts the type (REQ-38)."""
     tag, colon, rest = text.partition(":")
+    tag = tag.strip()
     if colon and (upper := tag.upper()) in _TYPED_HEADS:
         return _typed_head(upper, rest, text)
     if colon and _SYSTEM.fullmatch(tag.upper()):
@@ -453,7 +455,7 @@ def _typed_head(tag: str, name: str, text: str) -> str:
 
 
 def _path(text: str) -> str:
-    parts = text.split("/")
+    parts = [part.strip() for part in text.split("/")]
     if "" in parts:
         raise UnknownRegion(f"empty segment in the path {text!r}")
     current = _single(parts[0], head=True)
@@ -461,6 +463,7 @@ def _path(text: str) -> str:
     scope = current if entry.type == "country" else "XX"
     for segment in parts[1:]:
         tag, colon, name = segment.partition(":")
+        tag = tag.strip()
         if colon and _SYSTEM.fullmatch(tag.upper()):
             current = _typed_segment(current, scope, tag.upper(), name, segment)
         else:
