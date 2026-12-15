@@ -389,20 +389,22 @@ ValueError: 'XSA' is a continent: continents are the `continent` overlay, not de
 
 ```
 
-A filter on a data column needs the package that provides it. Here the package is
-missing and the error says which one to install:
+A filter on a data column needs the package that provides it. With `mundi-data-un`
+installed, `wpp.population` is the population of the reference year (2026, the medium
+variant). A provider that is not installed raises an error that says which package to
+install:
 
 ```python
->>> mundi.regions(wpp__population__gt=1)
+>>> "BR" in mundi.countries(wpp__population__gt=100_000_000)
+True
+>>> "AR" in mundi.countries(wpp__population__gt=100_000_000)
+False
+>>> mundi.regions(ibgepop__population__gt=1)
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'wpp' is not installed: install mundi-data-un
->>> mundi.countries(wpp__population__gt=100_000_000)  # doctest: +SKIP
-RegionSet([...])
+mundi.errors.ProviderNotInstalled: provider 'ibgepop' is not installed: install mundi-data-ibge
 
 ```
-
-The last example needs `mundi-data-un` (M2).
 
 ## Region sets
 
@@ -483,17 +485,15 @@ A world total is not a sum over `countries()`: some countries have no data. Read
 from the provider's own row for the world, `XX`, or from a total that the package
 computed when it was built.
 
-Population-style aggregation needs a data package:
+Population-style aggregation needs a data package, here `wpp` of `mundi-data-un`:
 
 ```python
->>> south.aggregate("wpp.population")  # doctest: +SKIP
-...
->>> south.aggregate("wpp.life_expectancy", weights="wpp.population")  # doctest: +SKIP
-...
+>>> south.aggregate("wpp.population") > 400_000_000
+True
+>>> south.aggregate("wpp.population", year=2020)
+426213530
 
 ```
-
-Both need `mundi-data-un` (M2).
 
 ## Historic columns: `year=`
 
@@ -542,21 +542,33 @@ TypeError: year must be an int or an iterable of ints, got str: '2020'
 can have rows for years outside the validity of its region (a country measured on
 today's borders), and explicit ids reach retired regions.
 
-With a package that ships series, such as the `wpp` provider of `mundi-data-un` (M2),
-the calls look like this. They are skipped here:
+The `wpp` provider of `mundi-data-un` ships the population by year, 1950-2100 (the
+estimates up to 2023, then the medium variant), as `wpp.population` and as 21 age
+bins by sex, `wpp.pop_m_0_4` ... `wpp.pop_m_100` and `wpp.pop_f_0_4` ... `wpp.pop_f_100`.
+The same names are also current columns, holding the value of 2026. The call decides
+which one it reads:
 
 ```python
->>> mundi.select(["name", "wpp.population"], ["BR", "AR"], year=range(2000, 2021))  # doctest: +SKIP
->>> mundi.region("BR").get("wpp.population", year=2020)  # doctest: +SKIP
->>> mundi.region("BR").get("wpp.population", year=range(2000, 2021))  # doctest: +SKIP
->>> mundi.countries().to_dataframe(["wpp.population"], year=2020)  # doctest: +SKIP
->>> mundi.select(["wpp.population"], ["BR"], year=2020)  # doctest: +SKIP
->>> mundi.select(["wpp.population"], ["BR"])  # doctest: +SKIP
-Traceback (most recent call last):
-    ...
-ValueError: pass year= to read historic column wpp.population
+>>> mundi.select(["wpp.population"], ["BR"])["wpp.population"].tolist()
+[213562669]
+>>> mundi.select(["wpp.population"], ["BR"], year=2020)["wpp.population"].tolist()
+[208660841]
+>>> grid = mundi.select(["name", "wpp.population"], ["BR", "AR"], year=range(2000, 2021))
+>>> len(grid)
+42
+>>> mundi.region("BR").get("wpp.population", year=2020)
+208660841
+>>> mundi.region("BR").get("wpp.population", year=range(2000, 2003)).tolist()
+[174018282, 176301203, 178503484]
+>>> mundi.countries().to_dataframe(["wpp.population"], year=2020).shape
+(250, 1)
+>>> mundi.select(["wpp.pop_f_100"], ["JP"], year=2023)["wpp.pop_f_100"].tolist()
+[103321]
 
 ```
+
+A country that WPP has no row for (Antarctica) has `<NA>`. The world is the row `XX`,
+the sum of the countries.
 
 `Region.get(col, year=...)` returns the value of one year (`None` when missing), or a
 `Series` indexed by `year` for several years. `RegionSet.to_dataframe(cols, year=...)`
@@ -645,15 +657,13 @@ column belongs to M4.
 Data columns use qualified names:
 
 ```python
->>> cases.mundi[..., "wpp.population"]  # doctest: +SKIP
+>>> cases.mundi[..., "wpp.population"]
     cases  wpp.population
-BR     10       ...
-CL     20       ...
-AR     30       ...
+BR     10       213562669
+CL     20        19945848
+AR     30        46003733
 
 ```
-
-Needs `mundi-data-un` (M2).
 
 ## Fuzzy matching: `search()`
 
@@ -755,18 +765,18 @@ one for you, so the same line of code gives the same number on every machine.
   and names the package to install, not "unknown column".
 
 ```python
->>> cases.mundi["population"]
+>>> cases.mundi["income_group"]
 Traceback (most recent call last):
     ...
-mundi.errors.UnknownColumn: no enabled provider exports a column 'population'
->>> cases.mundi["wpp.population"]
+mundi.errors.UnknownColumn: no enabled provider exports a column 'income_group'
+>>> cases.mundi["ibgepop.population"]
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'wpp' is not installed: install mundi-data-un
->>> mundi.region("BR")["wpp.population"]
+mundi.errors.ProviderNotInstalled: provider 'ibgepop' is not installed: install mundi-data-ibge
+>>> mundi.region("BR")["ibgepop.population"]
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'wpp' is not installed: install mundi-data-un
+mundi.errors.ProviderNotInstalled: provider 'ibgepop' is not installed: install mundi-data-ibge
 
 ```
 
@@ -785,12 +795,12 @@ ValueError: cannot bind 'name': it is a reserved identity or operator name
 
 ```
 
-With `wpp` and `ibgepop` installed, `population` is ambiguous. These calls need
-`mundi-data-un` (M2) and `mundi-data-ibge` (M3):
+With `wpp` and `ibgepop` installed, `population` is ambiguous. The qualified call
+needs `mundi-data-un`; the others need `mundi-data-ibge` (M3) too:
 
 ```python
->>> mundi.regions(wpp__population__gt=100_000_000, type="country")  # doctest: +SKIP
-RegionSet([...])
+>>> len(mundi.regions(wpp__population__gt=100_000_000, type="country"))
+16
 >>> mundi.regions(population__gt=100_000_000, bind={"population": "wpp.population"})  # doctest: +SKIP
 RegionSet([...])
 >>> mundi.bind(population="wpp.population")  # doctest: +SKIP
