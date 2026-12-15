@@ -13,7 +13,13 @@ from mundi_build.schema import ColumnSpec
 from mundi import _providers, _select
 from mundi._region import RegionSet, region
 from tests.fixtures.providers import make_provider
-from tests.fixtures.reads import SPINE_VERSION, full_region_table, make_world_spine, typed_table
+from tests.fixtures.reads import (
+    SPINE_VERSION,
+    full_region_table,
+    make_world_spine,
+    relation_table,
+    typed_table,
+)
 
 N_MUNICIPALITIES = 5570
 N_BATCH = 50_000
@@ -85,3 +91,43 @@ def test_5570_lookups_after_prefetch_are_dictionary_hits(world: list[str]) -> No
         return [r["popx.population"] for r in rs]
 
     assert best_of(3, loop) < 0.05
+
+
+@pytest.fixture(scope="module")
+def nested_world(tmp_path_factory: pytest.TempPathFactory) -> Iterator[list[str]]:
+    """5,570 municipalities in 27 states of BR, in a provider other than the spine."""
+    base: Path = tmp_path_factory.mktemp("nesting")
+    ids = [mun_id(i) for i in range(N_MUNICIPALITIES)]
+    states = [f"BR-S{k:02d}" for k in range(27)]
+    rows = [(i, f"M{i}", "subdivision", "BR", "BR", 2, None, None, None, None, None) for i in ids]
+    edges = [(i, states[n % 27], "default") for n, i in enumerate(ids)]
+    population = typed_table(
+        "pop",
+        (ColumnSpec("id", "string", nullable=False), ColumnSpec("population", "Int64")),
+        {"id": ids, "population": list(range(N_MUNICIPALITIES))},
+    )
+    _providers._set_registry(
+        {
+            "mundi": make_world_spine(base),
+            "dtb": make_provider(
+                base,
+                "dtb",
+                data_version=SPINE_VERSION,
+                tables=[full_region_table(rows), relation_table(edges)],
+            ),
+            "popx": make_provider(base, "popx", data_version=SPINE_VERSION, tables=[population]),
+        }
+    )
+    _select.select(["popx.population"], ids[:1])
+    yield ids
+    _providers._set_registry(None)
+
+
+def test_the_nesting_check_of_5570_municipalities_takes_under_50_ms(
+    nested_world: list[str],
+) -> None:
+    members = RegionSet(nested_world)
+    elapsed = best_of(3, lambda: _select.find_nested(members.ids))
+    assert _select.find_nested(members.ids) is None
+    assert elapsed < 0.05, f"{elapsed:.3f}s"
+    assert members.aggregate("popx.population") == sum(range(N_MUNICIPALITIES))

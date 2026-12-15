@@ -474,7 +474,7 @@ def test_a_zero_weight_sum_is_missing(tmp_path: Path) -> None:
 def test_aggregate_without_year_follows_the_same_rule(wpp: Path) -> None:
     both = RegionSet(["AR", "BR"])
     assert both.aggregate("wpp.population") == 300
-    mixed = RegionSet(["AR", "BR", "XX"])
+    mixed = RegionSet(["AR", "BR", "CSHH"])  # CSHH has no value; XX would nest AR and BR
     assert mixed.aggregate("wpp.population") is None
     assert mixed.aggregate("wpp.population", skipna=True) == 300
     assert mixed.aggregate("wpp.area") is None

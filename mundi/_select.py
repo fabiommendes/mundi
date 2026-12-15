@@ -27,7 +27,7 @@ import numbers
 import threading
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -633,6 +633,59 @@ def relation_kind(relation: str) -> str:
         known = ", ".join(sorted(_catalog().relations)) or "none"
         raise ValueError(f"unknown relation {relation!r} (declared: {known})")
     return kind
+
+
+class NestedMembers(NamedTuple):
+    """A member of a set that lies inside another member, through a partition relation."""
+
+    descendant: str
+    ancestor: str
+    relation: str
+
+
+def find_nested(ids: Iterable[str], /) -> NestedMembers | None:
+    """One pair of ``ids`` where the first lies below the second in a partition relation.
+
+    Ancestors are followed at any depth, through the partition relations of every enabled
+    provider (``region_m2m``), so ``XX`` and a state of a country are found as well as a
+    municipality and its state. The walk goes upward from the members, one statement per
+    provider and level, and visits each region once: its cost depends on the number of
+    members and ancestors, not on the size of the tables. Validity dates are ignored: a
+    retired member still counts the territory twice. When several pairs exist, the
+    smallest ``(descendant, ancestor)`` of the first level that has one is returned.
+    """
+    cat = _catalog()
+    members = frozenset(ids)
+    partitions = sorted(r for r, kind in cat.relations.items() if kind == "partition")
+    if len(members) < 2 or not partitions:
+        return None
+    relation_payload = json.dumps(partitions, separators=(",", ":"))
+    origin = {i: i for i in members}  # a region reached while walking up, to its member
+    frontier = sorted(members)
+    while frontier:
+        payload = json.dumps(frontier, separators=(",", ":"))
+        edges: list[tuple[str, str, str]] = []
+        for provider in cat.relation_providers:
+            edges += _providers.query(
+                provider,
+                'SELECT "child", "parent", "relation" FROM "region_m2m" '
+                'WHERE "child" IN (SELECT value FROM json_each(?)) '
+                'AND "relation" IN (SELECT value FROM json_each(?))',
+                (payload, relation_payload),
+            )
+        found = [
+            NestedMembers(origin[child], parent, relation)
+            for child, parent, relation in edges
+            if parent in members and parent != origin[child]
+        ]
+        if found:
+            return min(found)
+        frontier = []
+        for child, parent, _ in sorted(edges):
+            if parent not in origin:
+                origin[parent] = origin[child]
+                frontier.append(parent)
+    return None
 
 
 def children_ids(parent: str, relation: str, day: dt.date) -> list[str]:

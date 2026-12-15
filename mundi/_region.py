@@ -381,16 +381,15 @@ class RegionSet:
         ``Float64`` otherwise.
 
         Raises:
-            OverlayAggregationError: the set came from an overlay relation, whose members
-                overlap, so a sum counts regions twice (a weighted mean is allowed).
+            OverlayAggregationError: a sum would count a territory twice: the set came
+                from an overlay relation, or a member lies inside another member through
+                a partition relation, at any depth (``regions(country="BR")`` holds ``BR``
+                and its states). A weighted mean is allowed.
             TypeError: a column is not numeric.
             OverflowError: a yearly sum does not fit in the ``Int64`` of the ``Series``.
         """
-        if weights is None and self._overlay:
-            raise OverlayAggregationError(
-                f"cannot sum {col!r} over the overlay relation {self._relation!r}: its "
-                "members overlap (use weights= for a weighted mean)"
-            )
+        if weights is None:
+            self._check_additive(col)
         names = [col] if weights is None else [col, weights]
         wanted: int | list[int] | None = None
         width = 1
@@ -423,6 +422,22 @@ class RegionSet:
         except OverflowError as exc:
             raise OverflowError(f"a yearly sum of {col!r} does not fit in Int64") from exc
         return pd.Series(pd.arrays.IntegerArray(exact, mask), index=index, name=col)
+
+    def _check_additive(self, col: str) -> None:
+        """Raise ``OverlayAggregationError`` when summing the members would count a territory twice."""
+        if self._overlay:
+            raise OverlayAggregationError(
+                f"cannot sum {col!r} over the overlay relation {self._relation!r}: its "
+                "members overlap (use weights= for a weighted mean)"
+            )
+        nested = _select.find_nested(self._ids)
+        if nested is not None:
+            raise OverlayAggregationError(
+                f"cannot sum {col!r}: {nested.descendant!r} lies inside {nested.ancestor!r} "
+                f"({nested.relation!r} relation) and both are in the set, so it would be "
+                "counted twice; keep one level, for example with admin_level= (or use "
+                "weights= for a weighted mean)"
+            )
 
 
 def _numbers(column: pd.Series, members: int, width: int) -> tuple[np.ndarray, np.ndarray]:  # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
