@@ -282,6 +282,23 @@ def test_an_id_argument_that_names_no_region_raises(world: Path, argument: str, 
         regions(**{argument: wrong})  # pyright: ignore[reportArgumentType]
 
 
+@pytest.mark.parametrize(
+    ("argument", "wrong"),
+    [
+        ("country", "BR-SP"),
+        ("country", "XSA"),
+        ("country", "XX"),
+        ("continent", "BR"),
+        ("continent", "XX-M49:002"),
+        ("m49", "BR"),
+        ("m49", "XSA"),
+    ],
+)
+def test_an_id_argument_of_the_wrong_type_raises(world: Path, argument: str, wrong: str) -> None:
+    with pytest.raises(ValueError, match=f"{argument}: {wrong!r} is a region of type"):
+        regions(**{argument: wrong})  # pyright: ignore[reportArgumentType]
+
+
 def test_an_unknown_id_argument_raises_with_explicit_ids_too(world: Path) -> None:
     with pytest.raises(UnknownRegion):
         regions(["BR"], country="ZZ")
@@ -303,7 +320,6 @@ def test_continent_filter(world: Path) -> None:
     assert ids(continent="XSA") == ["AR", "BR"]
     assert ids(continent="XEU") == ["BE"]
     assert ids(continent="XSA", wpp__population__gt=100) == ["BR"]
-    assert ids(continent="BR") == []  # a country has no continent members
     with pytest.raises(UnknownRegion):
         regions(continent="XZZ")
 
@@ -385,10 +401,17 @@ def test_countries_refuses_the_level_arguments(world: Path, argument: dict[str, 
         countries(**argument)
 
 
-@pytest.mark.parametrize("key", ["name__contains", "wpp.population__contains"])
+@pytest.mark.parametrize(
+    "key", ["name__contains", "wpp.population__contains", "population__contains"]
+)
 def test_an_unknown_operator_lists_the_closed_set(world: Path, key: str) -> None:
     with pytest.raises(ValueError, match=r"eq ne gt ge lt le in isnull"):
         regions(**{key: "Bra"})  # pyright: ignore[reportArgumentType]
+
+
+def test_an_unknown_operator_on_a_bound_name_lists_the_closed_set(world: Path) -> None:
+    with pytest.raises(ValueError, match=r"eq ne gt ge lt le in isnull"):
+        regions(people__contains=1, bind={"people": "wpp.population"})
 
 
 def test_countries_with_bind(tmp_path: Path) -> None:

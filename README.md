@@ -318,8 +318,9 @@ ValueError: valid_at applies to regions() without ids; explicit ids reach retire
 | `column=value`, `column__op=value` | a filter on an identity column or a data column |
 | `bind={...}` | short names to qualified ones for this call |
 
-A wrong argument never gives an empty set. An id that names no region raises
-`UnknownRegion` in `country=`, `parent_id=`, `continent=` and `m49=` alike. Ids are
+A wrong id does not give an empty set. An id that names no region raises
+`UnknownRegion` in `country=`, `parent_id=`, `continent=` and `m49=` alike, and a region
+of the wrong type, such as `country="BR-SP"`, raises `ValueError`. Ids are
 not folded to upper case there, so `country="br"` raises; `code()` turns a name or a
 code into an id. An operator outside the closed set raises `ValueError` that lists it.
 
@@ -477,7 +478,7 @@ go to the lowest id; `None` when every value is missing). `aggregate(col)` sums 
 numeric column; `aggregate(col, weights=other)` gives the mean of `col` weighted by
 `other`.
 
-A sum never counts a territory twice. `aggregate(col)` raises
+A sum refuses sets that count a territory twice. `aggregate(col)` raises
 `OverlayAggregationError` (a `ValueError`) when the set was taken from an overlay
 relation (such as `continent`), whose members overlap, and also when a member lies
 inside another member through a partition relation, at any depth: a state with its
@@ -486,6 +487,10 @@ and its states, so it cannot be summed; `regions(country="BR", admin_level=1)` c
 error shows one such pair. The check reads the relations of the installed providers
 for the members, so it does not depend on how the set was built, and it applies with
 and without `year=`. A weighted mean is allowed.
+
+The check does not cover members linked only by an overlay in a set you build yourself,
+such as `mundi.regions(["XSA", "BR"])`, a continent and one of its countries. It cannot
+refuse them all: `PR` is linked to `US` by an overlay too, and their populations do add.
 
 `aggregate` is missing (`None`) when any member lacks a value, because a partial sum
 is not a total and looks like one. For a weighted mean, a member that lacks the

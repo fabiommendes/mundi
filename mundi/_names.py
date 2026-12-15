@@ -243,6 +243,14 @@ def _exports(cat: _Catalog, short: str, universe: str) -> tuple[list[str], list[
     return sorted(here), sorted(elsewhere)
 
 
+def is_short_name(cat: _Catalog, name: str, bind: Mapping[str, str] | None = None) -> bool:
+    """Whether ``name`` is bound, or exported by an enabled provider in some universe."""
+    with _bind_lock:
+        if name in _process_binds:
+            return True
+    return name in (bind or {}) or any(name in columns for columns in cat.data.values())
+
+
 def _short(cat: _Catalog, short: str, call_binds: Mapping[str, str], universe: str) -> ColumnRef:
     target = call_binds.get(short)
     if target is None:
