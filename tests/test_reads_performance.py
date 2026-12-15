@@ -50,11 +50,12 @@ def world(tmp_path_factory: pytest.TempPathFactory) -> Iterator[list[str]]:
 
 
 def best_of(runs: int, fn: Callable[[], object]) -> float:
+    """Return the best CPU time of `runs` calls; wall time would fail on a loaded machine."""
     times: list[float] = []
     for _ in range(runs):
-        start = time.perf_counter()
+        start = time.process_time()
         fn()
-        times.append(time.perf_counter() - start)
+        times.append(time.process_time() - start)
     return min(times)
 
 
