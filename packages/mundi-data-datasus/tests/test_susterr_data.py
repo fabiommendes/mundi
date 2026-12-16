@@ -190,6 +190,6 @@ def test_names_carry_neither_the_state_nor_broken_characters(db: sqlite3.Connect
 
 
 def test_verify(world: None) -> None:
-    mundi.verify()
+    assert mundi.verify().ok
     (row,) = [p for p in mundi.providers() if p.provider == "susterr"]
     assert row.disabled_reason is None

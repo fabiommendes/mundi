@@ -537,8 +537,8 @@ def build_tables(
 
 
 def _distinct_names(region: pd.DataFrame, aliases: pd.DataFrame) -> pd.DataFrame:
-    """The former names that differ from the current name, and from each other, in more than case,
-    accents. The releases change those back and forth, and the name lookup of the core ignores
+    """The former names that differ from the current name, and from each other, in more than case
+    or accents. The releases change those back and forth, and the name lookup of the core ignores
     them. Of several spellings of one former name the last one stays."""
     key = [(rid, name_key(alias)) for rid, alias in zip(aliases["id"], aliases["alias"])]
     current = {(rid, name_key(name)) for rid, name in zip(region["id"], region["name"])}
