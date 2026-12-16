@@ -1,0 +1,3 @@
+scope,system,shape_class,min_len,max_len,alias_only,typed_head,head_only,admin_level,region_type,authority,source,owner,doc
+BR,CIR,digits,5,5,false,false,false,\N,health_region,DATASUS,"Base Territorial 2026-06, CO_REGSAUD",susterr,"Health regions of SUS, the territories of the Comissões Intergestores Regionais (CIR)"
+BR,MACSUS,digits,4,4,false,false,false,\N,health_macro_region,DATASUS,"Base Territorial 2026-06, CO_MACSAUD",susterr,"Health macro-regions of SUS, groups of health regions"

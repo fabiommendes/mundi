@@ -1,0 +1,4 @@
+relation,kind,owner,doc
+sus_cir,partition,susterr,"Municipality to health region (CIR), to state"
+sus_cir_macsus,overlay,susterr,Health region to the macro-regions of its municipalities. An overlay because BR-CIR:11003 (Central - RO) is split between two macro-regions
+sus_macsus,partition,susterr,"Municipality to health macro-region, to state"

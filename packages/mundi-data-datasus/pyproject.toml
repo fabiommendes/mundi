@@ -1,0 +1,86 @@
+[build-system]
+requires = ["hatchling", "mundi-build"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mundi-data-datasus"
+version = "2026.12.0"
+description = "DATASUS data (Brazilian health regions) for mundi."
+license = "MIT AND LicenseRef-DATASUS"
+license-files = ["LICENSE*", "NOTICE"]
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+]
+# `mundi` comes from [tool.mundi] dependencies; the bounds of `mundi-spine` and
+# `mundi-data-ibge` come from the metadata hook, so they cannot disagree with `built_against`.
+dynamic = ["dependencies"]
+
+[project.urls]
+Homepage = "https://github.com/fabiommendes/mundi"
+
+[project.entry-points."mundi.data"]
+susterr = "mundi_data_datasus.susterr"
+
+[tool.uv.sources]
+mundi = { workspace = true }
+mundi-build = { workspace = true }
+mundi-spine = { workspace = true }
+mundi-data-ibge = { workspace = true }
+
+# The editable build reads the committed tables, so uv must rebuild when they change. Each
+# provider keeps its inputs in its own folder, as the providers cannot share them.
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "susterr/sources.toml" },
+    { file = "susterr/schema/*.schema.toml" },
+    { file = "susterr/data/*.csv" },
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["mundi_data_datasus"]
+dev-mode-dirs = ["."]
+exclude = [
+    "/mundi_data_datasus/**/*.csv",
+    "/mundi_data_datasus/**/*.schema.toml",
+    "/mundi_data_datasus/**/*.tmp",
+    "/mundi_data_datasus/**/*-journal",
+    "/mundi_data_datasus/**/data.sqlite",
+]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/mundi_data_datasus/**/*.tmp",
+    "/mundi_data_datasus/**/*-journal",
+    "/mundi_data_datasus/**/data.sqlite",
+]
+
+[tool.hatch.build.hooks.mundi]
+
+[tool.hatch.metadata.hooks.mundi]
+
+[tool.mundi]
+spine_version = "2026.11.0"
+spine_root = "../mundi-spine"
+dependencies = ["mundi>=1.0.0a1,<2"]
+
+[tool.mundi.built_against]
+mundi-spine = "2026.11.0"
+mundi-data-ibge = "2026.12.0"
+
+# The municipality ids of the link tables are regions of `dtb`.
+[tool.mundi.dependency_roots]
+mundi-data-ibge = "../mundi-data-ibge"
+
+[[tool.mundi.providers]]
+provider = "susterr"
+import_package = "mundi_data_datasus.susterr"
+schema_dir = "susterr/schema"
+data_dir = "susterr/data"
+sources = "susterr/sources.toml"
+# Placeholder rows and codes that no municipality uses: 101 rows, 0.0079 of the release.
+dropped_thresholds = { "base-territorial-2026-06" = 0.0085 }

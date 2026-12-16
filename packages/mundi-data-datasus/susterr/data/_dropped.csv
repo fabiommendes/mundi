@@ -1,0 +1,102 @@
+source_id,row,reason,raw
+base-territorial-2026-06,2,placeholder,rl_municip_macsaud: 110000;1100
+base-territorial-2026-06,2,placeholder,tb_macsaud: 1100;N;MUNICIPIO IGNORADO - RO;MUNICIPIO IGNORADO - RO;Ignorado - RO;8
+base-territorial-2026-06,5,placeholder,tb_macsaud: 1190;N;REGIAO NAO DEFINIDA - RO;REGIAO NAO DEFINIDA - RO;Região não definida - RO;8
+base-territorial-2026-06,6,placeholder,tb_macsaud: 1200;N;MUNICIPIO IGNORADO - AC;MUNICIPIO IGNORADO - AC;Ignorado - AC;8
+base-territorial-2026-06,8,placeholder,tb_macsaud: 1290;N;REGIAO NAO DEFINIDA - AC;REGIAO NAO DEFINIDA - AC;Região não definida - AC;8
+base-territorial-2026-06,9,placeholder,tb_macsaud: 1300;N;MUNICIPIO IGNORADO - AM;MUNICIPIO IGNORADO - AM;Ignorado - AM;8
+base-territorial-2026-06,13,placeholder,tb_macsaud: 1390;N;REGIAO NAO DEFINIDA - AM;REGIAO NAO DEFINIDA - AM;Região não definida - AM;8
+base-territorial-2026-06,14,placeholder,tb_macsaud: 1400;N;MUNICIPIO IGNORADO - RR;MUNICIPIO IGNORADO - RR;Ignorado - RR;8
+base-territorial-2026-06,16,placeholder,tb_macsaud: 1490;N;REGIAO NAO DEFINIDA - RR;REGIAO NAO DEFINIDA - RR;Região não definida - RR;8
+base-territorial-2026-06,17,placeholder,tb_macsaud: 1500;N;MUNICIPIO IGNORADO - PA;MUNICIPIO IGNORADO - PA;Ignorado - PA;8
+base-territorial-2026-06,22,placeholder,tb_macsaud: 1590;N;REGIAO NAO DEFINIDA - PA;REGIAO NAO DEFINIDA - PA;Região não definida - PA;8
+base-territorial-2026-06,23,placeholder,tb_macsaud: 1600;N;MUNICIPIO IGNORADO - AP;MUNICIPIO IGNORADO - AP;Ignorado - AP;8
+base-territorial-2026-06,25,placeholder,tb_macsaud: 1690;N;REGIAO NAO DEFINIDA - AP;REGIAO NAO DEFINIDA - AP;Região não definida - AP;8
+base-territorial-2026-06,26,placeholder,tb_macsaud: 1700;N;MUNICIPIO IGNORADO - TO;MUNICIPIO IGNORADO - TO;Ignorado - TO;8
+base-territorial-2026-06,29,placeholder,tb_macsaud: 1790;N;REGIAO NAO DEFINIDA - TO;REGIAO NAO DEFINIDA - TO;Região não definida - TO;8
+base-territorial-2026-06,30,placeholder,tb_macsaud: 2100;N;MUNICIPIO IGNORADO - MA;MUNICIPIO IGNORADO - MA;Ignorado - MA;8
+base-territorial-2026-06,34,placeholder,tb_macsaud: 2190;N;REGIAO NAO DEFINIDA - MA;REGIAO NAO DEFINIDA - MA;Região não definida - MA;8
+base-territorial-2026-06,35,placeholder,tb_macsaud: 2200;N;MUNICIPIO IGNORADO - PI;MUNICIPIO IGNORADO - PI;Ignorado - PI;8
+base-territorial-2026-06,40,placeholder,tb_macsaud: 2290;N;REGIAO NAO DEFINIDA - PI;REGIAO NAO DEFINIDA - PI;Região não definida - PI;8
+base-territorial-2026-06,41,placeholder,tb_macsaud: 2300;N;MUNICIPIO IGNORADO - CE;MUNICIPIO IGNORADO - CE;Ignorado - CE;8
+base-territorial-2026-06,47,placeholder,tb_macsaud: 2400;N;MUNICIPIO IGNORADO - RN;MUNICIPIO IGNORADO - RN;Ignorado - RN;8
+base-territorial-2026-06,50,placeholder,tb_macsaud: 2490;N;REGIAO NAO DEFINIDA - RN;REGIAO NAO DEFINIDA - RN;Região não definida - RN;8
+base-territorial-2026-06,51,placeholder,tb_macsaud: 2500;N;MUNICIPIO IGNORADO - PB;MUNICIPIO IGNORADO - PB;Ignorado - PB;8
+base-territorial-2026-06,55,placeholder,rl_municip_macsaud: 120000;1200
+base-territorial-2026-06,55,placeholder,tb_macsaud: 2590;N;REGIAO NAO DEFINIDA - PB;REGIAO NAO DEFINIDA - PB;Região não definida - PB;8
+base-territorial-2026-06,56,placeholder,tb_macsaud: 2600;N;MUNICIPIO IGNORADO - PE;MUNICIPIO IGNORADO - PE;Ignorado - PE;8
+base-territorial-2026-06,61,placeholder,tb_macsaud: 2690;N;REGIAO NAO DEFINIDA - PE;REGIAO NAO DEFINIDA - PE;Região não definida - PE;8
+base-territorial-2026-06,62,placeholder,tb_macsaud: 2700;N;MUNICIPIO IGNORADO - AL;MUNICIPIO IGNORADO - AL;Município ignorado - AL;8
+base-territorial-2026-06,65,placeholder,tb_macsaud: 2800;N;MUNICIPIO IGNORADO - SE;MUNICIPIO IGNORADO - SE;Ignorado - SE;8
+base-territorial-2026-06,67,placeholder,tb_macsaud: 2890;N;REGIAO NAO DEFINIDA - SE;REGIAO NAO DEFINIDA - SE;Região não definida - SE;8
+base-territorial-2026-06,68,placeholder,tb_macsaud: 2900;N;MUNICIPIO IGNORADO - BA;MUNICIPIO IGNORADO - BA;Ignorado - BA;8
+base-territorial-2026-06,78,placeholder,rl_municip_macsaud: 130000;1300
+base-territorial-2026-06,78,placeholder,tb_macsaud: 3100;N;MUNICIPIO IGNORADO - MG;MUNICIPIO IGNORADO - MG;Ignorado - MG;8
+base-territorial-2026-06,79,region_without_municipality,tb_regsaud: 23002;S;2ª Região Caucaia - CE;2ª REGIAO CAUCAIA - CE;2ª Regiao Caucaia - CE;S
+base-territorial-2026-06,80,region_without_municipality,tb_regsaud: 23003;S;3ª Região Maracanaú - CE;3ª REGIAO MARACANAU - CE;3ª Regiao Maracanau - CE;S
+base-territorial-2026-06,81,region_without_municipality,tb_regsaud: 23004;S;4ª Região Baturité - CE;4ª REGIAO BATURITE - CE;4ª Regiao Baturite - CE;S
+base-territorial-2026-06,82,region_without_municipality,tb_regsaud: 23005;S;5ª Região Canindé - CE;5ª REGIAO CANINDE - CE;5ª Regiao Caninde - CE;S
+base-territorial-2026-06,83,region_without_municipality,tb_regsaud: 23006;S;6ª Região Itapipoca - CE;6ª REGIAO ITAPIPOCA - CE;6ª Regiao Itapipoca - CE;S
+base-territorial-2026-06,84,region_without_municipality,tb_regsaud: 23007;S;7ª Região Aracati - CE;7ª REGIAO ARACATI - CE;7ª Regiao Aracati - CE;S
+base-territorial-2026-06,85,region_without_municipality,tb_regsaud: 23008;S;8ª Região Quixadá - CE;8ª REGIAO QUIXADA - CE;8ª Regiao Quixada - CE;S
+base-territorial-2026-06,86,region_without_municipality,tb_regsaud: 23009;S;9ª Região Russas - CE;9ª REGIAO RUSSAS - CE;9ª Regiao Russas - CE;S
+base-territorial-2026-06,87,region_without_municipality,tb_regsaud: 23010;S;10ª Região Limoeiro do Norte - CE;10ª REGIAO LIMOEIRO DO NORTE - CE;10ª Regiao Limoeiro Do Norte - CE;S
+base-territorial-2026-06,89,region_without_municipality,tb_regsaud: 23012;S;12ª Região Acaraú - CE;12ª REGIAO ACARAU - CE;12ª Regiao Acarau - CE;S
+base-territorial-2026-06,90,region_without_municipality,tb_regsaud: 23013;S;13ª Região Tianguá - CE;13ª REGIAO TIANGUA - CE;13ª Regiao Tiangua - CE;S
+base-territorial-2026-06,91,region_without_municipality,tb_regsaud: 23014;S;14ª Região Tauá - CE;14ª REGIAO TAUA - CE;14ª Regiao Taua - CE;S
+base-territorial-2026-06,92,region_without_municipality,tb_regsaud: 23015;S;15ª Região Crateús - CE;15ª REGIAO CRATEUS - CE;15ª Regiao Crateus - CE;S
+base-territorial-2026-06,93,region_without_municipality,tb_regsaud: 23016;S;16ª Região Camocim - CE;16ª REGIAO CAMOCIM - CE;16ª Regiao Camocim - CE;S
+base-territorial-2026-06,94,region_without_municipality,tb_regsaud: 23017;S;17ª Região Icó - CE;17ª REGIAO ICO - CE;17ª Regiao Ico - CE;S
+base-territorial-2026-06,95,placeholder,tb_macsaud: 3200;N;MUNICIPIO IGNORADO - ES;MUNICIPIO IGNORADO - ES;Ignorado - ES;8
+base-territorial-2026-06,95,region_without_municipality,tb_regsaud: 23018;S;18ª Região Iguatú - CE;18ª REGIAO IGUATU - CE;18ª Regiao Iguatu - CE;S
+base-territorial-2026-06,96,region_without_municipality,tb_regsaud: 23019;S;19ª Região Brejo Santo - CE;19ª REGIAO BREJO SANTO - CE;19ª Regiao Brejo Santo - CE;S
+base-territorial-2026-06,97,region_without_municipality,tb_regsaud: 23020;S;20ª Região Crato - CE;20ª REGIAO CRATO - CE;20ª Regiao Crato - CE;S
+base-territorial-2026-06,98,region_without_municipality,tb_regsaud: 23021;S;21ª Região Juazeiro do Norte - CE;21ª REGIAO JUAZEIRO DO NORTE - CE;21ª Regiao Juazeiro Do Norte - CE;S
+base-territorial-2026-06,99,placeholder,tb_macsaud: 3290;N;REGIAO NAO DEFINIDA - ES;REGIAO NAO DEFINIDA - ES;Região não definida - ES;8
+base-territorial-2026-06,99,region_without_municipality,tb_regsaud: 23022;S;22ª Região Cascavel - CE;22ª REGIAO CASCAVEL - CE;22ª Regiao Cascavel - CE;S
+base-territorial-2026-06,100,placeholder,tb_macsaud: 3300;N;MUNICIPIO IGNORADO - RJ;MUNICIPIO IGNORADO - RJ;Ignorado - RJ;8
+base-territorial-2026-06,102,placeholder,tb_macsaud: 3390;N;REGIAO NAO DEFINIDA - RJ;REGIAO NAO DEFINIDA - RJ;Região não definida - RJ;8
+base-territorial-2026-06,103,placeholder,tb_macsaud: 3500;N;MUNICIPIO IGNORADO - SP;MUNICIPIO IGNORADO - SP;Município ignorado - SP;8
+base-territorial-2026-06,123,placeholder,tb_macsaud: 3590;N;REGIAO NAO DEFINIDA - SP;REGIAO NAO DEFINIDA - SP;Região não definida - SP;8
+base-territorial-2026-06,124,placeholder,tb_macsaud: 4100;N;MUNICIPIO IGNORADO - PR;MUNICIPIO IGNORADO - PR;Ignorado - PR;8
+base-territorial-2026-06,129,placeholder,tb_macsaud: 4190;N;REGIAO NAO DEFINIDA - PR;REGIAO NAO DEFINIDA - PR;Região não definida - PR;8
+base-territorial-2026-06,130,placeholder,tb_macsaud: 4200;N;MUNICÍPIO IGNORADO - SC;MUNICÍPIO IGNORADO - SC;Município ignorado - SC;8
+base-territorial-2026-06,139,placeholder,tb_macsaud: 4300;N;MUNICIPIO IGNORADO - RS;MUNICIPIO IGNORADO - RS;Ignorado - RS;8
+base-territorial-2026-06,141,placeholder,rl_municip_macsaud: 140000;1400
+base-territorial-2026-06,147,placeholder,tb_macsaud: 5000;N;MUNICIPIO IGNORADO - MS;MUNICIPIO IGNORADO - MS;Ignorado - MS;8
+base-territorial-2026-06,152,placeholder,tb_macsaud: 5090;N;REGIAO NAO DEFINIDA - MS;REGIAO NAO DEFINIDA - MS;Região não definida - MS;8
+base-territorial-2026-06,153,placeholder,tb_macsaud: 5100;N;MUNICIPIO IGNORADO - MT;MUNICIPIO IGNORADO - MT;Ignorado - MT;8
+base-territorial-2026-06,157,placeholder,rl_municip_macsaud: 150000;1500
+base-territorial-2026-06,160,placeholder,tb_macsaud: 5190;N;REGIAO NAO DEFINIDA - MT;REGIAO NAO DEFINIDA - MT;Região não definida - MT;8
+base-territorial-2026-06,161,placeholder,tb_macsaud: 5200;N;MUNICIPIO IGNORADO - GO;MUNICIPIO IGNORADO - GO;Ignorado - GO;8
+base-territorial-2026-06,167,placeholder,tb_macsaud: 5290;N;REGIAO NAO DEFINIDA - GO;REGIAO NAO DEFINIDA - GO;Região não definida - GO;8
+base-territorial-2026-06,168,region_without_municipality,tb_macsaud: 5301;N;BRASILIA;BRASILIA;Brasília;8
+base-territorial-2026-06,302,placeholder,rl_municip_macsaud: 160000;1600
+base-territorial-2026-06,319,placeholder,rl_municip_macsaud: 170000;1700
+base-territorial-2026-06,459,placeholder,rl_municip_macsaud: 210000;2100
+base-territorial-2026-06,461,region_without_municipality,tb_regsaud: 53002;S;Região de Saúde Oeste - DF;REGIAO DE SAUDE OESTE - DF;Regiao De Saude Oeste - DF;S
+base-territorial-2026-06,462,region_without_municipality,tb_regsaud: 53003;S;Região de Saúde Sudoeste - DF;REGIAO DE SAUDE SUDOESTE - DF;Regiao De Saude Sudoeste - DF;S
+base-territorial-2026-06,463,region_without_municipality,tb_regsaud: 53004;S;Região de Saúde Sul - DF;REGIAO DE SAUDE SUL - DF;Regiao De Saude Sul - DF;S
+base-territorial-2026-06,464,region_without_municipality,tb_regsaud: 53005;S;Região de Saúde Centro-Sul - DF;REGIAO DE SAUDE CENTRO-SUL - DF;Regiao De Saude Centro-Sul - DF;S
+base-territorial-2026-06,465,region_without_municipality,tb_regsaud: 53006;S;Região de Saúde Central - DF;REGIAO DE SAUDE CENTRAL - DF;Regiao De Saude Central - DF;S
+base-territorial-2026-06,466,region_without_municipality,tb_regsaud: 53007;S;Região de Saúde Norte - DF;REGIAO DE SAUDE NORTE - DF;Regiao De Saude Norte - DF;S
+base-territorial-2026-06,467,region_without_municipality,tb_regsaud: 53008;S;Região de Saúde Leste - DF;REGIAO DE SAUDE LESTE - DF;Regiao De Saude Leste - DF;S
+base-territorial-2026-06,677,placeholder,rl_municip_macsaud: 220000;2200
+base-territorial-2026-06,902,placeholder,rl_municip_macsaud: 230000;2300
+base-territorial-2026-06,1087,placeholder,rl_municip_macsaud: 240000;2400
+base-territorial-2026-06,1255,placeholder,rl_municip_macsaud: 250000;2500
+base-territorial-2026-06,1479,placeholder,rl_municip_macsaud: 260000;2600
+base-territorial-2026-06,1665,placeholder,rl_municip_macsaud: 270000;2700
+base-territorial-2026-06,1768,placeholder,rl_municip_macsaud: 280000;2800
+base-territorial-2026-06,1844,placeholder,rl_municip_macsaud: 290000;2900
+base-territorial-2026-06,3115,placeholder,rl_municip_macsaud: 320000;3200
+base-territorial-2026-06,3194,placeholder,rl_municip_macsaud: 330000;3300
+base-territorial-2026-06,3287,placeholder,rl_municip_macsaud: 350000;3500
+base-territorial-2026-06,3933,placeholder,rl_municip_macsaud: 410000;4100
+base-territorial-2026-06,4333,placeholder,rl_municip_macsaud: 420000;4200
+base-territorial-2026-06,4629,placeholder,rl_municip_macsaud: 430000;4300
+base-territorial-2026-06,5127,placeholder,rl_municip_macsaud: 500000;5000
+base-territorial-2026-06,5207,placeholder,rl_municip_macsaud: 510000;5100
+base-territorial-2026-06,5350,placeholder,rl_municip_macsaud: 520000;5200
+base-territorial-2026-06,5572,placeholder,rl_municip_regsaud: 530000;53001
+base-territorial-2026-06,5597,placeholder,rl_municip_macsaud: 530000;5302

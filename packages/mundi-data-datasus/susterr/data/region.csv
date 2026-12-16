@@ -1,0 +1,603 @@
+id,name,type,country_id,admin_level,short_code,valid_from,valid_to,_prov
+BR-CIR:11001,Vale do Jamari,health_region,BR,\N,11001,\N,\N,10
+BR-CIR:11002,Café,health_region,BR,\N,11002,\N,\N,10
+BR-CIR:11003,Central,health_region,BR,\N,11003,\N,\N,10
+BR-CIR:11004,Madeira-Mamoré,health_region,BR,\N,11004,\N,\N,10
+BR-CIR:11005,Zona da Mata,health_region,BR,\N,11005,\N,\N,10
+BR-CIR:11006,Cone Sul,health_region,BR,\N,11006,\N,\N,10
+BR-CIR:11007,Vale do Guaporé,health_region,BR,\N,11007,\N,\N,10
+BR-CIR:12001,Alto Acre,health_region,BR,\N,12001,\N,\N,10
+BR-CIR:12002,Baixo Acre e Purus,health_region,BR,\N,12002,\N,\N,10
+BR-CIR:12003,Juruá e Tarauacá/Envira,health_region,BR,\N,12003,\N,\N,10
+BR-CIR:13001,"Manaus, Entorno e Alto Rio Negro",health_region,BR,\N,13001,\N,\N,10
+BR-CIR:13002,Rio Negro e Solimões,health_region,BR,\N,13002,\N,\N,10
+BR-CIR:13003,Rio Madeira,health_region,BR,\N,13003,\N,\N,10
+BR-CIR:13004,Médio Amazonas,health_region,BR,\N,13004,\N,\N,10
+BR-CIR:13005,Baixo Amazonas,health_region,BR,\N,13005,\N,\N,10
+BR-CIR:13006,Regional Purus,health_region,BR,\N,13006,\N,\N,10
+BR-CIR:13007,Regional Juruá,health_region,BR,\N,13007,\N,\N,10
+BR-CIR:13008,Triângulo,health_region,BR,\N,13008,\N,\N,10
+BR-CIR:13009,Alto Solimões,health_region,BR,\N,13009,\N,\N,10
+BR-CIR:14001,Centro Norte,health_region,BR,\N,14001,\N,\N,10
+BR-CIR:14002,Sul,health_region,BR,\N,14002,\N,\N,10
+BR-CIR:15001,Araguaia,health_region,BR,\N,15001,\N,\N,10
+BR-CIR:15002,Baixo Amazonas,health_region,BR,\N,15002,\N,\N,10
+BR-CIR:15003,Carajás,health_region,BR,\N,15003,\N,\N,10
+BR-CIR:15004,Lago de Tucuruí,health_region,BR,\N,15004,\N,\N,10
+BR-CIR:15006,Metropolitana I,health_region,BR,\N,15006,\N,\N,10
+BR-CIR:15007,Metropolitana II,health_region,BR,\N,15007,\N,\N,10
+BR-CIR:15008,Metropolitana III,health_region,BR,\N,15008,\N,\N,10
+BR-CIR:15009,Rio Caetés,health_region,BR,\N,15009,\N,\N,10
+BR-CIR:15010,Tapajós,health_region,BR,\N,15010,\N,\N,10
+BR-CIR:15011,Tocantins,health_region,BR,\N,15011,\N,\N,10
+BR-CIR:15012,Xingu,health_region,BR,\N,15012,\N,\N,10
+BR-CIR:15013,Marajó I,health_region,BR,\N,15013,\N,\N,10
+BR-CIR:15014,Marajó II,health_region,BR,\N,15014,\N,\N,10
+BR-CIR:16001,Área Central,health_region,BR,\N,16001,\N,\N,10
+BR-CIR:16002,Área Norte,health_region,BR,\N,16002,\N,\N,10
+BR-CIR:16003,Área Sudoeste,health_region,BR,\N,16003,\N,\N,10
+BR-CIR:17001,Médio Norte Araguaia,health_region,BR,\N,17001,\N,\N,10
+BR-CIR:17002,Bico do Papagaio,health_region,BR,\N,17002,\N,\N,10
+BR-CIR:17003,Sudeste,health_region,BR,\N,17003,\N,\N,10
+BR-CIR:17004,Cerrado Tocantins Araguaia,health_region,BR,\N,17004,\N,\N,10
+BR-CIR:17005,Ilha do Bananal,health_region,BR,\N,17005,\N,\N,10
+BR-CIR:17006,Capim Dourado,health_region,BR,\N,17006,\N,\N,10
+BR-CIR:17007,Cantão,health_region,BR,\N,17007,\N,\N,10
+BR-CIR:17008,Amor Perfeito,health_region,BR,\N,17008,\N,\N,10
+BR-CIR:21001,Açailândia,health_region,BR,\N,21001,\N,\N,10
+BR-CIR:21002,Bacabal,health_region,BR,\N,21002,\N,\N,10
+BR-CIR:21003,Balsas,health_region,BR,\N,21003,\N,\N,10
+BR-CIR:21004,Barra do Corda,health_region,BR,\N,21004,\N,\N,10
+BR-CIR:21005,Caxias,health_region,BR,\N,21005,\N,\N,10
+BR-CIR:21006,Chapadinha,health_region,BR,\N,21006,\N,\N,10
+BR-CIR:21007,Codó,health_region,BR,\N,21007,\N,\N,10
+BR-CIR:21008,Imperatriz,health_region,BR,\N,21008,\N,\N,10
+BR-CIR:21009,Itapecuru Mirim,health_region,BR,\N,21009,\N,\N,10
+BR-CIR:21010,Pedreiras,health_region,BR,\N,21010,\N,\N,10
+BR-CIR:21011,Pinheiro,health_region,BR,\N,21011,\N,\N,10
+BR-CIR:21012,Presidente Dutra,health_region,BR,\N,21012,\N,\N,10
+BR-CIR:21013,Rosário,health_region,BR,\N,21013,\N,\N,10
+BR-CIR:21014,Santa Inês,health_region,BR,\N,21014,\N,\N,10
+BR-CIR:21015,São João dos Patos,health_region,BR,\N,21015,\N,\N,10
+BR-CIR:21016,São Luís,health_region,BR,\N,21016,\N,\N,10
+BR-CIR:21017,Timon,health_region,BR,\N,21017,\N,\N,10
+BR-CIR:21018,Viana,health_region,BR,\N,21018,\N,\N,10
+BR-CIR:21019,Zé Doca,health_region,BR,\N,21019,\N,\N,10
+BR-CIR:22001,Carnaubais,health_region,BR,\N,22001,\N,\N,10
+BR-CIR:22002,Chapada das Mangabeiras,health_region,BR,\N,22002,\N,\N,10
+BR-CIR:22003,Cocais,health_region,BR,\N,22003,\N,\N,10
+BR-CIR:22004,Entre Rios,health_region,BR,\N,22004,\N,\N,10
+BR-CIR:22005,Planície Litorânea,health_region,BR,\N,22005,\N,\N,10
+BR-CIR:22006,Serra da Capivara,health_region,BR,\N,22006,\N,\N,10
+BR-CIR:22007,Tabuleiros do Alto Parnaíba,health_region,BR,\N,22007,\N,\N,10
+BR-CIR:22008,Vale do Canindé,health_region,BR,\N,22008,\N,\N,10
+BR-CIR:22009,Vale do Rio Guaribas,health_region,BR,\N,22009,\N,2024-04-30,1
+BR-CIR:22009~2024,Vale do Rio Guaribas,health_region,BR,\N,22009,2024-04-30,\N,10
+BR-CIR:22010,Vale do Sambito,health_region,BR,\N,22010,\N,\N,10
+BR-CIR:22011,Vale dos Rios Piauí e Itaueiras,health_region,BR,\N,22011,\N,\N,10
+BR-CIR:22012,Chapada Vale do Rio Itaim,health_region,BR,\N,22012,2024-04-30,\N,10
+BR-CIR:23001,1ª Região Fortaleza,health_region,BR,\N,23001,\N,2024-11-27,2
+BR-CIR:23001~2024,1ª RS Fortaleza,health_region,BR,\N,23001,2024-11-27,\N,10
+BR-CIR:23002,2ª Região Caucaia,health_region,BR,\N,23002,\N,2024-11-27,2
+BR-CIR:23003,3ª Região Maracanaú,health_region,BR,\N,23003,\N,2024-11-27,2
+BR-CIR:23004,4ª Região Baturité,health_region,BR,\N,23004,\N,2024-11-27,2
+BR-CIR:23005,5ª Região Canindé,health_region,BR,\N,23005,\N,2024-11-27,2
+BR-CIR:23006,6ª Região Itapipoca,health_region,BR,\N,23006,\N,2024-11-27,2
+BR-CIR:23007,7ª Região Aracati,health_region,BR,\N,23007,\N,2024-11-27,2
+BR-CIR:23008,8ª Região Quixadá,health_region,BR,\N,23008,\N,2024-11-27,2
+BR-CIR:23009,9ª Região Russas,health_region,BR,\N,23009,\N,2024-11-27,2
+BR-CIR:23010,10ª Região Limoeiro do Norte,health_region,BR,\N,23010,\N,2024-11-27,2
+BR-CIR:23011,11ª Região Sobral,health_region,BR,\N,23011,\N,2024-11-27,2
+BR-CIR:23011~2024,5ª RS Sobral,health_region,BR,\N,23011,2024-11-27,\N,10
+BR-CIR:23012,12ª Região Acaraú,health_region,BR,\N,23012,\N,2024-11-27,2
+BR-CIR:23013,13ª Região Tianguá,health_region,BR,\N,23013,\N,2024-11-27,2
+BR-CIR:23014,14ª Região Tauá,health_region,BR,\N,23014,\N,2024-11-27,2
+BR-CIR:23015,15ª Região Crateús,health_region,BR,\N,23015,\N,2024-11-27,2
+BR-CIR:23016,16ª Região Camocim,health_region,BR,\N,23016,\N,2024-11-27,2
+BR-CIR:23017,17ª Região Icó,health_region,BR,\N,23017,\N,2024-11-27,2
+BR-CIR:23018,18ª Região Iguatú,health_region,BR,\N,23018,\N,2024-11-27,2
+BR-CIR:23019,19ª Região Brejo Santo,health_region,BR,\N,23019,\N,2024-11-27,2
+BR-CIR:23020,20ª Região Crato,health_region,BR,\N,23020,\N,2024-11-27,2
+BR-CIR:23021,21ª Região Juazeiro do Norte,health_region,BR,\N,23021,\N,2024-11-27,2
+BR-CIR:23022,22ª Região Cascavel,health_region,BR,\N,23022,\N,2024-11-27,2
+BR-CIR:23023,2ª RS Cariri,health_region,BR,\N,23023,2024-11-27,\N,10
+BR-CIR:23024,3ª RS Sertão Central,health_region,BR,\N,23024,2024-11-27,\N,10
+BR-CIR:23025,4ª RS Litoral Leste/Jaguaribe,health_region,BR,\N,23025,2024-11-27,\N,10
+BR-CIR:24001,1ª Região de Saúde - São José de Mipibu,health_region,BR,\N,24001,\N,\N,10
+BR-CIR:24002,2ª Região de Saúde - Mossoró,health_region,BR,\N,24002,\N,\N,10
+BR-CIR:24003,3ª Região de Saúde - João Câmara,health_region,BR,\N,24003,\N,\N,10
+BR-CIR:24004,4ª Região de Saúde - Caicó,health_region,BR,\N,24004,\N,\N,10
+BR-CIR:24005,5ª Região de Saúde - Santa Cruz,health_region,BR,\N,24005,\N,\N,10
+BR-CIR:24006,6ª Região de Saúde - Pau dos Ferros,health_region,BR,\N,24006,\N,\N,10
+BR-CIR:24007,7ª Região de Saúde - Metropolitana,health_region,BR,\N,24007,\N,\N,10
+BR-CIR:24008,8ª Região de Saúde - Açu,health_region,BR,\N,24008,\N,\N,10
+BR-CIR:25001,1ª Região Mata Atlântica,health_region,BR,\N,25001,\N,\N,10
+BR-CIR:25002,2ª Região,health_region,BR,\N,25002,\N,\N,10
+BR-CIR:25003,3ª Região,health_region,BR,\N,25003,\N,\N,10
+BR-CIR:25004,4ª Região,health_region,BR,\N,25004,\N,\N,10
+BR-CIR:25005,5ª Região,health_region,BR,\N,25005,\N,\N,10
+BR-CIR:25006,6ª Região,health_region,BR,\N,25006,\N,\N,10
+BR-CIR:25007,7ª Região,health_region,BR,\N,25007,\N,\N,10
+BR-CIR:25008,8ª Região,health_region,BR,\N,25008,\N,\N,10
+BR-CIR:25009,9ª Região,health_region,BR,\N,25009,\N,\N,10
+BR-CIR:25010,10ª Região,health_region,BR,\N,25010,\N,\N,10
+BR-CIR:25011,11ª Região,health_region,BR,\N,25011,\N,\N,10
+BR-CIR:25012,12ª Região,health_region,BR,\N,25012,\N,\N,10
+BR-CIR:25013,13ª Região,health_region,BR,\N,25013,\N,\N,10
+BR-CIR:25014,14ª Região,health_region,BR,\N,25014,\N,\N,10
+BR-CIR:25015,15ª Região,health_region,BR,\N,25015,\N,\N,10
+BR-CIR:25016,16ª Região,health_region,BR,\N,25016,\N,\N,10
+BR-CIR:26001,X Região de Saúde,health_region,BR,\N,26001,\N,\N,10
+BR-CIR:26002,VI Região de Saúde,health_region,BR,\N,26002,\N,\N,10
+BR-CIR:26003,IV Região de Saúde,health_region,BR,\N,26003,\N,\N,10
+BR-CIR:26004,V Região de Saúde,health_region,BR,\N,26004,\N,\N,10
+BR-CIR:26005,XII Região de Saúde,health_region,BR,\N,26005,\N,\N,10
+BR-CIR:26006,II Região de Saúde,health_region,BR,\N,26006,\N,\N,10
+BR-CIR:26007,IX Região de Saúde,health_region,BR,\N,26007,\N,\N,10
+BR-CIR:26008,III Região de Saúde,health_region,BR,\N,26008,\N,\N,10
+BR-CIR:26009,VIII Região de Saúde,health_region,BR,\N,26009,\N,\N,10
+BR-CIR:26010,I Região de Saúde,health_region,BR,\N,26010,\N,\N,10
+BR-CIR:26011,VII Região de Saúde,health_region,BR,\N,26011,\N,\N,10
+BR-CIR:26012,XI Região de Saúde,health_region,BR,\N,26012,\N,\N,10
+BR-CIR:27001,1ª Região de Saúde,health_region,BR,\N,27001,\N,\N,10
+BR-CIR:27002,2ª Região de Saúde,health_region,BR,\N,27002,\N,\N,10
+BR-CIR:27003,3ª Região de Saúde,health_region,BR,\N,27003,\N,\N,10
+BR-CIR:27004,4ª Região de Saúde,health_region,BR,\N,27004,\N,\N,10
+BR-CIR:27005,5ª Região de Saúde,health_region,BR,\N,27005,\N,\N,10
+BR-CIR:27006,6ª Região de Saúde,health_region,BR,\N,27006,\N,\N,10
+BR-CIR:27007,7ª Região de Saúde,health_region,BR,\N,27007,\N,\N,10
+BR-CIR:27008,8ª Região de Saúde,health_region,BR,\N,27008,\N,\N,10
+BR-CIR:27009,9ª Região de Saúde,health_region,BR,\N,27009,\N,\N,10
+BR-CIR:27010,10ª Região de Saúde,health_region,BR,\N,27010,\N,\N,10
+BR-CIR:28001,Aracaju,health_region,BR,\N,28001,\N,\N,10
+BR-CIR:28002,Estância,health_region,BR,\N,28002,\N,\N,10
+BR-CIR:28003,Itabaiana,health_region,BR,\N,28003,\N,\N,10
+BR-CIR:28004,Lagarto,health_region,BR,\N,28004,\N,\N,10
+BR-CIR:28005,Nossa Senhora da Glória,health_region,BR,\N,28005,\N,\N,10
+BR-CIR:28006,Nossa Senhora do Socorro,health_region,BR,\N,28006,\N,\N,10
+BR-CIR:28007,Propriá,health_region,BR,\N,28007,\N,\N,10
+BR-CIR:29001,Alagoinhas,health_region,BR,\N,29001,\N,\N,10
+BR-CIR:29002,Barreiras,health_region,BR,\N,29002,\N,\N,10
+BR-CIR:29003,Brumado,health_region,BR,\N,29003,\N,\N,10
+BR-CIR:29004,Camaçari,health_region,BR,\N,29004,\N,\N,10
+BR-CIR:29005,Cruz das Almas,health_region,BR,\N,29005,\N,\N,10
+BR-CIR:29006,Feira de Santana,health_region,BR,\N,29006,\N,\N,10
+BR-CIR:29007,Guanambi,health_region,BR,\N,29007,\N,\N,10
+BR-CIR:29008,Ibotirama,health_region,BR,\N,29008,\N,\N,10
+BR-CIR:29009,Ilhéus,health_region,BR,\N,29009,\N,\N,10
+BR-CIR:29010,Irecê,health_region,BR,\N,29010,\N,\N,10
+BR-CIR:29011,Itaberaba,health_region,BR,\N,29011,\N,\N,10
+BR-CIR:29012,Itabuna,health_region,BR,\N,29012,\N,\N,10
+BR-CIR:29013,Itapetinga,health_region,BR,\N,29013,\N,\N,10
+BR-CIR:29014,Jacobina,health_region,BR,\N,29014,\N,\N,10
+BR-CIR:29015,Jequié,health_region,BR,\N,29015,\N,\N,10
+BR-CIR:29016,Juazeiro,health_region,BR,\N,29016,\N,\N,10
+BR-CIR:29017,Paulo Afonso,health_region,BR,\N,29017,\N,\N,10
+BR-CIR:29018,Porto Seguro,health_region,BR,\N,29018,\N,\N,10
+BR-CIR:29019,Ribeira do Pombal,health_region,BR,\N,29019,\N,\N,10
+BR-CIR:29020,Salvador,health_region,BR,\N,29020,\N,\N,10
+BR-CIR:29021,Santa Maria da Vitória,health_region,BR,\N,29021,\N,\N,10
+BR-CIR:29022,Santo Antônio de Jesus,health_region,BR,\N,29022,\N,\N,10
+BR-CIR:29023,Seabra,health_region,BR,\N,29023,\N,\N,10
+BR-CIR:29024,Senhor do Bonfim,health_region,BR,\N,29024,\N,\N,10
+BR-CIR:29025,Serrinha,health_region,BR,\N,29025,\N,\N,10
+BR-CIR:29026,Teixeira de Freitas,health_region,BR,\N,29026,\N,\N,10
+BR-CIR:29027,Valença,health_region,BR,\N,29027,\N,\N,10
+BR-CIR:29028,Vitória da Conquista,health_region,BR,\N,29028,\N,\N,10
+BR-CIR:31001,Alfenas/Machado,health_region,BR,\N,31001,\N,\N,10
+BR-CIR:31002,Guaxupé,health_region,BR,\N,31002,\N,\N,10
+BR-CIR:31003,Itajubá,health_region,BR,\N,31003,\N,\N,10
+BR-CIR:31004,Lavras,health_region,BR,\N,31004,\N,\N,10
+BR-CIR:31006,Poços de Caldas,health_region,BR,\N,31006,\N,\N,10
+BR-CIR:31007,Pouso Alegre/Santa Rita do Sapucaí,health_region,BR,\N,31007,\N,\N,10
+BR-CIR:31008,São Lourenço,health_region,BR,\N,31008,\N,\N,10
+BR-CIR:31009,São Sebastião do Paraíso,health_region,BR,\N,31009,\N,\N,10
+BR-CIR:31010,Três Corações,health_region,BR,\N,31010,\N,\N,10
+BR-CIR:31011,Três Pontas,health_region,BR,\N,31011,\N,\N,10
+BR-CIR:31012,Varginha,health_region,BR,\N,31012,\N,\N,10
+BR-CIR:31013,Barbacena,health_region,BR,\N,31013,\N,\N,10
+BR-CIR:31015,São João Del Rei,health_region,BR,\N,31015,\N,\N,10
+BR-CIR:31016,Belo Horizonte/Nova Lima/Santa Luzia,health_region,BR,\N,31016,\N,\N,10
+BR-CIR:31017,Betim,health_region,BR,\N,31017,\N,\N,10
+BR-CIR:31018,Contagem,health_region,BR,\N,31018,\N,\N,10
+BR-CIR:31019,Curvelo,health_region,BR,\N,31019,\N,\N,10
+BR-CIR:31020,Guanhães,health_region,BR,\N,31020,\N,\N,10
+BR-CIR:31021,Itabira,health_region,BR,\N,31021,\N,\N,10
+BR-CIR:31022,Ouro Preto,health_region,BR,\N,31022,\N,\N,10
+BR-CIR:31023,João Monlevade,health_region,BR,\N,31023,\N,\N,10
+BR-CIR:31024,Sete Lagoas,health_region,BR,\N,31024,\N,\N,10
+BR-CIR:31025,Vespasiano/Lagoa Santa,health_region,BR,\N,31025,\N,\N,10
+BR-CIR:31026,Diamantina/Itamarandiba,health_region,BR,\N,31026,\N,\N,10
+BR-CIR:31027,Turmalina/Minas Novas/Capelinha,health_region,BR,\N,31027,\N,\N,10
+BR-CIR:31028,Bom Despacho,health_region,BR,\N,31028,\N,\N,10
+BR-CIR:31030,Formiga,health_region,BR,\N,31030,\N,\N,10
+BR-CIR:31031,Itaúna,health_region,BR,\N,31031,\N,\N,10
+BR-CIR:31032,Pará de Minas/Nova Serrana,health_region,BR,\N,31032,\N,\N,10
+BR-CIR:31034,Caratinga,health_region,BR,\N,31034,\N,\N,10
+BR-CIR:31035,Coronel Fabriciano/Timóteo,health_region,BR,\N,31035,\N,\N,10
+BR-CIR:31036,Governador Valadares,health_region,BR,\N,31036,\N,\N,10
+BR-CIR:31037,Ipatinga,health_region,BR,\N,31037,\N,\N,10
+BR-CIR:31038,Mantena/Itabirinha,health_region,BR,\N,31038,\N,\N,10
+BR-CIR:31040,Resplendor,health_region,BR,\N,31040,\N,\N,10
+BR-CIR:31041,Além Paraíba,health_region,BR,\N,31041,\N,\N,10
+BR-CIR:31042,Carangola,health_region,BR,\N,31042,\N,\N,10
+BR-CIR:31044,Leopoldina/Cataguases,health_region,BR,\N,31044,\N,\N,10
+BR-CIR:31045,Muriaé,health_region,BR,\N,31045,\N,\N,10
+BR-CIR:31046,Santos Dumont,health_region,BR,\N,31046,\N,\N,10
+BR-CIR:31047,São João Nepomuceno,health_region,BR,\N,31047,\N,\N,10
+BR-CIR:31048,Ubá,health_region,BR,\N,31048,\N,\N,10
+BR-CIR:31049,Brasília de Minas/São Francisco,health_region,BR,\N,31049,\N,2024-04-30,1
+BR-CIR:31050,Coração de Jesus,health_region,BR,\N,31050,\N,\N,10
+BR-CIR:31051,Francisco Sá,health_region,BR,\N,31051,\N,\N,10
+BR-CIR:31052,Janaúba/Monte Azul,health_region,BR,\N,31052,\N,\N,10
+BR-CIR:31053,Januária,health_region,BR,\N,31053,\N,\N,10
+BR-CIR:31055,Pirapora,health_region,BR,\N,31055,\N,\N,10
+BR-CIR:31057,Patos de Minas,health_region,BR,\N,31057,\N,\N,10
+BR-CIR:31058,Unaí/Paracatu,health_region,BR,\N,31058,\N,\N,10
+BR-CIR:31059,Manhuaçu,health_region,BR,\N,31059,\N,\N,10
+BR-CIR:31060,Ponte Nova,health_region,BR,\N,31060,\N,\N,10
+BR-CIR:31061,Viçosa,health_region,BR,\N,31061,\N,\N,10
+BR-CIR:31062,Águas Formosas,health_region,BR,\N,31062,\N,\N,10
+BR-CIR:31064,Araçuaí,health_region,BR,\N,31064,\N,\N,10
+BR-CIR:31065,Itaobim,health_region,BR,\N,31065,\N,\N,10
+BR-CIR:31066,Nanuque,health_region,BR,\N,31066,\N,\N,10
+BR-CIR:31067,Padre Paraíso,health_region,BR,\N,31067,\N,\N,10
+BR-CIR:31068,Pedra azul,health_region,BR,\N,31068,\N,\N,10
+BR-CIR:31070,Araxá,health_region,BR,\N,31070,\N,\N,10
+BR-CIR:31071,Frutal/Iturama,health_region,BR,\N,31071,\N,\N,10
+BR-CIR:31072,Uberaba,health_region,BR,\N,31072,\N,\N,10
+BR-CIR:31073,Ituiutaba,health_region,BR,\N,31073,\N,\N,10
+BR-CIR:31074,Patrocínio/Monte Carmelo,health_region,BR,\N,31074,\N,\N,10
+BR-CIR:31075,Uberlândia/Araguari,health_region,BR,\N,31075,\N,\N,10
+BR-CIR:31076,Manga,health_region,BR,\N,31076,\N,\N,10
+BR-CIR:31077,João Pinheiro,health_region,BR,\N,31077,\N,\N,10
+BR-CIR:31078,Congonhas,health_region,BR,\N,31078,\N,\N,10
+BR-CIR:31079,Conselheiro Lafaiete,health_region,BR,\N,31079,\N,\N,10
+BR-CIR:31080,Peçanha/São João Evangelista,health_region,BR,\N,31080,\N,2024-04-30,1
+BR-CIR:31081,Santa Maria do Suaçuí,health_region,BR,\N,31081,\N,2024-04-30,1
+BR-CIR:31082,São Gotardo,health_region,BR,\N,31082,\N,\N,10
+BR-CIR:31083,Bocaiúva,health_region,BR,\N,31083,\N,\N,10
+BR-CIR:31084,Montes Claros,health_region,BR,\N,31084,\N,\N,10
+BR-CIR:31085,Taiobeiras,health_region,BR,\N,31085,\N,\N,10
+BR-CIR:31086,Divinópolis,health_region,BR,\N,31086,\N,\N,10
+BR-CIR:31087,Lagoa da Prata/Santo Antônio do Monte,health_region,BR,\N,31087,\N,\N,10
+BR-CIR:31088,Oliveira/Santo Antônio do Amparo,health_region,BR,\N,31088,\N,\N,10
+BR-CIR:31089,Campo Belo,health_region,BR,\N,31089,\N,\N,10
+BR-CIR:31090,Lima Duarte,health_region,BR,\N,31090,\N,\N,10
+BR-CIR:31091,Cássia,health_region,BR,\N,31091,\N,\N,10
+BR-CIR:31092,Passos,health_region,BR,\N,31092,\N,\N,10
+BR-CIR:31093,Piumhi,health_region,BR,\N,31093,\N,\N,10
+BR-CIR:31094,Almenara/Jacinto,health_region,BR,\N,31094,\N,\N,10
+BR-CIR:31095,Serro,health_region,BR,\N,31095,\N,\N,10
+BR-CIR:31096,Itambacuri,health_region,BR,\N,31096,\N,\N,10
+BR-CIR:31097,Juiz de Fora,health_region,BR,\N,31097,\N,\N,10
+BR-CIR:31098,Salinas,health_region,BR,\N,31098,\N,\N,10
+BR-CIR:31099,Teófilo Otoni/Malacacheta,health_region,BR,\N,31099,\N,\N,10
+BR-CIR:31100,São Francisco,health_region,BR,\N,31100,2024-04-30,\N,10
+BR-CIR:31101,Brasília de Minas,health_region,BR,\N,31101,2024-04-30,\N,10
+BR-CIR:31102,Peçanha/São João Evangelista/Santa Maria do Suaçuí,health_region,BR,\N,31102,2024-04-30,\N,10
+BR-CIR:32001,Central,health_region,BR,\N,32001,2025-04-03,\N,10
+BR-CIR:32002,Metropolitana,health_region,BR,\N,32002,\N,\N,10
+BR-CIR:32003,Norte,health_region,BR,\N,32003,2025-04-03,\N,10
+BR-CIR:32004,Sul,health_region,BR,\N,32004,\N,\N,10
+BR-CIR:32005,Central Norte,health_region,BR,\N,32005,\N,2025-04-03,4
+BR-CIR:33001,Baia da Ilha Grande,health_region,BR,\N,33001,\N,\N,10
+BR-CIR:33002,Baixada Litorânea,health_region,BR,\N,33002,\N,\N,10
+BR-CIR:33003,Centro-Sul,health_region,BR,\N,33003,\N,\N,10
+BR-CIR:33004,Médio Paraíba,health_region,BR,\N,33004,\N,\N,10
+BR-CIR:33005,Metropolitana I,health_region,BR,\N,33005,\N,\N,10
+BR-CIR:33006,Metropolitana II,health_region,BR,\N,33006,\N,\N,10
+BR-CIR:33007,Noroeste,health_region,BR,\N,33007,\N,\N,10
+BR-CIR:33008,Norte,health_region,BR,\N,33008,\N,\N,10
+BR-CIR:33009,Serrana,health_region,BR,\N,33009,\N,\N,10
+BR-CIR:35011,Alto do Tietê,health_region,BR,\N,35011,\N,\N,10
+BR-CIR:35012,Franco da Rocha,health_region,BR,\N,35012,\N,\N,10
+BR-CIR:35013,Mananciais,health_region,BR,\N,35013,\N,\N,10
+BR-CIR:35014,Rota dos Bandeirantes,health_region,BR,\N,35014,\N,\N,10
+BR-CIR:35015,Grande ABC,health_region,BR,\N,35015,\N,\N,10
+BR-CIR:35016,São Paulo,health_region,BR,\N,35016,\N,\N,10
+BR-CIR:35021,Central do DRS II,health_region,BR,\N,35021,\N,\N,10
+BR-CIR:35022,Lagos do DRS II,health_region,BR,\N,35022,\N,\N,10
+BR-CIR:35023,Consórcios do DRS II,health_region,BR,\N,35023,\N,\N,10
+BR-CIR:35031,Central do DRS III,health_region,BR,\N,35031,\N,\N,10
+BR-CIR:35032,Centro Oeste do DRS III,health_region,BR,\N,35032,\N,2024-04-30,1
+BR-CIR:35032~2024,Coração do DRS III,health_region,BR,\N,35032,2024-04-30,\N,10
+BR-CIR:35033,Norte do DRS III,health_region,BR,\N,35033,\N,2024-04-30,1
+BR-CIR:35033~2024,Noroeste do DRS III,health_region,BR,\N,35033,2024-04-30,\N,10
+BR-CIR:35034,Coração do DRS III,health_region,BR,\N,35034,\N,2024-04-30,1
+BR-CIR:35041,Baixada Santista,health_region,BR,\N,35041,\N,\N,10
+BR-CIR:35051,Norte - Barretos,health_region,BR,\N,35051,\N,\N,10
+BR-CIR:35052,Sul - Barretos,health_region,BR,\N,35052,\N,\N,10
+BR-CIR:35061,Vale do Jurumirim,health_region,BR,\N,35061,\N,\N,10
+BR-CIR:35062,Bauru,health_region,BR,\N,35062,\N,\N,10
+BR-CIR:35063,Polo Cuesta,health_region,BR,\N,35063,\N,\N,10
+BR-CIR:35064,Jaú,health_region,BR,\N,35064,\N,\N,10
+BR-CIR:35065,Lins,health_region,BR,\N,35065,\N,\N,10
+BR-CIR:35071,Bragança,health_region,BR,\N,35071,\N,\N,10
+BR-CIR:35072,Região Metropolitana de Campinas,health_region,BR,\N,35072,\N,\N,10
+BR-CIR:35073,Jundiaí,health_region,BR,\N,35073,\N,\N,10
+BR-CIR:35074,Circuito das Águas,health_region,BR,\N,35074,\N,\N,10
+BR-CIR:35081,Três Colinas,health_region,BR,\N,35081,\N,\N,10
+BR-CIR:35082,Alta Anhanguera,health_region,BR,\N,35082,\N,\N,10
+BR-CIR:35083,Alta Mogiana,health_region,BR,\N,35083,\N,\N,10
+BR-CIR:35091,Adamantina,health_region,BR,\N,35091,\N,\N,10
+BR-CIR:35092,Assis,health_region,BR,\N,35092,\N,\N,10
+BR-CIR:35093,Marília,health_region,BR,\N,35093,\N,\N,10
+BR-CIR:35094,Ourinhos,health_region,BR,\N,35094,\N,\N,10
+BR-CIR:35095,Tupã,health_region,BR,\N,35095,\N,\N,10
+BR-CIR:35101,Araras,health_region,BR,\N,35101,\N,\N,10
+BR-CIR:35102,Limeira,health_region,BR,\N,35102,\N,\N,10
+BR-CIR:35103,Piracicaba,health_region,BR,\N,35103,\N,\N,10
+BR-CIR:35104,Rio Claro,health_region,BR,\N,35104,\N,\N,10
+BR-CIR:35111,Alta Paulista,health_region,BR,\N,35111,\N,\N,10
+BR-CIR:35112,Alta Sorocabana,health_region,BR,\N,35112,\N,\N,10
+BR-CIR:35113,Alto Capivari,health_region,BR,\N,35113,\N,\N,10
+BR-CIR:35114,Extremo Oeste Paulista,health_region,BR,\N,35114,\N,\N,10
+BR-CIR:35115,Pontal do Paranapanema,health_region,BR,\N,35115,\N,\N,10
+BR-CIR:35121,Vale do Ribeira,health_region,BR,\N,35121,\N,\N,10
+BR-CIR:35131,Horizonte Verde,health_region,BR,\N,35131,\N,\N,10
+BR-CIR:35132,Aquífero Guarani,health_region,BR,\N,35132,\N,\N,10
+BR-CIR:35133,Vale das Cachoeiras,health_region,BR,\N,35133,\N,\N,10
+BR-CIR:35141,Baixa Mogiana,health_region,BR,\N,35141,\N,\N,10
+BR-CIR:35142,Mantiqueira,health_region,BR,\N,35142,\N,\N,10
+BR-CIR:35143,Rio Pardo,health_region,BR,\N,35143,\N,\N,10
+BR-CIR:35151,Catanduva,health_region,BR,\N,35151,\N,\N,10
+BR-CIR:35152,Santa Fé do Sul,health_region,BR,\N,35152,\N,\N,10
+BR-CIR:35153,Jales,health_region,BR,\N,35153,\N,\N,10
+BR-CIR:35154,Fernandópolis,health_region,BR,\N,35154,\N,\N,10
+BR-CIR:35155,São José do Rio Preto,health_region,BR,\N,35155,\N,\N,10
+BR-CIR:35156,José Bonifácio,health_region,BR,\N,35156,\N,\N,10
+BR-CIR:35157,Votuporanga,health_region,BR,\N,35157,\N,\N,10
+BR-CIR:35161,Itapetininga,health_region,BR,\N,35161,\N,\N,10
+BR-CIR:35162,Itapeva,health_region,BR,\N,35162,\N,\N,10
+BR-CIR:35163,Sorocaba,health_region,BR,\N,35163,\N,\N,10
+BR-CIR:35171,Alto Vale do Paraíba,health_region,BR,\N,35171,\N,\N,10
+BR-CIR:35172,Circuito da Fé e Vale Histórico,health_region,BR,\N,35172,\N,\N,10
+BR-CIR:35173,Litoral Norte,health_region,BR,\N,35173,\N,\N,10
+BR-CIR:35174,Vale do Paraíba/Região Serrana,health_region,BR,\N,35174,\N,\N,10
+BR-CIR:41001,1ª RS Paranaguá,health_region,BR,\N,41001,\N,\N,10
+BR-CIR:41002,2ª RS Metropolitana,health_region,BR,\N,41002,\N,\N,10
+BR-CIR:41003,3ª RS Ponta Grossa,health_region,BR,\N,41003,\N,\N,10
+BR-CIR:41004,4ª RS Irati,health_region,BR,\N,41004,\N,\N,10
+BR-CIR:41005,5ª RS Guarapuava,health_region,BR,\N,41005,\N,\N,10
+BR-CIR:41006,6ª RS União da Vitória,health_region,BR,\N,41006,\N,\N,10
+BR-CIR:41007,7ª RS Pato Branco,health_region,BR,\N,41007,\N,\N,10
+BR-CIR:41008,8ª RS Francisco Beltrão,health_region,BR,\N,41008,\N,\N,10
+BR-CIR:41009,9ª RS Foz do Iguaçu,health_region,BR,\N,41009,\N,\N,10
+BR-CIR:41010,10ª RS Cascavel,health_region,BR,\N,41010,\N,\N,10
+BR-CIR:41011,11ª RS Campo Mourão,health_region,BR,\N,41011,\N,\N,10
+BR-CIR:41012,12ª RS Umuarama,health_region,BR,\N,41012,\N,\N,10
+BR-CIR:41013,13ª RS Cianorte,health_region,BR,\N,41013,\N,\N,10
+BR-CIR:41014,14ª RS Paranavaí,health_region,BR,\N,41014,\N,\N,10
+BR-CIR:41015,15ª RS Maringá,health_region,BR,\N,41015,\N,\N,10
+BR-CIR:41016,16ª RS Apucarana,health_region,BR,\N,41016,\N,\N,10
+BR-CIR:41017,17ª RS Londrina,health_region,BR,\N,41017,\N,\N,10
+BR-CIR:41018,18ª RS Cornélio Procópio,health_region,BR,\N,41018,\N,\N,10
+BR-CIR:41019,19ª RS Jacarezinho,health_region,BR,\N,41019,\N,\N,10
+BR-CIR:41020,20ª RS Toledo,health_region,BR,\N,41020,\N,\N,10
+BR-CIR:41021,21ª RS Telêmaco Borba,health_region,BR,\N,41021,\N,\N,10
+BR-CIR:41022,22ª RS Ivaiporã,health_region,BR,\N,41022,\N,\N,10
+BR-CIR:42001,Extremo Oeste,health_region,BR,\N,42001,\N,\N,10
+BR-CIR:42002,Oeste,health_region,BR,\N,42002,\N,\N,10
+BR-CIR:42003,Xanxerê,health_region,BR,\N,42003,\N,\N,10
+BR-CIR:42004,Alto Vale do Itajaí,health_region,BR,\N,42004,\N,\N,10
+BR-CIR:42005,Foz do Rio Itajaí,health_region,BR,\N,42005,\N,\N,10
+BR-CIR:42006,Médio Vale do Itajaí,health_region,BR,\N,42006,\N,\N,10
+BR-CIR:42007,Grande Florianópolis,health_region,BR,\N,42007,\N,\N,10
+BR-CIR:42008,Meio Oeste,health_region,BR,\N,42008,\N,\N,10
+BR-CIR:42009,Alto Vale do Rio do Peixe,health_region,BR,\N,42009,\N,\N,10
+BR-CIR:42010,Alto Uruguai Catarinense,health_region,BR,\N,42010,\N,\N,10
+BR-CIR:42011,Nordeste,health_region,BR,\N,42011,\N,\N,10
+BR-CIR:42012,Planalto Norte,health_region,BR,\N,42012,\N,\N,10
+BR-CIR:42013,Serra Catarinense,health_region,BR,\N,42013,\N,\N,10
+BR-CIR:42014,Extremo Sul Catarinense,health_region,BR,\N,42014,\N,\N,10
+BR-CIR:42015,Carbonífera,health_region,BR,\N,42015,\N,\N,10
+BR-CIR:42016,Laguna,health_region,BR,\N,42016,\N,\N,10
+BR-CIR:42017,Vale do Itapocú,health_region,BR,\N,42017,\N,\N,10
+BR-CIR:43001,Região 01 - Verdes Campos,health_region,BR,\N,43001,\N,\N,10
+BR-CIR:43002,Região 02 - Entre Rios,health_region,BR,\N,43002,\N,\N,10
+BR-CIR:43003,Região 03 - Fronteira Oeste,health_region,BR,\N,43003,\N,\N,10
+BR-CIR:43004,Região 04 - Belas Praias,health_region,BR,\N,43004,\N,\N,10
+BR-CIR:43005,Região 05 - Bons Ventos,health_region,BR,\N,43005,\N,\N,10
+BR-CIR:43006,Região 06 - Vale do Paranhana e Costa Serra,health_region,BR,\N,43006,\N,\N,10
+BR-CIR:43007,Região 07 - Vale dos Sinos,health_region,BR,\N,43007,\N,\N,10
+BR-CIR:43008,Região 08 - Vale do Caí e Metropolitana,health_region,BR,\N,43008,\N,\N,10
+BR-CIR:43009,Região 09 - Carbonífera/Costa Doce,health_region,BR,\N,43009,\N,\N,10
+BR-CIR:43010,Região 10 - Capital e Vale do Gravataí,health_region,BR,\N,43010,\N,\N,10
+BR-CIR:43011,Região 11 - Sete Povos das Missões,health_region,BR,\N,43011,\N,\N,10
+BR-CIR:43012,Região 12 - Portal das Missões,health_region,BR,\N,43012,\N,\N,10
+BR-CIR:43013,Região 13 - Diversidade,health_region,BR,\N,43013,\N,\N,10
+BR-CIR:43014,Região 14 - Fronteira Noroeste,health_region,BR,\N,43014,\N,\N,10
+BR-CIR:43015,Região 15 - Caminho das Águas,health_region,BR,\N,43015,\N,\N,10
+BR-CIR:43016,Região 16 - Alto Uruguai Gaúcho,health_region,BR,\N,43016,\N,\N,10
+BR-CIR:43017,Região 17 - Planalto,health_region,BR,\N,43017,\N,\N,10
+BR-CIR:43018,Região 18 - Araucárias,health_region,BR,\N,43018,\N,\N,10
+BR-CIR:43019,Região 19 - Botucaraí,health_region,BR,\N,43019,\N,\N,10
+BR-CIR:43020,Região 20 - Rota da Produção,health_region,BR,\N,43020,\N,\N,10
+BR-CIR:43021,Região 21 - Sul,health_region,BR,\N,43021,\N,\N,10
+BR-CIR:43022,Região 22 - Pampa,health_region,BR,\N,43022,\N,\N,10
+BR-CIR:43023,Região 23 - Caxias e Hortênsias,health_region,BR,\N,43023,\N,\N,10
+BR-CIR:43024,Região 24 - Campos de Cima da Serra,health_region,BR,\N,43024,\N,\N,10
+BR-CIR:43025,Região 25 - Vinhedos e Basalto,health_region,BR,\N,43025,\N,\N,10
+BR-CIR:43026,Região 26 - Uva Vale,health_region,BR,\N,43026,\N,\N,10
+BR-CIR:43027,Região 27 - Jacuí Centro,health_region,BR,\N,43027,\N,\N,10
+BR-CIR:43028,Região 28 - Vinte e Oito,health_region,BR,\N,43028,\N,\N,10
+BR-CIR:43029,Região 29 - Vales e Montanhas,health_region,BR,\N,43029,\N,\N,10
+BR-CIR:43030,Região 30 - Vale da Luz,health_region,BR,\N,43030,\N,\N,10
+BR-CIR:50001,Campo Grande,health_region,BR,\N,50001,\N,2025-04-03,4
+BR-CIR:50002,Corumbá,health_region,BR,\N,50002,\N,2025-04-03,4
+BR-CIR:50003,Dourados,health_region,BR,\N,50003,\N,2025-04-03,4
+BR-CIR:50004,Três Lagoas,health_region,BR,\N,50004,\N,2025-04-03,4
+BR-CIR:50009,Baixo Pantanal,health_region,BR,\N,50009,2025-04-03,\N,10
+BR-CIR:50010,Pantanal,health_region,BR,\N,50010,2025-04-03,\N,10
+BR-CIR:50011,Centro,health_region,BR,\N,50011,2025-04-03,\N,10
+BR-CIR:50012,Centro Sul,health_region,BR,\N,50012,2025-04-03,\N,10
+BR-CIR:50013,Leste,health_region,BR,\N,50013,2025-04-03,\N,10
+BR-CIR:50014,Nordeste,health_region,BR,\N,50014,2025-04-03,\N,10
+BR-CIR:50015,Norte,health_region,BR,\N,50015,2025-04-03,\N,10
+BR-CIR:50016,Sudeste,health_region,BR,\N,50016,2025-04-03,\N,10
+BR-CIR:50017,Sul Fronteira,health_region,BR,\N,50017,2025-04-03,\N,10
+BR-CIR:51001,Alto Tapajós,health_region,BR,\N,51001,\N,\N,10
+BR-CIR:51002,Baixada Cuiabana,health_region,BR,\N,51002,\N,\N,10
+BR-CIR:51003,Araguaia Xingu,health_region,BR,\N,51003,\N,\N,10
+BR-CIR:51004,Centro Norte,health_region,BR,\N,51004,\N,\N,10
+BR-CIR:51005,Garças Araguaia,health_region,BR,\N,51005,\N,\N,10
+BR-CIR:51006,Médio Araguaia,health_region,BR,\N,51006,\N,\N,10
+BR-CIR:51007,Médio Norte Matogrossense,health_region,BR,\N,51007,\N,\N,10
+BR-CIR:51008,Noroeste Matogrossense,health_region,BR,\N,51008,\N,\N,10
+BR-CIR:51009,Norte Araguaia Karajá,health_region,BR,\N,51009,\N,\N,10
+BR-CIR:51010,Norte Matogrossense,health_region,BR,\N,51010,\N,\N,10
+BR-CIR:51011,Oeste Matogrossense,health_region,BR,\N,51011,\N,\N,10
+BR-CIR:51012,Sudoeste Matogrossense,health_region,BR,\N,51012,\N,\N,10
+BR-CIR:51013,Sul Matogrossense,health_region,BR,\N,51013,\N,\N,10
+BR-CIR:51014,Teles Pires,health_region,BR,\N,51014,\N,\N,10
+BR-CIR:51015,Vale do Peixoto,health_region,BR,\N,51015,\N,\N,10
+BR-CIR:51016,Vale dos Arinos,health_region,BR,\N,51016,\N,\N,10
+BR-CIR:52001,Central,health_region,BR,\N,52001,\N,\N,10
+BR-CIR:52002,Centro Sul,health_region,BR,\N,52002,\N,\N,10
+BR-CIR:52003,Entorno Norte,health_region,BR,\N,52003,\N,\N,10
+BR-CIR:52004,Entorno Sul,health_region,BR,\N,52004,\N,\N,10
+BR-CIR:52005,Estrada de Ferro,health_region,BR,\N,52005,\N,\N,10
+BR-CIR:52006,Nordeste I,health_region,BR,\N,52006,\N,\N,10
+BR-CIR:52007,Nordeste II,health_region,BR,\N,52007,\N,\N,10
+BR-CIR:52008,Norte,health_region,BR,\N,52008,\N,\N,10
+BR-CIR:52009,Oeste I,health_region,BR,\N,52009,\N,\N,10
+BR-CIR:52010,Oeste II,health_region,BR,\N,52010,\N,\N,10
+BR-CIR:52011,Pirineus,health_region,BR,\N,52011,\N,\N,10
+BR-CIR:52012,Rio Vermelho,health_region,BR,\N,52012,\N,\N,10
+BR-CIR:52013,São Patrício I,health_region,BR,\N,52013,\N,\N,10
+BR-CIR:52014,Serra da Mesa,health_region,BR,\N,52014,\N,\N,10
+BR-CIR:52015,Sudoeste I,health_region,BR,\N,52015,\N,\N,10
+BR-CIR:52016,Sudoeste II,health_region,BR,\N,52016,\N,\N,10
+BR-CIR:52017,Sul,health_region,BR,\N,52017,\N,\N,10
+BR-CIR:52018,São Patrício II,health_region,BR,\N,52018,\N,\N,10
+BR-CIR:53001,Distrito Federal,health_region,BR,\N,53001,\N,\N,10
+BR-MACSUS:1101,MACRORREGIONAL II (CACOAL),health_macro_region,BR,\N,1101,\N,\N,10
+BR-MACSUS:1102,MACRORREGIAO I - PORTO VELHO,health_macro_region,BR,\N,1102,\N,\N,10
+BR-MACSUS:1201,MACRO UNICA,health_macro_region,BR,\N,1201,\N,\N,10
+BR-MACSUS:1302,OESTE,health_macro_region,BR,\N,1302,\N,\N,10
+BR-MACSUS:1303,LESTE,health_macro_region,BR,\N,1303,\N,\N,10
+BR-MACSUS:1304,CENTRAL,health_macro_region,BR,\N,1304,\N,\N,10
+BR-MACSUS:1401,MACRO-RORAIMA,health_macro_region,BR,\N,1401,\N,\N,10
+BR-MACSUS:1509,MACRORREGIONAL IV,health_macro_region,BR,\N,1509,\N,\N,10
+BR-MACSUS:1510,MACRORREGIONAL III,health_macro_region,BR,\N,1510,\N,\N,10
+BR-MACSUS:1511,MACRORREGIONAL II,health_macro_region,BR,\N,1511,\N,\N,10
+BR-MACSUS:1512,MACRORREGIONAL I,health_macro_region,BR,\N,1512,\N,\N,10
+BR-MACSUS:1601,MACRO UNICA,health_macro_region,BR,\N,1601,\N,\N,10
+BR-MACSUS:1701,MACRORREGIAO DE SAUDE NORTE,health_macro_region,BR,\N,1701,\N,\N,10
+BR-MACSUS:1702,MACRORREGIAO CENTRO-SUL,health_macro_region,BR,\N,1702,\N,\N,10
+BR-MACSUS:2109,MACRORREGIAO SUL,health_macro_region,BR,\N,2109,\N,\N,10
+BR-MACSUS:2110,MACRORREGIAO NORTE,health_macro_region,BR,\N,2110,\N,\N,10
+BR-MACSUS:2111,MACRORREGIAO LESTE,health_macro_region,BR,\N,2111,\N,\N,10
+BR-MACSUS:2207,SEMI-ARIDO,health_macro_region,BR,\N,2207,\N,\N,10
+BR-MACSUS:2208,MEIO NORTE,health_macro_region,BR,\N,2208,\N,\N,10
+BR-MACSUS:2209,LITORAL,health_macro_region,BR,\N,2209,\N,\N,10
+BR-MACSUS:2210,CERRADOS,health_macro_region,BR,\N,2210,\N,\N,10
+BR-MACSUS:2306,LITORAL LESTE/JAGUARIBE,health_macro_region,BR,\N,2306,\N,\N,10
+BR-MACSUS:2307,SERTAO CENTRAL,health_macro_region,BR,\N,2307,\N,\N,10
+BR-MACSUS:2308,CARIRI,health_macro_region,BR,\N,2308,\N,\N,10
+BR-MACSUS:2309,SOBRAL,health_macro_region,BR,\N,2309,\N,\N,10
+BR-MACSUS:2310,FORTALEZA,health_macro_region,BR,\N,2310,\N,\N,10
+BR-MACSUS:2401,MACRORREGIAO II,health_macro_region,BR,\N,2401,\N,\N,10
+BR-MACSUS:2402,MACRORREGIAO I,health_macro_region,BR,\N,2402,\N,\N,10
+BR-MACSUS:2501,MACRORREGIAO III - SERTAO/ALTO SERTAO,health_macro_region,BR,\N,2501,\N,\N,10
+BR-MACSUS:2502,MACRORREGIAO II - CAMPINA GRANDE,health_macro_region,BR,\N,2502,\N,\N,10
+BR-MACSUS:2503,MACRORREGIAO I - JOAO PESSOA,health_macro_region,BR,\N,2503,\N,\N,10
+BR-MACSUS:2605,VALE DO S.FRANCISCO E ARARIPE,health_macro_region,BR,\N,2605,\N,\N,10
+BR-MACSUS:2606,SERTAO,health_macro_region,BR,\N,2606,\N,\N,10
+BR-MACSUS:2607,METROPOLITANA,health_macro_region,BR,\N,2607,\N,\N,10
+BR-MACSUS:2608,AGRESTE,health_macro_region,BR,\N,2608,\N,\N,10
+BR-MACSUS:2703,2ª MACRORREGIAO DE SAUDE,health_macro_region,BR,\N,2703,\N,\N,10
+BR-MACSUS:2704,1ª MACRORREGIAO DE SAUDE,health_macro_region,BR,\N,2704,\N,\N,10
+BR-MACSUS:2801,MACRO UNICA,health_macro_region,BR,\N,2801,\N,\N,10
+BR-MACSUS:2910,SUL (NBS - ILHEUS),health_macro_region,BR,\N,2910,\N,\N,10
+BR-MACSUS:2911,SUDOESTE (NBS - VITORIA CONQUISTA),health_macro_region,BR,\N,2911,\N,\N,10
+BR-MACSUS:2912,OESTE (NBS - BARREIRAS),health_macro_region,BR,\N,2912,\N,\N,10
+BR-MACSUS:2913,NORTE - (NRS - JUAZEIRO),health_macro_region,BR,\N,2913,\N,\N,10
+BR-MACSUS:2914,NORDESTE (NRS - ALAGOINHAS),health_macro_region,BR,\N,2914,\N,\N,10
+BR-MACSUS:2915,LESTE - (NRS - SALVADOR),health_macro_region,BR,\N,2915,\N,\N,10
+BR-MACSUS:2916,EXTREMO SUL (NRS - TEIXEIRA FREITAS),health_macro_region,BR,\N,2916,\N,\N,10
+BR-MACSUS:2917,CENTRO-LESTE (NRS - FEIRA SANTANA),health_macro_region,BR,\N,2917,\N,\N,10
+BR-MACSUS:2918,CENTRO - NORTE (NRS - JACOBINA),health_macro_region,BR,\N,2918,\N,\N,10
+BR-MACSUS:3101,SUL,health_macro_region,BR,\N,3101,\N,2024-04-30,1
+BR-MACSUS:3101~2024,SUL,health_macro_region,BR,\N,3101,2024-04-30,\N,10
+BR-MACSUS:3102,CENTRO SUL,health_macro_region,BR,\N,3102,\N,\N,10
+BR-MACSUS:3103,CENTRO,health_macro_region,BR,\N,3103,\N,\N,10
+BR-MACSUS:3104,JEQUITINHONHA,health_macro_region,BR,\N,3104,\N,\N,10
+BR-MACSUS:3105,OESTE,health_macro_region,BR,\N,3105,\N,\N,10
+BR-MACSUS:3106,LESTE,health_macro_region,BR,\N,3106,\N,\N,10
+BR-MACSUS:3107,SUDESTE,health_macro_region,BR,\N,3107,\N,\N,10
+BR-MACSUS:3108,NORTE,health_macro_region,BR,\N,3108,\N,\N,10
+BR-MACSUS:3109,NOROESTE,health_macro_region,BR,\N,3109,\N,\N,10
+BR-MACSUS:3110,LESTE DO SUL,health_macro_region,BR,\N,3110,\N,\N,10
+BR-MACSUS:3111,NORDESTE,health_macro_region,BR,\N,3111,\N,\N,10
+BR-MACSUS:3112,TRIANGULO DO SUL,health_macro_region,BR,\N,3112,\N,\N,10
+BR-MACSUS:3113,TRIANGULO DO NORTE,health_macro_region,BR,\N,3113,\N,\N,10
+BR-MACSUS:3114,VALE DO ACO,health_macro_region,BR,\N,3114,\N,\N,10
+BR-MACSUS:3115,EXTREMO SUL,health_macro_region,BR,\N,3115,2024-04-30,\N,10
+BR-MACSUS:3116,SUDOESTE,health_macro_region,BR,\N,3116,2024-04-30,\N,10
+BR-MACSUS:3205,SUL,health_macro_region,BR,\N,3205,\N,\N,10
+BR-MACSUS:3207,METROPOLITANA,health_macro_region,BR,\N,3207,\N,\N,10
+BR-MACSUS:3209,CENTRAL NORTE,health_macro_region,BR,\N,3209,\N,\N,10
+BR-MACSUS:3312,MACRORREGIAO I,health_macro_region,BR,\N,3312,\N,\N,10
+BR-MACSUS:3518,RRAS9,health_macro_region,BR,\N,3518,\N,\N,10
+BR-MACSUS:3519,RRAS8,health_macro_region,BR,\N,3519,\N,\N,10
+BR-MACSUS:3520,RRAS7,health_macro_region,BR,\N,3520,\N,\N,10
+BR-MACSUS:3521,RRAS6,health_macro_region,BR,\N,3521,\N,\N,10
+BR-MACSUS:3522,RRAS5,health_macro_region,BR,\N,3522,\N,\N,10
+BR-MACSUS:3523,RRAS4,health_macro_region,BR,\N,3523,\N,\N,10
+BR-MACSUS:3524,RRAS3,health_macro_region,BR,\N,3524,\N,\N,10
+BR-MACSUS:3525,RRAS2,health_macro_region,BR,\N,3525,\N,\N,10
+BR-MACSUS:3526,RRAS17,health_macro_region,BR,\N,3526,\N,\N,10
+BR-MACSUS:3527,RRAS16,health_macro_region,BR,\N,3527,\N,\N,10
+BR-MACSUS:3528,RRAS15,health_macro_region,BR,\N,3528,\N,\N,10
+BR-MACSUS:3529,RRAS14,health_macro_region,BR,\N,3529,\N,\N,10
+BR-MACSUS:3530,RRAS13,health_macro_region,BR,\N,3530,\N,2024-04-30,1
+BR-MACSUS:3530~2024,RRAS13,health_macro_region,BR,\N,3530,2024-04-30,\N,10
+BR-MACSUS:3531,RRAS12,health_macro_region,BR,\N,3531,\N,2025-09-30,5
+BR-MACSUS:3531~2025,RRAS12,health_macro_region,BR,\N,3531,2025-09-30,\N,10
+BR-MACSUS:3532,RRAS11,health_macro_region,BR,\N,3532,\N,\N,10
+BR-MACSUS:3533,RRAS10,health_macro_region,BR,\N,3533,\N,\N,10
+BR-MACSUS:3534,RRAS1,health_macro_region,BR,\N,3534,\N,\N,10
+BR-MACSUS:3535,RRAS18,health_macro_region,BR,\N,3535,2024-04-30,\N,10
+BR-MACSUS:3536,RRAS19,health_macro_region,BR,\N,3536,2025-09-30,\N,10
+BR-MACSUS:4105,MACRORREGIONAL NORTE,health_macro_region,BR,\N,4105,\N,\N,10
+BR-MACSUS:4106,MACRORREGIONAL NOROESTE,health_macro_region,BR,\N,4106,\N,\N,10
+BR-MACSUS:4107,MACRORREGIONAL LESTE,health_macro_region,BR,\N,4107,\N,\N,10
+BR-MACSUS:4108,MACRORREGIAO OESTE,health_macro_region,BR,\N,4108,\N,\N,10
+BR-MACSUS:4210,SUL,health_macro_region,BR,\N,4210,\N,\N,10
+BR-MACSUS:4211,PLANALTO NORTE E NORDESTE,health_macro_region,BR,\N,4211,\N,\N,10
+BR-MACSUS:4212,MEIO OESTE E SERRA CATARINENSE,health_macro_region,BR,\N,4212,\N,2024-11-27,2
+BR-MACSUS:4213,GRANDE OESTE,health_macro_region,BR,\N,4213,\N,\N,10
+BR-MACSUS:4214,GRANDE FLORIANOPOLIS,health_macro_region,BR,\N,4214,\N,\N,10
+BR-MACSUS:4215,FOZ DO RIO ITAJAI,health_macro_region,BR,\N,4215,\N,\N,10
+BR-MACSUS:4216,VALE DO ITAJAI,health_macro_region,BR,\N,4216,\N,\N,10
+BR-MACSUS:4217,MEIO OESTE,health_macro_region,BR,\N,4217,2024-11-27,\N,10
+BR-MACSUS:4218,SERRA CATARINENSE,health_macro_region,BR,\N,4218,2024-11-27,\N,10
+BR-MACSUS:4308,VALES,health_macro_region,BR,\N,4308,\N,\N,10
+BR-MACSUS:4309,SUL,health_macro_region,BR,\N,4309,\N,\N,10
+BR-MACSUS:4310,SERRA,health_macro_region,BR,\N,4310,\N,\N,10
+BR-MACSUS:4311,NORTE,health_macro_region,BR,\N,4311,\N,\N,10
+BR-MACSUS:4312,MISSIONEIRA,health_macro_region,BR,\N,4312,\N,\N,10
+BR-MACSUS:4313,METROPOLITANA,health_macro_region,BR,\N,4313,\N,\N,10
+BR-MACSUS:4314,CENTRO-OESTE,health_macro_region,BR,\N,4314,\N,\N,10
+BR-MACSUS:5005,TRES LAGOAS,health_macro_region,BR,\N,5005,\N,2025-04-03,4
+BR-MACSUS:5006,DOURADOS,health_macro_region,BR,\N,5006,\N,2025-04-03,4
+BR-MACSUS:5007,CORUMBA,health_macro_region,BR,\N,5007,\N,2025-04-03,4
+BR-MACSUS:5008,CAMPO GRANDE,health_macro_region,BR,\N,5008,\N,2025-04-03,4
+BR-MACSUS:5009,PANTANAL,health_macro_region,BR,\N,5009,2025-04-03,\N,10
+BR-MACSUS:5010,CENTRO,health_macro_region,BR,\N,5010,2025-04-03,\N,10
+BR-MACSUS:5011,CONE SUL,health_macro_region,BR,\N,5011,2025-04-03,\N,10
+BR-MACSUS:5012,COSTA LESTE,health_macro_region,BR,\N,5012,2025-04-03,\N,10
+BR-MACSUS:5101,MACRORREGIAO SUL,health_macro_region,BR,\N,5101,\N,\N,10
+BR-MACSUS:5102,MACRORREGIAO OESTE,health_macro_region,BR,\N,5102,\N,\N,10
+BR-MACSUS:5103,MACRORREGIAO NORTE,health_macro_region,BR,\N,5103,\N,\N,10
+BR-MACSUS:5104,MACRORREGIAO LESTE,health_macro_region,BR,\N,5104,\N,\N,10
+BR-MACSUS:5105,MACRORREGIAO CENTRO-NORTE,health_macro_region,BR,\N,5105,\N,\N,10
+BR-MACSUS:5106,MACRORREGIAO CENTRO-NOROESTE,health_macro_region,BR,\N,5106,\N,\N,10
+BR-MACSUS:5206,MACRORREGIAO SUDOESTE,health_macro_region,BR,\N,5206,\N,\N,10
+BR-MACSUS:5207,MACRORREGIAO NORDESTE,health_macro_region,BR,\N,5207,\N,\N,10
+BR-MACSUS:5208,MACRORREGIAO CENTRO-OESTE,health_macro_region,BR,\N,5208,\N,\N,10
+BR-MACSUS:5209,MACRORREGIAO CENTRO-NORTE,health_macro_region,BR,\N,5209,\N,\N,10
+BR-MACSUS:5210,MACRORREGIAO CENTRO SUDESTE,health_macro_region,BR,\N,5210,\N,\N,10
+BR-MACSUS:5302,DISTRITO FEDERAL,health_macro_region,BR,\N,5302,\N,\N,10

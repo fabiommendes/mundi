@@ -1,0 +1,11 @@
+mundi-data-datasus: the code is MIT (see LICENSE). The data comes from DATASUS, the
+informatics department of the Brazilian Ministry of Health (Ministério da Saúde), under its
+own terms. Neither endorses this package.
+
+- susterr: Ministério da Saúde, DATASUS, Base Territorial, releases 2023-08 to 2026-06.
+  Modified by mundi: codes turned into region ids, the state taken out of the names,
+  releases compared to record former names, retired regions and reused codes. The files
+  state no licence; the DATASUS site states CC BY-ND 3.0 for its content. The MIT licence
+  does not apply to them.
+
+`mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

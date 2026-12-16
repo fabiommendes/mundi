@@ -14,6 +14,7 @@ resolution-markers = [
 members = [
     "mundi",
     "mundi-build",
+    "mundi-data-datasus",
     "mundi-data-ibge",
     "mundi-data-un",
     "mundi-spine",
@@ -136,6 +137,23 @@ dependencies = [
 requires-dist = [
     { name = "hatchling", specifier = ">=1.21" },
     { name = "pandas", specifier = ">=2.2" },
+]
+
+[[package]]
+name = "mundi-data-datasus"
+version = "2026.12.0"
+source = { editable = "packages/mundi-data-datasus" }
+dependencies = [
+    { name = "mundi" },
+    { name = "mundi-data-ibge" },
+    { name = "mundi-spine" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "mundi", editable = "." },
+    { name = "mundi-data-ibge", editable = "packages/mundi-data-ibge" },
+    { name = "mundi-spine", editable = "packages/mundi-spine" },
 ]
 
 [[package]]
