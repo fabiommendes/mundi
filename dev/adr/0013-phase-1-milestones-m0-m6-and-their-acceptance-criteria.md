@@ -213,3 +213,15 @@ Correction to M4 (2026-12-16), from Natural Earth v5.1.2 at 1:50m: the country s
 In `admin_0_countries` the polygon of France includes GF, GP, MQ, RE and YT, which are countries of the spine with their own data, and 13 countries have no feature: BQ, BV, CC, CX, GF, GI, GP, MQ, RE, SJ, TK, UM, YT. `admin_0_map_units` has them apart, and only BV, GI and UM stay without a shape. Units that share an id (England, Scotland, Wales and Northern Ireland are `GB`) are merged into one shape.
 
 Every feature is still mapped or excluded in `ne_ids.csv`. The admin-1 facts hold for v5.1.2: 294 features in 9 countries, 7 off ISO.
+
+---
+by: Coordinator
+
+Scope of M5 (2026-12-16), from the bulk WDI file of 2026-11 (1498 series, 217 economies, CC BY 4.0 except 6 SIPRI series).
+
+- `wdi` ships a chosen list of about 40 indicators, not the whole WDI, with readable column names; the WDI code of each one is in a curated table and in the `doc` of the column.
+- Each indicator is exported in both universes under one name. Historic: every year of the source. Region: the most recent value, with `mixed_ref`, so `mundi.provenance` gives the year of each value. `_prov` is per row, so the most recent values take one table per indicator.
+- A most recent value older than 10 years is left out of the region column: the last literacy rate of some countries is from the 1970s. It stays in the historic table.
+- Not shipped: `population`, which WDI copies from WPP (`wpp.population`), and the SIPRI series, which have another licence.
+- The income group comes from the country table of the same file, as `wdi.income`, with the levels of `wesp.income`: ADR 0009 calls it `income_group`, but `wesp` shipped it as `income`, and one concept has one name.
+- The World aggregate is `XX`. The other aggregates of the World Bank have no region in the spine and go to `_mundi_dropped`, as do the Channel Islands (`CHI`, which is `JE` plus `GG`). Kosovo (`XKX`) is `XK`.
