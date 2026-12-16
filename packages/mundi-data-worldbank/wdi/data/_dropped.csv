@@ -1,0 +1,50 @@
+source_id,row,reason,raw
+wdi-2026-11-11,2,aggregate,Country Code=AFE; Country Name=Africa Eastern and Southern
+wdi-2026-11-11,1500,aggregate,Country Code=AFW; Country Name=Africa Western and Central
+wdi-2026-11-11,2998,aggregate,Country Code=ARB; Country Name=Arab World
+wdi-2026-11-11,4496,aggregate,Country Code=CSS; Country Name=Caribbean small states
+wdi-2026-11-11,5994,aggregate,Country Code=CEB; Country Name=Central Europe and the Baltics
+wdi-2026-11-11,7492,aggregate,Country Code=EAR; Country Name=Early-demographic dividend
+wdi-2026-11-11,8990,aggregate,Country Code=EAS; Country Name=East Asia & Pacific
+wdi-2026-11-11,10488,aggregate,Country Code=EAP; Country Name=East Asia & Pacific (excluding high income)
+wdi-2026-11-11,11986,aggregate,Country Code=TEA; Country Name=East Asia & Pacific (IDA & IBRD countries)
+wdi-2026-11-11,13484,aggregate,Country Code=EMU; Country Name=Euro area
+wdi-2026-11-11,14982,aggregate,Country Code=ECS; Country Name=Europe & Central Asia
+wdi-2026-11-11,16480,aggregate,Country Code=ECA; Country Name=Europe & Central Asia (excluding high income)
+wdi-2026-11-11,17978,aggregate,Country Code=TEC; Country Name=Europe & Central Asia (IDA & IBRD countries)
+wdi-2026-11-11,19476,aggregate,Country Code=EUU; Country Name=European Union
+wdi-2026-11-11,20974,aggregate,"Country Code=FCV; Country Name=Fragility, Conflict, and Violence (FCV) situations"
+wdi-2026-11-11,22472,aggregate,Country Code=HPC; Country Name=Heavily indebted poor countries (HIPC)
+wdi-2026-11-11,23970,aggregate,Country Code=HIC; Country Name=High income
+wdi-2026-11-11,25468,aggregate,Country Code=IBD; Country Name=IBRD only
+wdi-2026-11-11,26966,aggregate,Country Code=IBT; Country Name=IDA & IBRD total
+wdi-2026-11-11,28464,aggregate,Country Code=IDB; Country Name=IDA blend
+wdi-2026-11-11,29962,aggregate,Country Code=IDX; Country Name=IDA only
+wdi-2026-11-11,31460,aggregate,Country Code=IDA; Country Name=IDA total
+wdi-2026-11-11,32958,aggregate,Country Code=LTE; Country Name=Late-demographic dividend
+wdi-2026-11-11,34456,aggregate,Country Code=LCN; Country Name=Latin America & Caribbean
+wdi-2026-11-11,35954,aggregate,Country Code=LAC; Country Name=Latin America & Caribbean (excluding high income)
+wdi-2026-11-11,37452,aggregate,Country Code=TLA; Country Name=Latin America & the Caribbean (IDA & IBRD countries)
+wdi-2026-11-11,38950,aggregate,Country Code=LDC; Country Name=Least developed countries: UN classification
+wdi-2026-11-11,40448,aggregate,Country Code=LMY; Country Name=Low & middle income
+wdi-2026-11-11,41946,aggregate,Country Code=LIC; Country Name=Low income
+wdi-2026-11-11,43444,aggregate,Country Code=LMC; Country Name=Lower middle income
+wdi-2026-11-11,44942,aggregate,"Country Code=MEA; Country Name=Middle East, North Africa, Afghanistan & Pakistan"
+wdi-2026-11-11,46440,aggregate,"Country Code=MNA; Country Name=Middle East, North Africa, Afghanistan & Pakistan (excluding high income)"
+wdi-2026-11-11,47938,aggregate,"Country Code=TMN; Country Name=Middle East, North Africa, Afghanistan & Pakistan (IDA & IBRD)"
+wdi-2026-11-11,49436,aggregate,Country Code=MIC; Country Name=Middle income
+wdi-2026-11-11,50934,aggregate,Country Code=NAC; Country Name=North America
+wdi-2026-11-11,52432,not_classified,Country Code=INX; Country Name=Not classified
+wdi-2026-11-11,53930,aggregate,Country Code=OED; Country Name=OECD members
+wdi-2026-11-11,55428,aggregate,Country Code=OSS; Country Name=Other small states
+wdi-2026-11-11,56926,aggregate,Country Code=PSS; Country Name=Pacific island small states
+wdi-2026-11-11,58424,aggregate,Country Code=PST; Country Name=Post-demographic dividend
+wdi-2026-11-11,59922,aggregate,Country Code=PRE; Country Name=Pre-demographic dividend
+wdi-2026-11-11,61420,aggregate,Country Code=SST; Country Name=Small states
+wdi-2026-11-11,62918,aggregate,Country Code=SAS; Country Name=South Asia
+wdi-2026-11-11,64416,aggregate,Country Code=TSA; Country Name=South Asia (IDA & IBRD)
+wdi-2026-11-11,65914,aggregate,Country Code=SSF; Country Name=Sub-Saharan Africa
+wdi-2026-11-11,67412,aggregate,Country Code=SSA; Country Name=Sub-Saharan Africa (excluding high income)
+wdi-2026-11-11,68910,aggregate,Country Code=TSS; Country Name=Sub-Saharan Africa (IDA & IBRD countries)
+wdi-2026-11-11,70408,aggregate,Country Code=UMC; Country Name=Upper middle income
+wdi-2026-11-11,131826,two_countries,Country Code=CHI; Country Name=Channel Islands

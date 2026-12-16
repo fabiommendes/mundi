@@ -1,0 +1,23 @@
+mundi-data-worldbank: the code is MIT (see LICENSE). The data comes from the World Bank, under
+CC BY 4.0. The World Bank does not endorse this package.
+
+- wdi: The World Bank: World Development Indicators, release of 2026-11-11
+  (https://datatopics.worldbank.org/world-development-indicators/), made available under CC BY
+  4.0 (https://creativecommons.org/licenses/by/4.0/) and the terms of use of the World Bank for
+  datasets (https://www.worldbank.org/ext/en/legal/terms-conditions/datasets). Whoever passes the
+  data on must keep this credit and ask for it in turn. Modified by mundi: a selection of 41
+  indicators, with the groups of countries left out, and the most recent value of each
+  indicator taken from the series. The values are the ones of the source.
+
+  The World Bank credits these producers for the series in this package: Central Banks; Eurostat;
+  Food and Agriculture Organization of the United Nations; International Comparison Program;
+  International Diabetes Federation; International Energy Agency; International Labour
+  Organization; International Monetary Fund; International Telecommunication Union; Joint Research
+  Centre; National Statistical Offices; National Statistical Organizations; Organisation for
+  Economic Co-operation and Development; Poverty and Inequality Platform; UN Children's Fund; UN
+  Inter-agency Group for Child Mortality Estimation; UN Population Fund; UNAIDS; UNESCO Institute
+  for Statistics; United Nations; WHO/UNICEF Joint Monitoring Programme (JMP) for Water Supply,
+  Sanitation and Hygiene; World Health Organization.
+
+`mundi.provenance()` and `mundi.providers()` give the source and licence of the data. The
+README has the producers of each column.

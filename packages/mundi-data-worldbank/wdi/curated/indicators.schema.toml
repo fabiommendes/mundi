@@ -1,0 +1,39 @@
+# Edited by hand: the indicators that are shipped. prepare.py checks each row against the source
+# and writes the schema files from it; this table is not shipped.
+primary_key = ["column"]
+
+[[columns]]
+name = "column"
+dtype = "string"
+nullable = false
+doc = "Name of the column, in both universes."
+
+[[columns]]
+name = "code"
+dtype = "string"
+nullable = false
+doc = "Series code in the WDI."
+
+[[columns]]
+name = "indicator"
+dtype = "string"
+nullable = false
+doc = "Indicator Name in the WDI; must match the source, so that a new definition fails the step."
+
+[[columns]]
+name = "unit"
+dtype = "string"
+nullable = false
+doc = "Unit of the column, as the source gives the values."
+
+[[columns]]
+name = "doc"
+dtype = "string"
+nullable = false
+doc = "What the column measures. The schema files add the WDI code."
+
+[[columns]]
+name = "producers"
+dtype = "string"
+nullable = false
+doc = "Who made the data, separated by '; '. Each one must be in the Source of the series."

@@ -1,0 +1,31 @@
+# Edited by hand: the region of each entity of the source, or the reason it has none. Read by
+# prepare.py, which fails when an entity has no row or a row has no entity; not shipped.
+primary_key = ["code"]
+
+[[columns]]
+name = "code"
+dtype = "string"
+nullable = false
+doc = "Country Code in the WDI: an ISO 3166-1 alpha-3 code, or a code of the World Bank."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "Country Name in the Data sheet; must match the source."
+
+[[columns]]
+name = "id"
+dtype = "string"
+doc = "The region of the entity; null when it is excluded."
+
+[[columns]]
+name = "reason"
+dtype = "category"
+doc = "Why the entity is excluded; null when it has a region."
+levels = ["aggregate", "two_countries", "not_classified"]
+
+[[columns]]
+name = "note"
+dtype = "string"
+doc = "Required where id is not the region of the code, except for an aggregate."
