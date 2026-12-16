@@ -428,18 +428,19 @@ ValueError: 'XSA' is a continent: continents are the `continent` overlay, not de
 
 A filter on a data column needs the package that provides it. With `mundi-data-un`
 installed, `wpp.population` is the population of the reference year (2026, the medium
-variant). A provider that is not installed raises an error that says which package to
-install:
+variant). A provider that is not installed raises an error. For the providers of mundi
+(`wdi`, `factbook` and the others) it names the package to install. `zzz` is a provider that
+no package has:
 
 ```python
 >>> "BR" in mundi.countries(wpp__population__gt=100_000_000)
 True
 >>> "AR" in mundi.countries(wpp__population__gt=100_000_000)
 False
->>> mundi.regions(factbook__population__gt=1)
+>>> mundi.regions(zzz__population__gt=1)
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'factbook' is not installed: install mundi-data-factbook
+mundi.errors.ProviderNotInstalled: no provider 'zzz' installed
 
 ```
 
@@ -715,6 +716,22 @@ are like that without `year=`, and `ref` gives the year of each value:
 
 ```
 
+The `factbook` provider of `mundi-data-factbook` has the last edition of the CIA World Factbook
+(2026-01-22): areas, coastlines, elevations, energy, transport and some texts, as plain units
+(`km2`, `m`, `kWh`). It is like `wdi` in the year of a value, which `ref` gives. A value with no
+date in the source, such as an area, has the date of the edition:
+
+```python
+>>> brazil = mundi.select(["factbook.area", "factbook.capital"], ["BR"]).loc["BR"]
+>>> float(brazil["factbook.area"]), brazil["factbook.capital"]
+(8515770.0, 'Brasília')
+>>> mundi.provenance("factbook.population", ["BR", "XK"])["ref"].dt.year.tolist()
+[2025, 2024]
+>>> str(mundi.provenance("factbook.area", ["BR"])["ref"].iloc[0])[:10]
+'2026-01-22'
+
+```
+
 ## Data frames: the `df.mundi` accessor
 
 Importing `mundi` registers `DataFrame.mundi`. It reads columns for the ids in
@@ -921,22 +938,22 @@ one for you, so the same line of code gives the same number on every machine.
 - `MUNDI_STRICT_NAMES=1` turns every short data-column name into a
   `StrictNameError`, which is useful in CI for code that must stay on qualified
   names.
-- A qualified name whose provider is not installed raises `ProviderNotInstalled`
-  and names the package to install, not "unknown column".
+- A qualified name whose provider is not installed raises `ProviderNotInstalled`, not
+  "unknown column". For a provider of mundi, the error names the package to install.
 
 ```python
 >>> cases.mundi["income_group"]
 Traceback (most recent call last):
     ...
 mundi.errors.UnknownColumn: no enabled provider exports a column 'income_group'
->>> cases.mundi["factbook.population"]
+>>> cases.mundi["zzz.population"]
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'factbook' is not installed: install mundi-data-factbook
->>> mundi.region("BR")["factbook.population"]
+mundi.errors.ProviderNotInstalled: no provider 'zzz' installed
+>>> mundi.region("BR")["zzz.population"]
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'factbook' is not installed: install mundi-data-factbook
+mundi.errors.ProviderNotInstalled: no provider 'zzz' installed
 
 ```
 
