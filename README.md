@@ -705,6 +705,16 @@ a historic column only, over the same grid as `select`.
 
 ```
 
+Some columns hold the most recent value of each country, so the year changes from one row to
+the next. The indicators of `wdi`, the World Development Indicators of `mundi-data-worldbank`,
+are like that without `year=`, and `ref` gives the year of each value:
+
+```python
+>>> mundi.provenance("wdi.physicians_per_1000", ["BR", "CU"])["ref"].dt.year.tolist()
+[2023, 2021]
+
+```
+
 ## Data frames: the `df.mundi` accessor
 
 Importing `mundi` registers `DataFrame.mundi`. It reads columns for the ids in

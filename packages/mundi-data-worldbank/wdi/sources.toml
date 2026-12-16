@@ -1,0 +1,29 @@
+# Raw input of the `wdi` provider (ADR 0012). Only `prepare.py` reads it; the hatch hook records
+# this row in `_mundi_sources` and never downloads anything.
+#
+# This is the dated Excel file of the WDI archives:
+# https://datatopics.worldbank.org/world-development-indicators/wdi-archives.html
+# The usual download, https://databank.worldbank.org/data/download/WDI_CSV.zip, has no version:
+# its content changes at each release, so its hash cannot be pinned. On 2026-12-16 the two files
+# had the same values, countries and series, cell by cell. There is no dated CSV file.
+#
+# To update to a new release, add the entry of the new file here, change the constants at the top
+# of `prepare.py` and run it. It lists the indicators and entities that changed.
+#
+# Licence: https://www.worldbank.org/ext/en/legal/terms-conditions/datasets puts the datasets
+# under CC BY 4.0 unless their metadata says otherwise, and asks for the attribution "The World
+# Bank: Dataset name: Data source (if known)". `prepare.py` fails when the metadata of a shipped
+# series has another licence or restricts its use.
+[[source]]
+name = "wdi-2026-11-11"
+publisher = "World Bank"
+dataset = "World Development Indicators"
+revision = "2026-11-11"
+url = "https://databankfiles.worldbank.org/public/ddpext_download/Archive/WDI_EXCEL_2026_11_11.zip"
+sha256 = "197c3b3010662602f8003528ba92bb6f3630b2f3628758de4d9f36ba25728f7e"
+retrieved = "2026-12-16"
+license = "CC BY 4.0"
+license_status = "attribution-required"
+attribution = "The World Bank: World Development Indicators: Central Banks; Eurostat; Food and Agriculture Organization of the United Nations; International Comparison Program; International Diabetes Federation; International Energy Agency; International Labour Organization; International Monetary Fund; International Telecommunication Union; Joint Research Centre; National Statistical Offices; National Statistical Organizations; Organisation for Economic Co-operation and Development; Poverty and Inequality Platform; UN Children's Fund; UN Inter-agency Group for Child Mortality Estimation; UN Population Fund; UNAIDS; UNESCO Institute for Statistics; United Nations; WHO/UNICEF Joint Monitoring Programme (JMP) for Water Supply, Sanitation and Hygiene; World Health Organization."
+encoding = "utf-8"
+kind = "http"
