@@ -24,3 +24,8 @@ New package `packages/mundi-data-factbook` with the provider `factbook`. Scope i
 - `mundi-factbook`, the legacy package, is removed from the tip as the other absorbed packages were, when nothing depends on it.
 - The package is in the workspace and in the release workflow. `r2 check` passes.
 - Fits the budgets: 10 MB per CSV, 25 MiB installed, 50 MB committed.
+
+---
+by: Coordinator
+
+Correction: `packages/mundi-factbook`, the legacy package, stays. The other absorbed packages (`mundi-wb`, `mundi-ibge`) are still at the tip, so removing them is one task for all of them, outside M6.
