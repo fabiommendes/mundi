@@ -1,12 +1,13 @@
 ---
 type: issue
-status: todo
+status: completed
 tags: [m3, data]
 relatedTo: [0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria]
 kind: task
 milestone: M3
 created: 2026-12-15
 creator: Coordinator
+closed: 2026-12-16
 ---
 
 # mundi-data-datasus: susterr provider from the DATASUS Base Territorial
@@ -23,3 +24,8 @@ The CC BY-ND 3.0 statement of the DATASUS site (C0013.3): the human decides befo
 by: Coordinator
 
 Decided by the human on 2026-12-16: publish with the licence risk recorded (`license_status = restricted-risk`), as `wesp` does. The licence no longer blocks the release. It applies to the IBGE and the DATASUS data of M3.
+
+---
+by: Coordinator
+
+Done, merged into `m3-dtb`. Review: the health region and macro-region of the 5571 municipalities equal the link tables of the 2026-06 zip, read by a separate script. A data package can now depend on another one (`depends_on`, `[tool.mundi.dependency_roots]`, commit 7278455), so `mundi-data-ibge` must be released before `mundi-data-datasus`. The date of a change is an upper bound: the date of the first release read that shows it.

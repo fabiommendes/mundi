@@ -1,12 +1,13 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m3, data]
 relatedTo: [0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria]
 kind: task
 milestone: M3
 created: 2026-12-15
 creator: Coordinator
+closed: 2026-12-16
 ---
 
 # mundi-data-ibge: dtb provider from the DTB 2025
@@ -31,3 +32,8 @@ The `dtb` items of ADR 0013 M3, and the spec acceptance tests that need `dtb`, r
 by: Coordinator
 
 Decided by the human on 2026-12-16: publish with the licence risk recorded (`license_status = restricted-risk`), as `wesp` does. The licence no longer blocks the release. It applies to the IBGE and the DATASUS data of M3.
+
+---
+by: Coordinator
+
+Done on branch `m3-dtb`. The review of the other M3 providers found that the region table had no `parent_id`, so `Region.parent` was `None` and `regions(parent_id="BR-SP")` was empty. Fixed in 36bbaa2; the build now checks the column in every package.
