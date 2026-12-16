@@ -1,0 +1,5 @@
+prov,source_id,ref,method
+1,ne-50m-admin-0-map-units,2022-05-13,observed
+2,ne-50m-admin-1-states-provinces,2022-05-13,observed
+3,ne-50m-admin-0-map-units,2022-05-13,derived:union
+4,ne-50m-admin-1-states-provinces,2022-05-13,derived:make_valid

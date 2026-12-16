@@ -1,0 +1,50 @@
+# Edited by hand: the region of each source feature, or the reason it has none. Read by
+# prepare.py, which fails when a feature has no row or a row has no feature; not shipped.
+primary_key = ["layer", "code"]
+
+[[columns]]
+name = "layer"
+dtype = "category"
+nullable = false
+doc = "The source layer."
+levels = ["admin_0_map_units", "admin_1_states_provinces"]
+
+[[columns]]
+name = "code"
+dtype = "string"
+nullable = false
+doc = "Key of the feature in its layer: GU_A3 of a map unit, adm1_code of a state."
+
+[[columns]]
+name = "ne_id"
+dtype = "Int64"
+nullable = false
+doc = "The id that Natural Earth gives to the feature; must match the source."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "NAME or name of the feature; must match the source."
+
+[[columns]]
+name = "iso"
+dtype = "string"
+nullable = false
+doc = "ISO_A2_EH or iso_3166_2 of the feature; must match the source. -99 means no code."
+
+[[columns]]
+name = "id"
+dtype = "string"
+doc = "The region of the feature; null when it is excluded. Map units with one id are merged."
+
+[[columns]]
+name = "reason"
+dtype = "category"
+doc = "Why the feature is excluded; null when it has a region."
+levels = ["no_iso_code"]
+
+[[columns]]
+name = "note"
+dtype = "string"
+doc = "Required for an excluded feature and where id is not the region of the iso code."

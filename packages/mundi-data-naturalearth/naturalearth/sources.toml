@@ -1,0 +1,40 @@
+# Raw inputs of the `naturalearth` provider (ADR 0012). Only `prepare.py` reads them; the hatch
+# hook records these rows in `_mundi_sources` and never downloads anything.
+#
+# Both files are read at the commit that the tag v5.1.2 points to, so a moved tag changes nothing.
+#
+# Licence: LICENSE.md of the same commit starts with "Everything here is public domain." and
+# says "All versions of Natural Earth raster + vector map data found on this website are in the
+# public domain. [...] No permission is needed to use Natural Earth. Crediting the authors is
+# unnecessary." The credit below is the short text that it suggests.
+
+# The country shapes. `admin_0_countries` is not used: there, the polygon of France includes
+# GF, GP, MQ, RE and YT, and 13 countries have no feature (ADR 0013).
+[[source]]
+name = "ne-50m-admin-0-map-units"
+publisher = "Natural Earth"
+dataset = "1:50m cultural vectors, Admin 0 map units"
+revision = "v5.1.2, commit f1890d9f152c896d250a77557a5751a93d494776"
+url = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/geojson/ne_50m_admin_0_map_units.geojson"
+sha256 = "b8d421aca6e9e08e8cdf09cc26af111cc3e0deba4fe915611d58ade71e8a4db0"
+retrieved = "2026-12-16"
+license = "Public domain"
+license_status = "open"
+attribution = "Made with Natural Earth."
+encoding = "utf-8"
+kind = "http"
+
+# The shapes of the states and provinces of AU, BR, CA, CN, ID, IN, RU, US and ZA.
+[[source]]
+name = "ne-50m-admin-1-states-provinces"
+publisher = "Natural Earth"
+dataset = "1:50m cultural vectors, Admin 1 states and provinces"
+revision = "v5.1.2, commit f1890d9f152c896d250a77557a5751a93d494776"
+url = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/geojson/ne_50m_admin_1_states_provinces.geojson"
+sha256 = "69a0e06e640b2d505858ae1cb63034e4677f3000b35a98e16312932b98c426b9"
+retrieved = "2026-12-16"
+license = "Public domain"
+license_status = "open"
+attribution = "Made with Natural Earth."
+encoding = "utf-8"
+kind = "http"

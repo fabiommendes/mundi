@@ -1,0 +1,11 @@
+mundi-data-naturalearth: the code is MIT (see LICENSE). The data is in the public domain and
+comes from Natural Earth. Made with Natural Earth. Natural Earth does not endorse this package.
+
+- naturalearth: Natural Earth v5.1.2, 1:50m cultural vectors, Admin 0 map units and Admin 1
+  states and provinces. Modified by mundi: map units of one country merged into one shape, the
+  invalid shape of Goiás repaired, and the order of the vertices normalized. The terms of
+  Natural Earth say: "All versions of Natural Earth raster + vector map data found on this
+  website are in the public domain. [...] No permission is needed to use Natural Earth.
+  Crediting the authors is unnecessary."
+
+`mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

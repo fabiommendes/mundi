@@ -4,6 +4,7 @@ import importlib.util
 import sys
 import warnings
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from types import ModuleType
 
@@ -39,6 +40,19 @@ def wpp_prepare_module() -> ModuleType:
     return module
 
 
+@contextmanager
+def recorded_warnings() -> Iterator[list[warnings.WarningMessage]]:
+    """The warnings of the block, without ``ResourceWarning``.
+
+    The garbage collector may run inside the block and find connections and sockets that
+    other tests left open; these are not warnings of the build.
+    """
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        warnings.simplefilter("ignore", ResourceWarning)
+        yield caught
+
+
 @pytest.fixture(scope="session")
 def built(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, list[str]]:
     """Spine file, wesp file and the build warnings of the latter, built the way the hatch
@@ -48,8 +62,7 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, list[st
     try:
         folder = tmp_path_factory.mktemp("built")
         spine = build_package(SPINE_ROOT, output=folder / "spine.sqlite")
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
+        with recorded_warnings() as caught:
             wesp = build_package(ROOT, provider="wesp", output=folder / "wesp.sqlite")
         return spine, wesp, [str(w.message) for w in caught]
     finally:
@@ -64,8 +77,7 @@ def built_wpp(
     patch = pytest.MonkeyPatch()
     patch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
     try:
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
+        with recorded_warnings() as caught:
             wpp = build_package(
                 ROOT, provider="wpp", output=tmp_path_factory.mktemp("wpp") / "wpp.sqlite"
             )

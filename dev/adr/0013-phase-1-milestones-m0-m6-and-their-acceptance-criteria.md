@@ -204,3 +204,12 @@ No objection. When these land, I accept the set without another round. They are 
 by: Architecture
 
 Architecture position on committee D5 (round 11): agree with the Breaker. C9.1 works as designed on the MG 2024 reorganization (3101 kept 50 of 154 municipalities, Jaccard 0.32), so it is a reuse. Proposed wording for the M3 criterion that cites Piumhi/3101: 'Member-set identity is tested on real DATASUS data: (i) reuse: the 2024 reorganization of the MG Sul macro-region makes BR-MACSUS:3101 a reuse, so the build fails until ids.csv has BR-MACSUS:3101~2024; BR-MACSUS:3101 then has valid_to set to the effective date and the new ids 3115 and 3116 are minted; (ii) transfer: a real pair of releases where one region moves between two others with Jaccard >= 0.8 on both, chosen by the Breaker from the data, writes exactly one edge_changes row. The pinned DATASUS release must pass the partition checks: releases that carry two macro-region organizations at once (2024-02, 2024-03, 2024-05 to 2024-10, where 157-159 health regions point to two macros) fail partition_single_parent and cannot be pinned.' The source-facts note records the mixed releases. No new mechanism is needed.
+
+---
+by: Coordinator
+
+Correction to M4 (2026-12-16), from Natural Earth v5.1.2 at 1:50m: the country shapes come from `admin_0_map_units` (265 features), not `admin_0_countries` (242).
+
+In `admin_0_countries` the polygon of France includes GF, GP, MQ, RE and YT, which are countries of the spine with their own data, and 13 countries have no feature: BQ, BV, CC, CX, GF, GI, GP, MQ, RE, SJ, TK, UM, YT. `admin_0_map_units` has them apart, and only BV, GI and UM stay without a shape. Units that share an id (England, Scotland, Wales and Northern Ireland are `GB`) are merged into one shape.
+
+Every feature is still mapped or excluded in `ne_ids.csv`. The admin-1 facts hold for v5.1.2: 294 features in 9 countries, 7 off ISO.

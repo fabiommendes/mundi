@@ -31,7 +31,8 @@ import math
 import os
 import re
 import unicodedata
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -430,6 +431,21 @@ def _build_column(spec_dtype: str, dtype: object, values: list[Any]) -> object:
             return array
 
 
+@contextmanager
+def _field_size_limit(size: int) -> Iterator[None]:
+    """Let ``csv`` read fields of ``size`` characters; its default limit is 131072.
+
+    The shape of a large country is longer than that in hex. The limit is global to the
+    process, so the previous one is restored, and it is never lowered.
+    """
+    previous = csv.field_size_limit()
+    csv.field_size_limit(max(previous, size))
+    try:
+        yield
+    finally:
+        csv.field_size_limit(previous)
+
+
 def decode(data: bytes, schema: TableSchema) -> pd.DataFrame:
     """Decode CSV bytes into a frame with exactly ``schema.pandas_dtypes()``.
 
@@ -451,38 +467,41 @@ def decode(data: bytes, schema: TableSchema) -> pd.DataFrame:
     if not text.endswith("\n"):
         raise CodecError("the file does not end with a LF", table=table)
     lines = text[:-1].split("\n")
-    reader = csv.reader(lines, strict=True)
-    try:
-        header = next(reader)
-    except (StopIteration, csv.Error):
-        raise CodecError("missing or malformed header", table=table) from None
-    columns_spec = schema.storage_columns()
-    names = [c.name for c in columns_spec]
-    if header != names:
-        raise CodecError(f"header {header} does not match the schema columns {names}", table=table)
-    parsers = [_parser(schema, n) for n in names]
-    columns: list[list[Any]] = [[] for _ in names]
-    row = 0
-    try:
-        for record in reader:
-            if len(record) != len(names):
-                raise CodecError(
-                    f"expected {len(names)} fields, found {len(record)}", table=table, row=row
-                )
-            for spec, parse, cell, out in zip(columns_spec, parsers, record, columns):
-                if cell == NA_TOKEN:
-                    if not spec.nullable or spec.name in schema.primary_key:
-                        raise CodecError("NA in a non-nullable column", table=table, row=row,
-                                         column=spec.name)  # fmt: skip
-                    out.append(None)
-                    continue
-                try:
-                    out.append(parse(cell))
-                except ValueError as exc:
-                    raise CodecError(str(exc), table=table, row=row, column=spec.name) from exc
-            row += 1
-    except csv.Error as exc:
-        raise CodecError(f"malformed CSV: {exc}", table=table, row=row) from exc
+    with _field_size_limit(len(text)):
+        reader = csv.reader(lines, strict=True)
+        try:
+            header = next(reader)
+        except (StopIteration, csv.Error):
+            raise CodecError("missing or malformed header", table=table) from None
+        columns_spec = schema.storage_columns()
+        names = [c.name for c in columns_spec]
+        if header != names:
+            raise CodecError(
+                f"header {header} does not match the schema columns {names}", table=table
+            )
+        parsers = [_parser(schema, n) for n in names]
+        columns: list[list[Any]] = [[] for _ in names]
+        row = 0
+        try:
+            for record in reader:
+                if len(record) != len(names):
+                    raise CodecError(
+                        f"expected {len(names)} fields, found {len(record)}", table=table, row=row
+                    )
+                for spec, parse, cell, out in zip(columns_spec, parsers, record, columns):
+                    if cell == NA_TOKEN:
+                        if not spec.nullable or spec.name in schema.primary_key:
+                            raise CodecError("NA in a non-nullable column", table=table, row=row,
+                                             column=spec.name)  # fmt: skip
+                        out.append(None)
+                        continue
+                    try:
+                        out.append(parse(cell))
+                    except ValueError as exc:
+                        raise CodecError(str(exc), table=table, row=row, column=spec.name) from exc
+                row += 1
+        except csv.Error as exc:
+            raise CodecError(f"malformed CSV: {exc}", table=table, row=row) from exc
     dtypes = schema.pandas_dtypes()
     frame = pd.DataFrame(
         {

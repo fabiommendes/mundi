@@ -18,6 +18,7 @@ milestone ships it, and are skipped.
 - [Region sets](#region-sets)
 - [Historic columns: `year=`](#historic-columns-year)
 - [Data frames: the `df.mundi` accessor](#data-frames-the-dfmundi-accessor)
+- [Shapes: `to_geodataframe()` and `df.mundi.geometry()`](#shapes-to_geodataframe-and-dfmundigeometry)
 - [Fuzzy matching: `search()`](#fuzzy-matching-search)
 - [Providers, licences and attribution](#providers-licences-and-attribution)
 - [Column names: qualified names and `bind`](#column-names-qualified-names-and-bind)
@@ -34,8 +35,9 @@ pip install --pre mundi
 `mundi` depends on `mundi-spine`, which holds the identity and hierarchy of every
 region (the *spine*). That is enough for everything in this README except the
 examples marked as skipped. Data packages (`mundi-data-*`) add columns such as
-population and are installed separately. Mundi needs Python 3.12 or later and
-pandas 2.2 or later.
+population and are installed separately. The extra `mundi[geo]` installs geopandas and
+shapely, for the [shapes](#shapes-to_geodataframe-and-dfmundigeometry) of regions.
+Mundi needs Python 3.12 or later and pandas 2.2 or later.
 
 ```python
 >>> import mundi
@@ -755,8 +757,7 @@ mundi.errors.UnknownRegion: no world, continent or country named 'Atlantis'
 
 `df.mundi.select(cols, bind={...})` is the same as `df.mundi[cols]` with a
 per-call [binding](#column-names-qualified-names-and-bind). Column names must be
-`str`, and index values that are not `str` raise `TypeError`. The `geometry`
-column belongs to M4.
+`str`, and index values that are not `str` raise `TypeError`.
 
 Data columns use qualified names:
 
@@ -768,6 +769,50 @@ CL     20        19945848
 AR     30        46003733
 
 ```
+
+## Shapes: `to_geodataframe()` and `df.mundi.geometry()`
+
+The shapes of regions come as [geopandas](https://geopandas.org) objects. They need
+geopandas and shapely, which the `geo` extra installs, and a data package that has
+shapes, such as `mundi-data-naturalearth` (countries, and the states of 9 of them):
+
+```sh
+pip install --pre 'mundi[geo]' mundi-data-naturalearth
+```
+
+`RegionSet.to_geodataframe(cols=(), *, geometry=None, bind=None)` is `to_dataframe(cols)`
+plus a geometry column called `geometry`. `df.mundi.geometry(column=None, *, bind=None)`
+gives a `GeoSeries` aligned to the index of the frame, like every read of the accessor.
+
+```python
+>>> import geopandas
+>>> south_america = mundi.countries(continent="XSA")
+>>> gdf = south_america.to_geodataframe(["name", "wpp.population"])
+>>> gdf.columns.tolist(), gdf.crs.to_string()
+(['name', 'wpp.population', 'geometry'], 'EPSG:4326')
+>>> cases = pd.DataFrame({"cases": [10, 20, 30]}, index=["BR", "CL", "AR"])
+>>> cases_gdf = geopandas.GeoDataFrame(cases, geometry=cases.mundi.geometry())
+>>> cases_gdf.geometry.geom_type.tolist()
+['MultiPolygon', 'MultiPolygon', 'MultiPolygon']
+
+```
+
+Shapes are polygons or multipolygons in EPSG:4326 (longitude, then latitude). A region
+without a shape has a missing geometry, never an error: test for it with `isna()`.
+
+The shapes come from, in this order:
+
+1. the column you pass: `to_geodataframe(geometry="naturalearth.shape")` or
+   `df.mundi.geometry("naturalearth.shape")`. A column that does not hold shapes raises
+   `ValueError`;
+2. the [binding](#binding) of `geometry`: `bind={"geometry": "naturalearth.shape"}` for
+   one call, or `mundi.bind(geometry="naturalearth.shape")` for the process;
+3. the only geometry column of the installed providers. If there are several, the call
+   raises `AmbiguousColumn`; if there is none, it raises `ProviderNotInstalled`. With
+   `MUNDI_STRICT_NAMES=1` this automatic choice raises `StrictNameError`.
+
+Without geopandas or shapely both calls raise `ImportError` with the install command.
+`import mundi` never loads them.
 
 ## Fuzzy matching: `search()`
 
@@ -860,8 +905,9 @@ one for you, so the same line of code gives the same number on every machine.
   the other universe raises too.
 - Identity names (`name`, `type`, `subtype`, `parent_id`, `country_id`,
   `admin_level`, `short_code`, `long_code`, `numeric_code`, `valid_from`,
-  `valid_to`, `geometry`, and the operator names) are reserved: no provider can
-  export them, and they cannot be bound.
+  `valid_to`, and the operator names) are reserved: no provider can export them, and
+  they cannot be bound. `geometry` is reserved too, but it can be bound, to choose
+  where [shapes](#shapes-to_geodataframe-and-dfmundigeometry) come from.
 - `MUNDI_STRICT_NAMES=1` turns every short data-column name into a
   `StrictNameError`, which is useful in CI for code that must stay on qualified
   names.
@@ -888,8 +934,8 @@ mundi.errors.ProviderNotInstalled: provider 'wdi' is not installed: install mund
 
 `mundi.bind(short="provider.column")` binds a short name for the whole process.
 `bind={...}` on `regions()`, `countries()`, `to_dataframe()`, `max()`, `min()`,
-`aggregate()` and `df.mundi.select()` binds it for one call and wins over the
-process binding. Reserved identity names raise `ValueError`.
+`aggregate()`, `to_geodataframe()`, `df.mundi.select()` and `df.mundi.geometry()` binds
+it for one call and wins over the process binding. Reserved identity names raise `ValueError`.
 
 ```python
 >>> mundi.bind(name="mundi.name")
