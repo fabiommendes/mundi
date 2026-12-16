@@ -36,8 +36,8 @@ build flags. With a TAG it holds that package only, and fails when the tag versi
 from the `pyproject.toml` version. Without a TAG (a dry run) it holds every
 distribution, each with the tag its current version would get. This form needs only `packaging`.
 
-Release order: `mundi-spine`, then `mundi`, then the `mundi-data-*` packages (they
-depend on the first two, not on each other).
+Release order: `mundi-spine`, then `mundi`, then the `mundi-data-*` packages, which
+depend on the first two; `mundi-data-datasus` also depends on `mundi-data-ibge`.
 """
 
 from __future__ import annotations
@@ -86,6 +86,7 @@ DISTRIBUTIONS = (
     Distribution("mundi", ".", wheel_only=False, data=False),
     Distribution("mundi-data-un", "packages/mundi-data-un", wheel_only=True, data=True),
     Distribution("mundi-data-ibge", "packages/mundi-data-ibge", wheel_only=True, data=True),
+    Distribution("mundi-data-datasus", "packages/mundi-data-datasus", wheel_only=True, data=True),
 )
 """In release order. `mundi-build` is deliberately absent: it is never published."""
 

@@ -6,10 +6,11 @@
 #   mundi/v<pep440>           wheel + sdist   (first: mundi/v1.0.0a1)
 #   mundi-data-un/vYYYY.M.N   wheel only
 #   mundi-data-ibge/vYYYY.M.N wheel only
+#   mundi-data-datasus/vYYYY.M.N wheel only
 #
-# Release order: mundi-spine, then mundi, then mundi-data-*. Each one depends on the
-# previous ones, so wait for the upload of one before tagging the next. mundi-build and
-# pycountry-un are never released from here.
+# Release order: mundi-spine, then mundi, then mundi-data-*, with mundi-data-ibge before
+# mundi-data-datasus, which needs it. Wait for the upload of a package before tagging one
+# that depends on it. mundi-build and pycountry-un are never released from here.
 #
 # Data distributions are wheels only: their sdists need mundi-build (never published) and
 # spine_root (a sibling directory), so an sdist on PyPI could not be built.
@@ -33,6 +34,7 @@ on:
       - "mundi-spine/v*"
       - "mundi-data-un/v*"
       - "mundi-data-ibge/v*"
+      - "mundi-data-datasus/v*"
       - "mundi/v*"
   workflow_dispatch:
     inputs:

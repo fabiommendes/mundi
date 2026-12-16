@@ -227,18 +227,29 @@ area or a country (by id, code or name). Each later segment is `[SYSTEM:]name`.
 
 ```
 
-A typed segment whose code system belongs to a package that is not installed
-raises `ProviderNotInstalled`, which names the distribution to install. Here
-`mundi-data-ibge` (municipalities) is installed and `mundi-data-datasus` (health
-regions) is not:
+Data packages add code systems. Here `mundi-data-ibge` (municipalities) and
+`mundi-data-datasus` (health regions) are installed:
 
 ```python
 >>> mundi.code("Brazil/MUN:Brasília")
 'BR-MUN:5300108'
->>> mundi.code("Brazil/CE/CIR:Sobral")
-Traceback (most recent call last):
-    ...
-mundi.errors.ProviderNotInstalled: provider 'susterr' is not installed: install mundi-data-datasus
+>>> mundi.code("Brazil/MG/CIR:Passos")
+'BR-CIR:31092'
+
+```
+
+Without the package of its code system, a typed segment raises
+`ProviderNotInstalled`, which names the distribution to install:
+`provider 'susterr' is not installed: install mundi-data-datasus`.
+
+DATASUS reused some codes for different health regions. The plain code stays with
+the old region, which is retired, and the new one has the year of the change:
+
+```python
+>>> mundi.code("Brazil/CE/CIR:5ª RS Sobral")
+'BR-CIR:23011~2024'
+>>> mundi.region("BR-CIR:23011").name
+'11ª Região Sobral'
 
 ```
 
