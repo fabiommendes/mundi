@@ -12,14 +12,17 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from typing import Any, Self, overload
+from typing import TYPE_CHECKING, Any, Self, overload
 from weakref import WeakValueDictionary
 
 import numpy as np
 import pandas as pd
 
-from mundi import _dsl, _select
+from mundi import _dsl, _geo, _select
 from mundi.errors import OverlayAggregationError, UnknownRegion
+
+if TYPE_CHECKING:
+    import geopandas
 
 __all__ = ["Region", "RegionSet", "countries", "region", "regions"]
 
@@ -295,6 +298,29 @@ class RegionSet:
         index is then ``id`` for a scalar year and ``(id, year)`` for an iterable.
         """
         return _select.select(cols, self._ids, bind=bind, year=year)
+
+    def to_geodataframe(
+        self,
+        cols: Sequence[str] = (),
+        *,
+        geometry: str | None = None,
+        bind: Mapping[str, str] | None = None,
+    ) -> geopandas.GeoDataFrame:
+        """``to_dataframe(cols)`` plus the shapes, in the active geometry column ``geometry``.
+
+        The shapes are in EPSG:4326, and a region without one has a missing geometry. They
+        come from the column ``geometry``, such as ``"naturalearth.shape"``; without it,
+        from the binding of ``geometry`` (``bind``, then ``mundi.bind``); else from the only
+        geometry column of the enabled providers. Needs ``mundi[geo]``.
+
+        Raises:
+            ImportError: geopandas or shapely is not installed.
+            AmbiguousColumn: several geometry columns are installed and none was chosen.
+            StrictNameError: none was chosen and ``MUNDI_STRICT_NAMES=1``.
+            ProviderNotInstalled: no enabled provider has a geometry column.
+            ValueError: the chosen column does not hold geometries.
+        """
+        return _geo.to_geodataframe(cols, self._ids, geometry=geometry, bind=bind)
 
     def prefetch(self, cols: Sequence[str]) -> RegionSet:
         """Read ``cols`` once and cache them on the regions of this set; return the set.
