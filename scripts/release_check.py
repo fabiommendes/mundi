@@ -93,6 +93,7 @@ DISTRIBUTIONS = (
     Distribution(
         "mundi-data-worldbank", "packages/mundi-data-worldbank", wheel_only=True, data=True
     ),
+    Distribution("mundi-data-factbook", "packages/mundi-data-factbook", wheel_only=True, data=True),
 )
 """In release order. `mundi-build` is deliberately absent: it is never published."""
 
