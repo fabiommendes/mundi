@@ -193,10 +193,17 @@ def wheels(root: Path, packages: Sequence[PackageConfig], out: Path) -> None:
             check_metadata(wheel, root=project)
         except PackageError as exc:
             raise CheckFailed(str(exc)) from exc
-        extra = sorted(runtime_dependencies(wheel) - DATA_DEPENDENCIES)
+        declared = {
+            canonicalize_name(dist)
+            for config in packages
+            if config.root == project
+            for dist in config.dependency_roots
+        }
+        extra = sorted(runtime_dependencies(wheel) - DATA_DEPENDENCIES - declared)
         if extra:
             raise CheckFailed(
-                f"{wheel.name}: runtime dependencies beyond mundi and mundi-spine: {extra} (ADR 0002)"
+                f"{wheel.name}: runtime dependencies beyond mundi, mundi-spine and "
+                f"dependency_roots: {extra} (ADR 0002)"
             )
 
 
