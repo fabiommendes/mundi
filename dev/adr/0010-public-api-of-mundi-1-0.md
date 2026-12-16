@@ -90,3 +90,14 @@ For `code()` paths:
 - Breaks 0.x: ids, `code("Brazil/Brasília")` (it now raises; the assertion in `tests/test_functions.py` becomes `code("Brazil/MUN:Brasília") == "BR-MUN:5300108"`), short `population` once several providers export it, and the removed functions.
 - The README is rewritten in M1 against this API, and its examples run as doctests in `r2 check` (B13).
 - Each of these rules gets a spec before M1 implementation. The spec carries Breaker's F2 cases as tests.
+
+---
+by: Coordinator
+
+Geometry contract for M4 (2026-12-16), shared by the core and the geometry packages.
+
+- A geometry column is any exported region-universe column of dtype `wkb`. Its name is free (`geometry` is reserved); Natural Earth exports `naturalearth.shape`.
+- Content: 2D Polygon or MultiPolygon, little-endian WKB, valid, longitude then latitude in EPSG:4326. The core decodes with `shapely.from_wkb` and sets that CRS. Another CRS would need a schema field and is out of phase 1.
+- `RegionSet.to_geodataframe(cols, *, geometry=None, bind=None)` takes the columns of `to_dataframe` and adds an active geometry column called `geometry`. `df.mundi.geometry(column=None, *, bind=None)` gives a `GeoSeries` called `geometry`, aligned to the frame as `df.mundi.select` does. A region without a shape has a missing geometry, never an error.
+- Which column: the explicit argument; else the binding of `geometry` (per call, then `mundi.bind`); else the only `wkb` region column of the enabled providers. Several raise `AmbiguousColumn`; none raises `ProviderNotInstalled` for `mundi-data-naturalearth`. With `MUNDI_STRICT_NAMES=1` the automatic choice raises `StrictNameError`. A target that is not `wkb` raises `ValueError`.
+- geopandas and shapely are imported at the call, never by `import mundi`. Without them the call raises `ImportError` with `pip install 'mundi[geo]'`.
