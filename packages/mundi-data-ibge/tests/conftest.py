@@ -28,6 +28,18 @@ def dtb_prepare() -> ModuleType:
 
 
 @pytest.fixture(scope="session")
+def ibgepop_prepare() -> ModuleType:
+    """``ibgepop/prepare.py`` loaded by path."""
+    path = ROOT / "ibgepop" / "prepare.py"
+    spec = importlib.util.spec_from_file_location("ibgepop_prepare", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["ibgepop_prepare"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="session")
 def built(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     """The spine and dtb files, built and validated the way the hatch hook does."""
     folder = tmp_path_factory.mktemp("built")

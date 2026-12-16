@@ -1,0 +1,17 @@
+# The estimates of the latest year (2026, an explicit input of prepare.py), one row per region:
+# Brazil, the macro-regions, the states and the municipalities.
+primary_key = ["id"]
+territory_basis = "current"
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "BR, a macro-region (BR-RGN:), a state or a municipality (BR-MUN:)."
+
+[[columns]]
+name = "population"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Resident population estimated by IBGE on 1 July of the latest year (2026)."

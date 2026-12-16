@@ -1,0 +1,40 @@
+# The estimates by year, as SIDRA table 6579 publishes them for Brazil, the macro-regions, the
+# states and the municipalities. No level is computed from another.
+#
+# Years without an estimate have no rows: 2007 (population count), 2010 and 2022 (censuses) and
+# 2023. Nothing is interpolated. A municipality has no row before the first year in which the
+# table has a figure for it; SIDRA marks those cells "..." (value not available).
+#
+# In 2004, 2008 and 2012 the municipalities add up to more than their state, macro-region and
+# country, by 11,968, 7,817 and 42,871 persons. The gap is the population of the municipalities
+# that enter the table in that year (4, 1 and 5 of them). The figures are shipped as published.
+# In 2012 the totals of IBGE's own spreadsheet include those municipalities (193,946,886 for
+# Brazil, against 193,904,015 here), so the upper levels of SIDRA are the low ones.
+#
+# The table keeps each year as it was estimated at the time, with the borders and the method of
+# that year, so the years do not form one consistent series: Brazil gains 7.1 million people
+# from 2012 to 2013 and is smaller in 2024 than in 2021.
+universe = "historic"
+primary_key = ["id", "year"]
+territory_basis = "as_reported"
+mixed_source = true
+mixed_ref = true
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "BR, a macro-region (BR-RGN:), a state or a municipality (BR-MUN:)."
+
+[[columns]]
+name = "year"
+dtype = "Int64"
+nullable = false
+doc = "Calendar year of the estimate, 2001-2026 without 2007, 2010, 2022 and 2023, which have no estimate."
+
+[[columns]]
+name = "population"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Resident population estimated by IBGE on 1 July of the year, as published. In 2004, 2008 and 2012 the municipalities created at the time are missing from the figures of their state, macro-region and country."
