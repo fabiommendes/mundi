@@ -1,0 +1,14 @@
+mundi-data-factbook: the code is MIT (see LICENSE). The data comes from the CIA World Factbook,
+through the repository factbook.json, under CC0 1.0. The CIA and factbook.json do not endorse
+this package.
+
+- factbook: The World Factbook, Central Intelligence Agency, edition of 2026-01-22, as copied by
+  factbook.json (https://github.com/factbook/factbook.json, commit
+  783ed27f7a1116663c10e7b39d162d0c4500505d), whose LICENSE.md is CC0 1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/). The profiles are works of the US
+  government and are in the public domain. Credit is not required; this one is a courtesy.
+  Modified by mundi: a selection of 29 numbers and 8 texts per profile, read from the text of
+  the source, with the most recent value of each; the texts have no HTML. A number is in the
+  unit of the column, not in million or billion.
+
+`mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

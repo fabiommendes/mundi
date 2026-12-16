@@ -1,0 +1,36 @@
+# Edited by hand: the region of each profile of the source, or the reason it has none. Read by
+# prepare.py, which fails when a profile has no row or a row has no profile; not shipped.
+primary_key = ["profile"]
+
+[[columns]]
+name = "profile"
+dtype = "string"
+nullable = false
+doc = "File name of the profile without the extension: a GEC code (former FIPS 10-4), not ISO."
+
+[[columns]]
+name = "folder"
+dtype = "string"
+nullable = false
+doc = "Folder of the profile in the source; must match."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "Conventional short form of the name in the profile (long form if there is no short one); must match the source. The profiles without a name are not checked."
+
+[[columns]]
+name = "id"
+dtype = "string"
+doc = "The region of the profile; null when it is excluded. Several profiles can have one region."
+
+[[columns]]
+name = "reason"
+dtype = "string"
+doc = "Why the profile is excluded; null when it has a region."
+
+[[columns]]
+name = "note"
+dtype = "string"
+doc = "Required where the region is not the country of the internet code of the profile, where the region is not a country, and where a region has several profiles."

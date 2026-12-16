@@ -1,0 +1,13 @@
+source_id,row,reason,raw
+factbook-2026-01-22,63,no region: Australian external territory without an ISO code,profile=at; folder=australia-oceania; name=Ashmore and Cartier Islands
+factbook-2026-01-22,67,no region: Australian external territory without an ISO code,profile=cr; folder=australia-oceania; name=Coral Sea Islands
+factbook-2026-01-22,143,disputed islands,profile=pf; folder=east-n-southeast-asia; name=Paracel Islands
+factbook-2026-01-22,144,disputed islands,profile=pg; folder=east-n-southeast-asia; name=Spratly Islands
+factbook-2026-01-22,155,military base: British sovereign base area,profile=ax; folder=europe; name=Akrotiri
+factbook-2026-01-22,162,military base: British sovereign base area,profile=dx; folder=europe; name=Dhekelia
+factbook-2026-01-22,163,supranational union,profile=ee; folder=europe; name=None
+factbook-2026-01-22,233,ocean,profile=oo; folder=oceans; name=None
+factbook-2026-01-22,234,ocean,profile=xo; folder=oceans; name=None
+factbook-2026-01-22,235,ocean,profile=xq; folder=oceans; name=None
+factbook-2026-01-22,236,ocean,profile=zh; folder=oceans; name=None
+factbook-2026-01-22,237,ocean,profile=zn; folder=oceans; name=None

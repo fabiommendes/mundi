@@ -15,6 +15,7 @@ members = [
     "mundi",
     "mundi-build",
     "mundi-data-datasus",
+    "mundi-data-factbook",
     "mundi-data-ibge",
     "mundi-data-naturalearth",
     "mundi-data-un",
@@ -159,6 +160,21 @@ dependencies = [
 requires-dist = [
     { name = "mundi", editable = "." },
     { name = "mundi-data-ibge", editable = "packages/mundi-data-ibge" },
+    { name = "mundi-spine", editable = "packages/mundi-spine" },
+]
+
+[[package]]
+name = "mundi-data-factbook"
+version = "2026.12.0"
+source = { editable = "packages/mundi-data-factbook" }
+dependencies = [
+    { name = "mundi" },
+    { name = "mundi-spine" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "mundi", editable = "." },
     { name = "mundi-spine", editable = "packages/mundi-spine" },
 ]
 

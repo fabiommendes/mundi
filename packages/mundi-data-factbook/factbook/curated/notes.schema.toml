@@ -1,0 +1,39 @@
+# Edited by hand: every note of a field that feeds a numeric column, of the profiles that have a
+# region, read and judged. A note that is not here fails prepare.py, and so does a row whose note
+# changed. The raw note is in the key.
+primary_key = ["profile", "field", "note"]
+
+[[columns]]
+name = "profile"
+dtype = "string"
+nullable = false
+doc = "File name of the profile."
+
+[[columns]]
+name = "field"
+dtype = "string"
+nullable = false
+doc = "Section / field of the profile that has the note."
+
+[[columns]]
+name = "note"
+dtype = "string"
+nullable = false
+doc = "The note exactly as the JSON has it, HTML included."
+
+[[columns]]
+name = "effect"
+dtype = "category"
+nullable = false
+doc = "keep: the numbers are the ones of the region, or the note says what else they cover and that has no value of its own. leave_out: the numbers cover another region that has a value of its own, so every column of the field is left out."
+levels = ["keep", "leave_out"]
+
+[[columns]]
+name = "covers"
+dtype = "string"
+doc = "Regions other than the profile's that the numbers cover, separated by space; null for none."
+
+[[columns]]
+name = "why"
+dtype = "string"
+doc = "Why the note is judged so, for a note that covers other regions; null otherwise."

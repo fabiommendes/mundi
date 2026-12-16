@@ -1,0 +1,262 @@
+profile,folder,name,id,reason,note,_prov
+aa,central-america-n-caribbean,Aruba,AW,\N,\N,1
+ac,central-america-n-caribbean,Antigua and Barbuda,AG,\N,\N,1
+ae,middle-east,United Arab Emirates,AE,\N,\N,1
+af,south-asia,Afghanistan,AF,\N,\N,1
+ag,africa,Algeria,DZ,\N,\N,1
+aj,middle-east,Azerbaijan,AZ,\N,\N,1
+al,europe,Albania,AL,\N,\N,1
+am,middle-east,Armenia,AM,\N,\N,1
+an,europe,Andorra,AD,\N,\N,1
+ao,africa,Angola,AO,\N,\N,1
+aq,australia-oceania,American Samoa,AS,\N,\N,1
+ar,south-america,Argentina,AR,\N,\N,1
+as,australia-oceania,Australia,AU,\N,\N,1
+at,australia-oceania,Ashmore and Cartier Islands,\N,no region: Australian external territory without an ISO code,\N,1
+au,europe,Austria,AT,\N,\N,1
+av,central-america-n-caribbean,Anguilla,AI,\N,\N,1
+ax,europe,Akrotiri,\N,military base: British sovereign base area,\N,1
+ay,antarctica,Antarctica,AQ,\N,\N,1
+ba,middle-east,Bahrain,BH,\N,\N,1
+bb,central-america-n-caribbean,Barbados,BB,\N,\N,1
+bc,africa,Botswana,BW,\N,\N,1
+bd,north-america,Bermuda,BM,\N,\N,1
+be,europe,Belgium,BE,\N,\N,1
+bf,central-america-n-caribbean,The Bahamas,BS,\N,\N,1
+bg,south-asia,Bangladesh,BD,\N,\N,1
+bh,central-america-n-caribbean,Belize,BZ,\N,\N,1
+bk,europe,Bosnia and Herzegovina,BA,\N,\N,1
+bl,south-america,Bolivia,BO,\N,\N,1
+bm,east-n-southeast-asia,Burma,MM,\N,\N,1
+bn,africa,Benin,BJ,\N,\N,1
+bo,europe,Belarus,BY,\N,\N,1
+bp,australia-oceania,Solomon Islands,SB,\N,\N,1
+bq,central-america-n-caribbean,Navassa Island,UM,\N,"UM has three profiles: um, wq (Wake Island) and this one; an additive column is their sum.",1
+br,south-america,Brazil,BR,\N,\N,1
+bt,south-asia,Bhutan,BT,\N,\N,1
+bu,europe,Bulgaria,BG,\N,\N,1
+bv,antarctica,Bouvet Island,BV,\N,\N,1
+bx,east-n-southeast-asia,Brunei,BN,\N,\N,1
+by,africa,Burundi,BI,\N,\N,1
+ca,north-america,Canada,CA,\N,\N,1
+cb,east-n-southeast-asia,Cambodia,KH,\N,\N,1
+cd,africa,Chad,TD,\N,\N,1
+ce,south-asia,Sri Lanka,LK,\N,\N,1
+cf,africa,Congo (Brazzaville),CG,\N,\N,1
+cg,africa,DRC,CD,\N,\N,1
+ch,east-n-southeast-asia,China,CN,\N,\N,1
+ci,south-america,Chile,CL,\N,\N,1
+cj,central-america-n-caribbean,Cayman Islands,KY,\N,\N,1
+ck,australia-oceania,Cocos (Keeling) Islands,CC,\N,\N,1
+cm,africa,Cameroon,CM,\N,\N,1
+cn,africa,Comoros,KM,\N,\N,1
+co,south-america,Colombia,CO,\N,\N,1
+cq,australia-oceania,Northern Mariana Islands,MP,\N,\N,1
+cr,australia-oceania,Coral Sea Islands,\N,no region: Australian external territory without an ISO code,\N,1
+cs,central-america-n-caribbean,Costa Rica,CR,\N,\N,1
+ct,africa,Central African Republic,CF,\N,\N,1
+cu,central-america-n-caribbean,Cuba,CU,\N,\N,1
+cv,africa,Cabo Verde,CV,\N,\N,1
+cw,australia-oceania,Cook Islands,CK,\N,\N,1
+cy,europe,Cyprus,CY,\N,\N,1
+da,europe,Denmark,DK,\N,\N,1
+dj,africa,Djibouti,DJ,\N,\N,1
+do,central-america-n-caribbean,Dominica,DM,\N,\N,1
+dr,central-america-n-caribbean,The Dominican,DO,\N,\N,1
+dx,europe,Dhekelia,\N,military base: British sovereign base area,\N,1
+ec,south-america,Ecuador,EC,\N,\N,1
+ee,europe,European Union,\N,supranational union,\N,1
+eg,africa,Egypt,EG,\N,\N,1
+ei,europe,Ireland,IE,\N,\N,1
+ek,africa,Equatorial Guinea,GQ,\N,\N,1
+en,europe,Estonia,EE,\N,\N,1
+er,africa,Eritrea,ER,\N,\N,1
+es,central-america-n-caribbean,El Salvador,SV,\N,\N,1
+et,africa,Ethiopia,ET,\N,\N,1
+ez,europe,Czechia,CZ,\N,\N,1
+fi,europe,Finland,FI,\N,\N,1
+fj,australia-oceania,Fiji,FJ,\N,\N,1
+fk,south-america,Falkland Islands (Islas Malvinas),FK,\N,\N,1
+fm,australia-oceania,Federated States of Micronesia,FM,\N,\N,1
+fo,europe,Faroe Islands,FO,\N,\N,1
+fp,australia-oceania,French Polynesia,PF,\N,\N,1
+fr,europe,France,FR,\N,\N,1
+fs,antarctica,French Southern and Antarctic Lands,TF,\N,\N,1
+ga,africa,The Gambia,GM,\N,\N,1
+gb,africa,Gabon,GA,\N,\N,1
+gg,middle-east,Georgia,GE,\N,\N,1
+gh,africa,Ghana,GH,\N,\N,1
+gi,europe,Gibraltar,GI,\N,\N,1
+gj,central-america-n-caribbean,Grenada,GD,\N,\N,1
+gk,europe,Guernsey,GG,\N,\N,1
+gl,north-america,Greenland,GL,\N,\N,1
+gm,europe,Germany,DE,\N,\N,1
+gq,australia-oceania,Guam,GU,\N,\N,1
+gr,europe,Greece,GR,\N,\N,1
+gt,central-america-n-caribbean,Guatemala,GT,\N,\N,1
+gv,africa,Guinea,GN,\N,\N,1
+gy,south-america,Guyana,GY,\N,\N,1
+gz,middle-east,"Gaza, Gaza Strip",PS,\N,"PS has two profiles, this one and we (West Bank); an additive column is their sum.",1
+ha,central-america-n-caribbean,Haiti,HT,\N,\N,1
+hk,east-n-southeast-asia,Hong Kong,HK,\N,\N,1
+hm,antarctica,Heard Island and McDonald Islands,HM,\N,\N,1
+ho,central-america-n-caribbean,Honduras,HN,\N,\N,1
+hr,europe,Croatia,HR,\N,\N,1
+hu,europe,Hungary,HU,\N,\N,1
+ic,europe,Iceland,IS,\N,\N,1
+id,east-n-southeast-asia,Indonesia,ID,\N,\N,1
+im,europe,Isle of Man,IM,\N,\N,1
+in,south-asia,India,IN,\N,\N,1
+io,south-asia,British Indian Ocean Territory,IO,\N,\N,1
+ip,north-america,Clipperton Island,FR-CP,\N,"Clipperton is the dependency FR-CP of France in the spine, which has no country entry for it.",1
+ir,middle-east,Iran,IR,\N,\N,1
+is,middle-east,Israel,IL,\N,\N,1
+it,europe,Italy,IT,\N,\N,1
+iv,africa,Côte d'Ivoire,CI,\N,\N,1
+iz,middle-east,Iraq,IQ,\N,\N,1
+ja,east-n-southeast-asia,Japan,JP,\N,\N,1
+je,europe,Jersey,JE,\N,\N,1
+jm,central-america-n-caribbean,Jamaica,JM,\N,\N,1
+jn,europe,Jan Mayen,SJ,\N,"SJ has two profiles, this one and sv (Svalbard); an additive column is their sum.",1
+jo,middle-east,Jordan,JO,\N,\N,1
+ke,africa,Kenya,KE,\N,\N,1
+kg,central-asia,Kyrgyzstan,KG,\N,\N,1
+kn,east-n-southeast-asia,North Korea,KP,\N,\N,1
+kr,australia-oceania,Kiribati,KI,\N,\N,1
+ks,east-n-southeast-asia,South Korea,KR,\N,\N,1
+kt,australia-oceania,Christmas Island,CX,\N,\N,1
+ku,middle-east,Kuwait,KW,\N,\N,1
+kv,europe,Kosovo,XK,\N,\N,1
+kz,central-asia,Kazakhstan,KZ,\N,\N,1
+la,east-n-southeast-asia,Laos,LA,\N,\N,1
+le,middle-east,Lebanon,LB,\N,\N,1
+lg,europe,Latvia,LV,\N,\N,1
+lh,europe,Lithuania,LT,\N,\N,1
+li,africa,Liberia,LR,\N,\N,1
+lo,europe,Slovakia,SK,\N,\N,1
+ls,europe,Liechtenstein,LI,\N,\N,1
+lt,africa,Lesotho,LS,\N,\N,1
+lu,europe,Luxembourg,LU,\N,\N,1
+ly,africa,Libya,LY,\N,\N,1
+ma,africa,Madagascar,MG,\N,\N,1
+mc,east-n-southeast-asia,Macau,MO,\N,\N,1
+md,europe,Moldova,MD,\N,\N,1
+mg,east-n-southeast-asia,Mongolia,MN,\N,\N,1
+mh,central-america-n-caribbean,Montserrat,MS,\N,\N,1
+mi,africa,Malawi,MW,\N,\N,1
+mj,europe,Montenegro,ME,\N,\N,1
+mk,europe,North Macedonia,MK,\N,\N,1
+ml,africa,Mali,ML,\N,\N,1
+mn,europe,Monaco,MC,\N,\N,1
+mo,africa,Morocco,MA,\N,\N,1
+mp,africa,Mauritius,MU,\N,\N,1
+mr,africa,Mauritania,MR,\N,\N,1
+mt,europe,Malta,MT,\N,\N,1
+mu,middle-east,Oman,OM,\N,\N,1
+mv,south-asia,Maldives,MV,\N,\N,1
+mx,north-america,Mexico,MX,\N,\N,1
+my,east-n-southeast-asia,Malaysia,MY,\N,\N,1
+mz,africa,Mozambique,MZ,\N,\N,1
+nc,australia-oceania,New Caledonia,NC,\N,\N,1
+ne,australia-oceania,Niue,NU,\N,\N,1
+nf,australia-oceania,Norfolk Island,NF,\N,\N,1
+ng,africa,Niger,NE,\N,\N,1
+nh,australia-oceania,Vanuatu,VU,\N,\N,1
+ni,africa,Nigeria,NG,\N,\N,1
+nl,europe,Netherlands,NL,\N,\N,1
+nn,central-america-n-caribbean,Sint Maarten,SX,\N,\N,1
+no,europe,Norway,NO,\N,\N,1
+np,south-asia,Nepal,NP,\N,\N,1
+nr,australia-oceania,Nauru,NR,\N,\N,1
+ns,south-america,Suriname,SR,\N,\N,1
+nu,central-america-n-caribbean,Nicaragua,NI,\N,\N,1
+nz,australia-oceania,New Zealand,NZ,\N,\N,1
+od,africa,South Sudan,SS,\N,\N,1
+oo,oceans,Southern Ocean,\N,ocean,\N,1
+pa,south-america,Paraguay,PY,\N,\N,1
+pc,australia-oceania,Pitcairn Islands,PN,\N,\N,1
+pe,south-america,Peru,PE,\N,\N,1
+pf,east-n-southeast-asia,Paracel Islands,\N,disputed islands,\N,1
+pg,east-n-southeast-asia,Spratly Islands,\N,disputed islands,\N,1
+pk,south-asia,Pakistan,PK,\N,\N,1
+pl,europe,Poland,PL,\N,\N,1
+pm,central-america-n-caribbean,Panama,PA,\N,\N,1
+po,europe,Portugal,PT,\N,\N,1
+pp,east-n-southeast-asia,Papua New Guinea,PG,\N,\N,1
+ps,australia-oceania,Palau,PW,\N,\N,1
+pu,africa,Guinea-Bissau,GW,\N,\N,1
+qa,middle-east,Qatar,QA,\N,\N,1
+ri,europe,Serbia,RS,\N,\N,1
+rm,australia-oceania,Marshall Islands,MH,\N,\N,1
+rn,central-america-n-caribbean,Saint Martin,MF,\N,\N,1
+ro,europe,Romania,RO,\N,\N,1
+rp,east-n-southeast-asia,Philippines,PH,\N,\N,1
+rq,central-america-n-caribbean,Puerto Rico,PR,\N,\N,1
+rs,central-asia,Russia,RU,\N,\N,1
+rw,africa,Rwanda,RW,\N,\N,1
+sa,middle-east,Saudi Arabia,SA,\N,\N,1
+sb,north-america,Saint Pierre and Miquelon,PM,\N,\N,1
+sc,central-america-n-caribbean,Saint Kitts and Nevis,KN,\N,\N,1
+se,africa,Seychelles,SC,\N,\N,1
+sf,africa,South Africa,ZA,\N,\N,1
+sg,africa,Senegal,SN,\N,\N,1
+sh,africa,"Saint Helena, Ascension, and Tristan da Cunha",SH,\N,\N,1
+si,europe,Slovenia,SI,\N,\N,1
+sl,africa,Sierra Leone,SL,\N,\N,1
+sm,europe,San Marino,SM,\N,\N,1
+sn,east-n-southeast-asia,Singapore,SG,\N,\N,1
+so,africa,Somalia,SO,\N,\N,1
+sp,europe,Spain,ES,\N,\N,1
+st,central-america-n-caribbean,Saint Lucia,LC,\N,\N,1
+su,africa,Sudan,SD,\N,\N,1
+sv,europe,"Svalbard (sometimes referred to as Spitsbergen, the largest island in the archipelago)",SJ,\N,"SJ has two profiles, this one and jn (Jan Mayen); an additive column is their sum.",1
+sw,europe,Sweden,SE,\N,\N,1
+sx,south-america,South Georgia and South Sandwich Islands,GS,\N,\N,1
+sy,middle-east,Syria,SY,\N,\N,1
+sz,europe,Switzerland,CH,\N,\N,1
+tb,central-america-n-caribbean,Saint Barthelemy,BL,\N,\N,1
+td,central-america-n-caribbean,Trinidad and Tobago,TT,\N,\N,1
+th,east-n-southeast-asia,Thailand,TH,\N,\N,1
+ti,central-asia,Tajikistan,TJ,\N,\N,1
+tk,central-america-n-caribbean,Turks and Caicos Islands,TC,\N,\N,1
+tl,australia-oceania,Tokelau,TK,\N,\N,1
+tn,australia-oceania,Tonga,TO,\N,\N,1
+to,africa,Togo,TG,\N,\N,1
+tp,africa,Sao Tome and Principe,ST,\N,\N,1
+ts,africa,Tunisia,TN,\N,\N,1
+tt,east-n-southeast-asia,Timor-Leste,TL,\N,\N,1
+tu,middle-east,Turkey,TR,\N,\N,1
+tv,australia-oceania,Tuvalu,TV,\N,\N,1
+tw,east-n-southeast-asia,Taiwan,TW,\N,\N,1
+tx,central-asia,Turkmenistan,TM,\N,\N,1
+tz,africa,Tanzania,TZ,\N,\N,1
+uc,central-america-n-caribbean,Curacao,CW,\N,\N,1
+ug,africa,Uganda,UG,\N,\N,1
+uk,europe,United Kingdom,GB,\N,"The internet code of the United Kingdom is .uk, not .gb.",1
+um,australia-oceania,"Baker Island, Howland Island, Jarvis Island, Johnston Atoll, Kingman Reef, Midway Islands, Palmyra Atoll",UM,\N,"UM has three profiles: this one (seven islands in one text), wq (Wake Island) and bq (Navassa Island, UM-76 in the spine); an additive column is their sum.",1
+up,europe,Ukraine,UA,\N,\N,1
+us,north-america,United States,US,\N,\N,1
+uv,africa,Burkina Faso,BF,\N,\N,1
+uy,south-america,Uruguay,UY,\N,\N,1
+uz,central-asia,Uzbekistan,UZ,\N,\N,1
+vc,central-america-n-caribbean,Saint Vincent and the Grenadines,VC,\N,\N,1
+ve,south-america,Venezuela,VE,\N,\N,1
+vi,central-america-n-caribbean,British Virgin Islands,VG,\N,\N,1
+vm,east-n-southeast-asia,Vietnam,VN,\N,\N,1
+vq,central-america-n-caribbean,Virgin Islands,VI,\N,\N,1
+vt,europe,Holy See (Vatican City),VA,\N,\N,1
+wa,africa,Namibia,NA,\N,\N,1
+we,middle-east,West Bank,PS,\N,"PS has two profiles, this one and gz (Gaza Strip); an additive column is their sum.",1
+wf,australia-oceania,Wallis and Futuna,WF,\N,\N,1
+wi,africa,Western Sahara,EH,\N,\N,1
+wq,australia-oceania,Wake Island,UM,\N,"UM has three profiles: um, this one and bq (Navassa Island); an additive column is their sum.",1
+ws,australia-oceania,Samoa,WS,\N,\N,1
+wz,africa,Eswatini,SZ,\N,\N,1
+xo,oceans,Indian Ocean,\N,ocean,\N,1
+xq,oceans,Arctic Ocean,\N,ocean,\N,1
+xx,world,World,XX,\N,\N,1
+ym,middle-east,Yemen,YE,\N,\N,1
+za,africa,Zambia,ZM,\N,\N,1
+zh,oceans,Atlantic Ocean,\N,ocean,\N,1
+zi,africa,Zimbabwe,ZW,\N,\N,1
+zn,oceans,Pacific Ocean,\N,ocean,\N,1
