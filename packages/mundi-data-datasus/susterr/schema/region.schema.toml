@@ -1,0 +1,48 @@
+# Generated and committed by susterr/prepare.py: the health regions and macro-regions of SUS.
+# States are spine regions and municipalities are regions of `dtb` (mundi-data-ibge).
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "Region id, grammar G1: BR-CIR:<CO_REGSAUD> or BR-MACSUS:<CO_MACSAUD>, with ~YYYY when DATASUS reused the code."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "DS_NOME of the Base Territorial, NFC, with single spaces."
+
+[[columns]]
+name = "type"
+dtype = "category"
+nullable = false
+doc = "Kind of region (REQ-53)."
+levels = ["health_region", "health_macro_region"]
+
+[[columns]]
+name = "country_id"
+dtype = "string"
+nullable = false
+doc = "Always BR."
+
+[[columns]]
+name = "admin_level"
+dtype = "Int64"
+doc = "Always null: health regions are not an administrative level (REQ-56)."
+
+[[columns]]
+name = "short_code"
+dtype = "string"
+doc = "The DATASUS code, the code part of the id without ~YYYY."
+
+[[columns]]
+name = "valid_from"
+dtype = "date"
+doc = "First date the region is valid: the date of the first release read that has it; null means it was already in the 2023 base (REQ-18, REQ-50)."
+
+[[columns]]
+name = "valid_to"
+dtype = "date"
+doc = "First date the region is no longer valid, exclusive; null means still valid (REQ-18)."

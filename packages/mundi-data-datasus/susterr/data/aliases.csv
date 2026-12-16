@@ -1,0 +1,38 @@
+alias,kind,id,valid_to,source,_prov
+1ª MACRO - FORTALEZA,former_name,BR-MACSUS:2310,2024-11-27,DATASUS 2024-04 name,3
+2ª MACRO - SOBRAL,former_name,BR-MACSUS:2309,2024-11-27,DATASUS 2024-04 name,3
+3ª MACRO - CARIRI,former_name,BR-MACSUS:2308,2024-11-27,DATASUS 2024-04 name,3
+4ª MACRO - SERTAO CENTRAL,former_name,BR-MACSUS:2307,2024-11-27,DATASUS 2024-04 name,3
+5ª MACRO - LITORAL LESTE/JAGUARIBE,former_name,BR-MACSUS:2306,2024-11-27,DATASUS 2024-04 name,3
+ALTO VALE DO ITAJAI,former_name,BR-MACSUS:4216,2024-04-30,DATASUS 2023-08 name,2
+Afogados da Ingazeira,former_name,BR-CIR:26001,2025-09-30,DATASUS 2025-03 name,6
+Alfenas / Machado,former_name,BR-CIR:31001,2024-04-30,DATASUS 2023-08 name,2
+Arcoverde,former_name,BR-CIR:26002,2025-09-30,DATASUS 2025-03 name,6
+Belo Horizonte/ Nova Lima/ Caeté,former_name,BR-CIR:31016,2024-04-30,DATASUS 2023-08 name,2
+Caruaru,former_name,BR-CIR:26003,2025-09-30,DATASUS 2025-03 name,6
+Diamantina,former_name,BR-CIR:31026,2024-04-30,DATASUS 2023-08 name,2
+Frutal / Iturama,former_name,BR-CIR:31071,2024-04-30,DATASUS 2023-08 name,2
+Garanhuns,former_name,BR-CIR:26004,2025-09-30,DATASUS 2025-03 name,6
+Goiana,former_name,BR-CIR:26005,2025-09-30,DATASUS 2025-03 name,6
+Lagoa da Prata/Sto Ant do Monte,former_name,BR-CIR:31087,2024-04-30,DATASUS 2023-08 name,2
+Leopoldina / Cataguases,former_name,BR-CIR:31044,2024-04-30,DATASUS 2023-08 name,2
+Limoeiro,former_name,BR-CIR:26006,2025-09-30,DATASUS 2025-03 name,6
+MACRORREGIAO NORTE,former_name,BR-MACSUS:1701,2024-04-30,DATASUS 2023-08 name,2
+Mantena,former_name,BR-CIR:31038,2026-04-22,DATASUS 2026-02 name,9
+Ouricuri,former_name,BR-CIR:26007,2025-09-30,DATASUS 2025-03 name,6
+Palmares,former_name,BR-CIR:26008,2025-09-30,DATASUS 2025-03 name,6
+Pará de Minas,former_name,BR-CIR:31032,2024-04-30,DATASUS 2023-08 name,2
+Patrocínio / Monte Carmelo,former_name,BR-CIR:31074,2024-04-30,DATASUS 2023-08 name,2
+Petrolina,former_name,BR-CIR:26009,2025-09-30,DATASUS 2025-03 name,6
+Pouso Alegre,former_name,BR-CIR:31007,2026-04-22,DATASUS 2026-02 name,9
+RRAS 18,former_name,BR-MACSUS:3535,2025-09-30,DATASUS 2025-03 name,6
+Recife,former_name,BR-CIR:26010,2025-09-30,DATASUS 2025-03 name,6
+Região 06 - Vale do Paranhana e Costa Serr,former_name,BR-CIR:43006,2024-04-30,DATASUS 2023-08 name,2
+Salgueiro,former_name,BR-CIR:26011,2025-09-30,DATASUS 2025-03 name,6
+Serra Talhada,former_name,BR-CIR:26012,2025-09-30,DATASUS 2025-03 name,6
+São João Nepomuceno / bicas,former_name,BR-CIR:31047,2024-04-30,DATASUS 2023-08 name,2
+São João Nepomuceno/Bicas,former_name,BR-CIR:31047,2026-04-22,DATASUS 2026-02 name,9
+Teófilo Otoni / Malacacheta,former_name,BR-CIR:31099,2024-04-30,DATASUS 2023-08 name,2
+Uberlândia / Araguari,former_name,BR-CIR:31075,2024-04-30,DATASUS 2023-08 name,2
+Unaí,former_name,BR-CIR:31058,2024-04-30,DATASUS 2023-08 name,2
+Vespasiano,former_name,BR-CIR:31025,2024-04-30,DATASUS 2023-08 name,2
