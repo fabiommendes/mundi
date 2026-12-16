@@ -36,8 +36,8 @@ pip install --pre mundi
 region (the *spine*). That is enough for everything in this README except the
 examples marked as skipped. Data packages (`mundi-data-*`) add columns such as
 population and are installed separately. The extra `mundi[geo]` installs geopandas and
-shapely, for the [shapes](#shapes-to_geodataframe-and-dfmundigeometry) of regions. Mundi needs Python 3.12 or later and
-pandas 2.2 or later.
+shapely, for the [shapes](#shapes-to_geodataframe-and-dfmundigeometry) of regions.
+Mundi needs Python 3.12 or later and pandas 2.2 or later.
 
 ```python
 >>> import mundi
@@ -774,7 +774,7 @@ AR     30        46003733
 
 The shapes of regions come as [geopandas](https://geopandas.org) objects. They need
 geopandas and shapely, which the `geo` extra installs, and a data package that has
-shapes, such as `mundi-data-naturalearth` (countries):
+shapes, such as `mundi-data-naturalearth` (countries, and the states of 9 of them):
 
 ```sh
 pip install --pre 'mundi[geo]' mundi-data-naturalearth
@@ -785,14 +785,16 @@ plus a geometry column called `geometry`. `df.mundi.geometry(column=None, *, bin
 gives a `GeoSeries` aligned to the index of the frame, like every read of the accessor.
 
 ```python
-import geopandas
-import pandas as pd
+>>> import geopandas
+>>> south_america = mundi.countries(continent="XSA")
+>>> gdf = south_america.to_geodataframe(["name", "wpp.population"])
+>>> gdf.columns.tolist(), gdf.crs.to_string()
+(['name', 'wpp.population', 'geometry'], 'EPSG:4326')
+>>> cases = pd.DataFrame({"cases": [10, 20, 30]}, index=["BR", "CL", "AR"])
+>>> cases_gdf = geopandas.GeoDataFrame(cases, geometry=cases.mundi.geometry())
+>>> cases_gdf.geometry.geom_type.tolist()
+['MultiPolygon', 'MultiPolygon', 'MultiPolygon']
 
-south_america = mundi.countries(continent="XSA")
-gdf = south_america.to_geodataframe(["name", "wpp.population"])
-
-cases = pd.DataFrame({"cases": [10, 20, 30]}, index=["BR", "CL", "AR"])
-cases_gdf = geopandas.GeoDataFrame(cases, geometry=cases.mundi.geometry())
 ```
 
 Shapes are polygons or multipolygons in EPSG:4326 (longitude, then latitude). A region
@@ -932,8 +934,8 @@ mundi.errors.ProviderNotInstalled: provider 'wdi' is not installed: install mund
 
 `mundi.bind(short="provider.column")` binds a short name for the whole process.
 `bind={...}` on `regions()`, `countries()`, `to_dataframe()`, `max()`, `min()`,
-`aggregate()`, `to_geodataframe()`, `df.mundi.select()` and `df.mundi.geometry()` binds it for one call and wins over the
-process binding. Reserved identity names raise `ValueError`.
+`aggregate()`, `to_geodataframe()`, `df.mundi.select()` and `df.mundi.geometry()` binds
+it for one call and wins over the process binding. Reserved identity names raise `ValueError`.
 
 ```python
 >>> mundi.bind(name="mundi.name")
