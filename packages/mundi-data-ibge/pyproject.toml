@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "mundi-data-ibge"
 version = "2026.12.0"
-description = "IBGE data (Brazilian territorial division) for mundi."
+description = "IBGE data (Brazilian territorial division, 2022 census and population estimates) for mundi."
 license = "MIT AND LicenseRef-IBGE"
 license-files = ["LICENSE*", "NOTICE"]
 readme = "README.md"
@@ -25,6 +25,7 @@ Homepage = "https://github.com/fabiommendes/mundi"
 [project.entry-points."mundi.data"]
 dtb = "mundi_data_ibge.dtb"
 censo2022 = "mundi_data_ibge.censo2022"
+ibgepop = "mundi_data_ibge.ibgepop"
 
 [tool.uv.sources]
 mundi = { workspace = true }
@@ -42,6 +43,9 @@ cache-keys = [
     { file = "censo2022/sources.toml" },
     { file = "censo2022/schema/*.schema.toml" },
     { file = "censo2022/data/*.csv" },
+    { file = "ibgepop/sources.toml" },
+    { file = "ibgepop/schema/*.schema.toml" },
+    { file = "ibgepop/data/*.csv" },
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -87,4 +91,12 @@ import_package = "mundi_data_ibge.censo2022"
 schema_dir = "censo2022/schema"
 data_dir = "censo2022/data"
 sources = "censo2022/sources.toml"
+depends_on = ["dtb"]
+
+[[tool.mundi.providers]]
+provider = "ibgepop"
+import_package = "mundi_data_ibge.ibgepop"
+schema_dir = "ibgepop/schema"
+data_dir = "ibgepop/data"
+sources = "ibgepop/sources.toml"
 depends_on = ["dtb"]

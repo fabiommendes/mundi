@@ -9,5 +9,8 @@ this package.
 - censo2022: IBGE, Censo Demográfico 2022, SIDRA table 9514. Modified by mundi: codes turned
   into region ids, one column per sex and age group. The API states no licence; the IBGE portal
   states CC BY-ND 3.0 for its content. The MIT licence does not apply to the data.
+- ibgepop: IBGE, Estimativas de População, SIDRA table 6579, 2001 to 2026, from the IBGE
+  aggregates API. Modified by mundi: codes turned into region ids; the figures are as
+  published. The same terms as dtb.
 
 `mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

@@ -423,10 +423,10 @@ install:
 True
 >>> "AR" in mundi.countries(wpp__population__gt=100_000_000)
 False
->>> mundi.regions(ibgepop__population__gt=1)
+>>> mundi.regions(wdi__population__gt=1)
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'ibgepop' is not installed: install mundi-data-ibge
+mundi.errors.ProviderNotInstalled: provider 'wdi' is not installed: install mundi-data-worldbank
 
 ```
 
@@ -862,14 +862,14 @@ one for you, so the same line of code gives the same number on every machine.
 Traceback (most recent call last):
     ...
 mundi.errors.UnknownColumn: no enabled provider exports a column 'income_group'
->>> cases.mundi["ibgepop.population"]
+>>> cases.mundi["wdi.population"]
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'ibgepop' is not installed: install mundi-data-ibge
->>> mundi.region("BR")["ibgepop.population"]
+mundi.errors.ProviderNotInstalled: provider 'wdi' is not installed: install mundi-data-worldbank
+>>> mundi.region("BR")["wdi.population"]
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'ibgepop' is not installed: install mundi-data-ibge
+mundi.errors.ProviderNotInstalled: provider 'wdi' is not installed: install mundi-data-worldbank
 
 ```
 
