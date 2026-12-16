@@ -8,6 +8,7 @@ import pytest
 from mundi_build.schema import (
     BUILTIN_SCHEMAS,
     CODE_SYSTEMS_SCHEMA,
+    DROPPED_SCHEMA,
     PROV_SCHEMA,
     RELATIONS_SCHEMA,
     SQLITE_TYPES,
@@ -468,16 +469,16 @@ def test_relations_schema_matches_the_spec() -> None:
 
 
 def test_metadata_tables_have_no_prov_column_and_data_tables_do() -> None:
-    for schema in (PROV_SCHEMA, CODE_SYSTEMS_SCHEMA, RELATIONS_SCHEMA):
+    for schema in (PROV_SCHEMA, CODE_SYSTEMS_SCHEMA, RELATIONS_SCHEMA, DROPPED_SCHEMA):
         assert schema.storage_columns() == schema.columns
         assert "_prov" not in schema.pandas_dtypes()
         assert BUILTIN_SCHEMAS[schema.name] is schema
-    assert set(BUILTIN_SCHEMAS) == {"_prov", "code_systems", "relations"}
+    assert set(BUILTIN_SCHEMAS) == {"_prov", "code_systems", "relations", "_dropped"}
     plain = simple()
     assert [c.name for c in plain.storage_columns()][-1] == "_prov"
 
 
-@pytest.mark.parametrize("name", ["code_systems", "relations", "_prov"])
+@pytest.mark.parametrize("name", ["code_systems", "relations", "_prov", "_dropped"])
 def test_load_schema_refuses_builtin_table_names(tmp_path: Path, name: str) -> None:
     with pytest.raises(SchemaError, match="built-in"):
         load_schema(write(tmp_path, table(), name=f"{name}.schema.toml"))

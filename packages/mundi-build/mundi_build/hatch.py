@@ -53,9 +53,15 @@ ships it in the wheel, and a metadata hook that sets
     [tool.mundi.built_against]       # optional: dist -> version, stored in _mundi_meta
     mundi-spine = "2026.11.0"
 
+    [tool.mundi.dependency_roots]    # optional: dist -> path, see "Dependencies"
+    mundi-data-ibge = "../mundi-data-ibge"
+
+    [tool.mundi.dropped_thresholds]  # optional: source -> largest fraction of dropped rows
+    datasus-2026-06 = 0.01           # see "Dropped rows"; a provider key
+
 Several providers in one distribution (ADR 0007, 0008). The distribution-wide keys
-(``spine_version``, ``spine_root``, ``built_against``, ``dependencies``) stay in
-``[tool.mundi]`` and each provider is a ``[[tool.mundi.providers]]`` entry with its own
+(``spine_version``, ``spine_root``, ``built_against``, ``dependency_roots``,
+``dependencies``) stay in ``[tool.mundi]`` and each provider is a ``[[tool.mundi.providers]]`` entry with its own
 ``provider``, ``import_package`` (dotted, e.g. ``mundi_data_un.wesp``), ``schema_dir``,
 ``data_dir`` and ``sources``::
 
@@ -106,10 +112,30 @@ spine itself. The build reads the spine's own ``pyproject.toml`` with ``read_con
 its ``[project] version`` must equal ``spine_version``. It loads the spine's committed
 tables and hands the spine ids, namespaces, relations, reserved tags and the ``region``
 and ``relation`` frames to ``validate``. ``mundi-spine`` in ``built_against`` must equal
-``spine_version`` (``_mundi_meta`` records one spine version). Other ``built_against``
-entries are recorded but not loaded: M3 adds ``dependency_roots`` for them. A wheel built
-from an sdist needs the spine directory at the same relative path, so data package sdists
-build only inside the monorepo.
+``spine_version`` (``_mundi_meta`` records one spine version). A wheel built from an sdist
+needs the spine directory at the same relative path, so data package sdists build only
+inside the monorepo.
+
+Dependencies. A package whose rows use ids of another data package declares it in two
+tables: ``built_against`` gives the version and ``dependency_roots`` the path, relative to
+the package root. Each needs the other, and the version must equal the ``[project]
+version`` found at the path. Every provider there that has a ``region`` table is loaded
+with the spine: its ids, namespaces, relations, regions and edges become known to
+``validate`` and to the fills. The metadata hook adds ``Requires-Dist: <dist>>=<version>``,
+so the distribution must not be listed in ``dependencies``.
+
+A provider that uses ids of another provider of its own distribution lists it in the
+provider key ``depends_on`` (``depends_on = ["dtb"]``). Its ``_mundi_meta.built_against``
+then also records its own distribution, which is where the core looks for the ids.
+
+``_mundi_refs`` gets the foreign region ids of the identity and data tables: every
+``id``, ``child``, ``parent`` and ``country_id`` value that is not a region of the
+provider. The core disables a provider whose refs do not resolve (ADR 0006).
+
+Dropped rows. ``_dropped.csv`` in ``data_dir`` (``schema.DROPPED_SCHEMA``) lists the source
+rows left out for lack of an id; they go to ``_mundi_dropped``. ``dropped_thresholds`` is a
+provider key that gives, per source, the largest fraction of its rows that may be dropped.
+A source without an entry tolerates none (ADR 0007).
 
 Validation. ``build_package`` runs read config, ``load_tables``, ``validate``,
 ``Report.raise_for_errors``, ``fill.apply_fills``, ``validate`` again when a fill added rows,
@@ -166,7 +192,7 @@ import tomllib
 import warnings
 import zipfile
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -205,9 +231,26 @@ DATA_FILE = "data.sqlite"
 SPINE_DIST = "mundi-spine"
 
 ENTRY_POINT_GROUP = "mundi.data"
-_PROVIDER_KEYS = frozenset({"provider", "import_package", "schema_dir", "data_dir", "sources"})
+_PROVIDER_KEYS = frozenset(
+    {
+        "provider",
+        "import_package",
+        "schema_dir",
+        "data_dir",
+        "sources",
+        "depends_on",
+        "dropped_thresholds",
+    }
+)
 _DISTRIBUTION_KEYS = frozenset(
-    {"providers", "spine_version", "spine_root", "built_against", "dependencies"}
+    {
+        "providers",
+        "spine_version",
+        "spine_root",
+        "built_against",
+        "dependency_roots",
+        "dependencies",
+    }
 )
 _KEYS = _PROVIDER_KEYS | _DISTRIBUTION_KEYS
 SPINE_PROVIDER = "mundi"
@@ -215,6 +258,8 @@ _SDIST_EXCLUDES = ("**/*.tmp", "**/*-journal", "data.sqlite")
 _WHEEL_EXCLUDES = ("**/*.csv", "**/*.schema.toml", *_SDIST_EXCLUDES)
 _DEFAULT_DATA_DIR = "data"
 _DEFAULT_SOURCES = "build/sources.toml"
+_REGION_COLUMNS = ("id", "child", "parent", "country_id")
+"""The columns of the committed tables that hold region ids checked by ``validate``."""
 
 
 class PackageError(Exception):
@@ -231,9 +276,8 @@ class PackageConfig:
 
     A distribution with several providers yields one ``PackageConfig`` per provider:
     ``root``, ``package``, ``data_version`` and the distribution-wide fields
-    (``spine_version``, ``spine_root``, ``built_against``, ``dependencies``) repeat in
-    each, and ``provider``, ``import_package``, ``schema_dir``, ``data_dir`` and
-    ``sources`` are the provider's own. Paths are absolute.
+    (``spine_version``, ``spine_root``, ``dependency_roots``, ``dependencies``) repeat in
+    each, and the others are the provider's own. Paths are absolute.
     """
 
     root: Path
@@ -250,7 +294,13 @@ class PackageConfig:
     spine_root: Path | None
     """The spine package directory, or ``None`` for the spine itself."""
     built_against: dict[str, str]
+    """Distribution to version. With ``depends_on`` it includes this distribution."""
     dependencies: tuple[str, ...]
+    dependency_roots: dict[str, Path] = field(default_factory=dict[str, Path])
+    """Distribution to directory, for every ``built_against`` entry but the spine and itself."""
+    depends_on: tuple[str, ...] = ()
+    """Other providers of this distribution whose ids this one uses."""
+    dropped_thresholds: dict[str, float] = field(default_factory=dict[str, float])
 
     @property
     def import_dir(self) -> Path:
@@ -367,6 +417,7 @@ def read_configs(root: Path) -> tuple[PackageConfig, ...]:
         spine_root = (root / spine_root_text).resolve()
     elif spine_root_text is not None:
         raise PackageError(f"{path}: spine_root needs spine_version")
+    dependency_roots = _dependency_roots(path, root, table, name, built_against, is_spine)
     dependencies = _string_list(path, table, "dependencies")
     for dependency in dependencies:
         try:
@@ -376,6 +427,11 @@ def read_configs(root: Path) -> tuple[PackageConfig, ...]:
         if canonicalize_name(requirement.name) == SPINE_DIST:
             raise PackageError(
                 f"{path}: do not list {SPINE_DIST} in dependencies; spine_version sets its bound"
+            )
+        if canonicalize_name(requirement.name) in map(canonicalize_name, dependency_roots):
+            raise PackageError(
+                f"{path}: do not list {requirement.name} in dependencies; built_against sets "
+                "its bound"
             )
 
     configs: list[PackageConfig] = []
@@ -400,6 +456,13 @@ def read_configs(root: Path) -> tuple[PackageConfig, ...]:
             if explicit_sources is not None:
                 raise PackageError(f"{path}: sources file {explicit_sources!r} not found")
             sources = None
+        depends_on = _string_list(path, entry, "depends_on", where=where)
+        unknown = sorted(set(depends_on) - (set(ids) - {provider}))
+        if unknown:
+            raise PackageError(
+                f"{path}: {where} depends_on {', '.join(unknown)}: not another provider of "
+                "this distribution (other distributions go in built_against and dependency_roots)"
+            )
         configs.append(
             PackageConfig(
                 root=root,
@@ -412,8 +475,11 @@ def read_configs(root: Path) -> tuple[PackageConfig, ...]:
                 sources=sources,
                 spine_version=spine_version,
                 spine_root=spine_root,
-                built_against=dict(built_against),
+                built_against={**built_against, **({name: version} if depends_on else {})},
                 dependencies=tuple(dependencies),
+                dependency_roots=dict(dependency_roots),
+                depends_on=tuple(depends_on),
+                dropped_thresholds=_thresholds(path, entry, where),
             )
         )
     _check_distinct(path, configs)
@@ -449,6 +515,44 @@ def _provider_entries(path: Path, table: dict[str, Any]) -> list[tuple[dict[str,
             )
         entries.append((entry, where))
     return entries
+
+
+def _dependency_roots(
+    path: Path,
+    root: Path,
+    table: Mapping[str, Any],
+    name: str,
+    built_against: Mapping[str, str],
+    is_spine: bool,
+) -> dict[str, Path]:
+    """``dependency_roots`` as absolute paths, one for each ``built_against`` distribution."""
+    roots = _string_table(path, table, "dependency_roots")
+    if is_spine and roots:
+        raise PackageError(f"{path}: the spine itself has no dependency_roots")
+    declared = {k for k in built_against if canonicalize_name(k) != SPINE_DIST}
+    given = set(roots)
+    if canonicalize_name(name) in map(canonicalize_name, declared | given):
+        raise PackageError(
+            f"{path}: {name} cannot depend on itself; a provider that uses the ids of another "
+            "provider of the distribution sets depends_on"
+        )
+    if any(canonicalize_name(dist) == SPINE_DIST for dist in given):
+        raise PackageError(f"{path}: the path of {SPINE_DIST} is spine_root, not dependency_roots")
+    if declared != given:
+        raise PackageError(
+            f"{path}: built_against and dependency_roots must have the same distributions "
+            f"(the spine aside); only one has {', '.join(sorted(declared ^ given))}"
+        )
+    return {dist: (root / relative).resolve() for dist, relative in roots.items()}
+
+
+def _thresholds(path: Path, entry: Mapping[str, Any], where: str) -> dict[str, float]:
+    value: object = entry.get("dropped_thresholds", {})
+    if isinstance(value, dict):
+        limits = {str(k): v for k, v in value.items()}  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
+        if all(type(v) in (int, float) and 0 <= v <= 1 for v in limits.values()):
+            return {k: float(v) for k, v in limits.items()}
+    raise PackageError(f"{path}: {where} dropped_thresholds must map sources to numbers in [0, 1]")
 
 
 def _check_distinct(path: Path, configs: list[PackageConfig]) -> None:
@@ -536,10 +640,12 @@ def _string_table(path: Path, table: Mapping[str, Any], key: str) -> dict[str, s
     return dict(value)  # pyright: ignore[reportUnknownArgumentType]
 
 
-def _string_list(path: Path, table: Mapping[str, Any], key: str) -> list[str]:
+def _string_list(
+    path: Path, table: Mapping[str, Any], key: str, *, where: str = "[tool.mundi]"
+) -> list[str]:
     value = table.get(key, [])
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):  # pyright: ignore[reportUnknownVariableType]
-        raise PackageError(f"{path}: [tool.mundi] {key} must be a list of strings")
+        raise PackageError(f"{path}: {where} {key} must be a list of strings")
     return list(value)  # pyright: ignore[reportUnknownArgumentType]
 
 
@@ -604,11 +710,9 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
     epoch = _source_date_epoch(editable=editable)
     loaded = writer.load_tables(config.schema_dir, config.data_dir)
     sources = [source_record(e) for e in load_sources(config.sources)] if config.sources else []
-    context = _spine_context(config)
-    if config.provider == SPINE_PROVIDER:
-        spine_edges = next((t.frame for t in loaded.tables if t.schema.name == "relation"), None)
-    else:
-        spine_edges = context.get("known_tables", {}).get("relation")
+    spine = _load_spine(config)
+    context = _known_context([spine, *_load_dependencies(config)]) if spine else {}
+    spine_edges = _frame_of(loaded if config.provider == SPINE_PROVIDER else spine, "relation")
     meta = writer.PackageMeta(
         package=config.package,
         provider=config.provider,
@@ -621,6 +725,8 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
         loaded,
         meta=meta,
         spine=config.provider == SPINE_PROVIDER,
+        dropped=loaded.dropped,
+        dropped_thresholds=config.dropped_thresholds,
         **context,
     )
     for finding in report.warnings:
@@ -643,6 +749,8 @@ def _build(config: PackageConfig, *, editable: bool, output: Path | None) -> Pat
         prov=loaded.prov,
         namespaces=loaded.namespaces,
         relations=loaded.relations,
+        refs=_foreign_ids(loaded),
+        dropped=loaded.dropped,
         inputs=inputs,
         input_root=config.root,
         source_date_epoch=epoch,
@@ -667,14 +775,7 @@ def _fill(loaded: writer.LoadedTables, context: dict[str, Any]) -> writer.Loaded
     frames: dict[str, pd.DataFrame] = {}
     for name, names in columns.items():
         parts = [f for f in (own.get(name), known.get(name)) if f is not None]
-        # Stacked by hand: concatenating date columns of different units is deprecated.
-        frames[name] = pd.DataFrame(
-            {
-                c: [v for f in parts for v in (f[c] if c in f.columns else [None] * len(f))]
-                for c in names
-            },
-            dtype=object,
-        )
+        frames[name] = _stack(parts).reindex(columns=list(names))
     kinds = {r.relation: r.kind for r in (*context.get("known_relations", ()), *loaded.relations)}
     return apply_fills(
         loaded,
@@ -704,46 +805,111 @@ def edge_hash(relation: pd.DataFrame) -> str:
     return hashlib.sha256("".join(lines).encode("utf-8")).hexdigest()
 
 
-def _spine_context(config: PackageConfig) -> dict[str, Any]:
-    """The ``validate`` keywords that come from the spine package, or none for the spine itself.
-
-    Only the spine is loaded. The other ``built_against`` entries are recorded in
-    ``_mundi_meta`` but their tables are not read: M3 adds ``dependency_roots``.
-    """
+def _load_spine(config: PackageConfig) -> writer.LoadedTables | None:
+    """The committed tables of the spine at ``spine_root``; ``None`` for the spine itself."""
     if config.spine_root is None:
-        return {}
+        return None
     spine = read_config(config.spine_root)
     if spine.provider != SPINE_PROVIDER:
         raise PackageError(
             f"{config.spine_root}: spine_root must be the spine package (provider "
             f"{SPINE_PROVIDER!r}), found provider {spine.provider!r}"
         )
-    try:
-        same = Version(spine.data_version) == Version(str(config.spine_version))
-    except InvalidVersion:
-        same = spine.data_version == config.spine_version
-    if not same:
+    if not _same_version(spine.data_version, str(config.spine_version)):
         raise PackageError(
             f"{config.root / 'pyproject.toml'}: spine_version {config.spine_version!r} but the "
             f"spine at {config.spine_root} is version {spine.data_version!r}"
         )
-    loaded = writer.load_tables(spine.schema_dir, spine.data_dir)
-    frames = {t.schema.name: t.frame for t in loaded.tables}
+    return writer.load_tables(spine.schema_dir, spine.data_dir)
+
+
+def _load_dependencies(config: PackageConfig) -> list[writer.LoadedTables]:
+    """The committed tables of ``depends_on`` and of the providers at ``dependency_roots``.
+
+    A provider of another distribution without a ``region`` table defines no id, so it is
+    not read.
+    """
+    found = [read_config(config.root, provider) for provider in config.depends_on]
+    for dist, root in config.dependency_roots.items():
+        providers = read_configs(root)
+        package, version = providers[0].package, providers[0].data_version
+        if canonicalize_name(package) != canonicalize_name(dist):
+            raise PackageError(
+                f"{config.root / 'pyproject.toml'}: dependency_roots {dist} = {root} is the "
+                f"distribution {package!r}"
+            )
+        wanted = config.built_against[dist]
+        if not _same_version(version, wanted):
+            raise PackageError(
+                f"{config.root / 'pyproject.toml'}: built_against {dist} = {wanted!r} but the "
+                f"package at {root} is version {version!r}"
+            )
+        found += [p for p in providers if (p.schema_dir / "region.schema.toml").is_file()]
+    return [writer.load_tables(p.schema_dir, p.data_dir) for p in found]
+
+
+def _same_version(left: str, right: str) -> bool:
+    try:
+        return Version(left) == Version(right)
+    except InvalidVersion:
+        return left == right
+
+
+def _frame_of(loaded: writer.LoadedTables | None, name: str) -> pd.DataFrame | None:
+    if loaded is None:
+        return None
+    return next((t.frame for t in loaded.tables if t.schema.name == name), None)
+
+
+def _known_context(packages: list[writer.LoadedTables]) -> dict[str, Any]:
+    """The ``validate`` keywords that come from the spine (first) and the dependencies."""
+    known_tables: dict[str, pd.DataFrame] = {}
+    for name in ("region", "relation"):
+        frames = [f for f in (_frame_of(p, name) for p in packages) if f is not None]
+        if frames:
+            known_tables[name] = frames[0] if len(frames) == 1 else _stack(frames)
     context: dict[str, Any] = {
-        "known_namespaces": loaded.namespaces,
-        "known_relations": loaded.relations,
-        "known_tables": {n: frames[n] for n in ("region", "relation") if n in frames},
+        "known_namespaces": [n for p in packages for n in p.namespaces],
+        "known_relations": [r for p in packages for r in p.relations],
+        "known_tables": known_tables,
     }
-    region = frames.get("region")
+    region = known_tables.get("region")
     context["known_ids"] = (
         region["id"].dropna().astype(object).tolist()
         if region is not None and "id" in region.columns
         else []
     )
-    tags = frames.get("reserved_tags")
+    tags = _frame_of(packages[0], "reserved_tags")
     if tags is not None and "tag" in tags.columns:
         context["reserved_tags"] = tags["tag"].dropna().astype(object).tolist()
     return context
+
+
+def _stack(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    """The rows of all frames as objects; a column that a frame lacks is missing in its rows.
+
+    Stacked by hand: concatenating date columns of different units is deprecated.
+    """
+    columns = list(dict.fromkeys(c for f in frames for c in f.columns))
+    return pd.DataFrame(
+        {
+            c: [v for f in frames for v in (f[c] if c in f.columns else [None] * len(f))]
+            for c in columns
+        },
+        dtype=object,
+    )
+
+
+def _foreign_ids(loaded: writer.LoadedTables) -> list[str]:
+    """The region ids that the tables use and the package's own ``region`` lacks."""
+    region = _frame_of(loaded, "region")
+    own: set[str] = set() if region is None else set(region["id"].dropna().astype(object))
+    used: set[str] = set()
+    for table in loaded.tables:
+        for column in _REGION_COLUMNS:
+            if column in table.frame.columns:
+                used.update(table.frame[column].dropna().astype(object).unique())
+    return sorted(used - own)
 
 
 def _input_files(config: PackageConfig) -> list[Path]:
@@ -873,13 +1039,18 @@ class MundiBuildHook(BuildHookInterface[Any]):
 
 
 class MundiMetadataHook(MetadataHookInterface):
-    """Set ``dependencies`` to ``[tool.mundi] dependencies`` plus ``mundi-spine>=<spine_version>``."""
+    """Set ``dependencies`` to those of ``[tool.mundi]`` plus the ``built_against`` floors."""
 
     PLUGIN_NAME = "mundi"
 
     def update(self, metadata: dict[str, Any]) -> None:
-        config = read_configs(Path(self.root))[0]  # the spine bound is distribution-wide
+        config = read_configs(Path(self.root))[0]  # the floors are distribution-wide
         dependencies = list(config.dependencies)
+        dependencies += [
+            f"{dist}>={version}"
+            for dist, version in config.built_against.items()
+            if dist in config.dependency_roots
+        ]
         if config.spine_version is not None:
             dependencies.append(f"{SPINE_DIST}>={config.spine_version}")
         metadata["dependencies"] = dependencies
@@ -908,7 +1079,8 @@ def check_metadata(wheel: Path, *, root: Path | None = None) -> None:
     ``PackageError`` when it has none, when two files are the same provider, when its name
     or version differ from the ``_mundi_meta`` of any file, or when its single
     ``Requires-Dist`` for ``mundi-spine`` is not exactly ``>=built_against_spine`` of every
-    file (and absent when that is null). With ``root`` (the package source directory), it
+    file (and absent when that is null), or when a distribution of ``built_against`` other
+    than the spine and the package itself lacks the single floor of its version. With ``root`` (the package source directory), it
     also raises when the wheel files are not exactly the providers of ``root`` at their
     ``import_package`` paths, or when the inputs recorded in a file's ``_mundi_meta.inputs``
     differ from the committed files of its provider: a different file set, size or sha256
@@ -945,6 +1117,7 @@ def check_metadata(wheel: Path, *, root: Path | None = None) -> None:
         if providers.count(provider) > 1:
             raise PackageError(f"{wheel}: two {DATA_FILE} files are the provider {provider!r}")
     bounds: list[str] = []
+    floors: dict[str, list[str]] = {}
     for text in message.get_all("Requires-Dist", []):
         try:
             requirement = Requirement(str(text))
@@ -952,6 +1125,7 @@ def check_metadata(wheel: Path, *, root: Path | None = None) -> None:
             raise PackageError(f"{wheel}: invalid Requires-Dist {text!r}: {exc}") from exc
         if canonicalize_name(requirement.name) == SPINE_DIST:
             bounds.append(str(text))
+        floors.setdefault(canonicalize_name(requirement.name), []).append(str(text))
     for member, meta in metas.items():
         package, data_version = str(meta["package"]), str(meta["data_version"])
         if canonicalize_name(message.get("Name", "")) != canonicalize_name(package):
@@ -967,6 +1141,16 @@ def check_metadata(wheel: Path, *, root: Path | None = None) -> None:
                 f"{wheel}: Version {message.get('Version')!r} != _mundi_meta data_version "
                 f"{data_version!r} in {member}"
             )
+        for dist, wanted in meta["built_against"].items():
+            key = canonicalize_name(dist)
+            if key in (SPINE_DIST, canonicalize_name(package)):
+                continue
+            found = floors.get(key, [])
+            if len(found) != 1 or not _is_lower_bound(found[0], str(wanted)):
+                raise PackageError(
+                    f"{wheel}: Requires-Dist for {dist} is {found}, expected "
+                    f"'{dist}>={wanted}' (built_against of {member})"
+                )
         spine = meta["built_against_spine"]
         if spine is None:
             if bounds:

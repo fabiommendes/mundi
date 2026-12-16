@@ -50,6 +50,8 @@ __all__ = [
     "BUILTIN_SCHEMAS",
     "CODE_SYSTEMS_SCHEMA",
     "CODE_SYSTEMS_TABLE",
+    "DROPPED_SCHEMA",
+    "DROPPED_TABLE",
     "PROV_COLUMN",
     "PROV_SCHEMA",
     "PROV_TABLE",
@@ -92,7 +94,10 @@ CODE_SYSTEMS_TABLE = "code_systems"
 RELATIONS_TABLE = "relations"
 """Name of the committed relation registry (``relations.csv``, spec Tables)."""
 
-_NO_PROV_TABLES = frozenset({PROV_TABLE, CODE_SYSTEMS_TABLE, RELATIONS_TABLE})
+DROPPED_TABLE = "_dropped"
+"""Name of the committed table of dropped source rows (``_dropped.csv``)."""
+
+_NO_PROV_TABLES = frozenset({PROV_TABLE, CODE_SYSTEMS_TABLE, RELATIONS_TABLE, DROPPED_TABLE})
 
 _CONTROL_RE = re.compile("[\x00-\x09\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 _FILL_POLICY = re.compile(r"none|sum_children\(([a-z][a-z0-9_]*)\)")
@@ -295,7 +300,7 @@ class TableSchema:
     """Secondary indexes the writer creates after the inserts: one column tuple each."""
 
     def __post_init__(self) -> None:
-        if self.name != PROV_TABLE:  # the built-in provenance table only
+        if self.name not in (PROV_TABLE, DROPPED_TABLE):  # the built-in tables only
             if not _TABLE_NAME.match(self.name):
                 raise SchemaError(f"table name {self.name!r} must match [a-z][a-z0-9_]*")
             if self.name.startswith(_RESERVED_PREFIX):
@@ -474,8 +479,23 @@ RELATIONS_SCHEMA = TableSchema(
 )
 """Schema of ``relations.csv`` (SQLite ``_mundi_relations``)."""
 
+DROPPED_SCHEMA = TableSchema(
+    name=DROPPED_TABLE,
+    primary_key=("source_id", "row", "raw"),
+    columns=(
+        ColumnSpec("source_id", "string", nullable=False, doc="Source the row came from."),
+        ColumnSpec("row", "Int64", nullable=False, doc="Line of the row in its source file."),
+        ColumnSpec("reason", "string", nullable=False, doc="Why the row has no region id."),
+        ColumnSpec("raw", "string", nullable=False, doc="The row as the source has it."),
+    ),
+)
+"""Schema of ``_dropped.csv`` (SQLite ``_mundi_dropped``): source rows left out (ADR 0007).
+
+``raw`` is in the key because a source may be an archive of several files, whose line
+numbers repeat."""
+
 BUILTIN_SCHEMAS: dict[str, TableSchema] = {
-    s.name: s for s in (PROV_SCHEMA, CODE_SYSTEMS_SCHEMA, RELATIONS_SCHEMA)
+    s.name: s for s in (PROV_SCHEMA, CODE_SYSTEMS_SCHEMA, RELATIONS_SCHEMA, DROPPED_SCHEMA)
 }
 """The built-in metadata schemas by table name. Packages cannot declare these tables."""
 
