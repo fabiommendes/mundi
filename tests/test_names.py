@@ -327,7 +327,6 @@ def test_per_call_bind_to_a_missing_column_raises_at_use(tmp_path: Path) -> None
         "type",
         "parent_id",
         "valid_to",
-        "geometry",
         "name_key",
         "eq",
         "isnull",

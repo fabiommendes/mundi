@@ -169,6 +169,8 @@ def _column(spec: ColumnSpec, values: Sequence[Any]) -> Any:
             return pd.Categorical(values, categories=spec.levels)
         case "date":
             return _dates(values)
+        case "wkb":
+            return pd.Series(list(values), dtype=object)
         case _:
             return pd.Series(list(values), dtype=spec.dtype)
 

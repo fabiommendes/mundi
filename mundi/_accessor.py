@@ -11,20 +11,24 @@ are read with ONE ``mundi._select.select`` call per accessor call, aligned to ``
     df.mundi.select("population", bind={"population": "wpp.population"})
     df.mundi.select("wpp.population", year=2020)   # historic column of one year
     df.mundi.code("country_name")     # names or codes to region ids
+    df.mundi.geometry()               # GeoSeries of shapes; needs mundi[geo]
 
 A frame whose ids live in a column is the user's ``set_index``. A frame indexed by
 ``(id, year)``, as ``mundi.select(..., year=range(...))`` returns, takes its ids from the
-``id`` level. ``geometry`` belongs to M4.
+``id`` level.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
-from mundi import _resolve, _select
+from mundi import _geo, _names, _resolve, _select
+
+if TYPE_CHECKING:
+    import geopandas
 
 __all__ = ["MundiAccessor"]
 
@@ -79,7 +83,7 @@ class MundiAccessor:
             raise ValueError(
                 "the frame has a year level, so a provider column read without year= would "
                 "repeat its current value on every year; use mundi.select(cols, ids, year=...) "
-                "or read identity columns only"
+                "or read identity columns only, or drop the level with df.droplevel('year')"
             )
         out = _select.select(names, self._ids(), bind=bind, year=year)
         out.index = index
@@ -124,6 +128,20 @@ class MundiAccessor:
             # ``.array`` skips index alignment, so a repeated index is safe.
             result.insert(at + offset, name, out.iloc[:, offset].array)
         return result
+
+    def geometry(
+        self, column: str | None = None, *, bind: Mapping[str, str] | None = None
+    ) -> geopandas.GeoSeries:
+        """The shapes of the ids in the index, as a ``GeoSeries`` called ``geometry``.
+
+        It is aligned to ``df.index`` as in ``select``, in EPSG:4326, and an id without a
+        shape gives a missing geometry. ``column`` is the geometry column to read, such as
+        ``"naturalearth.shape"``; without it the choice and the errors are those of
+        ``RegionSet.to_geodataframe``. Needs ``mundi[geo]``.
+        """
+        _geo.require_geopandas()
+        ref = _names.resolve_geometry(column, bind=bind)
+        return _geo.decode(self._read(f"{ref.provider}.{ref.column}", None).iloc[:, 0])
 
     def code(self, column: str) -> pd.Series:
         """Map the names or codes in ``column`` to region ids with ``mundi.code``.

@@ -18,6 +18,10 @@ A column reference is one of:
 With ``MUNDI_STRICT_NAMES=1`` a short name that is not bound raises ``StrictNameError``,
 which suggests the qualified name. Reserved identity names are not provider columns and
 stay allowed.
+
+``geometry`` is reserved too: it is not a column that can be read, but it can be bound, and
+the binding says which ``wkb`` column ``to_geodataframe`` and ``df.mundi.geometry`` use
+(``resolve_geometry``, ADR 0010).
 """
 
 from __future__ import annotations
@@ -42,22 +46,28 @@ if TYPE_CHECKING:
 
 __all__ = [
     "ENV_STRICT_NAMES",
+    "GEOMETRY",
     "OPERATORS",
     "RESERVED_NAMES",
     "OtherUniverseColumn",
     "bind",
     "resolve",
+    "resolve_geometry",
 ]
 
 ENV_STRICT_NAMES = "MUNDI_STRICT_NAMES"
 OPERATORS = ("eq", "ne", "gt", "ge", "lt", "le", "in", "isnull")
 """The closed set of DSL operators (ADR 0010)."""
-RESERVED_NAMES = frozenset({*IDENTITY_COLUMNS, "name_key", "geometry", *OPERATORS})
-"""Names no provider may export (ADR 0009); ``bind`` refuses them as short names."""
+GEOMETRY = "geometry"
+"""The name of the geometry that ``mundi`` returns; binding it chooses the ``wkb`` column."""
+RESERVED_NAMES = frozenset({*IDENTITY_COLUMNS, "name_key", GEOMETRY, *OPERATORS})
+"""Names no provider may export (ADR 0009); ``bind`` refuses them all, except ``geometry``."""
 
 _REGION_UNIVERSE = "region"
 _HISTORIC_UNIVERSE = "historic"
 _REGION_TABLE = "region"
+_WKB = "wkb"
+_GEOMETRY_PROVIDER = "naturalearth"  # the provider to suggest when there is no shape
 _TRUTHY = frozenset({"1", "true", "yes", "on"})
 
 
@@ -86,7 +96,8 @@ def bind(**short_names: str) -> None:
     over it. A target must be ``provider.column``. When its provider is enabled the column
     must exist, or ``UnknownColumn`` is raised now; a target whose provider is not
     installed or is disabled is accepted and fails at use. Reserved identity names cannot
-    be bound (``ValueError``).
+    be bound (``ValueError``). ``mundi.bind(geometry="provider.column")`` chooses the column
+    that ``to_geodataframe()`` and ``df.mundi.geometry()`` read.
     """
     checked = _check_bind(short_names)
     cat = _select._catalog()  # pyright: ignore[reportPrivateUsage]
@@ -111,7 +122,7 @@ def _check_bind(mapping: Mapping[str, str]) -> dict[str, str]:
     for short, target in mapping.items():
         if not isinstance(short, str) or not short.isidentifier() or "__" in short:  # pyright: ignore[reportUnnecessaryIsInstance]
             raise ValueError(f"cannot bind {short!r}: a short name is an identifier without '__'")
-        if short in RESERVED_NAMES:
+        if short in RESERVED_NAMES and short != GEOMETRY:
             raise ValueError(f"cannot bind {short!r}: it is a reserved identity or operator name")
         if not isinstance(target, str):  # pyright: ignore[reportUnnecessaryIsInstance]
             raise TypeError(f"bind target of {short!r} must be 'provider.column', got {target!r}")
@@ -251,14 +262,24 @@ def is_short_name(cat: _Catalog, name: str, bind: Mapping[str, str] | None = Non
     return name in (bind or {}) or any(name in columns for columns in cat.data.values())
 
 
-def _short(cat: _Catalog, short: str, call_binds: Mapping[str, str], universe: str) -> ColumnRef:
+def _bound(
+    cat: _Catalog, short: str, call_binds: Mapping[str, str], universe: str
+) -> ColumnRef | None:
+    """The column ``short`` is bound to, by the call or else by the process, if any."""
     target = call_binds.get(short)
     if target is None:
         with _bind_lock:
             target = _process_binds.get(short)
-    if target is not None:
-        provider, _, column = target.partition(".")
-        return _qualified(cat, provider, column, universe, short=short)
+    if target is None:
+        return None
+    provider, _, column = target.partition(".")
+    return _qualified(cat, provider, column, universe, short=short)
+
+
+def _short(cat: _Catalog, short: str, call_binds: Mapping[str, str], universe: str) -> ColumnRef:
+    bound = _bound(cat, short, call_binds, universe)
+    if bound is not None:
+        return bound
     here, elsewhere = _exports(cat, short, universe)
     if _strict() and here:
         names = [f"{p}.{short}" for p in here]
@@ -295,3 +316,62 @@ def _short(cat: _Catalog, short: str, call_binds: Mapping[str, str], universe: s
 def _either(names: Sequence[str]) -> str:
     quoted = [repr(n) for n in names]
     return quoted[0] if len(quoted) == 1 else "one of " + ", ".join(quoted)
+
+
+# --------------------------------------------------------------------- geometry
+
+
+def resolve_geometry(
+    column: str | None = None, *, bind: Mapping[str, str] | None = None
+) -> ColumnRef:
+    """The region-universe ``wkb`` column that a geometry call reads.
+
+    It is ``column`` (a column reference, as in ``resolve``); else the binding of
+    ``geometry``, of the call and then of the process; else the only ``wkb`` column of the
+    enabled providers.
+
+    Raises:
+        ValueError: the column given or bound is not a region-universe ``wkb`` column.
+        AmbiguousColumn: there are several ``wkb`` columns to choose from.
+        StrictNameError: the choice is automatic and ``MUNDI_STRICT_NAMES=1``.
+        ProviderNotInstalled: there is no ``wkb`` column.
+    """
+    ref: ColumnRef | None
+    if column is not None:
+        ref = resolve([column], bind=bind)[0]
+    else:
+        cat = _select._catalog()  # pyright: ignore[reportPrivateUsage]
+        ref = _bound(cat, GEOMETRY, _check_bind(bind or {}), _REGION_UNIVERSE)
+        if ref is None:
+            return _only_geometry(cat)
+    if ref.dtype != _WKB:
+        shown = f"{ref.provider}.{ref.column}"
+        raise ValueError(f"{shown} is not a geometry column: its dtype is {ref.dtype}, not wkb")
+    return ref
+
+
+def _only_geometry(cat: _Catalog) -> ColumnRef:
+    """The only region-universe ``wkb`` column of the enabled providers."""
+    found = sorted(
+        (provider, column)
+        for provider, columns in cat.data.items()
+        for column, infos in columns.items()
+        if any(i.universe == _REGION_UNIVERSE and i.dtype == _WKB for i in infos)
+    )
+    names = [f"{provider}.{column}" for provider, column in found]
+    if not found:
+        _check_provider(cat, _GEOMETRY_PROVIDER)
+        raise UnknownColumn("no enabled provider exports a geometry column")
+    if _strict():
+        raise StrictNameError(
+            f"the geometry column is not chosen automatically with {ENV_STRICT_NAMES}=1; "
+            f"pass or bind {_either(names)}",
+            names,
+        )
+    if len(found) > 1:
+        raise AmbiguousColumn(
+            f"several geometry columns are installed: {', '.join(names)}; "
+            "pass one or use mundi.bind(geometry=...)",
+            names,
+        )
+    return _qualified(cat, *found[0], _REGION_UNIVERSE)
