@@ -1,0 +1,314 @@
+# Census 2022: the total and the 42 bins by sex, one row per region: Brazil, the 5 macro-regions,
+# the 27 states and the 5570 municipalities of 2022. The column names are the ones of `wpp`.
+# Every level is the published figure; no level is computed from another.
+# `as_reported`: a municipality created later is counted inside the ones it came from.
+primary_key = ["id"]
+territory_basis = "as_reported"
+mixed_source = true
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "Brazil, a macro-region, a state or a municipality."
+
+[[columns]]
+name = "population"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Resident population on 1 August 2022, both sexes."
+
+[[columns]]
+name = "pop_m_0_4"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 0-4."
+
+[[columns]]
+name = "pop_m_5_9"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 5-9."
+
+[[columns]]
+name = "pop_m_10_14"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 10-14."
+
+[[columns]]
+name = "pop_m_15_19"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 15-19."
+
+[[columns]]
+name = "pop_m_20_24"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 20-24."
+
+[[columns]]
+name = "pop_m_25_29"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 25-29."
+
+[[columns]]
+name = "pop_m_30_34"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 30-34."
+
+[[columns]]
+name = "pop_m_35_39"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 35-39."
+
+[[columns]]
+name = "pop_m_40_44"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 40-44."
+
+[[columns]]
+name = "pop_m_45_49"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 45-49."
+
+[[columns]]
+name = "pop_m_50_54"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 50-54."
+
+[[columns]]
+name = "pop_m_55_59"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 55-59."
+
+[[columns]]
+name = "pop_m_60_64"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 60-64."
+
+[[columns]]
+name = "pop_m_65_69"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 65-69."
+
+[[columns]]
+name = "pop_m_70_74"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 70-74."
+
+[[columns]]
+name = "pop_m_75_79"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 75-79."
+
+[[columns]]
+name = "pop_m_80_84"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 80-84."
+
+[[columns]]
+name = "pop_m_85_89"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 85-89."
+
+[[columns]]
+name = "pop_m_90_94"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 90-94."
+
+[[columns]]
+name = "pop_m_95_99"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 95-99."
+
+[[columns]]
+name = "pop_m_100"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Male resident population aged 100 and over."
+
+[[columns]]
+name = "pop_f_0_4"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 0-4."
+
+[[columns]]
+name = "pop_f_5_9"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 5-9."
+
+[[columns]]
+name = "pop_f_10_14"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 10-14."
+
+[[columns]]
+name = "pop_f_15_19"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 15-19."
+
+[[columns]]
+name = "pop_f_20_24"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 20-24."
+
+[[columns]]
+name = "pop_f_25_29"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 25-29."
+
+[[columns]]
+name = "pop_f_30_34"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 30-34."
+
+[[columns]]
+name = "pop_f_35_39"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 35-39."
+
+[[columns]]
+name = "pop_f_40_44"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 40-44."
+
+[[columns]]
+name = "pop_f_45_49"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 45-49."
+
+[[columns]]
+name = "pop_f_50_54"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 50-54."
+
+[[columns]]
+name = "pop_f_55_59"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 55-59."
+
+[[columns]]
+name = "pop_f_60_64"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 60-64."
+
+[[columns]]
+name = "pop_f_65_69"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 65-69."
+
+[[columns]]
+name = "pop_f_70_74"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 70-74."
+
+[[columns]]
+name = "pop_f_75_79"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 75-79."
+
+[[columns]]
+name = "pop_f_80_84"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 80-84."
+
+[[columns]]
+name = "pop_f_85_89"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 85-89."
+
+[[columns]]
+name = "pop_f_90_94"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 90-94."
+
+[[columns]]
+name = "pop_f_95_99"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 95-99."
+
+[[columns]]
+name = "pop_f_100"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "Female resident population aged 100 and over."

@@ -1,0 +1,119 @@
+# Raw inputs of the `censo2022` provider (ADR 0012). Only `prepare.py` reads them; the hatch
+# hook records these rows in `_mundi_sources` and never downloads anything.
+#
+# All are SIDRA table 9514, variable 93 (resident population), period 2022, the 3 categories of
+# sex (classification 2), the total and the 21 age groups (287) and the total of the form of
+# age declaration (286): 66 values per place.
+#
+# The API answers HTTP 500 above 100,000 values: 17 categories of the 5570 municipalities
+# (94,690 values) pass and 18 (100,260) do not. The municipalities are therefore split by
+# place, at most 1515 in a request. A split by category would spread a row over several
+# responses, and a row has one source. The places are selected by state, because the filter by
+# macro-region `N6[N2[5]]` also returns 63 municipalities of Tocantins and Rondônia.
+#
+# Licence: as in `dtb/sources.toml`, the API states no licence for the data, so the rows are
+# `restricted-risk`.
+
+[[source]]
+name = "sidra-9514-upper"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Censo Demográfico 2022, SIDRA table 9514, Brazil, macro-regions and states"
+revision = "2022"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N1[all]%7CN2[all]%7CN3[all]&classificacao=2[6794,4,5]%7C287[100362,93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,60040,60041,6653]%7C286[113635]"
+sha256 = "1047eef04477ce99f48201fee79ef024b8deb511f92bbbb91b1cd975c0f88c5d"
+retrieved = "2026-12-16"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Censo Demográfico 2022, SIDRA tabela 9514. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-9514-mun-n"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Censo Demográfico 2022, SIDRA table 9514, municipalities of Norte"
+revision = "2022"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6[N3[11,12,13,14,15,16,17]]&classificacao=2[6794,4,5]%7C287[100362,93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,60040,60041,6653]%7C286[113635]"
+sha256 = "a7d56fa08a1035c81e8df5f2dbeb81c77ccb2006e5352d0ff9e64bf2ae686095"
+retrieved = "2026-12-16"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Censo Demográfico 2022, SIDRA tabela 9514. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-9514-mun-ne1"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Censo Demográfico 2022, SIDRA table 9514, municipalities of MA, PI, CE, RN and PB"
+revision = "2022"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6[N3[21,22,23,24,25]]&classificacao=2[6794,4,5]%7C287[100362,93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,60040,60041,6653]%7C286[113635]"
+sha256 = "dd680a8c7bdade2982836b3dee5046302d128750c9b4713ea1864ab0299c12b1"
+retrieved = "2026-12-16"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Censo Demográfico 2022, SIDRA tabela 9514. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-9514-mun-ne2"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Censo Demográfico 2022, SIDRA table 9514, municipalities of PE, AL, SE and BA"
+revision = "2022"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6[N3[26,27,28,29]]&classificacao=2[6794,4,5]%7C287[100362,93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,60040,60041,6653]%7C286[113635]"
+sha256 = "f0dd26783dca32a98e5b344b2c2014ac9927c6f4284504718ddc2701b4761a4b"
+retrieved = "2026-12-16"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Censo Demográfico 2022, SIDRA tabela 9514. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-9514-mun-se1"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Censo Demográfico 2022, SIDRA table 9514, municipalities of MG and ES"
+revision = "2022"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6[N3[31,32]]&classificacao=2[6794,4,5]%7C287[100362,93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,60040,60041,6653]%7C286[113635]"
+sha256 = "924b595e98f994f0dbe24558931b37926084bec234c50d58c82bc66f1a570a44"
+retrieved = "2026-12-16"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Censo Demográfico 2022, SIDRA tabela 9514. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-9514-mun-se2"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Censo Demográfico 2022, SIDRA table 9514, municipalities of RJ and SP"
+revision = "2022"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6[N3[33,35]]&classificacao=2[6794,4,5]%7C287[100362,93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,60040,60041,6653]%7C286[113635]"
+sha256 = "514ded222c6baf00ebf45744a9d4ef3e93a52a04d68c6318efa86e5bbaf41ac0"
+retrieved = "2026-12-16"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Censo Demográfico 2022, SIDRA tabela 9514. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-9514-mun-s"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Censo Demográfico 2022, SIDRA table 9514, municipalities of Sul"
+revision = "2022"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6[N3[41,42,43]]&classificacao=2[6794,4,5]%7C287[100362,93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,60040,60041,6653]%7C286[113635]"
+sha256 = "9c0847eb6bc7eafb0dc48f013efa27b2356f2ee8bde027ac3cdc770be8bf5c61"
+retrieved = "2026-12-16"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Censo Demográfico 2022, SIDRA tabela 9514. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-9514-mun-co"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Censo Demográfico 2022, SIDRA table 9514, municipalities of Centro-Oeste"
+revision = "2022"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6[N3[50,51,52,53]]&classificacao=2[6794,4,5]%7C287[100362,93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,60040,60041,6653]%7C286[113635]"
+sha256 = "04dd213af78aa30905b5b8bb7815d1fd12881aff4aca39c895c9671ecd0115b9"
+retrieved = "2026-12-16"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Censo Demográfico 2022, SIDRA tabela 9514. Processed by mundi."
+kind = "http"
