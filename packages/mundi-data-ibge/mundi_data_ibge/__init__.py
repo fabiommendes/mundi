@@ -1,3 +1,3 @@
 """IBGE data for mundi."""
 
-PROVIDERS = ("dtb",)
+PROVIDERS = ("dtb", "ibgepop")

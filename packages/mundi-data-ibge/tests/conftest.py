@@ -48,6 +48,7 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
         return {
             "mundi": build_package(SPINE_ROOT, output=folder / "spine.sqlite"),
             "dtb": build_package(ROOT, provider="dtb", output=folder / "dtb.sqlite"),
+            "ibgepop": build_package(ROOT, provider="ibgepop", output=folder / "ibgepop.sqlite"),
         }
 
 

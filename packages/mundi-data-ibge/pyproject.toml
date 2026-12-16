@@ -24,6 +24,7 @@ Homepage = "https://github.com/fabiommendes/mundi"
 
 [project.entry-points."mundi.data"]
 dtb = "mundi_data_ibge.dtb"
+ibgepop = "mundi_data_ibge.ibgepop"
 
 [tool.uv.sources]
 mundi = { workspace = true }
@@ -38,6 +39,9 @@ cache-keys = [
     { file = "dtb/sources.toml" },
     { file = "dtb/schema/*.schema.toml" },
     { file = "dtb/data/*.csv" },
+    { file = "ibgepop/sources.toml" },
+    { file = "ibgepop/schema/*.schema.toml" },
+    { file = "ibgepop/data/*.csv" },
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -76,3 +80,11 @@ import_package = "mundi_data_ibge.dtb"
 schema_dir = "dtb/schema"
 data_dir = "dtb/data"
 sources = "dtb/sources.toml"
+
+[[tool.mundi.providers]]
+provider = "ibgepop"
+import_package = "mundi_data_ibge.ibgepop"
+schema_dir = "ibgepop/schema"
+data_dir = "ibgepop/data"
+sources = "ibgepop/sources.toml"
+depends_on = ["dtb"]

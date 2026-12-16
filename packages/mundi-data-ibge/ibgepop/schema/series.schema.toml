@@ -37,4 +37,4 @@ name = "population"
 dtype = "Int64"
 nullable = false
 unit = "persons"
-doc = "Resident population estimated by IBGE on 1 July of the year, as published. In 2004, 2008 and 2012 the municipalities created at the time are missing from the figures of their state, macro-region and country."
+doc = "Resident population estimated by IBGE on 1 July of the year, as published. Warning: in 2004, 2008 and 2012 the municipalities add up to more than Brazil (by 11,968, 7,817 and 42,871 persons) and than some states and macro-regions, because SIDRA leaves the municipalities new in that year out of the upper levels. In the other years the levels add up."
