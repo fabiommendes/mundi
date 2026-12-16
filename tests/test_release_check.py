@@ -401,6 +401,7 @@ RELEASE_ORDER = [
     "mundi-data-un",
     "mundi-data-ibge",
     "mundi-data-datasus",
+    "mundi-data-naturalearth",
 ]
 
 
@@ -408,7 +409,7 @@ def test_mundi_build_is_never_releasable() -> None:
     with pytest.raises(rc.ReleaseError, match="not a releasable"):
         rc.distribution("mundi-build")
     assert [d.name for d in rc.DISTRIBUTIONS] == RELEASE_ORDER
-    assert [d.wheel_only for d in rc.DISTRIBUTIONS] == [True, False, True, True, True]
+    assert [d.wheel_only for d in rc.DISTRIBUTIONS] == [True, False, True, True, True, True]
 
 
 # ------------------------------------------------------------------------- plan
@@ -417,7 +418,7 @@ def test_mundi_build_is_never_releasable() -> None:
 def test_the_dry_run_plan_has_every_distribution_in_release_order() -> None:
     matrix = rc.plan(None)
     assert [e["package"] for e in matrix["include"]] == RELEASE_ORDER
-    assert [e["wheel_only"] for e in matrix["include"]] == [True, False, True, True, True]
+    assert [e["wheel_only"] for e in matrix["include"]] == [True, False, True, True, True, True]
     for entry in matrix["include"]:
         assert str(entry["tag"]).startswith(f"{entry['package']}/v")
 

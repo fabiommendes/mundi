@@ -1,0 +1,560 @@
+layer,code,ne_id,name,iso,id,reason,note,_prov
+admin_0_map_units,ABW,1159321097,Aruba,AW,AW,\N,\N,1
+admin_0_map_units,ACA,1159320347,Antigua,AG,AG,\N,\N,1
+admin_0_map_units,ACB,1159320349,Barbuda,AG,AG,\N,\N,1
+admin_0_map_units,AFG,1159320319,Afghanistan,AF,AF,\N,\N,1
+admin_0_map_units,AGO,1159320323,Angola,AO,AO,\N,\N,1
+admin_0_map_units,AIA,1159320703,Anguilla,AI,AI,\N,\N,1
+admin_0_map_units,ALB,1159320325,Albania,AL,AL,\N,\N,1
+admin_0_map_units,ALD,1159320621,Åland,AX,AX,\N,\N,1
+admin_0_map_units,AND,1159320327,Andorra,AD,AD,\N,\N,1
+admin_0_map_units,ARE,1159320329,United Arab Emirates,AE,AE,\N,\N,1
+admin_0_map_units,ARG,1159320331,Argentina,AR,AR,\N,\N,1
+admin_0_map_units,ARM,1159320333,Armenia,AM,AM,\N,\N,1
+admin_0_map_units,ASM,1159321357,American Samoa,AS,AS,\N,\N,1
+admin_0_map_units,ATA,1159320335,Antarctica,AQ,AQ,\N,\N,1
+admin_0_map_units,ATC,1159320353,Ashmore and Cartier Is.,AU,AU,\N,\N,1
+admin_0_map_units,ATF,1159320631,Fr. S. Antarctic Lands,TF,TF,\N,\N,1
+admin_0_map_units,AUS,1159320355,Australia,AU,AU,\N,\N,1
+admin_0_map_units,AUT,1159320379,Austria,AT,AT,\N,\N,1
+admin_0_map_units,AZE,1159320381,Azerbaijan,AZ,AZ,\N,\N,1
+admin_0_map_units,BCR,1159320391,Brussels,BE,BE,\N,\N,1
+admin_0_map_units,BDI,1159320387,Burundi,BI,BI,\N,\N,1
+admin_0_map_units,BEN,1159320399,Benin,BJ,BJ,\N,\N,1
+admin_0_map_units,BFA,1159320405,Burkina Faso,BF,BF,\N,\N,1
+admin_0_map_units,BFR,1159320395,Flemish,BE,BE,\N,\N,1
+admin_0_map_units,BGD,1159320407,Bangladesh,BD,BD,\N,\N,1
+admin_0_map_units,BGR,1159320409,Bulgaria,BG,BG,\N,\N,1
+admin_0_map_units,BHF,1159320421,Fed. of Bos. & Herz.,BA,BA,\N,\N,1
+admin_0_map_units,BHR,1159320413,Bahrain,BH,BH,\N,\N,1
+admin_0_map_units,BHS,1159320415,Bahamas,BS,BS,\N,\N,1
+admin_0_map_units,BIS,1159320423,Rep. Srpska,BA,BA,\N,\N,1
+admin_0_map_units,BLM,1159320633,St-Barthélemy,BL,BL,\N,\N,1
+admin_0_map_units,BLR,1159320427,Belarus,BY,BY,\N,\N,1
+admin_0_map_units,BLZ,1159320431,Belize,BZ,BZ,\N,\N,1
+admin_0_map_units,BMU,1159320705,Bermuda,BM,BM,\N,\N,1
+admin_0_map_units,BOL,1159320439,Bolivia,BO,BO,\N,\N,1
+admin_0_map_units,BRA,1159320441,Brazil,BR,BR,\N,\N,1
+admin_0_map_units,BRB,1159320449,Barbados,BB,BB,\N,\N,1
+admin_0_map_units,BRN,1159320451,Brunei,BN,BN,\N,\N,1
+admin_0_map_units,BTN,1159320453,Bhutan,BT,BT,\N,\N,1
+admin_0_map_units,BWA,1159320461,Botswana,BW,BW,\N,\N,1
+admin_0_map_units,BWR,1159320397,Walloon,BE,BE,\N,\N,1
+admin_0_map_units,CAF,1159320463,Central African Rep.,CF,CF,\N,\N,1
+admin_0_map_units,CAN,1159320467,Canada,CA,CA,\N,\N,1
+admin_0_map_units,CCK,1159320367,Cocos Is.,CC,CC,\N,\N,1
+admin_0_map_units,CHE,1159320491,Switzerland,CH,CH,\N,\N,1
+admin_0_map_units,CHL,1159320493,Chile,CL,CL,\N,\N,1
+admin_0_map_units,CHN,1159320471,China,CN,CN,\N,\N,1
+admin_0_map_units,CIV,1159320507,Côte d'Ivoire,CI,CI,\N,\N,1
+admin_0_map_units,CMR,1159320509,Cameroon,CM,CM,\N,\N,1
+admin_0_map_units,COD,1159320513,Dem. Rep. Congo,CD,CD,\N,\N,1
+admin_0_map_units,COG,1159320515,Congo,CG,CG,\N,\N,1
+admin_0_map_units,COK,1159321129,Cook Is.,CK,CK,\N,\N,1
+admin_0_map_units,COL,1159320517,Colombia,CO,CO,\N,\N,1
+admin_0_map_units,COM,1159320521,Comoros,KM,KM,\N,\N,1
+admin_0_map_units,CPV,1159320523,Cabo Verde,CV,CV,\N,\N,1
+admin_0_map_units,CRI,1159320525,Costa Rica,CR,CR,\N,\N,1
+admin_0_map_units,CUB,1159320527,Cuba,CU,CU,\N,\N,1
+admin_0_map_units,CUW,1159321099,Curaçao,CW,CW,\N,\N,1
+admin_0_map_units,CXR,1159320369,Christmas I.,CX,CX,\N,\N,1
+admin_0_map_units,CYM,1159320707,Cayman Is.,KY,KY,\N,\N,1
+admin_0_map_units,CYN,1159320531,N. Cyprus,-99,\N,no_iso_code,Natural Earth draws Northern Cyprus as a separate sovereign country without an ISO code. No region of the spine stands for it; the shape of CY leaves it out.,1
+admin_0_map_units,CYP,1159320533,Cyprus,CY,CY,\N,\N,1
+admin_0_map_units,CZE,1159320535,Czechia,CZ,CZ,\N,\N,1
+admin_0_map_units,DEU,1159320539,Germany,DE,DE,\N,\N,1
+admin_0_map_units,DJI,1159320541,Djibouti,DJ,DJ,\N,\N,1
+admin_0_map_units,DMA,1159320543,Dominica,DM,DM,\N,\N,1
+admin_0_map_units,DNK,1159320547,Denmark,DK,DK,\N,\N,1
+admin_0_map_units,DOM,1159320563,Dominican Rep.,DO,DO,\N,\N,1
+admin_0_map_units,DZA,1159320565,Algeria,DZ,DZ,\N,\N,1
+admin_0_map_units,ECU,1159320567,Ecuador,EC,EC,\N,\N,1
+admin_0_map_units,EGY,1159320575,Egypt,EG,EG,\N,\N,1
+admin_0_map_units,ENG,1159320743,England,GB,GB,\N,\N,1
+admin_0_map_units,ERI,1159320581,Eritrea,ER,ER,\N,\N,1
+admin_0_map_units,ESP,1159320587,Spain,ES,ES,\N,\N,1
+admin_0_map_units,EST,1159320615,Estonia,EE,EE,\N,\N,1
+admin_0_map_units,ETH,1159320617,Ethiopia,ET,ET,\N,\N,1
+admin_0_map_units,FIN,1159320623,Finland,FI,FI,\N,\N,1
+admin_0_map_units,FJI,1159320625,Fiji,FJ,FJ,\N,\N,1
+admin_0_map_units,FLK,1159320711,Falkland Is.,FK,FK,\N,\N,1
+admin_0_map_units,FRO,1159320549,Faeroe Is.,FO,FO,\N,\N,1
+admin_0_map_units,FSM,1159320691,Micronesia,FM,FM,\N,\N,1
+admin_0_map_units,FXX,1159320651,France,FR,FR,\N,\N,1
+admin_0_map_units,GAB,1159320693,Gabon,GA,GA,\N,\N,1
+admin_0_map_units,GAZ,1159320901,Gaza,PS,PS,\N,\N,1
+admin_0_map_units,GEG,1159320783,Georgia,GE,GE,\N,\N,1
+admin_0_map_units,GGY,1159320715,Guernsey,GG,GG,\N,\N,1
+admin_0_map_units,GHA,1159320793,Ghana,GH,GH,\N,\N,1
+admin_0_map_units,GIN,1159320795,Guinea,GN,GN,\N,\N,1
+admin_0_map_units,GLP,1159320653,Guadeloupe,GP,GP,\N,\N,1
+admin_0_map_units,GMB,1159320797,Gambia,GM,GM,\N,\N,1
+admin_0_map_units,GNB,1159320799,Guinea-Bissau,GW,GW,\N,\N,1
+admin_0_map_units,GNQ,1159320801,Eq. Guinea,GQ,GQ,\N,\N,1
+admin_0_map_units,GRC,1159320811,Greece,GR,GR,\N,\N,1
+admin_0_map_units,GRD,1159320813,Grenada,GD,GD,\N,\N,1
+admin_0_map_units,GRL,1159320551,Greenland,GL,GL,\N,\N,1
+admin_0_map_units,GTM,1159320815,Guatemala,GT,GT,\N,\N,1
+admin_0_map_units,GUF,1159320655,French Guiana,GF,GF,\N,\N,1
+admin_0_map_units,GUM,1159321359,Guam,GU,GU,\N,\N,1
+admin_0_map_units,GUY,1159320817,Guyana,GY,GY,\N,\N,1
+admin_0_map_units,HKG,1159320473,Hong Kong,HK,HK,\N,\N,1
+admin_0_map_units,HMD,1159320361,Heard I. and McDonald Is.,HM,HM,\N,\N,1
+admin_0_map_units,HND,1159320827,Honduras,HN,HN,\N,\N,1
+admin_0_map_units,HRV,1159320833,Croatia,HR,HR,\N,\N,1
+admin_0_map_units,HTI,1159320839,Haiti,HT,HT,\N,\N,1
+admin_0_map_units,HUN,1159320841,Hungary,HU,HU,\N,\N,1
+admin_0_map_units,IDN,1159320845,Indonesia,ID,ID,\N,\N,1
+admin_0_map_units,IMN,1159320721,Isle of Man,IM,IM,\N,\N,1
+admin_0_map_units,IND,1159320847,India,IN,IN,\N,\N,1
+admin_0_map_units,IOT,1159320723,Br. Indian Ocean Ter.,IO,IO,\N,\N,1
+admin_0_map_units,IRL,1159320877,Ireland,IE,IE,\N,\N,1
+admin_0_map_units,IRN,1159320881,Iran,IR,IR,\N,\N,1
+admin_0_map_units,IRQ,1159320887,Iraq,IQ,IQ,\N,\N,1
+admin_0_map_units,ISL,1159320917,Iceland,IS,IS,\N,\N,1
+admin_0_map_units,ISR,1159320895,Israel,IL,IL,\N,\N,1
+admin_0_map_units,ITA,1159320919,Italy,IT,IT,\N,\N,1
+admin_0_map_units,JAM,1159320931,Jamaica,JM,JM,\N,\N,1
+admin_0_map_units,JEY,1159320725,Jersey,JE,JE,\N,\N,1
+admin_0_map_units,JOR,1159320935,Jordan,JO,JO,\N,\N,1
+admin_0_map_units,JPN,1159320937,Japan,JP,JP,\N,\N,1
+admin_0_map_units,KAS,1159320963,Siachen Glacier,-99,\N,no_iso_code,"Natural Earth draws the Siachen Glacier as indeterminate, claimed by India and Pakistan, without an ISO code. The shapes of IN and PK leave it out.",1
+admin_0_map_units,KAZ,1159320967,Kazakhstan,KZ,KZ,\N,\N,1
+admin_0_map_units,KEN,1159320971,Kenya,KE,KE,\N,\N,1
+admin_0_map_units,KGZ,1159320977,Kyrgyzstan,KG,KG,\N,\N,1
+admin_0_map_units,KHM,1159320979,Cambodia,KH,KH,\N,\N,1
+admin_0_map_units,KIR,1159320981,Kiribati,KI,KI,\N,\N,1
+admin_0_map_units,KNA,1159320983,St. Kitts and Nevis,KN,KN,\N,\N,1
+admin_0_map_units,KOR,1159320985,South Korea,KR,KR,\N,\N,1
+admin_0_map_units,KOS,1159321007,Kosovo,XK,XK,\N,\N,1
+admin_0_map_units,KWT,1159321009,Kuwait,KW,KW,\N,\N,1
+admin_0_map_units,LAO,1159321011,Laos,LA,LA,\N,\N,1
+admin_0_map_units,LBN,1159321013,Lebanon,LB,LB,\N,\N,1
+admin_0_map_units,LBR,1159321015,Liberia,LR,LR,\N,\N,1
+admin_0_map_units,LBY,1159321017,Libya,LY,LY,\N,\N,1
+admin_0_map_units,LCA,1159321019,Saint Lucia,LC,LC,\N,\N,1
+admin_0_map_units,LIE,1159321021,Liechtenstein,LI,LI,\N,\N,1
+admin_0_map_units,LKA,1159321025,Sri Lanka,LK,LK,\N,\N,1
+admin_0_map_units,LSO,1159321027,Lesotho,LS,LS,\N,\N,1
+admin_0_map_units,LTU,1159321029,Lithuania,LT,LT,\N,\N,1
+admin_0_map_units,LUX,1159321031,Luxembourg,LU,LU,\N,\N,1
+admin_0_map_units,LVA,1159321033,Latvia,LV,LV,\N,\N,1
+admin_0_map_units,MAC,1159320475,Macao,MO,MO,\N,\N,1
+admin_0_map_units,MAF,1159320639,St-Martin,MF,MF,\N,\N,1
+admin_0_map_units,MAR,1159321035,Morocco,MA,MA,\N,\N,1
+admin_0_map_units,MCO,1159321043,Monaco,MC,MC,\N,\N,1
+admin_0_map_units,MDA,1159321045,Moldova,MD,MD,\N,\N,1
+admin_0_map_units,MDG,1159321051,Madagascar,MG,MG,\N,\N,1
+admin_0_map_units,MDV,1159321053,Maldives,MV,MV,\N,\N,1
+admin_0_map_units,MEX,1159321055,Mexico,MX,MX,\N,\N,1
+admin_0_map_units,MHL,1159321057,Marshall Is.,MH,MH,\N,\N,1
+admin_0_map_units,MKD,1159321061,North Macedonia,MK,MK,\N,\N,1
+admin_0_map_units,MLI,1159321063,Mali,ML,ML,\N,\N,1
+admin_0_map_units,MLT,1159321065,Malta,MT,MT,\N,\N,1
+admin_0_map_units,MMR,1159321067,Myanmar,MM,MM,\N,\N,1
+admin_0_map_units,MNE,1159321069,Montenegro,ME,ME,\N,\N,1
+admin_0_map_units,MNG,1159321071,Mongolia,MN,MN,\N,\N,1
+admin_0_map_units,MNP,1159321361,N. Mariana Is.,MP,MP,\N,\N,1
+admin_0_map_units,MOZ,1159321073,Mozambique,MZ,MZ,\N,\N,1
+admin_0_map_units,MRT,1159321075,Mauritania,MR,MR,\N,\N,1
+admin_0_map_units,MSR,1159320727,Montserrat,MS,MS,\N,\N,1
+admin_0_map_units,MTQ,1159320657,Martinique,MQ,MQ,\N,\N,1
+admin_0_map_units,MUS,1159321079,Mauritius,MU,MU,\N,\N,1
+admin_0_map_units,MWI,1159321081,Malawi,MW,MW,\N,\N,1
+admin_0_map_units,MYS,1159321083,Malaysia,MY,MY,\N,\N,1
+admin_0_map_units,MYT,1159320659,Mayotte,YT,YT,\N,\N,1
+admin_0_map_units,NAM,1159321085,Namibia,NA,NA,\N,\N,1
+admin_0_map_units,NCL,1159320641,New Caledonia,NC,NC,\N,\N,1
+admin_0_map_units,NER,1159321087,Niger,NE,NE,\N,\N,1
+admin_0_map_units,NFK,1159320365,Norfolk Island,NF,NF,\N,\N,1
+admin_0_map_units,NGA,1159321089,Nigeria,NG,NG,\N,\N,1
+admin_0_map_units,NIC,1159321091,Nicaragua,NI,NI,\N,\N,1
+admin_0_map_units,NIR,1159320745,N. Ireland,GB,GB,\N,\N,1
+admin_0_map_units,NIU,1159321133,Niue,NU,NU,\N,\N,1
+admin_0_map_units,NJM,1159321115,Jan Mayen I.,NO,SJ,\N,"ISO 3166-1 SJ is Svalbard and Jan Mayen, and ADM0_ISO of the feature is SJM. Its ISO_A2_EH is the code of Norway.",1
+admin_0_map_units,NLD,1159321101,Netherlands,NL,NL,\N,\N,1
+admin_0_map_units,NLY,1159321107,Caribbean Netherlands,BQ,BQ,\N,\N,1
+admin_0_map_units,NOR,1159321109,Norway,NO,NO,\N,\N,1
+admin_0_map_units,NPL,1159321121,Nepal,NP,NP,\N,\N,1
+admin_0_map_units,NRU,1159321123,Nauru,NR,NR,\N,\N,1
+admin_0_map_units,NSV,1159321119,Svalbard Is.,SJ,SJ,\N,\N,1
+admin_0_map_units,NZL,1159321135,New Zealand,NZ,NZ,\N,\N,1
+admin_0_map_units,OMN,1159321151,Oman,OM,OM,\N,\N,1
+admin_0_map_units,PAK,1159321153,Pakistan,PK,PK,\N,\N,1
+admin_0_map_units,PAN,1159321161,Panama,PA,PA,\N,\N,1
+admin_0_map_units,PAZ,1159321189,Azores,PT,PT,\N,\N,1
+admin_0_map_units,PCN,1159320729,Pitcairn Is.,PN,PN,\N,\N,1
+admin_0_map_units,PER,1159321163,Peru,PE,PE,\N,\N,1
+admin_0_map_units,PHL,1159321169,Philippines,PH,PH,\N,\N,1
+admin_0_map_units,PLW,1159321171,Palau,PW,PW,\N,\N,1
+admin_0_map_units,PMD,1159321191,Madeira,PT,PT,\N,\N,1
+admin_0_map_units,PNB,1159321175,Bougainville,PG,PG,\N,\N,1
+admin_0_map_units,PNX,1159321177,Papua New Guinea,PG,PG,\N,\N,1
+admin_0_map_units,POL,1159321179,Poland,PL,PL,\N,\N,1
+admin_0_map_units,PRI,1159321363,Puerto Rico,PR,PR,\N,\N,1
+admin_0_map_units,PRK,1159321181,North Korea,KP,KP,\N,\N,1
+admin_0_map_units,PRX,1159321193,Portugal,PT,PT,\N,\N,1
+admin_0_map_units,PRY,1159321195,Paraguay,PY,PY,\N,\N,1
+admin_0_map_units,PYF,1159320643,Fr. Polynesia,PF,PF,\N,\N,1
+admin_0_map_units,QAT,1159321197,Qatar,QA,QA,\N,\N,1
+admin_0_map_units,REU,1159320661,Réunion,RE,RE,\N,\N,1
+admin_0_map_units,ROU,1159321199,Romania,RO,RO,\N,\N,1
+admin_0_map_units,RUS,1159321201,Russia,RU,RU,\N,\N,1
+admin_0_map_units,RWA,1159321219,Rwanda,RW,RW,\N,\N,1
+admin_0_map_units,SAH,1159321223,W. Sahara,EH,EH,\N,\N,1
+admin_0_map_units,SAU,1159321225,Saudi Arabia,SA,SA,\N,\N,1
+admin_0_map_units,SCT,1159320747,Scotland,GB,GB,\N,\N,1
+admin_0_map_units,SDN,1159321229,Sudan,SD,SD,\N,\N,1
+admin_0_map_units,SDS,1159321235,S. Sudan,SS,SS,\N,\N,1
+admin_0_map_units,SEN,1159321243,Senegal,SN,SN,\N,\N,1
+admin_0_map_units,SGP,1159321247,Singapore,SG,SG,\N,\N,1
+admin_0_map_units,SGS,1159320731,S. Geo. and the Is.,GS,GS,\N,\N,1
+admin_0_map_units,SHN,1159320733,Saint Helena,SH,SH,\N,\N,1
+admin_0_map_units,SLB,1159321249,Solomon Is.,SB,SB,\N,\N,1
+admin_0_map_units,SLE,1159321251,Sierra Leone,SL,SL,\N,\N,1
+admin_0_map_units,SLV,1159321253,El Salvador,SV,SV,\N,\N,1
+admin_0_map_units,SMR,1159321255,San Marino,SM,SM,\N,\N,1
+admin_0_map_units,SOL,1159321259,Somaliland,-99,\N,no_iso_code,Natural Earth draws Somaliland as a separate sovereign country without an ISO code. No region of the spine stands for it; the shape of SO leaves it out.,1
+admin_0_map_units,SOM,1159321261,Somalia,SO,SO,\N,\N,1
+admin_0_map_units,SPM,1159320647,St. Pierre and Miquelon,PM,PM,\N,\N,1
+admin_0_map_units,SRS,1159321269,Serbia,RS,RS,\N,\N,1
+admin_0_map_units,SRV,1159321271,Vojvodina,RS,RS,\N,\N,1
+admin_0_map_units,STP,1159321273,São Tomé and Principe,ST,ST,\N,\N,1
+admin_0_map_units,SUR,1159321281,Suriname,SR,SR,\N,\N,1
+admin_0_map_units,SVK,1159321283,Slovakia,SK,SK,\N,\N,1
+admin_0_map_units,SVN,1159321285,Slovenia,SI,SI,\N,\N,1
+admin_0_map_units,SWE,1159321287,Sweden,SE,SE,\N,\N,1
+admin_0_map_units,SWZ,1159321289,eSwatini,SZ,SZ,\N,\N,1
+admin_0_map_units,SXM,1159321103,Sint Maarten,SX,SX,\N,\N,1
+admin_0_map_units,SYC,1159321291,Seychelles,SC,SC,\N,\N,1
+admin_0_map_units,SYR,1159321295,Syria,SY,SY,\N,\N,1
+admin_0_map_units,TCA,1159320737,Turks and Caicos Is.,TC,TC,\N,\N,1
+admin_0_map_units,TCD,1159321301,Chad,TD,TD,\N,\N,1
+admin_0_map_units,TGO,1159321303,Togo,TG,TG,\N,\N,1
+admin_0_map_units,THA,1159321305,Thailand,TH,TH,\N,\N,1
+admin_0_map_units,TJK,1159321307,Tajikistan,TJ,TJ,\N,\N,1
+admin_0_map_units,TKL,1159321137,Tokelau,TK,TK,\N,\N,1
+admin_0_map_units,TKM,1159321309,Turkmenistan,TM,TM,\N,\N,1
+admin_0_map_units,TLS,1159321313,Timor-Leste,TL,TL,\N,\N,1
+admin_0_map_units,TON,1159321319,Tonga,TO,TO,\N,\N,1
+admin_0_map_units,TTO,1159321321,Trinidad and Tobago,TT,TT,\N,\N,1
+admin_0_map_units,TUN,1159321327,Tunisia,TN,TN,\N,\N,1
+admin_0_map_units,TUR,1159321331,Turkey,TR,TR,\N,\N,1
+admin_0_map_units,TUV,1159321333,Tuvalu,TV,TV,\N,\N,1
+admin_0_map_units,TWN,1159321335,Taiwan,TW,TW,\N,\N,1
+admin_0_map_units,TZA,1159321337,Tanzania,TZ,TZ,\N,\N,1
+admin_0_map_units,TZZ,1159321341,Zanzibar,TZ,TZ,\N,\N,1
+admin_0_map_units,UGA,1159321343,Uganda,UG,UG,\N,\N,1
+admin_0_map_units,UKR,1159321345,Ukraine,UA,UA,\N,\N,1
+admin_0_map_units,URY,1159321353,Uruguay,UY,UY,\N,\N,1
+admin_0_map_units,USA,1159321369,United States of America,US,US,\N,\N,1
+admin_0_map_units,UZB,1159321405,Uzbekistan,UZ,UZ,\N,\N,1
+admin_0_map_units,VAT,1159321407,Vatican,VA,VA,\N,\N,1
+admin_0_map_units,VCT,1159321409,St. Vin. and Gren.,VC,VC,\N,\N,1
+admin_0_map_units,VEN,1159321411,Venezuela,VE,VE,\N,\N,1
+admin_0_map_units,VGB,1159320739,British Virgin Is.,VG,VG,\N,\N,1
+admin_0_map_units,VIR,1159321371,U.S. Virgin Is.,VI,VI,\N,\N,1
+admin_0_map_units,VNM,1159321417,Vietnam,VN,VN,\N,\N,1
+admin_0_map_units,VUT,1159321421,Vanuatu,VU,VU,\N,\N,1
+admin_0_map_units,WEB,1159320903,West Bank,PS,PS,\N,\N,1
+admin_0_map_units,WLF,1159320649,Wallis and Futuna Is.,WF,WF,\N,\N,1
+admin_0_map_units,WLS,1159320749,Wales,GB,GB,\N,\N,1
+admin_0_map_units,WSM,1159321423,Samoa,WS,WS,\N,\N,1
+admin_0_map_units,YEM,1159321425,Yemen,YE,YE,\N,\N,1
+admin_0_map_units,ZAF,1159321431,South Africa,ZA,ZA,\N,\N,1
+admin_0_map_units,ZMB,1159321439,Zambia,ZM,ZM,\N,\N,1
+admin_0_map_units,ZWE,1159321441,Zimbabwe,ZW,ZW,\N,\N,1
+admin_1_states_provinces,AUS-1932,1159311169,Jervis Bay Territory,AU-X02~,\N,no_iso_code,The Jervis Bay Territory has no ISO 3166-2 code and is not part of AU-NSW or AU-ACT. The shape of AU covers it.,2
+admin_1_states_provinces,AUS-2650,1159315809,Northern Territory,AU-NT,AU-NT,\N,\N,2
+admin_1_states_provinces,AUS-2651,1159315805,Western Australia,AU-WA,AU-WA,\N,\N,2
+admin_1_states_provinces,AUS-2653,1159313297,Australian Capital Territory,AU-ACT,AU-ACT,\N,\N,2
+admin_1_states_provinces,AUS-2654,1159313299,New South Wales,AU-NSW,AU-NSW,\N,\N,2
+admin_1_states_provinces,AUS-2655,1159313267,South Australia,AU-SA,AU-SA,\N,\N,2
+admin_1_states_provinces,AUS-2656,1159313263,Victoria,AU-VIC,AU-VIC,\N,\N,2
+admin_1_states_provinces,AUS-2657,1159315807,Queensland,AU-QLD,AU-QLD,\N,\N,2
+admin_1_states_provinces,AUS-2660,1159313261,Tasmania,AU-TAS,AU-TAS,\N,\N,2
+admin_1_states_provinces,BRA-1294,1159309897,Goiás,BR-GO,BR-GO,\N,\N,2
+admin_1_states_provinces,BRA-1311,1159309727,São Paulo,BR-SP,BR-SP,\N,\N,2
+admin_1_states_provinces,BRA-1313,1159309901,Pernambuco,BR-PE,BR-PE,\N,\N,2
+admin_1_states_provinces,BRA-576,1159310053,Acre,BR-AC,BR-AC,\N,\N,2
+admin_1_states_provinces,BRA-592,1159307981,Amazonas,BR-AM,BR-AM,\N,\N,2
+admin_1_states_provinces,BRA-593,1159307935,Maranhão,BR-MA,BR-MA,\N,\N,2
+admin_1_states_provinces,BRA-594,1159307941,Pará,BR-PA,BR-PA,\N,\N,2
+admin_1_states_provinces,BRA-595,1159307983,Rondônia,BR-RO,BR-RO,\N,\N,2
+admin_1_states_provinces,BRA-596,1159307925,Tocantins,BR-TO,BR-TO,\N,\N,2
+admin_1_states_provinces,BRA-599,1159307927,Distrito Federal,BR-DF,BR-DF,\N,\N,2
+admin_1_states_provinces,BRA-600,1159307905,Mato Grosso do Sul,BR-MS,BR-MS,\N,\N,2
+admin_1_states_provinces,BRA-601,1159307907,Minas Gerais,BR-MG,BR-MG,\N,\N,2
+admin_1_states_provinces,BRA-602,1159307909,Mato Grosso,BR-MT,BR-MT,\N,\N,2
+admin_1_states_provinces,BRA-612,1159307911,Rio Grande do Sul,BR-RS,BR-RS,\N,\N,2
+admin_1_states_provinces,BRA-613,1159307913,Paraná,BR-PR,BR-PR,\N,\N,2
+admin_1_states_provinces,BRA-614,1159307915,Santa Catarina,BR-SC,BR-SC,\N,\N,2
+admin_1_states_provinces,BRA-621,1159307917,Ceará,BR-CE,BR-CE,\N,\N,2
+admin_1_states_provinces,BRA-622,1159307921,Piauí,BR-PI,BR-PI,\N,\N,2
+admin_1_states_provinces,BRA-623,1159307923,Alagoas,BR-AL,BR-AL,\N,\N,2
+admin_1_states_provinces,BRA-624,1159307841,Bahia,BR-BA,BR-BA,\N,\N,2
+admin_1_states_provinces,BRA-625,1159307929,Espírito Santo,BR-ES,BR-ES,\N,\N,2
+admin_1_states_provinces,BRA-626,1159307931,Paraíba,BR-PB,BR-PB,\N,\N,2
+admin_1_states_provinces,BRA-627,1159307777,Rio de Janeiro,BR-RJ,BR-RJ,\N,\N,2
+admin_1_states_provinces,BRA-628,1159307975,Rio Grande do Norte,BR-RN,BR-RN,\N,\N,2
+admin_1_states_provinces,BRA-629,1159307933,Sergipe,BR-SE,BR-SE,\N,\N,2
+admin_1_states_provinces,BRA-670,1159308883,Roraima,BR-RR,BR-RR,\N,\N,2
+admin_1_states_provinces,BRA-681,1159308867,Amapá,BR-AP,BR-AP,\N,\N,2
+admin_1_states_provinces,CAN-630,1159308777,Manitoba,CA-MB,CA-MB,\N,\N,2
+admin_1_states_provinces,CAN-631,1159308773,Saskatchewan,CA-SK,CA-SK,\N,\N,2
+admin_1_states_provinces,CAN-632,1159308775,Alberta,CA-AB,CA-AB,\N,\N,2
+admin_1_states_provinces,CAN-633,1159307717,British Columbia,CA-BC,CA-BC,\N,\N,2
+admin_1_states_provinces,CAN-634,1159307715,Nunavut,CA-NU,CA-NU,\N,\N,2
+admin_1_states_provinces,CAN-635,1159308771,Northwest Territories,CA-NT,CA-NT,\N,\N,2
+admin_1_states_provinces,CAN-636,1159309667,Yukon,CA-YT,CA-YT,\N,\N,2
+admin_1_states_provinces,CAN-682,1159309687,Ontario,CA-ON,CA-ON,\N,\N,2
+admin_1_states_provinces,CAN-683,1159308703,Québec,CA-QC,CA-QC,\N,\N,2
+admin_1_states_provinces,CAN-684,1159308785,New Brunswick,CA-NB,CA-NB,\N,\N,2
+admin_1_states_provinces,CAN-685,1159309585,Nova Scotia,CA-NS,CA-NS,\N,\N,2
+admin_1_states_provinces,CAN-686,1159308713,Newfoundland and Labrador,CA-NL,CA-NL,\N,\N,2
+admin_1_states_provinces,CAN-687,1159310911,Prince Edward Island,CA-PE,CA-PE,\N,\N,2
+admin_1_states_provinces,CHN-1150,1159310923,Gansu,CN-GS,CN-GS,\N,\N,2
+admin_1_states_provinces,CHN-1151,1159310927,Qinghai,CN-QH,CN-QH,\N,\N,2
+admin_1_states_provinces,CHN-1152,1159310341,Guangxi,CN-GX,CN-GX,\N,\N,2
+admin_1_states_provinces,CHN-1153,1159310929,Guizhou,CN-GZ,CN-GZ,\N,\N,2
+admin_1_states_provinces,CHN-1154,1159310931,Chongqing,CN-CQ,CN-CQ,\N,\N,2
+admin_1_states_provinces,CHN-1155,1159310969,Beijing,CN-BJ,CN-BJ,\N,\N,2
+admin_1_states_provinces,CHN-1178,1159315795,Fujian,CN-FJ,CN-FJ,\N,\N,2
+admin_1_states_provinces,CHN-1179,1159310971,Anhui,CN-AH,CN-AH,\N,\N,2
+admin_1_states_provinces,CHN-1180,1159310335,Guangdong,CN-GD,CN-GD,\N,\N,2
+admin_1_states_provinces,CHN-1662,1159312655,Xizang,CN-XZ,CN-XZ,\N,\N,2
+admin_1_states_provinces,CHN-1756,1159312657,Xinjiang,CN-XJ,CN-XJ,\N,\N,2
+admin_1_states_provinces,CHN-1775,1159311749,Hainan,CN-HI,CN-HI,\N,\N,2
+admin_1_states_provinces,CHN-1803,1159312659,Ningxia,CN-NX,CN-NX,\N,\N,2
+admin_1_states_provinces,CHN-1804,1159312661,Shaanxi,CN-SN,CN-SN,\N,\N,2
+admin_1_states_provinces,CHN-1805,1159312739,Shanxi,CN-SX,CN-SX,\N,\N,2
+admin_1_states_provinces,CHN-1807,1159312741,Hubei,CN-HB,CN-HB,\N,\N,2
+admin_1_states_provinces,CHN-1808,1159312745,Hunan,CN-HN,CN-HN,\N,\N,2
+admin_1_states_provinces,CHN-1809,1159312663,Sichuan,CN-SC,CN-SC,\N,\N,2
+admin_1_states_provinces,CHN-1810,1159312665,Yunnan,CN-YN,CN-YN,\N,\N,2
+admin_1_states_provinces,CHN-1811,1159312747,Hebei,CN-HE,CN-HE,\N,\N,2
+admin_1_states_provinces,CHN-1812,1159312749,Henan,CN-HA,CN-HA,\N,\N,2
+admin_1_states_provinces,CHN-1813,1159312117,Liaoning,CN-LN,CN-LN,\N,\N,2
+admin_1_states_provinces,CHN-1814,1159312031,Shandong,CN-SD,CN-SD,\N,\N,2
+admin_1_states_provinces,CHN-1816,1159312751,Tianjin,CN-TJ,CN-TJ,\N,\N,2
+admin_1_states_provinces,CHN-1817,1159312753,Jiangxi,CN-JX,CN-JX,\N,\N,2
+admin_1_states_provinces,CHN-1818,1159311859,Jiangsu,CN-JS,CN-JS,\N,\N,2
+admin_1_states_provinces,CHN-1819,1159311855,Shanghai,CN-SH,CN-SH,\N,\N,2
+admin_1_states_provinces,CHN-1820,1159311795,Zhejiang,CN-ZJ,CN-ZJ,\N,\N,2
+admin_1_states_provinces,CHN-1828,1159312755,Jilin,CN-JL,CN-JL,\N,\N,2
+admin_1_states_provinces,CHN-1838,1159312757,Inner Mongol,CN-NM,CN-NM,\N,\N,2
+admin_1_states_provinces,CHN-1839,1159312759,Heilongjiang,CN-HL,CN-HL,\N,\N,2
+admin_1_states_provinces,IDN-1136,1159308869,Aceh,ID-AC,ID-AC,\N,\N,2
+admin_1_states_provinces,IDN-1185,1159310009,Kalimantan Timur,ID-KI,ID-KI,\N,Border before the creation of ID-KU in 2012: the shape includes it.,2
+admin_1_states_provinces,IDN-1223,1159309879,Jawa Barat,ID-JB,ID-JB,\N,\N,2
+admin_1_states_provinces,IDN-1224,1159309873,Jawa Tengah,ID-JT,ID-JT,\N,\N,2
+admin_1_states_provinces,IDN-1225,1159309889,Bengkulu,ID-BE,ID-BE,\N,\N,2
+admin_1_states_provinces,IDN-1226,1159309877,Banten,ID-BT,ID-BT,\N,\N,2
+admin_1_states_provinces,IDN-1227,1159309883,Jakarta Raya,ID-JK,ID-JK,\N,\N,2
+admin_1_states_provinces,IDN-1228,1159309929,Kalimantan Barat,ID-KB,ID-KB,\N,\N,2
+admin_1_states_provinces,IDN-1229,1159309885,Lampung,ID-LA,ID-LA,\N,\N,2
+admin_1_states_provinces,IDN-1230,1159310063,Sumatera Selatan,ID-SS,ID-SS,\N,\N,2
+admin_1_states_provinces,IDN-1231,1159309895,Bangka-Belitung,ID-BB,ID-BB,\N,\N,2
+admin_1_states_provinces,IDN-1232,1159309865,Bali,ID-BA,ID-BA,\N,\N,2
+admin_1_states_provinces,IDN-1233,1159309869,Jawa Timur,ID-JI,ID-JI,\N,\N,2
+admin_1_states_provinces,IDN-1234,1159309697,Kalimantan Selatan,ID-KS,ID-KS,\N,\N,2
+admin_1_states_provinces,IDN-1235,1159309833,Nusa Tenggara Timur,ID-NT,ID-NT,\N,\N,2
+admin_1_states_provinces,IDN-1236,1159309875,Sulawesi Selatan,ID-SN,ID-SN,\N,\N,2
+admin_1_states_provinces,IDN-1237,1159310005,Sulawesi Barat,ID-SR,ID-SR,\N,\N,2
+admin_1_states_provinces,IDN-1796,1159311289,Kepulauan Riau,ID-KR,ID-KR,\N,\N,2
+admin_1_states_provinces,IDN-1837,1159311291,Gorontalo,ID-GO,ID-GO,\N,\N,2
+admin_1_states_provinces,IDN-1930,1159311353,Jambi,ID-JA,ID-JA,\N,\N,2
+admin_1_states_provinces,IDN-1931,1159311333,Kalimantan Tengah,ID-KT,ID-KT,\N,\N,2
+admin_1_states_provinces,IDN-1933,1159311287,Papua Barat,ID-PB,ID-PB,\N,Border before the creation of ID-PD in 2022: the shape includes it.,2
+admin_1_states_provinces,IDN-381,1159308865,Sumatera Utara,ID-SU,ID-SU,\N,\N,2
+admin_1_states_provinces,IDN-492,1159307945,Riau,ID-RI,ID-RI,\N,\N,2
+admin_1_states_provinces,IDN-513,1159307977,Sulawesi Utara,ID-SA,ID-SA,\N,\N,2
+admin_1_states_provinces,IDN-538,1159307939,Maluku Utara,ID-MU,ID-MU,\N,\N,2
+admin_1_states_provinces,IDN-539,1159307903,Sumatera Barat,ID-SB,ID-SB,\N,\N,2
+admin_1_states_provinces,IDN-540,1159307899,Yogyakarta,ID-YO,ID-YO,\N,\N,2
+admin_1_states_provinces,IDN-554,1159307875,Maluku,ID-MA,ID-MA,\N,\N,2
+admin_1_states_provinces,IDN-555,1159308853,Nusa Tenggara Barat,ID-NB,ID-NB,\N,\N,2
+admin_1_states_provinces,IDN-556,1159308779,Sulawesi Tenggara,ID-SG,ID-SG,\N,\N,2
+admin_1_states_provinces,IDN-557,1159308861,Sulawesi Tengah,ID-ST,ID-ST,\N,\N,2
+admin_1_states_provinces,IDN-558,1159308857,Papua,ID-PA,ID-PA,\N,"Border before the creation of ID-PE, ID-PS and ID-PT in 2022: the shape includes them.",2
+admin_1_states_provinces,IND-20011,1730011373,Telangana,IN-TG,IN-TS,\N,\N,2
+admin_1_states_provinces,IND-20012,1730014023,Ladakh,IN-LA,IN-LA,\N,\N,2
+admin_1_states_provinces,IND-2427,1159311873,Chandigarh,IN-CH,IN-CH,\N,\N,2
+admin_1_states_provinces,IND-2428,1159311875,Delhi,IN-DL,IN-DL,\N,\N,2
+admin_1_states_provinces,IND-2429,1159311877,Himachal Pradesh,IN-HP,IN-HP,\N,\N,2
+admin_1_states_provinces,IND-2430,1159311881,Haryana,IN-HR,IN-HR,\N,\N,2
+admin_1_states_provinces,IND-2431,1159311911,Jammu and Kashmir,IN-JK,IN-JK,\N,\N,2
+admin_1_states_provinces,IND-2441,1159311629,Andhra Pradesh,IN-AP,IN-AP,\N,\N,2
+admin_1_states_provinces,IND-2442,1159311883,Kerala,IN-KL,IN-KL,\N,\N,2
+admin_1_states_provinces,IND-2443,1159311385,Lakshadweep,IN-LD,IN-LD,\N,\N,2
+admin_1_states_provinces,IND-2444,1159311885,Odisha,IN-OR,IN-OD,\N,\N,2
+admin_1_states_provinces,IND-2445,1159311887,Dadra and Nagar Haveli and Daman and Diu,IN-DH,IN-DH,\N,\N,2
+admin_1_states_provinces,IND-2446,1159311889,Karnataka,IN-KA,IN-KA,\N,\N,2
+admin_1_states_provinces,IND-2447,1159311891,Maharashtra,IN-MH,IN-MH,\N,\N,2
+admin_1_states_provinces,IND-2474,1159311381,Andaman and Nicobar,IN-AN,IN-AN,\N,\N,2
+admin_1_states_provinces,IND-2477,1159311865,Assam,IN-AS,IN-AS,\N,\N,2
+admin_1_states_provinces,IND-2478,1159311867,Manipur,IN-MN,IN-MN,\N,\N,2
+admin_1_states_provinces,IND-2479,1159311869,Nagaland,IN-NL,IN-NL,\N,\N,2
+admin_1_states_provinces,IND-2489,1159311871,Meghalaya,IN-ML,IN-ML,\N,\N,2
+admin_1_states_provinces,IND-3249,1159314155,Punjab,IN-PB,IN-PB,\N,\N,2
+admin_1_states_provinces,IND-3250,1159314157,Rajasthan,IN-RJ,IN-RJ,\N,\N,2
+admin_1_states_provinces,IND-3253,1159314159,Uttar Pradesh,IN-UP,IN-UP,\N,\N,2
+admin_1_states_provinces,IND-3254,1159314161,Uttarakhand,IN-UT,IN-UK,\N,\N,2
+admin_1_states_provinces,IND-3256,1159314163,Jharkhand,IN-JH,IN-JH,\N,\N,2
+admin_1_states_provinces,IND-3257,1159313981,West Bengal,IN-WB,IN-WB,\N,\N,2
+admin_1_states_provinces,IND-3258,1159314167,Bihar,IN-BR,IN-BR,\N,\N,2
+admin_1_states_provinces,IND-3259,1159314169,Sikkim,IN-SK,IN-SK,\N,\N,2
+admin_1_states_provinces,IND-3260,1159314171,Chhattisgarh,IN-CT,IN-CG,\N,\N,2
+admin_1_states_provinces,IND-3261,1159314173,Madhya Pradesh,IN-MP,IN-MP,\N,\N,2
+admin_1_states_provinces,IND-3262,1159314175,Puducherry,IN-PY,IN-PY,\N,\N,2
+admin_1_states_provinces,IND-3263,1159314177,Tamil Nadu,IN-TN,IN-TN,\N,\N,2
+admin_1_states_provinces,IND-3264,1159314179,Gujarat,IN-GJ,IN-GJ,\N,\N,2
+admin_1_states_provinces,IND-3265,1159314181,Goa,IN-GA,IN-GA,\N,\N,2
+admin_1_states_provinces,IND-3299,1159315223,Arunachal Pradesh,IN-AR,IN-AR,\N,\N,2
+admin_1_states_provinces,IND-3300,1159315237,Mizoram,IN-MZ,IN-MZ,\N,\N,2
+admin_1_states_provinces,IND-3301,1159315239,Tripura,IN-TR,IN-TR,\N,\N,2
+admin_1_states_provinces,RUS-2167,1159313233,Tomsk,RU-TOM,RU-TOM,\N,\N,2
+admin_1_states_provinces,RUS-2279,1159313137,Adygey,RU-AD,RU-AD,\N,\N,2
+admin_1_states_provinces,RUS-2280,1159313141,Karachay-Cherkess,RU-KC,RU-KC,\N,\N,2
+admin_1_states_provinces,RUS-2303,1159313119,Ingush,RU-IN,RU-IN,\N,\N,2
+admin_1_states_provinces,RUS-2304,1159313143,Kabardin-Balkar,RU-KB,RU-KB,\N,\N,2
+admin_1_states_provinces,RUS-2305,1159313145,North Ossetia,RU-SE,RU-SE,\N,\N,2
+admin_1_states_provinces,RUS-2306,1159313147,Stavropol',RU-STA,RU-STA,\N,\N,2
+admin_1_states_provinces,RUS-2321,1159313109,Chukchi Autonomous Okrug,RU-CHU,RU-CHU,\N,\N,2
+admin_1_states_provinces,RUS-2324,1159312831,Kaliningrad,RU-KGD,RU-KGD,\N,\N,2
+admin_1_states_provinces,RUS-2333,1159313115,Murmansk,RU-MUR,RU-MUR,\N,\N,2
+admin_1_states_provinces,RUS-2334,1159313149,Novgorod,RU-NGR,RU-NGR,\N,\N,2
+admin_1_states_provinces,RUS-2335,1159313151,Pskov,RU-PSK,RU-PSK,\N,\N,2
+admin_1_states_provinces,RUS-2336,1159313101,Leningrad,RU-LEN,RU-LEN,\N,\N,2
+admin_1_states_provinces,RUS-2337,1159313099,City of St. Petersburg,RU-SPE,RU-SPE,\N,\N,2
+admin_1_states_provinces,RUS-2342,1159313153,Bryansk,RU-BRY,RU-BRY,\N,\N,2
+admin_1_states_provinces,RUS-2343,1159313155,Smolensk,RU-SMO,RU-SMO,\N,\N,2
+admin_1_states_provinces,RUS-2353,1159313107,Karelia,RU-KR,RU-KR,\N,\N,2
+admin_1_states_provinces,RUS-2354,1159313111,Arkhangel'sk,RU-ARK,RU-ARK,\N,\N,2
+admin_1_states_provinces,RUS-2355,1159313123,Ivanovo,RU-IVA,RU-IVA,\N,\N,2
+admin_1_states_provinces,RUS-2356,1159313125,Kostroma,RU-KOS,RU-KOS,\N,\N,2
+admin_1_states_provinces,RUS-2357,1159313127,Nizhegorod,RU-NIZ,RU-NIZ,\N,\N,2
+admin_1_states_provinces,RUS-2358,1159313129,Tver',RU-TVE,RU-TVE,\N,\N,2
+admin_1_states_provinces,RUS-2359,1159313131,Vologda,RU-VLG,RU-VLG,\N,\N,2
+admin_1_states_provinces,RUS-2360,1159313133,Yaroslavl',RU-YAR,RU-YAR,\N,\N,2
+admin_1_states_provinces,RUS-2361,1159313135,Kaluga,RU-KLU,RU-KLU,\N,\N,2
+admin_1_states_provinces,RUS-2362,1159313159,Kursk,RU-KRS,RU-KRS,\N,\N,2
+admin_1_states_provinces,RUS-2363,1159313161,Lipetsk,RU-LIP,RU-LIP,\N,\N,2
+admin_1_states_provinces,RUS-2364,1159313163,Moskovskaya,RU-MOW,RU-MOS,\N,Natural Earth has the ISO codes of Moscow city (RU-MOW) and Moscow Oblast (RU-MOS) swapped: this feature is the oblast.,2
+admin_1_states_provinces,RUS-2365,1159313165,Moskva,RU-MOS,RU-MOW,\N,Natural Earth has the ISO codes of Moscow city (RU-MOW) and Moscow Oblast (RU-MOS) swapped: this feature is the city.,2
+admin_1_states_provinces,RUS-2366,1159313167,Orel,RU-ORL,RU-ORL,\N,\N,2
+admin_1_states_provinces,RUS-2367,1159313169,Rostov,RU-ROS,RU-ROS,\N,\N,2
+admin_1_states_provinces,RUS-2368,1159313171,Tula,RU-TUL,RU-TUL,\N,\N,2
+admin_1_states_provinces,RUS-2369,1159313173,Volgograd,RU-VGG,RU-VGG,\N,\N,2
+admin_1_states_provinces,RUS-2370,1159313177,Belgorod,RU-BEL,RU-BEL,\N,\N,2
+admin_1_states_provinces,RUS-2371,1159313179,Krasnodar,RU-KDA,RU-KDA,\N,\N,2
+admin_1_states_provinces,RUS-2372,1159313181,Mordovia,RU-MO,RU-MO,\N,\N,2
+admin_1_states_provinces,RUS-2373,1159313183,Penza,RU-PNZ,RU-PNZ,\N,\N,2
+admin_1_states_provinces,RUS-2374,1159313185,Ryazan',RU-RYA,RU-RYA,\N,\N,2
+admin_1_states_provinces,RUS-2375,1159313187,Tambov,RU-TAM,RU-TAM,\N,\N,2
+admin_1_states_provinces,RUS-2376,1159313189,Vladimir,RU-VLA,RU-VLA,\N,\N,2
+admin_1_states_provinces,RUS-2377,1159313191,Voronezh,RU-VOR,RU-VOR,\N,\N,2
+admin_1_states_provinces,RUS-2378,1159313195,Bashkortostan,RU-BA,RU-BA,\N,\N,2
+admin_1_states_provinces,RUS-2379,1159313221,Chelyabinsk,RU-CHE,RU-CHE,\N,\N,2
+admin_1_states_provinces,RUS-2380,1159313223,Kurgan,RU-KGN,RU-KGN,\N,\N,2
+admin_1_states_provinces,RUS-2381,1159313117,Nenets,RU-NEN,RU-NEN,\N,\N,2
+admin_1_states_provinces,RUS-2382,1159313113,Yamal-Nenets,RU-YAN,RU-YAN,\N,\N,2
+admin_1_states_provinces,RUS-2383,1159313197,Komi,RU-KO,RU-KO,\N,\N,2
+admin_1_states_provinces,RUS-2384,1159313199,Kirov,RU-KIR,RU-KIR,\N,\N,2
+admin_1_states_provinces,RUS-2385,1159313201,Mariy-El,RU-ME,RU-ME,\N,\N,2
+admin_1_states_provinces,RUS-2386,1159313225,Sverdlovsk,RU-SVE,RU-SVE,\N,\N,2
+admin_1_states_provinces,RUS-2387,1159313203,Udmurt,RU-UD,RU-UD,\N,\N,2
+admin_1_states_provinces,RUS-2388,1159312521,Astrakhan',RU-AST,RU-AST,\N,\N,2
+admin_1_states_provinces,RUS-2389,1159313205,Chuvash,RU-CU,RU-CU,\N,\N,2
+admin_1_states_provinces,RUS-2390,1159313207,Kalmyk,RU-KL,RU-KL,\N,\N,2
+admin_1_states_provinces,RUS-2391,1159313227,Orenburg,RU-ORE,RU-ORE,\N,\N,2
+admin_1_states_provinces,RUS-2392,1159313209,Samara,RU-SAM,RU-SAM,\N,\N,2
+admin_1_states_provinces,RUS-2393,1159313213,Saratov,RU-SAR,RU-SAR,\N,\N,2
+admin_1_states_provinces,RUS-2394,1159313215,Tatarstan,RU-TA,RU-TA,\N,\N,2
+admin_1_states_provinces,RUS-2395,1159313217,Ul'yanovsk,RU-ULY,RU-ULY,\N,\N,2
+admin_1_states_provinces,RUS-2396,1159313235,Khanty-Mansiy,RU-KHM,RU-KHM,\N,\N,2
+admin_1_states_provinces,RUS-2397,1159313237,Omsk,RU-OMS,RU-OMS,\N,\N,2
+admin_1_states_provinces,RUS-2398,1159313231,Tyumen',RU-TYU,RU-TYU,\N,\N,2
+admin_1_states_provinces,RUS-2399,1159313239,Altay,RU-ALT,RU-ALT,\N,\N,2
+admin_1_states_provinces,RUS-2400,1159313241,Gorno-Altay,RU-AL,RU-AL,\N,\N,2
+admin_1_states_provinces,RUS-2401,1159313243,Kemerovo,RU-KEM,RU-KEM,\N,\N,2
+admin_1_states_provinces,RUS-2402,1159313245,Khakass,RU-KK,RU-KK,\N,\N,2
+admin_1_states_provinces,RUS-2403,1159313249,Novosibirsk,RU-NVS,RU-NVS,\N,\N,2
+admin_1_states_provinces,RUS-2416,1159313219,Chechnya,RU-CE,RU-CE,\N,\N,2
+admin_1_states_provinces,RUS-2417,1159312441,Dagestan,RU-DA,RU-DA,\N,\N,2
+admin_1_states_provinces,RUS-2602,1159313609,Irkutsk,RU-IRK,RU-IRK,\N,\N,2
+admin_1_states_provinces,RUS-2603,1159313611,Krasnoyarsk,RU-KYA,RU-KYA,\N,\N,2
+admin_1_states_provinces,RUS-2605,1159313613,Tuva,RU-TY,RU-TY,\N,\N,2
+admin_1_states_provinces,RUS-2606,1159313615,Buryat,RU-BU,RU-BU,\N,\N,2
+admin_1_states_provinces,RUS-2609,1159313603,Amur,RU-AMU,RU-AMU,\N,\N,2
+admin_1_states_provinces,RUS-2610,1159313617,Chita,RU-ZAB,RU-ZAB,\N,\N,2
+admin_1_states_provinces,RUS-2611,1159313539,Primor'ye,RU-PRI,RU-PRI,\N,\N,2
+admin_1_states_provinces,RUS-2612,1159313601,Sakha (Yakutia),RU-SA,RU-SA,\N,\N,2
+admin_1_states_provinces,RUS-2613,1159313605,Yevrey,RU-YEV,RU-YEV,\N,\N,2
+admin_1_states_provinces,RUS-2614,1159313583,Khabarovsk,RU-KHA,RU-KHA,\N,\N,2
+admin_1_states_provinces,RUS-2615,1159313599,Maga Buryatdan,RU-MAG,RU-MAG,\N,\N,2
+admin_1_states_provinces,RUS-2616,1159313257,Sakhalin,RU-SAK,RU-SAK,\N,\N,2
+admin_1_states_provinces,RUS-283,1159309535,Crimea,UA-43,UA-43,\N,"Natural Earth gives the feature the ISO code of Ukraine and the administrator Russia. The shape of RU covers it, not the one of UA.",2
+admin_1_states_provinces,RUS-3200,1159314843,Perm',RU-PER,RU-PER,\N,\N,2
+admin_1_states_provinces,RUS-3468,1159315449,Kamchatka,RU-KAM,RU-KAM,\N,\N,2
+admin_1_states_provinces,RUS-5482,1159315877,Sevastopol,UA-40,UA-40,\N,"Natural Earth gives the feature the ISO code of Ukraine and the administrator Russia. The shape of RU covers it, not the one of UA.",2
+admin_1_states_provinces,USA-3513,1159312157,Massachusetts,US-MA,US-MA,\N,\N,2
+admin_1_states_provinces,USA-3514,1159315297,Minnesota,US-MN,US-MN,\N,\N,2
+admin_1_states_provinces,USA-3515,1159315333,Montana,US-MT,US-MT,\N,\N,2
+admin_1_states_provinces,USA-3516,1159315337,North Dakota,US-ND,US-ND,\N,\N,2
+admin_1_states_provinces,USA-3517,1159308409,Hawaii,US-HI,US-HI,\N,\N,2
+admin_1_states_provinces,USA-3518,1159315339,Idaho,US-ID,US-ID,\N,\N,2
+admin_1_states_provinces,USA-3519,1159309547,Washington,US-WA,US-WA,\N,\N,2
+admin_1_states_provinces,USA-3520,1159315341,Arizona,US-AZ,US-AZ,\N,\N,2
+admin_1_states_provinces,USA-3521,1159308415,California,US-CA,US-CA,\N,\N,2
+admin_1_states_provinces,USA-3522,1159315343,Colorado,US-CO,US-CO,\N,\N,2
+admin_1_states_provinces,USA-3523,1159315345,Nevada,US-NV,US-NV,\N,\N,2
+admin_1_states_provinces,USA-3524,1159315347,New Mexico,US-NM,US-NM,\N,\N,2
+admin_1_states_provinces,USA-3525,1159309549,Oregon,US-OR,US-OR,\N,\N,2
+admin_1_states_provinces,USA-3526,1159315349,Utah,US-UT,US-UT,\N,\N,2
+admin_1_states_provinces,USA-3527,1159315351,Wyoming,US-WY,US-WY,\N,\N,2
+admin_1_states_provinces,USA-3528,1159315355,Arkansas,US-AR,US-AR,\N,\N,2
+admin_1_states_provinces,USA-3529,1159315357,Iowa,US-IA,US-IA,\N,\N,2
+admin_1_states_provinces,USA-3530,1159315359,Kansas,US-KS,US-KS,\N,\N,2
+admin_1_states_provinces,USA-3531,1159315361,Missouri,US-MO,US-MO,\N,\N,2
+admin_1_states_provinces,USA-3532,1159315363,Nebraska,US-NE,US-NE,\N,\N,2
+admin_1_states_provinces,USA-3533,1159315365,Oklahoma,US-OK,US-OK,\N,\N,2
+admin_1_states_provinces,USA-3534,1159315367,South Dakota,US-SD,US-SD,\N,\N,2
+admin_1_states_provinces,USA-3535,1159315221,Louisiana,US-LA,US-LA,\N,\N,2
+admin_1_states_provinces,USA-3536,1159315211,Texas,US-TX,US-TX,\N,\N,2
+admin_1_states_provinces,USA-3537,1159315301,Connecticut,US-CT,US-CT,\N,\N,2
+admin_1_states_provinces,USA-3538,1159315303,New Hampshire,US-NH,US-NH,\N,\N,2
+admin_1_states_provinces,USA-3539,1159312213,Rhode Island,US-RI,US-RI,\N,\N,2
+admin_1_states_provinces,USA-3540,1159315305,Vermont,US-VT,US-VT,\N,\N,2
+admin_1_states_provinces,USA-3541,1159315233,Alabama,US-AL,US-AL,\N,\N,2
+admin_1_states_provinces,USA-3542,1159315207,Florida,US-FL,US-FL,\N,\N,2
+admin_1_states_provinces,USA-3543,1159311857,Georgia,US-GA,US-GA,\N,\N,2
+admin_1_states_provinces,USA-3544,1159315231,Mississippi,US-MS,US-MS,\N,\N,2
+admin_1_states_provinces,USA-3545,1159315307,South Carolina,US-SC,US-SC,\N,\N,2
+admin_1_states_provinces,USA-3546,1159315309,Illinois,US-IL,US-IL,\N,\N,2
+admin_1_states_provinces,USA-3547,1159315311,Indiana,US-IN,US-IN,\N,\N,2
+admin_1_states_provinces,USA-3548,1159315313,Kentucky,US-KY,US-KY,\N,\N,2
+admin_1_states_provinces,USA-3549,1159314887,North Carolina,US-NC,US-NC,\N,\N,2
+admin_1_states_provinces,USA-3550,1159315315,Ohio,US-OH,US-OH,\N,\N,2
+admin_1_states_provinces,USA-3551,1159315319,Tennessee,US-TN,US-TN,\N,\N,2
+admin_1_states_provinces,USA-3552,1159315259,Virginia,US-VA,US-VA,\N,\N,2
+admin_1_states_provinces,USA-3553,1159315321,Wisconsin,US-WI,US-WI,\N,\N,2
+admin_1_states_provinces,USA-3554,1159315323,West Virginia,US-WV,US-WV,\N,\N,2
+admin_1_states_provinces,USA-3555,1159315325,Delaware,US-DE,US-DE,\N,\N,2
+admin_1_states_provinces,USA-3556,1159315327,District of Columbia,US-DC,US-DC,\N,\N,2
+admin_1_states_provinces,USA-3557,1159315329,Maryland,US-MD,US-MD,\N,\N,2
+admin_1_states_provinces,USA-3558,1159315267,New Jersey,US-NJ,US-NJ,\N,\N,2
+admin_1_states_provinces,USA-3559,1159312155,New York,US-NY,US-NY,\N,\N,2
+admin_1_states_provinces,USA-3560,1159315331,Pennsylvania,US-PA,US-PA,\N,\N,2
+admin_1_states_provinces,USA-3561,1159308501,Maine,US-ME,US-ME,\N,\N,2
+admin_1_states_provinces,USA-3562,1159314665,Michigan,US-MI,US-MI,\N,\N,2
+admin_1_states_provinces,USA-3563,1159308731,Alaska,US-AK,US-AK,\N,\N,2
+admin_1_states_provinces,ZAF-1188,1159309731,Northern Cape,ZA-NC,ZA-NC,\N,\N,2
+admin_1_states_provinces,ZAF-1189,1159309733,Western Cape,ZA-WC,ZA-WC,\N,\N,2
+admin_1_states_provinces,ZAF-1201,1159309735,North West,ZA-NW,ZA-NW,\N,\N,2
+admin_1_states_provinces,ZAF-1206,1159309739,Free State,ZA-FS,ZA-FS,\N,\N,2
+admin_1_states_provinces,ZAF-1208,1159309741,Gauteng,ZA-GT,ZA-GP,\N,\N,2
+admin_1_states_provinces,ZAF-1209,1159309743,Mpumalanga,ZA-MP,ZA-MP,\N,\N,2
+admin_1_states_provinces,ZAF-1210,1159309745,Limpopo,ZA-LP,ZA-LP,\N,\N,2
+admin_1_states_provinces,ZAF-1216,1159309747,KwaZulu-Natal,ZA-NL,ZA-KZN,\N,\N,2
+admin_1_states_provinces,ZAF-1926,1159311157,Eastern Cape,ZA-EC,ZA-EC,\N,\N,2

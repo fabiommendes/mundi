@@ -1,0 +1,17 @@
+# Generated and committed by naturalearth/prepare.py: one shape per region, for the countries and
+# for the states of AU, BR, CA, CN, ID, IN, RU, US and ZA. Countries and states come from two
+# layers of Natural Earth, hence mixed_source.
+mixed_source = true
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "A spine region: a country or one of its ISO 3166-2 subdivisions."
+
+[[columns]]
+name = "shape"
+dtype = "wkb"
+nullable = false
+doc = "Natural Earth 1:50m shape with de facto borders: a valid 2D Polygon or MultiPolygon in little-endian WKB, longitude then latitude in EPSG:4326, split at the antimeridian."
