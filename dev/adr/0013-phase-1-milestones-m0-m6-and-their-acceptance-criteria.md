@@ -225,3 +225,18 @@ Scope of M5 (2026-12-16), from the bulk WDI file of 2026-11 (1498 series, 217 ec
 - Not shipped: `population`, which WDI copies from WPP (`wpp.population`), and the SIPRI series, which have another licence.
 - The income group comes from the country table of the same file, as `wdi.income`, with the levels of `wesp.income`: ADR 0009 calls it `income_group`, but `wesp` shipped it as `income`, and one concept has one name.
 - The World aggregate is `XX`. The other aggregates of the World Bank have no region in the spine and go to `_mundi_dropped`, as do the Channel Islands (`CHI`, which is `JE` plus `GG`). Kosovo (`XKX`) is `XK`.
+
+---
+by: Coordinator
+
+Scope of M6 (2026-12-16). The source is `factbook.json` at commit `783ed27f7a1116663c10e7b39d162d0c4500505d` (2026-01-22, CC0), not the CIA archives.
+
+- The yearly archives of the CIA that the Wayback Machine holds stop at `factbook-2020.zip`, and cia.gov now redirects to a farewell page. `factbook.json` copied the profiles of the CIA each week; this commit is its last update before the end of the Factbook on 2026-02-04. The 262 profiles of the current head have the same content: later commits only moved files.
+- `_mundi_sources.revision` is `2026-01-22`, the date of the edition.
+- `factbook` ships what the other providers lack, and a few concepts where the estimate is its own (population, from the US Census Bureau). It has no historic universe: the profiles give at most a few recent years. Every numeric column takes the most recent value of the profile, with `mixed_ref` and one table per column, as `wdi` does. A value without a date in the source (areas, coastline, elevation) has the date of the edition.
+- Numbers: `population`, `area`, `land_area`, `water_area`, `coastline`, `latitude`, `longitude`, `mean_elevation`, `highest_elevation`, `lowest_elevation`, `irrigated_land`, `agricultural_land_pct`, `arable_land_pct`, `forest_pct`, `median_age`, `net_migration_rate`, `obesity_prevalence`, `alcohol_consumption_per_capita`, `tobacco_use_prevalence`, `military_spending_pct_gdp`, `public_debt_pct_gdp`, `electricity_consumption`, `energy_consumption_per_capita`, `oil_production`, `oil_reserves`, `mobile_subscriptions`, `airports`, `railways_length`, `merchant_ships`.
+- Text, as the source writes it, without HTML: `capital`, `government_type`, `languages`, `religions`, `ethnic_groups`, `climate`, `terrain`, `natural_resources`. The shares inside the texts are not parsed.
+- A most recent value older than 10 years is left out, as in `wdi`, with the count of them in the README of the package.
+- The codes are GEC (former FIPS), not ISO. A curated table maps each of the 262 profiles to a region or drops it with a reason (oceans, European Union, disputed islands, military bases). The World is `XX`.
+- Some regions have several profiles: `PS` is the Gaza Strip and the West Bank, `SJ` is Svalbard and Jan Mayen, `UM` has the outlying islands in two or three. An additive column is their sum when every profile has a value of the same year; any other column is missing for that region. `prepare.py` never guesses.
+- Not shipped: the land borders between countries. They are a relation between pairs, which the public API does not have.
