@@ -110,6 +110,14 @@ include = [
     "packages/mundi-data-factbook",
 ]
 
+# `prepare.py` imports its sibling `factbook_parsers.py`, as it does when it runs as a script.
+[[tool.pyright.executionEnvironments]]
+root = "packages/mundi-data-factbook/factbook"
+extraPaths = ["packages/mundi-data-factbook/factbook"]
+
+[[tool.pyright.executionEnvironments]]
+root = "."
+
 [tool.pytest.ini_options]
 testpaths = [
     "tests",
