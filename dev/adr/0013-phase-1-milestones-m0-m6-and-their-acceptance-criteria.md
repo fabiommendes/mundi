@@ -240,3 +240,8 @@ Scope of M6 (2026-12-16). The source is `factbook.json` at commit `783ed27f7a111
 - The codes are GEC (former FIPS), not ISO. A curated table maps each of the 262 profiles to a region or drops it with a reason (oceans, European Union, disputed islands, military bases). The World is `XX`.
 - Some regions have several profiles: `PS` is the Gaza Strip and the West Bank, `SJ` is Svalbard and Jan Mayen, `UM` has the outlying islands in two or three. An additive column is their sum when every profile has a value of the same year; any other column is missing for that region. `prepare.py` never guesses.
 - Not shipped: the land borders between countries. They are a relation between pairs, which the public API does not have.
+
+---
+by: Coordinator
+
+Correction to M6: the source has 261 profiles, not 262; the count had included `package.json`. Clipperton Island is mapped to `FR-CP`, which is a subdivision and not a country.

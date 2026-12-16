@@ -1,12 +1,13 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m6, data]
 relatedTo: [0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria]
 kind: task
 milestone: M6
 created: 2026-12-16
 creator: Coordinator
+closed: 2026-12-16
 ---
 
 # mundi-data-factbook: factbook provider from the last edition of the World Factbook
@@ -29,3 +30,8 @@ New package `packages/mundi-data-factbook` with the provider `factbook`. Scope i
 by: Coordinator
 
 Correction: `packages/mundi-factbook`, the legacy package, stays. The other absorbed packages (`mundi-wb`, `mundi-ibge`) are still at the tip, so removing them is one task for all of them, outside M6.
+
+---
+by: Coordinator
+
+Done, merged into `m6-factbook`. Review with a separate script over the JSON of the pinned commit, for the regions with one profile: 5,359 numbers compared in value and year, 5,347 equal, and the other 12 checked by hand (7 uninhabited territories with population 0, 5 heights in a text with other numbers). Coordinates agree as well, and every value the package leaves out has its reason in the curated tables.
