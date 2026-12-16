@@ -1,0 +1,5 @@
+source_id,row,reason,raw
+ne-50m-admin-0-map-units,63,no_iso_code,GU_A3=SOL; NE_ID=1159321259; NAME=Somaliland; ISO_A2_EH=-99
+ne-50m-admin-0-map-units,204,no_iso_code,GU_A3=CYN; NE_ID=1159320531; NAME=N. Cyprus; ISO_A2_EH=-99
+ne-50m-admin-0-map-units,262,no_iso_code,GU_A3=KAS; NE_ID=1159320963; NAME=Siachen Glacier; ISO_A2_EH=-99
+ne-50m-admin-1-states-provinces,8,no_iso_code,adm1_code=AUS-1932; ne_id=1159311169; name=Jervis Bay Territory; iso_3166_2=AU-X02~
