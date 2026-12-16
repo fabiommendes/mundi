@@ -31,3 +31,7 @@ dtype = "date"
 [[columns]]
 name = "valid_to"
 dtype = "date"
+
+[[columns]]
+name = "parent_id"
+dtype = "string"

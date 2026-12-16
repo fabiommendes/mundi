@@ -1,4 +1,4 @@
-id,name,type,country_id,admin_level,valid_from,valid_to,_prov
-XX-THNG:B01,Thing B01,subdivision,BR,\N,\N,\N,1
-XX-THNG:B02,Thing B02,subdivision,BR,\N,\N,\N,1
-XX-THNG:B03,Thing B03,subdivision,BR,\N,\N,\N,2
+id,name,type,country_id,admin_level,valid_from,valid_to,parent_id,_prov
+XX-THNG:B01,Thing B01,subdivision,BR,\N,\N,\N,BR-DF,1
+XX-THNG:B02,Thing B02,subdivision,BR,\N,\N,\N,BR-DF,1
+XX-THNG:B03,Thing B03,subdivision,BR,\N,\N,\N,BR-DF,2

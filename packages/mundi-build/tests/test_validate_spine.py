@@ -385,6 +385,15 @@ def test_parent_id_is_null_without_a_default_parent() -> None:
     assert finding is not None and finding.rows == ("XEU",)
 
 
+def test_parent_id_is_checked_in_a_package_too() -> None:
+    spine = good()
+    spine.regions = [(*r[:6], "XX") if r[0] == "FR-67" else r for r in spine.regions]
+    data = LoadedTables(spine.tables(), PROV, [], RELATIONS)
+    meta = PackageMeta("p", "test", "1", {}, "2026.11.0", None)
+    found = find(validate(data, meta=meta, spine=False, known_ids={"XX"}), "derived_consistent")
+    assert found is not None and found.rows == ("FR-67",)
+
+
 def test_level_coverage_must_equal_the_derived_leaves() -> None:
     spine = good()
     derived = spine.check().level_coverage
@@ -412,7 +421,7 @@ def test_spine_rules_do_not_run_for_a_package() -> None:
     report = validate(data, meta=meta, spine=False, known_ids={"XX"})
     spine_rules = {
         "default_root", "default_one_parent", "m49_tree", "composite_overlap",
-        "sovereignty_dual", "alias_code", "derived_consistent",
+        "sovereignty_dual", "alias_code",
     }  # fmt: skip
     assert not spine_rules & rules(report)
 

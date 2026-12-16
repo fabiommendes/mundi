@@ -140,7 +140,16 @@ def test_admin_level_2_is_the_municipalities(world: None) -> None:
     assert len(found) == 5571 and all(i.startswith("BR-MUN:") for i in found)
 
 
+def test_the_parent_is_the_default_parent(world: None) -> None:
+    """``parent_id`` is there for every region, or ``parent`` and ``parent_id=`` miss them."""
+    assert mundi.region("BR-MUN:3550308").parent == mundi.region("BR-SP")
+    assert mundi.region("BR-DIST:110001505").parent == mundi.region("BR-MUN:1100015")
+    assert mundi.region("BR-RGN:1").parent is None
+    found = mundi.regions(parent_id="BR-SP")
+    assert len(found) == 645 and found == mundi.region("BR-SP").children()
+
+
 def test_verify_and_licence(world: None) -> None:
-    mundi.verify()
+    assert mundi.verify().ok
     (row,) = [p for p in mundi.providers() if p.provider == "dtb"]
     assert row.disabled_reason is None

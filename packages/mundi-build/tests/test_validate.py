@@ -235,6 +235,11 @@ def clean_package(*extra: TableInput) -> LoadedTables:
     )
 
 
+def test_a_region_table_without_parent_id_is_a_warning() -> None:
+    (found,) = [w for w in check(clean_package()).warnings if w.rule == "derived_consistent"]
+    assert found.rows == (DF_MUN,) and "parent_id" in found.message
+
+
 # ------------------------------------------------------------------- spine fixtures
 
 

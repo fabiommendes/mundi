@@ -353,7 +353,7 @@ def build_tables(
     regions: list[dict[str, Any]] = []
     relation: list[dict[str, Any]] = []
 
-    def add(system: str, code: str, name: str, source: int) -> None:
+    def add(system: str, code: str, name: str, source: int, parent: str | None = None) -> None:
         regions.append(
             {
                 "id": region_id(system, code),
@@ -363,14 +363,18 @@ def build_tables(
                 "admin_level": 2 if system == "MUN" else None,
                 "short_code": code,
                 "valid_to": LEGACY_RETIRED if system in ("MESO", "MICRO") else None,
+                "parent_id": parent,
                 "_prov": source,
             }
         )
 
     for (system, code), name in release.regions.items():
-        add(system, code, name, row_prov(system))
-        for kind, (above, above_code) in release.edges[system, code].items():
-            parent = state_ids[above_code] if above == UF else region_id(above, above_code)
+        parents = {
+            kind: state_ids[above_code] if above == UF else region_id(above, above_code)
+            for kind, (above, above_code) in release.edges[system, code].items()
+        }
+        add(system, code, name, row_prov(system), parents.get("default"))
+        for kind, parent in parents.items():
             relation.append(
                 {
                     "child": region_id(system, code),

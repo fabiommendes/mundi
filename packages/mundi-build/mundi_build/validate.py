@@ -43,11 +43,15 @@ current or retired.
 
 Spine-only rules (``spine=True``): ``default_root`` (REQ-29), ``default_one_parent``
 (REQ-30), ``m49_tree`` (REQ-61), ``composite_overlap`` (REQ-48), ``sovereignty_dual``
-(REQ-32), ``alias_code`` (REQ-14) and ``derived_consistent`` (the generated committed
-column ``region.parent_id`` equals the ``default`` parent, and the table
-``level_coverage`` equals the coverage the REQ-26 check derives). Each runs only when the
+(REQ-32), ``alias_code`` (REQ-14) and the part of ``derived_consistent`` about the table
+``level_coverage``, which equals the coverage the REQ-26 check derives. Each runs only when the
 tables it reads are loaded. ``dual_identities``, a curated table the spine does not ship,
 is read when a caller (``prepare``) passes it.
+
+In every package, ``derived_consistent`` also checks that the generated committed column
+``region.parent_id`` equals the ``default`` parent. A region table without the column is a
+warning when one of its regions has a ``default`` parent: the core reads the column, so
+``Region.parent`` and ``regions(parent_id=...)`` miss the region.
 
 ``column_unique_per_universe`` (ADR 0009, spec round 12 D8) mirrors the core's import
 check: in one package a non-key column name (anything but ``id`` and ``year``) appears at
@@ -470,6 +474,7 @@ class _Ctx:
         self.check_continents()
         self.check_fill_policies()
         self.check_retired_parents()
+        self.check_parent_ids()
         self.check_column_uniqueness()
         if self.spine:
             self.check_default_tree()
@@ -1435,30 +1440,39 @@ class _Ctx:
 
     # ---- spine: generated committed columns and tables
 
-    def check_derived(self) -> None:
-        """``region.parent_id`` is the ``default`` parent; ``level_coverage`` is REQ-26's."""
-        region = self.table("region", ("id", "parent_id"))
-        if (
-            region is not None
-            and self.table("relation", ("child", "parent", "relation")) is not None
-        ):
-            parents = self.default_parents()
-            stale = sorted(
-                str(i)
-                for i, p in zip(
-                    _obj(region["id"]).tolist(), _obj(region["parent_id"]).tolist(), strict=True
-                )
-                if len(parents.get(str(i), [])) <= 1
-                and (parents[str(i)][0] if str(i) in parents else None)
-                != (None if p is None or p is pd.NA else str(p))
-            )
-            if stale:
-                self.fail(
+    def check_parent_ids(self) -> None:
+        """``region.parent_id`` is the ``default`` parent, and is there when one exists."""
+        region = self.table("region", ("id",))
+        if region is None or self.table("relation", ("child", "parent", "relation")) is None:
+            return
+        parents = self.default_parents()
+        ids = [str(i) for i in _obj(region["id"]).tolist()]
+        if "parent_id" not in region.columns:
+            if without := sorted(i for i in ids if i in parents):
+                self.warn(
                     "derived_consistent",
                     "region",
-                    stale,
-                    "region.parent_id differs from the default parent in relation",
+                    without,
+                    "regions have a default parent and the table has no column parent_id",
                 )
+            return
+        stale = sorted(
+            i
+            for i, p in zip(ids, _obj(region["parent_id"]).tolist(), strict=True)
+            if len(parents.get(i, [])) <= 1
+            and (parents[i][0] if i in parents else None)
+            != (None if p is None or p is pd.NA else str(p))
+        )
+        if stale:
+            self.fail(
+                "derived_consistent",
+                "region",
+                stale,
+                "region.parent_id differs from the default parent in relation",
+            )
+
+    def check_derived(self) -> None:
+        """``level_coverage`` is REQ-26's."""
         stored = self.table("level_coverage", ("country", "admin_level", "leaf_id"))
         if stored is not None:
             have = {
