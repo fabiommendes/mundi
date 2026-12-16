@@ -24,6 +24,7 @@ Homepage = "https://github.com/fabiommendes/mundi"
 
 [project.entry-points."mundi.data"]
 dtb = "mundi_data_ibge.dtb"
+censo2022 = "mundi_data_ibge.censo2022"
 
 [tool.uv.sources]
 mundi = { workspace = true }
@@ -38,6 +39,9 @@ cache-keys = [
     { file = "dtb/sources.toml" },
     { file = "dtb/schema/*.schema.toml" },
     { file = "dtb/data/*.csv" },
+    { file = "censo2022/sources.toml" },
+    { file = "censo2022/schema/*.schema.toml" },
+    { file = "censo2022/data/*.csv" },
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -76,3 +80,11 @@ import_package = "mundi_data_ibge.dtb"
 schema_dir = "dtb/schema"
 data_dir = "dtb/data"
 sources = "dtb/sources.toml"
+
+[[tool.mundi.providers]]
+provider = "censo2022"
+import_package = "mundi_data_ibge.censo2022"
+schema_dir = "censo2022/schema"
+data_dir = "censo2022/data"
+sources = "censo2022/sources.toml"
+depends_on = ["dtb"]
