@@ -26,18 +26,18 @@ dependencies = ["pandas>=2.2", "mundi-spine>=2026.11.0"]
 Homepage = "https://github.com/fabiommendes/mundi"
 
 [project.optional-dependencies]
-geo = ["geopandas>=1.0", "shapely>=2"]
+geo = ["geopandas>=1.0", "shapely>=2.0.2"]
 
 [dependency-groups]
 dev = [
     "ruff>=0.8",
     "pyright>=1.1.390",
     "pytest>=8",
-    "pyyaml>=6",
+    "pyyaml>=6.0.1",
     "python-calamine>=0.4",
     "mundi-build",
     "geopandas>=1.0",
-    "shapely>=2",
+    "shapely>=2.0.2",
 ]
 
 [tool.uv.sources]

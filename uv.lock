@@ -113,7 +113,7 @@ requires-dist = [
     { name = "geopandas", marker = "extra == 'geo'", specifier = ">=1.0" },
     { name = "mundi-spine", editable = "packages/mundi-spine" },
     { name = "pandas", specifier = ">=2.2" },
-    { name = "shapely", marker = "extra == 'geo'", specifier = ">=2" },
+    { name = "shapely", marker = "extra == 'geo'", specifier = ">=2.0.2" },
 ]
 provides-extras = ["geo"]
 
@@ -124,9 +124,9 @@ dev = [
     { name = "pyright", specifier = ">=1.1.390" },
     { name = "pytest", specifier = ">=8" },
     { name = "python-calamine", specifier = ">=0.4" },
-    { name = "pyyaml", specifier = ">=6" },
+    { name = "pyyaml", specifier = ">=6.0.1" },
     { name = "ruff", specifier = ">=0.8" },
-    { name = "shapely", specifier = ">=2" },
+    { name = "shapely", specifier = ">=2.0.2" },
 ]
 
 [[package]]
@@ -140,7 +140,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hatchling", specifier = ">=1.21" },
+    { name = "hatchling", specifier = ">=1.27" },
     { name = "pandas", specifier = ">=2.2" },
 ]
 

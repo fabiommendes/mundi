@@ -38,3 +38,14 @@ The legacy core needs Python 3.8 because of `sidekick`, which breaks on Python 3
 - `import mundi` costs about the pandas import, and the data layer adds about 3 ms.
 - Users on Python 3.11 cannot install mundi 1.x.
 - The core owns its query compiler and has to test it. The DSL is closed (see the ADR on the public API), which keeps the compiler small.
+
+---
+by: Coordinator
+
+Correction of the floors (2026-12-16). The CI job `minimal-deps` installed the latest versions, because `uv sync` ignored a lock made with another resolution mode. With `UV_RESOLUTION` set for the whole job, three floors failed and were raised to the first version that works on Python 3.12:
+
+- `shapely>=2.0.2` in `mundi[geo]`: 2.0.0 and 2.0.1 have no wheel for 3.12.
+- `hatchling>=1.27` in `mundi-build`: older ones refuse `LicenseRef-*` and a list in `license-files`.
+- `pyyaml>=6.0.1` in the dev group: 6.0 does not build on 3.12.
+
+`pandas>=2.2` and `geopandas>=1.0` pass the whole test suite.

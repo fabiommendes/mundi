@@ -57,9 +57,13 @@ jobs:
           done
           echo "canonical dumps identical across the matrix"
 
-  # The declared floors (pandas>=2.2, hatchling>=1.21) are tested, not assumed.
+  # The declared floors (pandas>=2.2, hatchling>=1.27) are tested, not assumed.
   minimal-deps:
     runs-on: ubuntu-latest
+    env:
+      # For every uv command of the job: without it, `uv sync` ignores the lowest versions of
+      # the lock and installs the latest ones.
+      UV_RESOLUTION: lowest-direct
     steps:
       - uses: actions/checkout@v4
       - name: Install libfaketime
@@ -69,7 +73,7 @@ jobs:
           python-version: "3.12"
           enable-cache: true
       - name: Resolve the lowest direct dependencies
-        run: uv lock --resolution lowest-direct --upgrade
+        run: uv lock --upgrade
       - name: Test
         run: |
           uv sync --all-packages
