@@ -40,6 +40,7 @@ from mundi_build import codec
 from mundi_build.schema import (
     BUILTIN_SCHEMAS,
     CODE_SYSTEMS_SCHEMA,
+    DROPPED_SCHEMA,
     PROV_COLUMN,
     PROV_SCHEMA,
     RELATIONS_SCHEMA,
@@ -226,13 +227,15 @@ class LoadedTables:
     """The committed tables of a package, its provenance records and its registries.
 
     The field names are the ``build`` keywords, so ``build(**fields)`` style calls stay
-    simple. ``namespaces`` and ``relations`` are empty when the CSV files are absent.
+    simple. ``namespaces`` and ``relations`` are empty and ``dropped`` is ``None`` when the
+    CSV files are absent.
     """
 
     tables: list[TableInput]
     prov: list[ProvRecord]
     namespaces: list[NamespaceSpec] = field(default_factory=list[NamespaceSpec])
     relations: list[RelationSpec] = field(default_factory=list[RelationSpec])
+    dropped: pd.DataFrame | None = None
 
 
 def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
@@ -242,7 +245,8 @@ def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
     column. ``_prov.csv`` (schema ``schema.PROV_SCHEMA``) gives the provenance
     records; it must exist when any table does. ``code_systems.csv`` and
     ``relations.csv`` (built-in schemas) give ``namespaces`` and ``relations`` when
-    present. Tables come sorted by name, records by ``prov``, registries by key.
+    present, and ``_dropped.csv`` (``schema.DROPPED_SCHEMA``) gives ``dropped``. Tables come
+    sorted by name, records by ``prov``, registries by key.
     ``build(tables=loaded.tables, prov=loaded.prov, namespaces=loaded.namespaces,
     relations=loaded.relations, ...)`` works as is.
     """
@@ -263,11 +267,14 @@ def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
         relations = [
             RelationSpec(**{k: _py(v) for k, v in row.items()}) for row in frame.to_dict("records")
         ]
+    dropped: pd.DataFrame | None = None
+    if (data_dir / f"{DROPPED_SCHEMA.name}.csv").is_file():
+        dropped = codec.read_table(DROPPED_SCHEMA, data_dir)
     prov_path = data_dir / f"{PROV_SCHEMA.name}.csv"
     if not prov_path.is_file():
         if tables:
             raise WriterError(f"{prov_path} not found: every table row needs a _prov record")
-        return LoadedTables(tables, [], namespaces, relations)
+        return LoadedTables(tables, [], namespaces, relations, dropped)
     frame = codec.read_table(PROV_SCHEMA, data_dir)
     records = [
         ProvRecord(int(p), str(s), str(r), str(m))
@@ -279,7 +286,7 @@ def load_tables(schema_dir: Path, data_dir: Path) -> LoadedTables:
             strict=True,
         )
     ]
-    return LoadedTables(tables, records, namespaces, relations)
+    return LoadedTables(tables, records, namespaces, relations, dropped)
 
 
 def _load_schemas(schema_dir: Path) -> list[TableSchema]:
@@ -418,7 +425,7 @@ def build(
     for name in names:
         if name in BUILTIN_SCHEMAS:
             raise WriterError(
-                f"table {name!r} is built in: pass it as prov, namespaces or relations"
+                f"table {name!r} is built in: pass it as prov, namespaces, relations or dropped"
             )
     stored = [sqlite_name(n).lower() for n in names]  # SQLite folds the case of names
     if len(set(stored)) != len(stored):
