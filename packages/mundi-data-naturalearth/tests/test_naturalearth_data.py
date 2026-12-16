@@ -28,7 +28,7 @@ def read(ids: list[str]) -> pd.Series:
     return frame["naturalearth.shape"]  # pyright: ignore[reportReturnType]
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def shapes(world: None) -> Shapes:
     """Every region of the spine that has a shape, countries included."""
     ids = [rid for c in mundi.countries().ids for rid in (c, *mundi.regions(country=c).ids)]
@@ -139,6 +139,7 @@ def test_the_states_add_up_to_the_country(shapes: Shapes) -> None:
         (178.0, -17.8, {"FJ"}),
         (179.5, 67.5, {"RU", "RU-CHU"}),
         (-179.0, 67.5, {"RU", "RU-CHU"}),  # across the antimeridian
+        (173.1, 52.9, {"US"}),  # Attu, which the layer of the states leaves out
         # The provinces of Indonesia before the splits of 2012 and 2022.
         (116.5, 3.0, {"ID", "ID-KI"}),
         (140.0, -7.5, {"ID", "ID-PA"}),

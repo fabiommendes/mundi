@@ -40,10 +40,11 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
         }
 
 
-@pytest.fixture
-def world(built: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+@pytest.fixture(scope="module")
+def world(built: dict[str, Path]) -> Iterator[None]:
     """The core sees the real spine and the built naturalearth file, and nothing else."""
-    monkeypatch.delenv(_providers.ENV_PROVIDERS_PATH, raising=False)
-    _providers._set_registry(built)  # pyright: ignore[reportPrivateUsage]
-    yield
-    _providers._set_registry(None)  # pyright: ignore[reportPrivateUsage]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.delenv(_providers.ENV_PROVIDERS_PATH, raising=False)
+        _providers._set_registry(built)  # pyright: ignore[reportPrivateUsage]
+        yield
+        _providers._set_registry(None)  # pyright: ignore[reportPrivateUsage]
