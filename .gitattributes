@@ -3,3 +3,4 @@ packages/**/data/**/*.toml text eol=lf
 *.schema.toml text eol=lf
 packages/**/build/curated/*.csv text eol=lf
 packages/**/build/transcription/*.csv text eol=lf
+packages/**/curated/*.csv text eol=lf

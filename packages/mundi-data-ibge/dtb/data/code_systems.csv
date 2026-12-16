@@ -1,0 +1,10 @@
+scope,system,shape_class,min_len,max_len,alias_only,typed_head,head_only,admin_level,region_type,authority,source,owner,doc
+BR,DIST,digits,9,9,false,false,false,\N,district,IBGE,DTB 2025,dtb,Districts; the code is the municipality code plus 2 digits
+BR,MESO,digits,4,4,false,false,false,\N,meso_region,IBGE,DTB 2022,dtb,Meso-regions; retired on 2023-01-01 because DTB 2022 is the last release that carries them
+BR,MICRO,digits,5,5,false,false,false,\N,micro_region,IBGE,DTB 2022,dtb,Micro-regions; retired on 2023-01-01 because DTB 2022 is the last release that carries them
+BR,MUN,digits,7,7,false,false,false,2,municipality,IBGE,DTB 2025,dtb,"Municipalities, with the check digit"
+BR,MUN6,digits,6,6,true,false,false,\N,\N,IBGE,DTB 2025,dtb,"Municipality codes without the check digit, as DATASUS writes them"
+BR,RGI,digits,6,6,false,false,false,\N,immediate_region,IBGE,DTB 2025,dtb,Immediate geographic regions
+BR,RGINT,digits,4,4,false,false,false,\N,intermediate_region,IBGE,DTB 2025,dtb,Intermediate geographic regions
+BR,RGN,digits,1,1,false,false,false,\N,macro_region,IBGE,IBGE localities API,dtb,"Macro-regions: 1 Norte, 2 Nordeste, 3 Sudeste, 4 Sul, 5 Centro-Oeste"
+BR,SUBDIST,digits,11,11,false,false,false,\N,subdistrict,IBGE,DTB 2025,dtb,Subdistricts; the code is the district code plus 2 digits

@@ -1,0 +1,76 @@
+# Raw inputs of the `dtb` provider (ADR 0012). Only `prepare.py` reads them; the hatch hook
+# records these rows in `_mundi_sources` and never downloads anything.
+#
+# Licence: the files carry no licence text. The IBGE web portal states CC BY-ND 3.0 for its
+# content, and whether that covers these files is not settled, so the rows are
+# `restricted-risk`, as ADR 0007 does for DATASUS.
+
+# The baseline of the first release, and the last DTB with meso and micro-regions.
+[[source]]
+name = "dtb-2022"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Divisão Territorial Brasileira 2022"
+revision = "2022"
+url = "https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2022/DTB_2022.zip"
+sha256 = "9d73f3649c29c92b48eb03f9c58826bf7fde73249f10f7396404486f7dc69de2"
+retrieved = "2026-12-15"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Divisão Territorial Brasileira 2022. Processed by mundi."
+kind = "http"
+
+# Read only for what changed. Its header gives 22/11/2024 as the data base date.
+[[source]]
+name = "dtb-2023"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Divisão Territorial Brasileira 2023"
+revision = "2023"
+url = "https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2023/DTB_2023.zip"
+sha256 = "9737cb335711eac12fb76a99baee17f7ed169ad7e4006451e41edb2dc023c4c8"
+retrieved = "2026-12-15"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Divisão Territorial Brasileira 2023. Processed by mundi."
+kind = "http"
+
+# The first with Boa Esperança do Norte (5101837).
+[[source]]
+name = "dtb-2024"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Divisão Territorial Brasileira 2024"
+revision = "2024"
+url = "https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2024/DTB_2024.zip"
+sha256 = "218d2017cc29ff21cb6e8a0b015c40ea8f456900f95aa18f534be4ea94b473f0"
+retrieved = "2026-12-15"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Divisão Territorial Brasileira 2024. Processed by mundi."
+kind = "http"
+
+# The current division.
+[[source]]
+name = "dtb-2025"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Divisão Territorial Brasileira 2025"
+revision = "2025"
+url = "https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2025/DTB_2025.zip"
+sha256 = "d077a0e48c36cf18bcc96268b4a436200c014c6b8522c1a62d894acaf39dad27"
+retrieved = "2026-12-15"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Divisão Territorial Brasileira 2025. Processed by mundi."
+kind = "http"
+
+# The macro-region of each state, which the DTB spreadsheets do not have.
+[[source]]
+name = "ibge-states"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "API de localidades, estados"
+revision = "2026-12-15"
+url = "https://servicodados.ibge.gov.br/api/v1/localidades/estados"
+sha256 = "7ca1368dea3af83cba1af84ae8a7e88f1173c97586831d086cc8b3c1ba9c6596"
+retrieved = "2026-12-15"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, API de localidades, estados. Processed by mundi."
+kind = "http"

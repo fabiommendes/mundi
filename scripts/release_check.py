@@ -9,8 +9,8 @@ The first form checks the files in `DIST_DIR`, built from the tag `TAG`; `DIR` h
 build of the same tag. Every check that fails is reported and the exit status is 1:
 
 files
-    `mundi-spine` and `mundi-data-un` ship one wheel and no sdist (the sdist of a data
-    distribution needs the unpublished `mundi-build` and a sibling `spine_root`). `mundi`
+    `mundi-spine` and the `mundi-data-*` packages ship one wheel and no sdist (the sdist of
+    a data distribution needs the unpublished `mundi-build` and a sibling `spine_root`). `mundi`
     ships one wheel and one sdist. The wheel is named after the package.
 tag
     The tag is `<package>/v<version>` and the version of every artifact equals it (PEP 440
@@ -33,11 +33,11 @@ reproducibility
 
 `--plan [TAG]` prints the build matrix of the workflow as JSON: the package, the tag and the
 build flags. With a TAG it holds that package only, and fails when the tag version differs
-from the `pyproject.toml` version. Without a TAG (a dry run) it holds the three
-distributions, each with the tag its current version would get. This form needs only `packaging`.
+from the `pyproject.toml` version. Without a TAG (a dry run) it holds every
+distribution, each with the tag its current version would get. This form needs only `packaging`.
 
-Release order: `mundi-spine`, then `mundi`, then `mundi-data-un` (each depends on the
-previous one).
+Release order: `mundi-spine`, then `mundi`, then the `mundi-data-*` packages (they
+depend on the first two, not on each other).
 """
 
 from __future__ import annotations
@@ -85,6 +85,7 @@ DISTRIBUTIONS = (
     Distribution(SPINE, "packages/mundi-spine", wheel_only=True, data=True),
     Distribution("mundi", ".", wheel_only=False, data=False),
     Distribution("mundi-data-un", "packages/mundi-data-un", wheel_only=True, data=True),
+    Distribution("mundi-data-ibge", "packages/mundi-data-ibge", wheel_only=True, data=True),
 )
 """In release order. `mundi-build` is deliberately absent: it is never published."""
 
@@ -121,7 +122,7 @@ def source_version(dist: Distribution, root: Path = ROOT) -> str:
 
 
 def plan(tag: str | None, root: Path = ROOT) -> dict[str, list[dict[str, object]]]:
-    """The build matrix: one entry for `tag`, or the three distributions without a tag."""
+    """The build matrix: one entry for `tag`, or every distribution without a tag."""
     if tag is None:
         entries = [(dist, source_version(dist, root)) for dist in DISTRIBUTIONS]
     else:

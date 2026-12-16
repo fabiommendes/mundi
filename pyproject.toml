@@ -29,14 +29,14 @@ Homepage = "https://github.com/fabiommendes/mundi"
 geo = ["geopandas>=1.0", "shapely>=2"]
 
 [dependency-groups]
-dev = ["ruff>=0.8", "pyright>=1.1.390", "pytest>=8", "pyyaml>=6", "mundi-build"]
+dev = ["ruff>=0.8", "pyright>=1.1.390", "pytest>=8", "pyyaml>=6", "python-calamine>=0.4", "mundi-build"]
 
 [tool.uv.sources]
 mundi-spine = { workspace = true }
 mundi-build = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/mundi-spine", "packages/mundi-build", "packages/mundi-data-un"]
+members = ["packages/mundi-spine", "packages/mundi-build", "packages/mundi-data-un", "packages/mundi-data-ibge"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["mundi"]
@@ -58,6 +58,7 @@ include = [
     "packages/mundi-spine/**/*.py",
     "packages/mundi-build/**/*.py",
     "packages/mundi-data-un/**/*.py",
+    "packages/mundi-data-ibge/**/*.py",
 ]
 
 [tool.ruff.lint]
@@ -89,6 +90,7 @@ include = [
     "packages/mundi-spine",
     "packages/mundi-build",
     "packages/mundi-data-un",
+    "packages/mundi-data-ibge",
 ]
 
 [tool.pytest.ini_options]
@@ -97,5 +99,6 @@ testpaths = [
     "packages/mundi-spine/tests",
     "packages/mundi-build/tests",
     "packages/mundi-data-un/tests",
+    "packages/mundi-data-ibge/tests",
 ]
 addopts = "--import-mode=importlib"

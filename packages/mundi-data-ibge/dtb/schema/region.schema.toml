@@ -1,0 +1,57 @@
+# Generated and committed by dtb/prepare.py: the regions of the IBGE territorial division.
+# States are spine regions (ISO 3166-2); this package adds what lies above and below them.
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "Region id, grammar G1: BR-<SYSTEM>:<official IBGE code>."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "Name in the DTB, NFC."
+
+[[columns]]
+name = "type"
+dtype = "category"
+nullable = false
+doc = "Kind of region (REQ-53)."
+levels = [
+    "macro_region",
+    "meso_region",
+    "micro_region",
+    "intermediate_region",
+    "immediate_region",
+    "municipality",
+    "district",
+    "subdistrict",
+]
+
+[[columns]]
+name = "country_id"
+dtype = "string"
+nullable = false
+doc = "Always BR."
+
+[[columns]]
+name = "admin_level"
+dtype = "Int64"
+doc = "2 for municipalities, null otherwise (REQ-56)."
+
+[[columns]]
+name = "short_code"
+dtype = "string"
+doc = "The IBGE code, the code part of the id."
+
+[[columns]]
+name = "valid_from"
+dtype = "date"
+doc = "First date the region is valid: the data base date of the first DTB that has it; null means it was already in DTB 2022 (REQ-18, REQ-50)."
+
+[[columns]]
+name = "valid_to"
+dtype = "date"
+doc = "First date the region is no longer valid, exclusive; null means still valid (REQ-18)."

@@ -395,20 +395,23 @@ def test_bad_tags_and_packages_fail(
     assert any(message in p for p in rc.check_release(core[0], package, tag, core[1]))
 
 
+RELEASE_ORDER = ["mundi-spine", "mundi", "mundi-data-un", "mundi-data-ibge"]
+
+
 def test_mundi_build_is_never_releasable() -> None:
     with pytest.raises(rc.ReleaseError, match="not a releasable"):
         rc.distribution("mundi-build")
-    assert [d.name for d in rc.DISTRIBUTIONS] == ["mundi-spine", "mundi", "mundi-data-un"]
-    assert [d.wheel_only for d in rc.DISTRIBUTIONS] == [True, False, True]
+    assert [d.name for d in rc.DISTRIBUTIONS] == RELEASE_ORDER
+    assert [d.wheel_only for d in rc.DISTRIBUTIONS] == [True, False, True, True]
 
 
 # ------------------------------------------------------------------------- plan
 
 
-def test_the_dry_run_plan_has_the_three_distributions_in_release_order() -> None:
+def test_the_dry_run_plan_has_every_distribution_in_release_order() -> None:
     matrix = rc.plan(None)
-    assert [e["package"] for e in matrix["include"]] == ["mundi-spine", "mundi", "mundi-data-un"]
-    assert [e["wheel_only"] for e in matrix["include"]] == [True, False, True]
+    assert [e["package"] for e in matrix["include"]] == RELEASE_ORDER
+    assert [e["wheel_only"] for e in matrix["include"]] == [True, False, True, True]
     for entry in matrix["include"]:
         assert str(entry["tag"]).startswith(f"{entry['package']}/v")
 
@@ -430,7 +433,7 @@ def test_a_tag_that_differs_from_pyproject_fails_the_plan(tmp_path: Path) -> Non
 
 def test_the_plan_cli_prints_json(capsys: pytest.CaptureFixture[str]) -> None:
     assert rc.main(["--plan"]) == 0
-    assert len(json.loads(capsys.readouterr().out)["include"]) == 3
+    assert len(json.loads(capsys.readouterr().out)["include"]) == len(RELEASE_ORDER)
     assert rc.main(["--plan", "mundi-build/v0.0.0"]) == 1
 
 
@@ -508,9 +511,9 @@ def workflow() -> dict[str, Any]:
     return parsed
 
 
-def test_the_workflow_triggers_on_the_three_tag_prefixes_and_on_dispatch() -> None:
+def test_the_workflow_triggers_on_the_tag_prefix_of_each_distribution_and_on_dispatch() -> None:
     on = workflow()["on"]
-    assert sorted(on["push"]["tags"]) == ["mundi-data-un/v*", "mundi-spine/v*", "mundi/v*"]
+    assert sorted(on["push"]["tags"]) == sorted(f"{name}/v*" for name in RELEASE_ORDER)
     assert "branches" not in on["push"]
     assert "tag" in on["workflow_dispatch"]["inputs"]
 

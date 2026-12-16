@@ -228,31 +228,31 @@ area or a country (by id, code or name). Each later segment is `[SYSTEM:]name`.
 ```
 
 A typed segment whose code system belongs to a package that is not installed
-raises `ProviderNotInstalled`, which names the distribution to install. With the
-package installed (needs `mundi-data-ibge`, M3) the same call returns an id.
+raises `ProviderNotInstalled`, which names the distribution to install. Here
+`mundi-data-ibge` (municipalities) is installed and `mundi-data-datasus` (health
+regions) is not:
 
 ```python
 >>> mundi.code("Brazil/MUN:Brasília")
+'BR-MUN:5300108'
+>>> mundi.code("Brazil/CE/CIR:Sobral")
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'dtb' is not installed: install mundi-data-ibge
->>> mundi.code("Brazil/MUN:Brasília")  # doctest: +SKIP
-'BR-MUN:5300108'
+mundi.errors.ProviderNotInstalled: provider 'susterr' is not installed: install mundi-data-datasus
 
 ```
 
 An untyped name below the spine raises. With the data package installed, the
 error is `UntypedSegmentError` and lists the systems where the name exists, so
-you can pick one (needs `mundi-data-ibge`, M3). Without it, the spine knows no
-such subdivision and the error is `UnknownRegion`, which says that regions
-below ISO 3166-2 subdivisions need a typed segment `SYSTEM:name` and which
-packages provide the systems of the country:
+you can pick one. Without it, the spine knows no such subdivision and the error
+is `UnknownRegion`, which says that regions below ISO 3166-2 subdivisions need a
+typed segment `SYSTEM:name` and which packages provide the systems of the country:
 
 ```python
->>> mundi.code("Brazil/Brasília")  # doctest: +ELLIPSIS
+>>> mundi.code("Brazil/Brasília")
 Traceback (most recent call last):
     ...
-mundi.errors.UnknownRegion: no subdivision named 'Brasília' below BR; regions below ISO 3166-2 subdivisions need a typed segment, written SYSTEM:name (systems of BR: ... from mundi-data-datasus; ... from mundi-data-ibge)
+mundi.errors.UntypedSegmentError: 'Brasília' below BR is not an ISO 3166-2 subdivision; it exists in the code systems DIST, MUN: write DIST:Brasília
 
 ```
 

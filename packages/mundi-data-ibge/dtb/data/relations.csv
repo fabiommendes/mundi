@@ -1,0 +1,5 @@
+relation,kind,owner,doc
+ibge_immediate,partition,dtb,"Municipality to immediate region, to intermediate region, to state"
+ibge_legacy,partition,dtb,"Micro-region to meso-region, to state; retired on 2023-01-01"
+ibge_micro,overlay,dtb,Municipality to its micro-region in DTB 2022. An overlay because a current region cannot have a retired parent in a partition (REQ-64)
+ibge_region,partition,dtb,"State to macro-region, to Brazil"

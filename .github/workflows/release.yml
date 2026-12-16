@@ -1,25 +1,26 @@
-# Release of mundi, mundi-spine and mundi-data-un to PyPI (ADR 0006, ADR 0013, M2).
+# Release of mundi, mundi-spine and the mundi-data-* packages to PyPI (ADR 0006, ADR 0013, M2).
 #
 # A push of one of these tags builds, checks and publishes that distribution:
 #
 #   mundi-spine/vYYYY.M.N     wheel only      (first: mundi-spine/v2026.11.0)
 #   mundi/v<pep440>           wheel + sdist   (first: mundi/v1.0.0a1)
 #   mundi-data-un/vYYYY.M.N   wheel only
+#   mundi-data-ibge/vYYYY.M.N wheel only
 #
-# Release order: mundi-spine, then mundi, then mundi-data-un. Each one depends on the
-# previous one, so wait for the upload of one before tagging the next. mundi-build and
+# Release order: mundi-spine, then mundi, then mundi-data-*. Each one depends on the
+# previous ones, so wait for the upload of one before tagging the next. mundi-build and
 # pycountry-un are never released from here.
 #
 # Data distributions are wheels only: their sdists need mundi-build (never published) and
 # spine_root (a sibling directory), so an sdist on PyPI could not be built.
 #
-# Dry run: "Run workflow" (workflow_dispatch) builds and checks all three distributions
+# Dry run: "Run workflow" (workflow_dispatch) builds and checks every distribution
 # at the chosen ref (optionally a tag, in the `tag` input) and stops before the upload.
 #
 # Authentication is PyPI trusted publishing (OIDC), no API tokens. Only the `publish` job has
 # `id-token: write`, and it runs in the GitHub environment `pypi`, which accepts only the tags
 # above and asks for no approval: a pushed tag publishes, so review before tagging.
-# Settings, the same for the three PyPI projects:
+# Settings, the same for every PyPI project:
 #   repository   fabiommendes/mundi
 #   workflow     release.yml
 #   environment  pypi
@@ -31,6 +32,7 @@ on:
     tags:
       - "mundi-spine/v*"
       - "mundi-data-un/v*"
+      - "mundi-data-ibge/v*"
       - "mundi/v*"
   workflow_dispatch:
     inputs:
@@ -44,7 +46,7 @@ permissions:
 
 jobs:
   # Maps the tag to the distribution and fails when the tag and pyproject.toml disagree.
-  # A dry run plans the three distributions.
+  # A dry run plans every distribution.
   plan:
     runs-on: ubuntu-latest
     outputs:

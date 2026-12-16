@@ -1,0 +1,10 @@
+mundi-data-ibge: the code is MIT (see LICENSE). The data comes from the Instituto
+Brasileiro de Geografia e Estatística (IBGE), under its own terms. IBGE does not endorse
+this package.
+
+- dtb: IBGE, Divisão Territorial Brasileira, releases 2022 to 2025, and the states of the
+  IBGE localities API. Modified by mundi: codes turned into region ids, releases compared
+  to record former names and retired regions. The files state no licence; the IBGE portal
+  states CC BY-ND 3.0 for its content. The MIT licence does not apply to them.
+
+`mundi.provenance()` and `mundi.providers()` give the source and licence of the data.
