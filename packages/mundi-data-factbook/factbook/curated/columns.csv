@@ -1,0 +1,38 @@
+column,kind,dtype,unit,additive,source,doc,_prov
+agricultural_land_pct,number,Float64,% of land area,false,Geography / Land use / agricultural land,"Agricultural land: arable land, permanent crops and permanent pasture.",1
+airports,number,Int64,airports,true,Transportation / Airports / text,"Number of airports, of any runway length.",1
+alcohol_consumption_per_capita,number,Float64,liters of pure alcohol per person,false,People and Society / Alcohol consumption per capita / total,Total alcohol consumption per person aged 15 and over.,1
+arable_land_pct,number,Float64,% of land area,false,Geography / Land use / agricultural land: arable land,"Arable land, a part of agricultural land.",1
+area,number,Float64,km2,true,Geography / Area / total or text,"Total area, land and water. For France the source gives two figures and this is the first, which includes the overseas regions (French Guiana, Guadeloupe, Martinique, Mayotte, Reunion); the second is metropolitan France. A total whose parts are listed must be the sum of them, or it is in curated/texts.csv.",1
+capital,text,string,\N,false,Government / Capital / name,Name of the capital.,1
+climate,text,string,\N,false,Geography / Climate / text or Climate,Climate.,1
+coastline,number,Float64,km,true,Geography / Coastline / text,"Length of the coastline; 0 for a landlocked country. Where the source gives the parts of a total, the total must be their sum.",1
+electricity_consumption,number,Int64,kWh,true,Energy / Electricity / consumption,Electricity consumption in the year.,1
+energy_consumption_per_capita,number,Int64,Btu per person,false,Energy / Energy consumption per capita / text,"Total energy consumption per person, in the year.",1
+ethnic_groups,text,string,\N,false,People and Society / Ethnic groups / text,"Ethnic groups and their shares, in the words of the source. The shares are not read.",1
+forest_pct,number,Float64,% of land area,false,Geography / Land use / forest,Forest.,1
+government_type,text,string,\N,false,Government / Government type / text,Type of government.,1
+highest_elevation,number,Float64,m,false,Geography / Elevation / highest point,Elevation of the highest point above sea level. The name of the place is not kept.,1
+irrigated_land,number,Float64,km2,true,Geography / Irrigated land / text,Irrigated land.,1
+land_area,number,Float64,km2,true,Geography / Area / land,"Land area. For France the first of the two figures, as in area. Where the source counts submerged area too, only the emergent land is used.",1
+languages,text,string,\N,false,People and Society / Languages / text or Languages,"Languages and their shares, in the words of the source. The shares are not read.",1
+latitude,number,Float64,degrees,false,Geography / Geographic coordinates / text,"Latitude of the geographic coordinates, in degrees north (negative south). The source gives degrees and minutes; the value is rounded to 4 decimals, about 10 m. For France and for a country with several places, the first place or the main one, as curated/texts.csv says.",1
+longitude,number,Float64,degrees,false,Geography / Geographic coordinates / text,"Longitude of the geographic coordinates, in degrees east (negative west), rounded to 4 decimals. Same rules as latitude.",1
+lowest_elevation,number,Float64,m,false,Geography / Elevation / lowest point,"Elevation of the lowest point, negative below sea level. The name of the place is not kept.",1
+mean_elevation,number,Float64,m,false,Geography / Elevation / mean elevation,Mean elevation above sea level.,1
+median_age,number,Float64,years,false,People and Society / Median age / total,Median age of the total population.,1
+merchant_ships,number,Int64,ships,true,Transportation / Merchant marine / total,"Merchant marine: ships of 1,000 gross tons and above.",1
+military_spending_pct_gdp,number,Float64,% of GDP,false,Military and Security / Military expenditures / text,Military expenditures. The source gives five years; the most recent one with a value is used.,1
+mobile_subscriptions,number,Int64,subscriptions,true,Communications / Telephones - mobile cellular / total subscriptions or text,Total mobile cellular subscriptions.,1
+natural_resources,text,string,\N,false,Geography / Natural resources / text,Natural resources.,1
+net_migration_rate,number,Float64,"per 1,000 people",false,People and Society / Net migration rate / text,"Net migration rate: immigrants minus emigrants per 1,000 people, negative when more leave.",1
+obesity_prevalence,number,Float64,% of adults,false,People and Society / Obesity - adult prevalence rate / text,"Obesity, adult prevalence rate.",1
+oil_production,number,Int64,barrels per day,true,Energy / Petroleum / total petroleum production,"Total petroleum production: crude oil, lease condensate, natural gas plant liquids and other liquids.",1
+oil_reserves,number,Int64,barrels,true,Energy / Petroleum / crude oil estimated reserves,Crude oil estimated reserves.,1
+population,number,Int64,persons,true,People and Society / Population / total or text,"Resident population, mostly the estimate of the US Census Bureau. The texts 'uninhabited' and 'no permanent inhabitants' are 0. Serbia leaves out Kosovo, which has its own profile; France includes its overseas regions, which have no profile.",1
+public_debt_pct_gdp,number,Float64,% of GDP,false,Economy / Public debt / text,"Public debt. The coverage of the debt (central or general government) changes with the country and is in the note of the source, which is not kept.",1
+railways_length,number,Float64,km,true,Transportation / Railways / total or text,"Total length of the railways. The length of the electrified part, when the source gives it, is not kept.",1
+religions,text,string,\N,false,People and Society / Religions / text,"Religions and their shares, in the words of the source. The shares are not read.",1
+terrain,text,string,\N,false,Geography / Terrain / text or terrain,Terrain.,1
+tobacco_use_prevalence,number,Float64,% of adults,false,People and Society / Tobacco use / total,"Tobacco use, total of both sexes.",1
+water_area,number,Float64,km2,true,Geography / Area / water,"Water area. For France the first of the two figures, as in area. 'negligible' is not a number: those entries have no value.",1

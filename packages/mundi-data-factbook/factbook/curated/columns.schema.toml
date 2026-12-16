@@ -1,0 +1,46 @@
+# Edited by hand: the columns that are shipped. prepare.py checks each row against the readers in
+# factbook_parsers.py and writes the schema files from it; this table is not shipped.
+primary_key = ["column"]
+
+[[columns]]
+name = "column"
+dtype = "string"
+nullable = false
+doc = "Name of the column."
+
+[[columns]]
+name = "kind"
+dtype = "category"
+nullable = false
+doc = "number: read by a strict form, in table latest_<column>. text: the text of the source without HTML, in table descriptions."
+levels = ["number", "text"]
+
+[[columns]]
+name = "dtype"
+dtype = "category"
+nullable = false
+doc = "Type of the column."
+levels = ["Int64", "Float64", "string"]
+
+[[columns]]
+name = "unit"
+dtype = "string"
+doc = "Unit of the numbers, plain: km2, not million km2. Null for text."
+
+[[columns]]
+name = "additive"
+dtype = "boolean"
+nullable = false
+doc = "Whether the values of the profiles of one region add up. Any other column is missing for a region with several profiles."
+
+[[columns]]
+name = "source"
+dtype = "string"
+nullable = false
+doc = "Where the text is in the profile (section / field / key); must match the reader."
+
+[[columns]]
+name = "doc"
+dtype = "string"
+nullable = false
+doc = "What the column measures and how the source writes it. The schema files add the source and the year rule."

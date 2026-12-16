@@ -1,0 +1,26 @@
+# Raw input of the `factbook` provider (ADR 0012). Only `prepare.py` reads it; the hatch hook
+# records this row in `_mundi_sources` and never downloads anything.
+#
+# The World Factbook ended on 2026-02-04 and cia.gov now redirects to a farewell page. The
+# yearly archives that the Wayback Machine holds stop at `factbook-2020.zip`. The repository
+# https://github.com/factbook/factbook.json copied the profiles of the CIA each week, and the
+# commit below, of 2026-01-22, is its last update before the end. The 261 profiles of the head
+# have the same content: later commits only moved files. The URL is the zip of that commit, so
+# a moved branch changes nothing.
+#
+# Licence: the LICENSE.md of the repository is CC0 1.0, and its README dedicates the datasets
+# and scripts to the public domain. The profiles are works of the US government, which are in
+# the public domain. Credit is not required. The one below is the courtesy credit.
+[[source]]
+name = "factbook-2026-01-22"
+publisher = "Central Intelligence Agency, through factbook.json"
+dataset = "The World Factbook"
+revision = "2026-01-22"
+url = "https://codeload.github.com/factbook/factbook.json/zip/783ed27f7a1116663c10e7b39d162d0c4500505d"
+sha256 = "97130321cdc123d81c9f83940b22f6d3e10d12290a01a295240a704cfa35d175"
+retrieved = "2026-12-16"
+license = "CC0 1.0"
+license_status = "open"
+attribution = "The World Factbook, Central Intelligence Agency, edition of 2026-01-22, through factbook.json."
+encoding = "utf-8"
+kind = "http"

@@ -1,0 +1,37 @@
+# Edited by hand: the texts that no form of the column accepts, with what they mean. The raw text
+# is in the key: when the source changes it, the row no longer matches and prepare.py fails.
+primary_key = ["profile", "column", "raw"]
+
+[[columns]]
+name = "profile"
+dtype = "string"
+nullable = false
+doc = "File name of the profile."
+
+[[columns]]
+name = "column"
+dtype = "string"
+nullable = false
+doc = "Name of the column."
+
+[[columns]]
+name = "raw"
+dtype = "string"
+nullable = false
+doc = "The text exactly as the JSON has it, HTML included."
+
+[[columns]]
+name = "value"
+dtype = "string"
+doc = "The value in the unit of the column, as a plain decimal number; null when the text gives no value for the region."
+
+[[columns]]
+name = "year"
+dtype = "Int64"
+doc = "Year of the value; null when the text has no date (the date of the edition is used)."
+
+[[columns]]
+name = "why"
+dtype = "string"
+nullable = false
+doc = "What the text says and why this value (or none) is the closest honest reading."

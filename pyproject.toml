@@ -45,7 +45,7 @@ mundi-spine = { workspace = true }
 mundi-build = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/mundi-spine", "packages/mundi-build", "packages/mundi-data-un", "packages/mundi-data-ibge", "packages/mundi-data-datasus", "packages/mundi-data-naturalearth", "packages/mundi-data-worldbank"]
+members = ["packages/mundi-spine", "packages/mundi-build", "packages/mundi-data-un", "packages/mundi-data-ibge", "packages/mundi-data-datasus", "packages/mundi-data-naturalearth", "packages/mundi-data-worldbank", "packages/mundi-data-factbook"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["mundi"]
@@ -71,6 +71,7 @@ include = [
     "packages/mundi-data-datasus/**/*.py",
     "packages/mundi-data-naturalearth/**/*.py",
     "packages/mundi-data-worldbank/**/*.py",
+    "packages/mundi-data-factbook/**/*.py",
 ]
 
 [tool.ruff.lint]
@@ -106,7 +107,16 @@ include = [
     "packages/mundi-data-datasus",
     "packages/mundi-data-naturalearth",
     "packages/mundi-data-worldbank",
+    "packages/mundi-data-factbook",
 ]
+
+# `prepare.py` imports its sibling `factbook_parsers.py`, as it does when it runs as a script.
+[[tool.pyright.executionEnvironments]]
+root = "packages/mundi-data-factbook/factbook"
+extraPaths = ["packages/mundi-data-factbook/factbook"]
+
+[[tool.pyright.executionEnvironments]]
+root = "."
 
 [tool.pytest.ini_options]
 testpaths = [
@@ -118,5 +128,6 @@ testpaths = [
     "packages/mundi-data-datasus/tests",
     "packages/mundi-data-naturalearth/tests",
     "packages/mundi-data-worldbank/tests",
+    "packages/mundi-data-factbook/tests",
 ]
 addopts = "--import-mode=importlib"
