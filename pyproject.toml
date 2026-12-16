@@ -45,7 +45,7 @@ mundi-spine = { workspace = true }
 mundi-build = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/mundi-spine", "packages/mundi-build", "packages/mundi-data-un", "packages/mundi-data-ibge", "packages/mundi-data-datasus", "packages/mundi-data-naturalearth"]
+members = ["packages/mundi-spine", "packages/mundi-build", "packages/mundi-data-un", "packages/mundi-data-ibge", "packages/mundi-data-datasus", "packages/mundi-data-naturalearth", "packages/mundi-data-worldbank"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["mundi"]
@@ -70,6 +70,7 @@ include = [
     "packages/mundi-data-ibge/**/*.py",
     "packages/mundi-data-datasus/**/*.py",
     "packages/mundi-data-naturalearth/**/*.py",
+    "packages/mundi-data-worldbank/**/*.py",
 ]
 
 [tool.ruff.lint]
@@ -104,6 +105,7 @@ include = [
     "packages/mundi-data-ibge",
     "packages/mundi-data-datasus",
     "packages/mundi-data-naturalearth",
+    "packages/mundi-data-worldbank",
 ]
 
 [tool.pytest.ini_options]
@@ -115,5 +117,6 @@ testpaths = [
     "packages/mundi-data-ibge/tests",
     "packages/mundi-data-datasus/tests",
     "packages/mundi-data-naturalearth/tests",
+    "packages/mundi-data-worldbank/tests",
 ]
 addopts = "--import-mode=importlib"
