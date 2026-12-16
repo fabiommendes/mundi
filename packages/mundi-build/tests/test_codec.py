@@ -1,5 +1,6 @@
 """Tests for the CSV codec. Byte-exact where the format is a contract (ADR 0004)."""
 
+import csv
 import datetime as dt
 import math
 import os
@@ -342,6 +343,21 @@ def test_date_and_wkb() -> None:
         decode(b"id,d,w,_prov\na,2022-13-01,00,1\n", schema)
     with pytest.raises(CodecError, match="invalid wkb"):
         decode(b"id,d,w,_prov\na,2022-01-01,0,1\n", schema)
+
+
+def test_a_cell_longer_than_the_field_limit_of_csv() -> None:
+    schema = TableSchema("g", ("id",), (ColumnSpec("id", "string"), ColumnSpec("w", "wkb")))
+    limit = csv.field_size_limit()
+    shape = b"\x01\xfe" * limit
+    frame = pd.DataFrame(
+        {"id": pd.array(["a"], dtype=STRING), "w": pd.Series([shape], dtype=object)}
+    )
+    data = encode(prov(frame), schema)
+    assert decode(data, schema)["w"].iloc[0] == shape
+    assert csv.field_size_limit() == limit
+    with pytest.raises(CodecError, match="invalid wkb"):
+        decode(data.replace(b"a,01", b"a,0"), schema)
+    assert csv.field_size_limit() == limit
 
 
 def test_header_and_shape_errors() -> None:
