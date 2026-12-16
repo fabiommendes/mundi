@@ -436,10 +436,10 @@ install:
 True
 >>> "AR" in mundi.countries(wpp__population__gt=100_000_000)
 False
->>> mundi.regions(wdi__population__gt=1)
+>>> mundi.regions(factbook__population__gt=1)
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'wdi' is not installed: install mundi-data-worldbank
+mundi.errors.ProviderNotInstalled: provider 'factbook' is not installed: install mundi-data-factbook
 
 ```
 
@@ -887,7 +887,7 @@ one; installed or upgraded data is seen only after that, or after a restart.
 ## Column names: qualified names and `bind`
 
 Several providers can export a column with the same name (`population` from
-`wpp` and from `ibgepop`, `income_group` from `wesp` and `wdi`). Mundi never picks
+`wpp` and from `ibgepop`, `income` from `wesp` and `wdi`). Mundi never picks
 one for you, so the same line of code gives the same number on every machine.
 
 - Every column has a qualified name, `provider.column`, which always works.
@@ -919,14 +919,14 @@ one for you, so the same line of code gives the same number on every machine.
 Traceback (most recent call last):
     ...
 mundi.errors.UnknownColumn: no enabled provider exports a column 'income_group'
->>> cases.mundi["wdi.population"]
+>>> cases.mundi["factbook.population"]
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'wdi' is not installed: install mundi-data-worldbank
->>> mundi.region("BR")["wdi.population"]
+mundi.errors.ProviderNotInstalled: provider 'factbook' is not installed: install mundi-data-factbook
+>>> mundi.region("BR")["factbook.population"]
 Traceback (most recent call last):
     ...
-mundi.errors.ProviderNotInstalled: provider 'wdi' is not installed: install mundi-data-worldbank
+mundi.errors.ProviderNotInstalled: provider 'factbook' is not installed: install mundi-data-factbook
 
 ```
 
