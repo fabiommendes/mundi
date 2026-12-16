@@ -1,12 +1,13 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m5, data]
 relatedTo: [0013-phase-1-milestones-m0-m6-and-their-acceptance-criteria]
 kind: task
 milestone: M5
 created: 2026-12-16
 creator: Coordinator
+closed: 2026-12-16
 ---
 
 # mundi-data-worldbank: wdi provider from the World Development Indicators
@@ -20,3 +21,8 @@ New package `packages/mundi-data-worldbank` with the provider `wdi`. Scope in th
 - `income` has the fiscal year it refers to in its documentation and its provenance.
 - Serbia excludes Kosovo in the source: the tables declare `overlap_basis`.
 - Fits the budgets: 10 MB per CSV, 25 MiB installed, 50 MB committed.
+
+---
+by: Coordinator
+
+Done, merged into `m5-worldbank`. Review with a separate script over the bulk CSV of 2026-11, while the package reads the archived Excel file of the same release: 342,196 historic values and 8,073 most recent values, no difference in value or year, and the income group of all the economies agrees.
