@@ -225,7 +225,7 @@ def test_the_provenance_is_estimated_up_to_2025_and_projected_after(
     assert methods[2025] == "estimated" and methods[2030] == "projected"
     assert methods[2050] == "projected" and len(methods) == 16
     series = run(prepare, tmp_path, GOOD)["series"]
-    assert (series["_prov"] == series["year"]).all()
+    assert series["_prov"].tolist() == series["year"].tolist()
 
 
 def test_a_city_in_one_country_only(prepare: ModuleType, tmp_path: Path) -> None:
