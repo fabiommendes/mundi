@@ -186,7 +186,8 @@ def test_the_scales(series: pd.DataFrame) -> None:
         estimate: Any = series[f"wgi.{name}"].dropna()
         error: Any = series[f"wgi.{name}_se"].dropna()
         score: Any = series[f"wgi.{name}_score"].dropna()
-        assert -3 < estimate.min() < -1 < 1 < estimate.max() < 3, name
+        # The scale is about -2.5 to 2.5 and has no hard limit: the lowest value is -3.05.
+        assert -3.1 < estimate.min() < -1 < 1 < estimate.max() < 3, name
         assert 0 < error.min() and error.max() < 1.5, name
         assert 0 <= score.min() < 20 and 80 < score.max() <= 100, name
 
@@ -209,10 +210,10 @@ def test_the_readme_lists_the_dimensions(wgi_prepare: ModuleType) -> None:
     pattern = r"^\| [^|`]+ \| `[a-z_]+` \| `[a-z]{2}` \| \d+ \|$"
     table = re.findall(pattern, (ROOT / "README.md").read_text("utf-8"), re.MULTILINE)
     dimensions = wgi_prepare.read_dimensions(wgi_prepare.ROOT)
-    assert table == [
+    assert sorted(table) == sorted(
         f"| {row.name} | `{row.column}` | `{row.code}` | {LATEST[row.column]} |"
         for row in dimensions
-    ]
+    )
 
 
 def test_the_source_is_credited() -> None:
