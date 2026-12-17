@@ -39,6 +39,7 @@ TYPES = (
     "municipality",
     "district",
     "country_group",
+    "city",
 )
 REGION = TableSchema(
     "region",
@@ -95,6 +96,7 @@ RELATIONS = [
     RelationSpec("territorial_overlap", "overlay", "mundi", "Overlaps."),
     RelationSpec("cir", "partition", "test", "Health regions."),
     RelationSpec("member", "overlay", "test", "Country to group."),
+    RelationSpec("city_country", "overlay", "test", "City to country."),
 ]
 MUN = NamespaceSpec(
     scope="BR",
@@ -130,7 +132,20 @@ WESP = NamespaceSpec(
     owner="test",
     doc="Country groups.",
 )
+WUP = NamespaceSpec(
+    scope="XX",
+    system="WUP",
+    shape_class="digits",
+    min_len=1,
+    max_len=5,
+    region_type="city",
+    authority="UN DESA",
+    owner="test",
+    doc="Cities.",
+)
 DF_MUN = "BR-MUN:5300108"
+SAO_PAULO = "XX-WUP:7303"
+BRASILIA = "XX-WUP:2551"
 LDC = "XX-WESP:LDC"
 SIDS = "XX-WESP:SIDS"
 KNOWN = {"XX", "BR", "BR-DF", "BR-AC"}
@@ -906,6 +921,77 @@ def test_the_exemption_is_only_for_country_groups() -> None:
         namespaces=[WESP, MUN],
     )
     assert finding(check(data), "reachability", "region").rows == (DF_MUN,)
+
+
+# ------------------------------------------------------------------ cities (REQ-55)
+
+
+def city_package(*links: tuple[str, str, str], cities: Sequence[str] = (SAO_PAULO,)) -> LoadedTables:
+    return loaded(
+        regions(*(R(c, "city", "BR") for c in cities)),
+        edges(*links),
+        namespaces=[WUP],
+    )
+
+
+def city_check(data: LoadedTables) -> Report:
+    """The spine knows BR, BR-DF, a current country AR and a retired one, CSHH."""
+    known = spine_known(
+        [
+            R("BR", "country", "BR", 0),
+            R("BR-DF", "subdivision", "BR", 1),
+            R("AR", "country", "AR", 0),
+            R("CSHH", "country", "CSHH", 0, retired=True),
+        ],
+        [("BR-DF", "BR", "default")],
+    )
+    return check(data, known_ids=KNOWN | {"AR", "CSHH"}, known_tables=known)
+
+
+def test_a_city_needs_no_partition_parent() -> None:
+    report = city_check(city_package((SAO_PAULO, "BR", "city_country")))
+    assert report.ok, report.errors
+
+
+def test_a_city_without_a_country_fails() -> None:
+    data = city_package((SAO_PAULO, "BR", "city_country"), cities=(SAO_PAULO, BRASILIA))
+    report = city_check(data)
+    assert finding(report, "city_country", "region").rows == (BRASILIA,)
+    assert "reachability" not in rules(report)
+
+
+def test_a_city_with_two_countries_fails() -> None:
+    data = city_package((SAO_PAULO, "BR", "city_country"), (SAO_PAULO, "AR", "city_country"))
+    assert finding(city_check(data), "city_country", "relation").rows == (SAO_PAULO,)
+
+
+def test_a_city_of_a_subdivision_fails() -> None:
+    report = city_check(city_package((SAO_PAULO, "BR-DF", "city_country")))
+    assert finding(report, "city_country", "relation").rows == (SAO_PAULO,)
+
+
+def test_a_city_of_a_retired_country_fails() -> None:
+    report = city_check(city_package((SAO_PAULO, "CSHH", "city_country")))
+    assert finding(report, "city_country", "relation").rows == (SAO_PAULO,)
+
+
+def test_an_edge_in_an_overlay_of_another_package_does_not_count() -> None:
+    report = city_check(city_package((SAO_PAULO, "BR", "continent")))
+    assert finding(report, "city_country", "region").rows == (SAO_PAULO,)
+
+
+def test_an_edge_in_a_partition_does_not_count() -> None:
+    report = city_check(city_package((SAO_PAULO, "BR", "cir")))
+    assert finding(report, "city_country", "region").rows == (SAO_PAULO,)
+
+
+def test_the_city_exemption_does_not_cover_a_municipality() -> None:
+    data = loaded(
+        regions(R(SAO_PAULO, "city", "BR"), R(DF_MUN, "municipality", "BR", 2)),
+        edges((SAO_PAULO, "BR", "city_country")),
+        namespaces=[WUP, MUN],
+    )
+    assert finding(city_check(data), "reachability", "region").rows == (DF_MUN,)
 
 
 # -------------------------------------------------------------------- continents, F3

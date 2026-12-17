@@ -31,7 +31,7 @@ Rule ids, stable and short; tests and callers match on them, never on the messag
 ``relation_cycle``, ``partition_single_parent``, ``reserved_name``,
 ``country_outside_spine``, ``namespace_reserved_tag``, ``namespace_overlap``,
 ``namespace_region_type``, ``namespace_region_mismatch``, ``dropped_threshold``,
-``level_partition``, ``reachability``, ``group_member``, ``continent_complete``,
+``level_partition``, ``reachability``, ``group_member``, ``city_country``, ``continent_complete``,
 ``additivity_overlap``, ``fill_relation``, ``fill_ref_not_date``, ``retired_parent``,
 ``column_unique_per_universe``.
 
@@ -40,6 +40,10 @@ countries, not an area, so it has no partition parent. ``group_member`` is the r
 replaces it for them: every group needs at least one member in an overlay relation that the
 package itself owns, and every member must be a region the spine (or a dependency) holds,
 current or retired.
+
+``reachability`` also exempts regions of type ``city``: a city lies inside a country without
+covering it with its siblings. ``city_country`` replaces it: every city has exactly one edge,
+in an overlay that the package owns, to a current region of type ``country``.
 
 Spine-only rules (``spine=True``): ``default_root`` (REQ-29), ``default_one_parent``
 (REQ-30), ``m49_tree`` (REQ-61), ``composite_overlap`` (REQ-48), ``sovereignty_dual``
@@ -130,6 +134,7 @@ _NO_DEFAULT_EDGE = frozenset({"continent", "m49_area"})
 _CODE_ALIAS_KINDS = frozenset({"former_code", "iso3166_2_dual", "legacy_0x", "alternate_code"})
 _KEY_COLUMNS = frozenset({"id", "year"})
 _COUNTRY_GROUP = "country_group"
+_CITY = "city"
 
 
 @dataclass(frozen=True)
@@ -208,7 +213,8 @@ def validate(
     ids must fall in its own namespaces or in ``known_ids``, no region has
     ``type = country``, REQ-26 runs for the levels its namespaces declare (REQ-56) and
     every region must be reachable from the spine through a partition (REQ-55), except the
-    ``country_group`` regions, which need members instead (``group_member``).
+    ``country_group`` regions, which need members instead (``group_member``), and the ``city``
+    regions, which need one country instead (``city_country``).
 
     ``dropped`` is the ``_mundi_dropped`` frame (``source_id``, ``row``, ``reason``,
     ``raw``). ``dropped_thresholds`` gives, per ``source_id``, the largest fraction of
@@ -471,6 +477,7 @@ class _Ctx:
         self.coverage = self.check_levels()
         self.check_reachability()
         self.check_groups()
+        self.check_cities()
         self.check_continents()
         self.check_fill_policies()
         self.check_retired_parents()
@@ -993,7 +1000,8 @@ class _Ctx:
                         reached.add(c)
                         if c in below:
                             stack.append(c)
-        lost = sorted(self.own_ids - reached - self.group_ids())
+        exempt = self.group_ids() | self.city_ids()
+        lost = sorted(self.own_ids - reached - exempt)
         if lost:
             self.fail(
                 "reachability",
@@ -1004,10 +1012,17 @@ class _Ctx:
 
     def group_ids(self) -> set[str]:
         """The package's own regions of type ``country_group``."""
+        return self._own_ids_of_type(_COUNTRY_GROUP)
+
+    def city_ids(self) -> set[str]:
+        """The package's own regions of type ``city``."""
+        return self._own_ids_of_type(_CITY)
+
+    def _own_ids_of_type(self, kind: str) -> set[str]:
         region = self.table("region", ("id", "type"))
         if region is None:
             return set()
-        mask = _bools(_obj(region["type"]) == _COUNTRY_GROUP)
+        mask = _bools(_obj(region["type"]) == kind)
         return set(_obj(region["id"])[mask].tolist())
 
     # ---- REQ-55: a country group has members instead of a partition parent
@@ -1055,6 +1070,61 @@ class _Ctx:
                 "relation",
                 foreign,
                 "members of a country group that are not regions of the spine (REQ-55)",
+            )
+
+    # ---- REQ-55: a city has one country instead of a partition parent
+
+    def check_cities(self) -> None:
+        """A city has exactly one edge, in an overlay of its package, to a current country."""
+        cities = self.city_ids()
+        if self.spine or not cities:
+            return
+        own_overlays = {
+            r.relation
+            for r in self.loaded.relations
+            if r.kind == "overlay" and r.owner == self.meta.provider
+        }
+        relation = self.table("relation", ("child", "parent", "relation"))
+        view = self.region_view()
+        countries: set[str] = set()
+        if view is not None:
+            current = _bools(view["current"])
+            countries = set(view["id"][(view["type"] == "country").to_numpy() & current])
+        parents: dict[str, list[str]] = {c: [] for c in cities}
+        if relation is not None:
+            for child, parent, name in zip(
+                _obj(relation["child"]).tolist(),
+                _obj(relation["parent"]).tolist(),
+                _obj(relation["relation"]).tolist(),
+                strict=True,
+            ):
+                if name in own_overlays and child in parents and isinstance(parent, str):
+                    parents[child].append(parent)
+        none = sorted(c for c, found in parents.items() if not found)
+        if none:
+            self.fail(
+                "city_country",
+                "region",
+                none,
+                "cities with no edge in an overlay relation of this package to a country (REQ-55)",
+            )
+        several = sorted(c for c, found in parents.items() if len(set(found)) > 1)
+        if several:
+            self.fail(
+                "city_country",
+                "relation",
+                several,
+                "cities with more than one country in the overlay relations of this package",
+            )
+        elsewhere = sorted(
+            c for c, found in parents.items() if found and not set(found) <= countries
+        )
+        if elsewhere:
+            self.fail(
+                "city_country",
+                "relation",
+                elsewhere,
+                "cities whose parent in an overlay relation is not a current country (REQ-55)",
             )
 
     # ---- current regions under retired parents
