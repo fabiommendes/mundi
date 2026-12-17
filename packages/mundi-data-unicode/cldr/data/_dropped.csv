@@ -1,428 +1,535 @@
 source_id,row,reason,raw
-cldr-49.0.0,1,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=albr; name_en=Berat
-cldr-49.0.0,2,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=albu; name_en=Bulqizë
-cldr-49.0.0,3,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aldi; name_en=Dibër
-cldr-49.0.0,4,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aldl; name_en=Delvinë
-cldr-49.0.0,5,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aldr; name_en=Durrës
-cldr-49.0.0,6,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aldv; name_en=Devoll
-cldr-49.0.0,7,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alel; name_en=Elbasan
-cldr-49.0.0,8,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aler; name_en=Kolonjë
-cldr-49.0.0,9,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alfr; name_en=Fier
-cldr-49.0.0,10,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=algj; name_en=Gjirokastër
-cldr-49.0.0,11,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=algr; name_en=Gramsh
-cldr-49.0.0,12,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alha; name_en=Has
-cldr-49.0.0,13,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alka; name_en=Kavajë
-cldr-49.0.0,14,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alkb; name_en=Kurbin
-cldr-49.0.0,15,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alkc; name_en=Kuçovë
-cldr-49.0.0,16,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alko; name_en=Korçë
-cldr-49.0.0,17,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alkr; name_en=Krujë
-cldr-49.0.0,18,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alku; name_en=Kukës
-cldr-49.0.0,19,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=allb; name_en=Librazhd
-cldr-49.0.0,20,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alle; name_en=Lezhë
-cldr-49.0.0,21,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=allu; name_en=Lushnjë
-cldr-49.0.0,22,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=almk; name_en=Mallakastër
-cldr-49.0.0,23,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=almm; name_en=Malësi e Madhe
-cldr-49.0.0,24,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=almr; name_en=Mirditë
-cldr-49.0.0,25,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=almt; name_en=Mat
-cldr-49.0.0,26,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alpg; name_en=Pogradec
-cldr-49.0.0,27,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alpq; name_en=Peqin
-cldr-49.0.0,28,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alpr; name_en=Përmet
-cldr-49.0.0,29,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alpu; name_en=Pukë
-cldr-49.0.0,30,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alsh; name_en=Shkodër
-cldr-49.0.0,31,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alsk; name_en=Skrapar
-cldr-49.0.0,32,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alsr; name_en=Sarandë
-cldr-49.0.0,33,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alte; name_en=Tepelenë
-cldr-49.0.0,34,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=altp; name_en=Tropojë
-cldr-49.0.0,35,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=altr; name_en=Tirana
-cldr-49.0.0,36,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alvl; name_en=Vlorë
-cldr-49.0.0,37,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba01; name_en=Una-Sana
-cldr-49.0.0,38,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba02; name_en=Posavina
-cldr-49.0.0,39,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba03; name_en=Tuzlanski
-cldr-49.0.0,40,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba04; name_en=Zenica-Doboj
-cldr-49.0.0,41,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba05; name_en=Bosnian Podrinje
-cldr-49.0.0,42,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba06; name_en=Central Bosnia
-cldr-49.0.0,43,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba07; name_en=Herzegovina-Neretva
-cldr-49.0.0,44,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba08; name_en=West Herzegovina
-cldr-49.0.0,45,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba09; name_en=Sarajevo
-cldr-49.0.0,46,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba10; name_en=Livanjski
-cldr-49.0.0,47,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=bh16; name_en=Central
-cldr-49.0.0,48,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cdbn; name_en=Bandundu
-cldr-49.0.0,49,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cdka; name_en=Katanga
-cldr-49.0.0,50,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cdkw; name_en=Kasaï-Occidental
-cldr-49.0.0,51,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cdor; name_en=Orientale
-cldr-49.0.0,52,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci01; name_en=Lagunes
-cldr-49.0.0,53,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci02; name_en=Haut-Sassandra
-cldr-49.0.0,54,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci03; name_en=Savanes²
-cldr-49.0.0,55,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci04; name_en=Vallée du Bandama
-cldr-49.0.0,56,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci05; name_en=Moyen-Comoé
-cldr-49.0.0,57,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci06; name_en=Dix-Huit Montagnes
-cldr-49.0.0,58,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci07; name_en=Lacs
-cldr-49.0.0,59,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci08; name_en=Zanzan
-cldr-49.0.0,60,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci09; name_en=Bas-Sassandra
-cldr-49.0.0,61,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci10; name_en=Denguélé
-cldr-49.0.0,62,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci11; name_en=N’zi-Comoé
-cldr-49.0.0,63,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci12; name_en=Marahoué
-cldr-49.0.0,64,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci13; name_en=Sud-Comoé
-cldr-49.0.0,65,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci14; name_en=Worodougou
-cldr-49.0.0,66,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci15; name_en=Sud-Bandama
-cldr-49.0.0,67,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci16; name_en=Agnéby
-cldr-49.0.0,68,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci17; name_en=Bafing
-cldr-49.0.0,69,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci18; name_en=Fromager
-cldr-49.0.0,70,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci19; name_en=Moyen-Cavally
-cldr-49.0.0,71,"legacy code of TW, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=cn71; name_en=Taiwan
-cldr-49.0.0,72,"legacy code of HK, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=cn91; name_en=Hong Kong SAR China
-cldr-49.0.0,73,"legacy code of MO, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=cn92; name_en=Macao SAR China
-cldr-49.0.0,74,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz101; name_en=Prague 1
-cldr-49.0.0,75,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz102; name_en=Prague 2
-cldr-49.0.0,76,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz103; name_en=Prague 3
-cldr-49.0.0,77,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz104; name_en=Prague 4
-cldr-49.0.0,78,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz105; name_en=Prague 5
-cldr-49.0.0,79,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz106; name_en=Prague 6
-cldr-49.0.0,80,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz107; name_en=Prague 7
-cldr-49.0.0,81,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz108; name_en=Prague 8
-cldr-49.0.0,82,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz109; name_en=Prague 9
-cldr-49.0.0,83,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz110; name_en=Prague 10
-cldr-49.0.0,84,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz111; name_en=Prague 11
-cldr-49.0.0,85,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz112; name_en=Prague 12
-cldr-49.0.0,86,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz113; name_en=Prague 13
-cldr-49.0.0,87,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz114; name_en=Prague 14
-cldr-49.0.0,88,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz115; name_en=Prague 15
-cldr-49.0.0,89,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz116; name_en=Prague 16
-cldr-49.0.0,90,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz117; name_en=Prague 17
-cldr-49.0.0,91,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz118; name_en=Prague 18
-cldr-49.0.0,92,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz119; name_en=Prague 19
-cldr-49.0.0,93,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz120; name_en=Prague 20
-cldr-49.0.0,94,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz121; name_en=Prague 21
-cldr-49.0.0,95,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz122; name_en=Prague 22
-cldr-49.0.0,96,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ee44; name_en=Ida-Viru
-cldr-49.0.0,97,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ee57; name_en=Lääne
-cldr-49.0.0,98,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ee59; name_en=Lääne-Viru
-cldr-49.0.0,99,"ISO 3166-2 code of AX, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fi01; name_en=Åland Islands
-cldr-49.0.0,100,"ISO 3166-2 code of GP, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr971; name_en=Guadeloupe
-cldr-49.0.0,101,"ISO 3166-2 code of MQ, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr972; name_en=Martinique
-cldr-49.0.0,102,"ISO 3166-2 code of GF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr973; name_en=Guyane (française)
-cldr-49.0.0,103,"ISO 3166-2 code of RE, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr974; name_en=La Réunion
-cldr-49.0.0,104,"ISO 3166-2 code of YT, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr976; name_en=Mayotte
-cldr-49.0.0,105,"ISO 3166-2 code of BL, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frbl; name_en=St. Barthélemy
-cldr-49.0.0,106,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=frcor; name_en=Corsica
-cldr-49.0.0,107,"the same region as the territory CP, which is mapped to FR-CP and has a name in every locale",scope=subdivision; key=frcp; name_en=Clipperton Island
-cldr-49.0.0,108,"legacy code of GF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frgf; name_en=French Guiana
-cldr-49.0.0,109,"legacy code of GP, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frgp; name_en=Guadeloupe
-cldr-49.0.0,110,"legacy code of GP, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frgua; name_en=Guadeloupe
-cldr-49.0.0,111,"legacy code of RE, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frlre; name_en=Réunion
-cldr-49.0.0,112,"legacy code of YT, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frmay; name_en=Mayotte
-cldr-49.0.0,113,"ISO 3166-2 code of MF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frmf; name_en=St. Martin
-cldr-49.0.0,114,"legacy code of MQ, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frmq; name_en=Martinique
-cldr-49.0.0,115,"ISO 3166-2 code of NC, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frnc; name_en=New Caledonia
-cldr-49.0.0,116,"ISO 3166-2 code of PF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frpf; name_en=French Polynesia
-cldr-49.0.0,117,"ISO 3166-2 code of PM, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frpm; name_en=St. Pierre & Miquelon
-cldr-49.0.0,118,"legacy code of RE, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frre; name_en=Réunion
-cldr-49.0.0,119,"ISO 3166-2 code of TF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frtf; name_en=French Southern and Antarctic Lands
-cldr-49.0.0,120,"ISO 3166-2 code of WF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frwf; name_en=Wallis & Futuna
-cldr-49.0.0,121,"legacy code of YT, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fryt; name_en=Mayotte
-cldr-49.0.0,122,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbant; name_en=Antrim
-cldr-49.0.0,123,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbard; name_en=Ards
-cldr-49.0.0,124,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbarm; name_en=Armagh
-cldr-49.0.0,125,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbbla; name_en=Ballymena
-cldr-49.0.0,126,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbbly; name_en=Ballymoney
-cldr-49.0.0,127,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbbmh; name_en=Bournemouth
-cldr-49.0.0,128,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbbnb; name_en=Banbridge
-cldr-49.0.0,129,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbcgv; name_en=Craigavon
-cldr-49.0.0,130,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbckf; name_en=Carrickfergus
-cldr-49.0.0,131,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbckt; name_en=Cookstown
-cldr-49.0.0,132,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbclr; name_en=Coleraine
-cldr-49.0.0,133,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbcsr; name_en=Castlereagh
-cldr-49.0.0,134,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbdgn; name_en=Dungannon and South Tyrone
-cldr-49.0.0,135,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbdow; name_en=Down
-cldr-49.0.0,136,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbdry; name_en=Derry
-cldr-49.0.0,137,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbeaw; name_en=England and Wales
-cldr-49.0.0,138,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbfer; name_en=Fermanagh
-cldr-49.0.0,139,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbgbn; name_en=Great Britain
-cldr-49.0.0,140,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gblmv; name_en=Limavady
-cldr-49.0.0,141,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gblrn; name_en=Larne
-cldr-49.0.0,142,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gblsb; name_en=Lisburn
-cldr-49.0.0,143,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbmft; name_en=Magherafelt
-cldr-49.0.0,144,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbmyl; name_en=Moyle
-cldr-49.0.0,145,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbndn; name_en=North Down
-cldr-49.0.0,146,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbnta; name_en=Newtownabbey
-cldr-49.0.0,147,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbnth; name_en=Northamptonshire
-cldr-49.0.0,148,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbnym; name_en=Newry and Mourne
-cldr-49.0.0,149,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbomh; name_en=Omagh
-cldr-49.0.0,150,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbpol; name_en=Poole
-cldr-49.0.0,151,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbstb; name_en=Strabane
-cldr-49.0.0,152,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbukm; name_en=United Kingdom
-cldr-49.0.0,153,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ghba; name_en=Brong-Ahafo
-cldr-49.0.0,154,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=glqa; name_en=Qaasuitsup
-cldr-49.0.0,155,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr01; name_en=Aetolia-Acarnania
-cldr-49.0.0,156,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr03; name_en=Boeotia
-cldr-49.0.0,157,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr04; name_en=Euboea
-cldr-49.0.0,158,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr05; name_en=Evritania
-cldr-49.0.0,159,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr06; name_en=Phthiotis
-cldr-49.0.0,160,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr07; name_en=Phocis
-cldr-49.0.0,161,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr11; name_en=Argolis
-cldr-49.0.0,162,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr12; name_en=Arcadia
-cldr-49.0.0,163,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr13; name_en=Achaea
-cldr-49.0.0,164,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr14; name_en=Ilia
-cldr-49.0.0,165,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr15; name_en=Corinthia
-cldr-49.0.0,166,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr16; name_en=Laconia
-cldr-49.0.0,167,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr17; name_en=Messenia
-cldr-49.0.0,168,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr21; name_en=Zakynthos
-cldr-49.0.0,169,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr22; name_en=Corfu
-cldr-49.0.0,170,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr23; name_en=Kefalonia
-cldr-49.0.0,171,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr24; name_en=Lefkada
-cldr-49.0.0,172,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr31; name_en=Arta
-cldr-49.0.0,173,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr32; name_en=Thesprotia
-cldr-49.0.0,174,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr33; name_en=Ioannina
-cldr-49.0.0,175,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr34; name_en=Preveza
-cldr-49.0.0,176,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr41; name_en=Karditsa
-cldr-49.0.0,177,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr42; name_en=Larissa
-cldr-49.0.0,178,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr43; name_en=Magnesia
-cldr-49.0.0,179,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr44; name_en=Trikala
-cldr-49.0.0,180,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr51; name_en=Grevena
-cldr-49.0.0,181,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr52; name_en=Drama
-cldr-49.0.0,182,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr53; name_en=Imathia
-cldr-49.0.0,183,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr54; name_en=Thessaloniki
-cldr-49.0.0,184,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr55; name_en=Kavala
-cldr-49.0.0,185,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr56; name_en=Kastoria
-cldr-49.0.0,186,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr57; name_en=Kilkis
-cldr-49.0.0,187,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr58; name_en=Kozani
-cldr-49.0.0,188,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr59; name_en=Pella
-cldr-49.0.0,189,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr61; name_en=Pieria
-cldr-49.0.0,190,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr62; name_en=Serres
-cldr-49.0.0,191,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr63; name_en=Florina
-cldr-49.0.0,192,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr64; name_en=Chalkidiki
-cldr-49.0.0,193,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr71; name_en=Evros
-cldr-49.0.0,194,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr72; name_en=Xanthi
-cldr-49.0.0,195,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr73; name_en=Rhodope
-cldr-49.0.0,196,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr81; name_en=Dodecanese
-cldr-49.0.0,197,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr82; name_en=Cyclades
-cldr-49.0.0,198,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr83; name_en=Lesbos
-cldr-49.0.0,199,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr84; name_en=Samos
-cldr-49.0.0,200,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr85; name_en=Chios
-cldr-49.0.0,201,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr91; name_en=Heraklion region
-cldr-49.0.0,202,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr92; name_en=Lasithi
-cldr-49.0.0,203,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr93; name_en=Rethymno
-cldr-49.0.0,204,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr94; name_en=Chania
-cldr-49.0.0,205,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gra1; name_en=Attica Department
-cldr-49.0.0,206,"old ISO 3166-2 code of IN-CG, which has its own key incg and name",scope=subdivision; key=inct; name_en=Chhattisgarh
-cldr-49.0.0,207,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=indd; name_en=Daman and Diu
-cldr-49.0.0,208,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=indn; name_en=Dadra and Nagar Haveli
-cldr-49.0.0,209,"old ISO 3166-2 code of IN-TS, which has its own key ints and name",scope=subdivision; key=intg; name_en=Telangana
-cldr-49.0.0,210,"old ISO 3166-2 code of IN-UK, which has its own key inuk and name",scope=subdivision; key=inut; name_en=Uttarakhand
-cldr-49.0.0,211,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ir31; name_en=North Khorasan
-cldr-49.0.0,212,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ir32; name_en=Alborz
-cldr-49.0.0,213,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=is0; name_en=Reykjavík
-cldr-49.0.0,214,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isakh; name_en=Akrahreppur
-cldr-49.0.0,215,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isbfj; name_en=Borgarfjarðarhreppur
-cldr-49.0.0,216,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isblo; name_en=Blönduósbær
-cldr-49.0.0,217,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isdju; name_en=Djúpavogshreppur
-cldr-49.0.0,218,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isfld; name_en=Fljótsdalshérað
-cldr-49.0.0,219,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ishel; name_en=Helgafellssveit
-cldr-49.0.0,220,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ishut; name_en=Húnavatnshreppur
-cldr-49.0.0,221,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=issbh; name_en=Svalbarðshreppur
-cldr-49.0.0,222,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=issey; name_en=Seyðisfjarðarkaupstaður
-cldr-49.0.0,223,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=issku; name_en=Skútustaðahreppur
-cldr-49.0.0,224,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isssf; name_en=Sveitarfélagið Skagafjörður
-cldr-49.0.0,225,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itao; name_en=Aosta
-cldr-49.0.0,226,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itci; name_en=Carbonia-Iglesias
-cldr-49.0.0,227,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itog; name_en=Ogliastra
-cldr-49.0.0,228,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itot; name_en=Olbia-Tempio
-cldr-49.0.0,229,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itvs; name_en=Medio Campidano
-cldr-49.0.0,230,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzakm; name_en=Akmola
-cldr-49.0.0,231,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzakt; name_en=Aktobe
-cldr-49.0.0,232,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzalm; name_en=Almaty Region
-cldr-49.0.0,233,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzaty; name_en=Atyrau
-cldr-49.0.0,234,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzbay; name_en=Bayqongyr
-cldr-49.0.0,235,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzkar; name_en=Karagandy
-cldr-49.0.0,236,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzkus; name_en=Kostanay
-cldr-49.0.0,237,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzkzy; name_en=Kyzylorda
-cldr-49.0.0,238,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzman; name_en=Mangystau
-cldr-49.0.0,239,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzpav; name_en=Pavlodar
-cldr-49.0.0,240,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzsev; name_en=North Kazakhstan
-cldr-49.0.0,241,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzvos; name_en=East Kazakhstan
-cldr-49.0.0,242,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzyuz; name_en=South Kazakhstan
-cldr-49.0.0,243,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzzap; name_en=West Kazakhstan
-cldr-49.0.0,244,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzzha; name_en=Jambyl
-cldr-49.0.0,245,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv001; name_en=Aglona
-cldr-49.0.0,246,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv003; name_en=Aizpute
-cldr-49.0.0,247,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv004; name_en=Aknīste
-cldr-49.0.0,248,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv005; name_en=Aloja
-cldr-49.0.0,249,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv006; name_en=Alsunga
-cldr-49.0.0,250,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv008; name_en=Amata
-cldr-49.0.0,251,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv009; name_en=Ape
-cldr-49.0.0,252,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv010; name_en=Auce
-cldr-49.0.0,253,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv012; name_en=Babīte
-cldr-49.0.0,254,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv013; name_en=Baldone
-cldr-49.0.0,255,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv014; name_en=Baltinava
-cldr-49.0.0,256,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv017; name_en=Beverīna
-cldr-49.0.0,257,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv018; name_en=Brocēni
-cldr-49.0.0,258,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv019; name_en=Burtnieki
-cldr-49.0.0,259,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv020; name_en=Carnikava
-cldr-49.0.0,260,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv021; name_en=Cesvaine
-cldr-49.0.0,261,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv023; name_en=Cibla
-cldr-49.0.0,262,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv024; name_en=Dagda
-cldr-49.0.0,263,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv025; name_en=Daugavpils Municipality
-cldr-49.0.0,264,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv027; name_en=Dundaga
-cldr-49.0.0,265,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv028; name_en=Durbe
-cldr-49.0.0,266,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv029; name_en=Engure
-cldr-49.0.0,267,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv030; name_en=Ērgļi
-cldr-49.0.0,268,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv031; name_en=Garkalne
-cldr-49.0.0,269,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv032; name_en=Grobiņa
-cldr-49.0.0,270,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv034; name_en=Iecava
-cldr-49.0.0,271,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv035; name_en=Ikšķile
-cldr-49.0.0,272,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv036; name_en=Ilūkste
-cldr-49.0.0,273,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv037; name_en=Inčukalns
-cldr-49.0.0,274,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv038; name_en=Jaunjelgava
-cldr-49.0.0,275,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv039; name_en=Jaunpiebalga
-cldr-49.0.0,276,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv040; name_en=Jaunpils
-cldr-49.0.0,277,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv043; name_en=Kandava
-cldr-49.0.0,278,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv044; name_en=Kārsava
-cldr-49.0.0,279,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv045; name_en=Kocēni
-cldr-49.0.0,280,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv046; name_en=Koknese
-cldr-49.0.0,281,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv048; name_en=Krimulda
-cldr-49.0.0,282,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv049; name_en=Krustpils
-cldr-49.0.0,283,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv051; name_en=Ķegums
-cldr-49.0.0,284,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv053; name_en=Lielvārde
-cldr-49.0.0,285,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv055; name_en=Līgatne
-cldr-49.0.0,286,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv057; name_en=Lubāna
-cldr-49.0.0,287,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv060; name_en=Mazsalaca
-cldr-49.0.0,288,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv061; name_en=Mālpils
-cldr-49.0.0,289,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv063; name_en=Mērsrags
-cldr-49.0.0,290,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv064; name_en=Naukšēni
-cldr-49.0.0,291,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv065; name_en=Nereta
-cldr-49.0.0,292,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv066; name_en=Nīca
-cldr-49.0.0,293,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv069; name_en=Ozolnieki
-cldr-49.0.0,294,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv070; name_en=Pārgauja
-cldr-49.0.0,295,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv071; name_en=Pāvilosta
-cldr-49.0.0,296,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv072; name_en=Pļaviņas
-cldr-49.0.0,297,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv074; name_en=Priekule
-cldr-49.0.0,298,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv075; name_en=Priekuļi
-cldr-49.0.0,299,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv076; name_en=Rauna
-cldr-49.0.0,300,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv078; name_en=Riebiņi
-cldr-49.0.0,301,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv079; name_en=Roja
-cldr-49.0.0,302,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv081; name_en=Rucava
-cldr-49.0.0,303,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv082; name_en=Rugāji
-cldr-49.0.0,304,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv083; name_en=Rundāle
-cldr-49.0.0,305,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv084; name_en=Rūjiena
-cldr-49.0.0,306,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv085; name_en=Sala
-cldr-49.0.0,307,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv086; name_en=Salacgrīva
-cldr-49.0.0,308,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv090; name_en=Sēja
-cldr-49.0.0,309,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv092; name_en=Skrīveri
-cldr-49.0.0,310,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv093; name_en=Skrunda
-cldr-49.0.0,311,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv095; name_en=Stopiņi
-cldr-49.0.0,312,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv096; name_en=Strenči
-cldr-49.0.0,313,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv098; name_en=Tērvete
-cldr-49.0.0,314,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv100; name_en=Vaiņode
-cldr-49.0.0,315,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv103; name_en=Vārkava
-cldr-49.0.0,316,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv104; name_en=Vecpiebalga
-cldr-49.0.0,317,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv105; name_en=Vecumnieki
-cldr-49.0.0,318,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv107; name_en=Viesīte
-cldr-49.0.0,319,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv108; name_en=Viļaka
-cldr-49.0.0,320,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv109; name_en=Viļāni
-cldr-49.0.0,321,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv110; name_en=Zilupe
-cldr-49.0.0,322,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lvjkb; name_en=Jēkabpils
-cldr-49.0.0,323,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lvvmr; name_en=Valmiera
-cldr-49.0.0,324,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ma13; name_en=Souss-Massa-Drâa
-cldr-49.0.0,325,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ma14; name_en=Guelmim-Es Semara
-cldr-49.0.0,326,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ma15; name_en=Laâyoune-Boujdour-Sakia El Hamra
-cldr-49.0.0,327,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ma16; name_en=Oued Ed-Dahab-Lagouira
-cldr-49.0.0,328,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mammd; name_en=Marrakech-Medina
-cldr-49.0.0,329,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mammn; name_en=Marrakech-Menara
-cldr-49.0.0,330,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=masyb; name_en=Sidi Youssef Ben Ali
-cldr-49.0.0,331,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk01; name_en=Aerodrom
-cldr-49.0.0,332,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk09; name_en=Butel
-cldr-49.0.0,333,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk15; name_en=Vraneštica
-cldr-49.0.0,334,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk17; name_en=Gazi Baba
-cldr-49.0.0,335,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk22; name_en=Debarca
-cldr-49.0.0,336,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk28; name_en=Drugovo
-cldr-49.0.0,337,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk29; name_en=Gjorče Petrov
-cldr-49.0.0,338,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk31; name_en=Zajas
-cldr-49.0.0,339,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk38; name_en=Karpoš
-cldr-49.0.0,340,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk39; name_en=Kisela Voda
-cldr-49.0.0,341,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk50; name_en=Mavrovo and Rostuša
-cldr-49.0.0,342,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk57; name_en=Oslomej
-cldr-49.0.0,343,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk68; name_en=Saraj
-cldr-49.0.0,344,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk77; name_en=Centar
-cldr-49.0.0,345,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk79; name_en=Čair
-cldr-49.0.0,346,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk84; name_en=Šuto Orizari
-cldr-49.0.0,347,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk85; name_en=Skopje
-cldr-49.0.0,348,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mubr; name_en=Beau-Bassin Rose-Hill
-cldr-49.0.0,349,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mucu; name_en=Curepipe
-cldr-49.0.0,350,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mupu; name_en=Port Louis
-cldr-49.0.0,351,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=muqb; name_en=Quatre Bornes
-cldr-49.0.0,352,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=muvp; name_en=Vacoas-Phoenix
-cldr-49.0.0,353,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvce; name_en=Central Province
-cldr-49.0.0,354,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvnc; name_en=North Central Province
-cldr-49.0.0,355,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvno; name_en=North Province
-cldr-49.0.0,356,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvsc; name_en=South Central Province
-cldr-49.0.0,357,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvsu; name_en=South Province
-cldr-49.0.0,358,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvun; name_en=Upper North Province
-cldr-49.0.0,359,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvus; name_en=Upper South Province
-cldr-49.0.0,360,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mxdif; name_en=Mexico City
-cldr-49.0.0,361,"ISO 3166-2 code of AW, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=nlaw; name_en=Aruba
-cldr-49.0.0,362,"ISO 3166-2 code of CW, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=nlcw; name_en=Curaçao
-cldr-49.0.0,363,"ISO 3166-2 code of SX, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=nlsx; name_en=Sint Maarten
-cldr-49.0.0,364,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no01; name_en=Østfold
-cldr-49.0.0,365,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no02; name_en=Akershus
-cldr-49.0.0,366,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no04; name_en=Hedmark
-cldr-49.0.0,367,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no05; name_en=Oppland
-cldr-49.0.0,368,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no06; name_en=Buskerud
-cldr-49.0.0,369,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no07; name_en=Vestfold
-cldr-49.0.0,370,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no08; name_en=Telemark
-cldr-49.0.0,371,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no09; name_en=Aust-Agder
-cldr-49.0.0,372,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no10; name_en=Vest-Agder
-cldr-49.0.0,373,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no12; name_en=Hordaland
-cldr-49.0.0,374,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no14; name_en=Sogn og Fjordane
-cldr-49.0.0,375,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no16; name_en=Sør-Trøndelag
-cldr-49.0.0,376,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no17; name_en=Nord-Trøndelag
-cldr-49.0.0,377,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no19; name_en=Troms
-cldr-49.0.0,378,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no20; name_en=Finnmark
-cldr-49.0.0,379,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np1; name_en=Central
-cldr-49.0.0,380,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np2; name_en=Madhya Pashchimanchal
-cldr-49.0.0,381,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np3; name_en=Western
-cldr-49.0.0,382,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np4; name_en=Purwanchal
-cldr-49.0.0,383,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np5; name_en=Sudur Pashchimanchal
-cldr-49.0.0,384,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npba; name_en=Bagmati
-cldr-49.0.0,385,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npbh; name_en=Bheri
-cldr-49.0.0,386,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npdh; name_en=Dhawalagiri
-cldr-49.0.0,387,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npga; name_en=Gandaki
-cldr-49.0.0,388,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npja; name_en=Janakpur
-cldr-49.0.0,389,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npka; name_en=Karnali
-cldr-49.0.0,390,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npko; name_en=Kosi
-cldr-49.0.0,391,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=nplu; name_en=Lumbini
-cldr-49.0.0,392,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npma; name_en=Mahakali
-cldr-49.0.0,393,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npme; name_en=Mechi
-cldr-49.0.0,394,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npna; name_en=Narayani
-cldr-49.0.0,395,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npra; name_en=Rapti
-cldr-49.0.0,396,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npsa; name_en=Sagarmatha
-cldr-49.0.0,397,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npse; name_en=Seti
-cldr-49.0.0,398,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=phmag; name_en=Maguindanao
-cldr-49.0.0,399,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=pkta; name_en=Federally Administered Tribal Areas
-cldr-49.0.0,400,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=sts; name_en=São Tomé
-cldr-49.0.0,401,"ISO 3166-2 code of AS, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usas; name_en=American Samoa
-cldr-49.0.0,402,"ISO 3166-2 code of GU, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usgu; name_en=Guam
-cldr-49.0.0,403,"ISO 3166-2 code of MP, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usmp; name_en=Northern Mariana Islands
-cldr-49.0.0,404,"ISO 3166-2 code of PR, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=uspr; name_en=Puerto Rico
-cldr-49.0.0,405,"ISO 3166-2 code of UM, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usum; name_en=U.S. Outlying Islands
-cldr-49.0.0,406,"ISO 3166-2 code of VI, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usvi; name_en=U.S. Virgin Islands
-cldr-49.0.0,407,"exceptionally reserved code for Ascension Island, a part of SH, which has no region of its own in the spine",scope=territory; key=AC; name_en=Ascension Island
-cldr-49.0.0,408,"withdrawn ISO 3166-1 code (Burma); the spine has BUMM, and CLDR has no current currency or language for it",scope=territory; key=BU
-cldr-49.0.0,409,"Sark, a part of GG, which has no region of its own in the spine",scope=territory; key=CQ; name_en=Sark
-cldr-49.0.0,410,"withdrawn ISO 3166-1 code, ambiguous between CSHH (Czechoslovakia) and CSXX (Serbia and Montenegro); CLDR has no current currency or language for it",scope=territory; key=CS
-cldr-49.0.0,411,"withdrawn ISO 3166-1 code (East Germany); the spine has DDDE, and CLDR has no current currency or language for it",scope=territory; key=DD
-cldr-49.0.0,412,"exceptionally reserved code for Diego Garcia, a part of IO, which has no region of its own in the spine",scope=territory; key=DG; name_en=Diego Garcia
-cldr-49.0.0,413,"exceptionally reserved code for Ceuta and Melilla, which are ES-CE and ES-ML in the spine",scope=territory; key=EA; name_en=Ceuta & Melilla
-cldr-49.0.0,414,"grouping (European Union), not a region",scope=territory; key=EU; name_en=European Union
-cldr-49.0.0,415,"grouping (Eurozone), not a region",scope=territory; key=EZ; name_en=Eurozone
-cldr-49.0.0,416,"exceptionally reserved code for the Canary Islands, which are ES-CN in the spine, with their own name",scope=territory; key=IC; name_en=Canary Islands
-cldr-49.0.0,417,"grouping (Outlying Oceania), not a region",scope=territory; key=QO; name_en=Outlying Oceania
-cldr-49.0.0,418,"withdrawn ISO 3166-1 code (USSR); the spine has SUHH, and CLDR has no current currency or language for it",scope=territory; key=SU
-cldr-49.0.0,419,"exceptionally reserved code for Tristan da Cunha, a part of SH, which has no region of its own in the spine",scope=territory; key=TA; name_en=Tristan da Cunha
-cldr-49.0.0,420,"withdrawn ISO 3166-1 code (East Timor); the spine has TPTL, and CLDR has no current currency or language for it",scope=territory; key=TP
-cldr-49.0.0,421,"grouping (United Nations), not a region",scope=territory; key=UN; name_en=United Nations
-cldr-49.0.0,422,"pseudo-locale test territory (Pseudo-Accents), not a region",scope=territory; key=XA; name_en=Pseudo-Accents
-cldr-49.0.0,423,"pseudo-locale test territory (Pseudo-Bidi), not a region",scope=territory; key=XB; name_en=Pseudo-Bidi
-cldr-49.0.0,424,"withdrawn ISO 3166-1 code (South Yemen); the spine has YDYE, and CLDR has no current currency or language for it",scope=territory; key=YD
-cldr-49.0.0,425,"withdrawn ISO 3166-1 code (Yugoslavia); the spine has YUCS, and CLDR has no current currency or language for it",scope=territory; key=YU
-cldr-49.0.0,426,"withdrawn ISO 3166-1 code (Zaire); the spine has ZRCD, and CLDR has no current currency or language for it",scope=territory; key=ZR
-cldr-49.0.0,427,"Unknown Region, a placeholder of CLDR",scope=territory; key=ZZ; name_en=Unknown Region
+cldr-49.0.0,514,"exceptionally reserved code for Ascension Island, a part of SH, which has no region of its own in the spine",scope=territory; key=AC; name_en=Ascension Island
+cldr-49.0.0,515,"withdrawn ISO 3166-1 code (Burma); the spine has BUMM, and CLDR has no current currency or language for it",scope=territory; key=BU
+cldr-49.0.0,516,"Sark, a part of GG, which has no region of its own in the spine",scope=territory; key=CQ; name_en=Sark
+cldr-49.0.0,517,"withdrawn ISO 3166-1 code, ambiguous between CSHH (Czechoslovakia) and CSXX (Serbia and Montenegro); CLDR has no current currency or language for it",scope=territory; key=CS
+cldr-49.0.0,518,"withdrawn ISO 3166-1 code (East Germany); the spine has DDDE, and CLDR has no current currency or language for it",scope=territory; key=DD
+cldr-49.0.0,519,"exceptionally reserved code for Diego Garcia, a part of IO, which has no region of its own in the spine",scope=territory; key=DG; name_en=Diego Garcia
+cldr-49.0.0,520,"exceptionally reserved code for Ceuta and Melilla, which are ES-CE and ES-ML in the spine",scope=territory; key=EA; name_en=Ceuta & Melilla
+cldr-49.0.0,521,"grouping (European Union), not a region",scope=territory; key=EU; name_en=European Union
+cldr-49.0.0,522,"grouping (Eurozone), not a region",scope=territory; key=EZ; name_en=Eurozone
+cldr-49.0.0,523,"exceptionally reserved code for the Canary Islands, which are ES-CN in the spine, with their own name",scope=territory; key=IC; name_en=Canary Islands
+cldr-49.0.0,524,"grouping (Outlying Oceania), not a region",scope=territory; key=QO; name_en=Outlying Oceania
+cldr-49.0.0,525,"withdrawn ISO 3166-1 code (USSR); the spine has SUHH, and CLDR has no current currency or language for it",scope=territory; key=SU
+cldr-49.0.0,526,"exceptionally reserved code for Tristan da Cunha, a part of SH, which has no region of its own in the spine",scope=territory; key=TA; name_en=Tristan da Cunha
+cldr-49.0.0,527,"withdrawn ISO 3166-1 code (East Timor); the spine has TPTL, and CLDR has no current currency or language for it",scope=territory; key=TP
+cldr-49.0.0,528,"grouping (United Nations), not a region",scope=territory; key=UN; name_en=United Nations
+cldr-49.0.0,529,"pseudo-locale test territory (Pseudo-Accents), not a region",scope=territory; key=XA; name_en=Pseudo-Accents
+cldr-49.0.0,530,"pseudo-locale test territory (Pseudo-Bidi), not a region",scope=territory; key=XB; name_en=Pseudo-Bidi
+cldr-49.0.0,531,"withdrawn ISO 3166-1 code (South Yemen); the spine has YDYE, and CLDR has no current currency or language for it",scope=territory; key=YD
+cldr-49.0.0,532,"withdrawn ISO 3166-1 code (Yugoslavia); the spine has YUCS, and CLDR has no current currency or language for it",scope=territory; key=YU
+cldr-49.0.0,533,"withdrawn ISO 3166-1 code (Zaire); the spine has ZRCD, and CLDR has no current currency or language for it",scope=territory; key=ZR
+cldr-49.0.0,534,"Unknown Region, a placeholder of CLDR",scope=territory; key=ZZ; name_en=Unknown Region
+cldr-common-49,1,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=albr; name_en=Berat
+cldr-common-49,2,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=albu; name_en=Bulqizë
+cldr-common-49,3,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aldi; name_en=Dibër
+cldr-common-49,4,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aldl; name_en=Delvinë
+cldr-common-49,5,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aldr; name_en=Durrës
+cldr-common-49,6,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aldv; name_en=Devoll
+cldr-common-49,7,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alel; name_en=Elbasan
+cldr-common-49,8,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=aler; name_en=Kolonjë
+cldr-common-49,9,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alfr; name_en=Fier
+cldr-common-49,10,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=algj; name_en=Gjirokastër
+cldr-common-49,11,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=algr; name_en=Gramsh
+cldr-common-49,12,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alha; name_en=Has
+cldr-common-49,13,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alka; name_en=Kavajë
+cldr-common-49,14,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alkb; name_en=Kurbin
+cldr-common-49,15,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alkc; name_en=Kuçovë
+cldr-common-49,16,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alko; name_en=Korçë
+cldr-common-49,17,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alkr; name_en=Krujë
+cldr-common-49,18,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alku; name_en=Kukës
+cldr-common-49,19,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=allb; name_en=Librazhd
+cldr-common-49,20,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alle; name_en=Lezhë
+cldr-common-49,21,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=allu; name_en=Lushnjë
+cldr-common-49,22,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=almk; name_en=Mallakastër
+cldr-common-49,23,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=almm; name_en=Malësi e Madhe
+cldr-common-49,24,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=almr; name_en=Mirditë
+cldr-common-49,25,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=almt; name_en=Mat
+cldr-common-49,26,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alpg; name_en=Pogradec
+cldr-common-49,27,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alpq; name_en=Peqin
+cldr-common-49,28,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alpr; name_en=Përmet
+cldr-common-49,29,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alpu; name_en=Pukë
+cldr-common-49,30,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alsh; name_en=Shkodër
+cldr-common-49,31,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alsk; name_en=Skrapar
+cldr-common-49,32,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alsr; name_en=Sarandë
+cldr-common-49,33,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alte; name_en=Tepelenë
+cldr-common-49,34,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=altp; name_en=Tropojë
+cldr-common-49,35,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=altr; name_en=Tirana
+cldr-common-49,36,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=alvl; name_en=Vlorë
+cldr-common-49,37,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba01; name_en=Una-Sana
+cldr-common-49,38,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba02; name_en=Posavina
+cldr-common-49,39,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba03; name_en=Tuzlanski
+cldr-common-49,40,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba04; name_en=Zenica-Doboj
+cldr-common-49,41,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba05; name_en=Bosnian Podrinje
+cldr-common-49,42,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba06; name_en=Central Bosnia
+cldr-common-49,43,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba07; name_en=Herzegovina-Neretva
+cldr-common-49,44,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba08; name_en=West Herzegovina
+cldr-common-49,45,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba09; name_en=Sarajevo
+cldr-common-49,46,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ba10; name_en=Livanjski
+cldr-common-49,47,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=bh16; name_en=Central
+cldr-common-49,48,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cdbn; name_en=Bandundu
+cldr-common-49,49,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cdka; name_en=Katanga
+cldr-common-49,50,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cdkw; name_en=Kasaï-Occidental
+cldr-common-49,51,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cdor; name_en=Orientale
+cldr-common-49,52,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci01; name_en=Lagunes
+cldr-common-49,53,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci02; name_en=Haut-Sassandra
+cldr-common-49,54,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci03; name_en=Savanes²
+cldr-common-49,55,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci04; name_en=Vallée du Bandama
+cldr-common-49,56,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci05; name_en=Moyen-Comoé
+cldr-common-49,57,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci06; name_en=Dix-Huit Montagnes
+cldr-common-49,58,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci07; name_en=Lacs
+cldr-common-49,59,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci08; name_en=Zanzan
+cldr-common-49,60,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci09; name_en=Bas-Sassandra
+cldr-common-49,61,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci10; name_en=Denguélé
+cldr-common-49,62,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci11; name_en=N’zi-Comoé
+cldr-common-49,63,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci12; name_en=Marahoué
+cldr-common-49,64,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci13; name_en=Sud-Comoé
+cldr-common-49,65,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci14; name_en=Worodougou
+cldr-common-49,66,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci15; name_en=Sud-Bandama
+cldr-common-49,67,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci16; name_en=Agnéby
+cldr-common-49,68,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci17; name_en=Bafing
+cldr-common-49,69,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci18; name_en=Fromager
+cldr-common-49,70,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ci19; name_en=Moyen-Cavally
+cldr-common-49,71,"legacy code of TW, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=cn71; name_en=Taiwan
+cldr-common-49,72,"legacy code of HK, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=cn91; name_en=Hong Kong SAR China
+cldr-common-49,73,"legacy code of MO, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=cn92; name_en=Macao SAR China
+cldr-common-49,74,"ISO 3166-2 code of HK, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=cnhk; name_en=Hong Kong
+cldr-common-49,75,"ISO 3166-2 code of MO, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=cnmo; name_en=Macau
+cldr-common-49,76,"ISO 3166-2 code of TW, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=cntw; name_en=Taiwan
+cldr-common-49,77,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz101; name_en=Prague 1
+cldr-common-49,78,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz102; name_en=Prague 2
+cldr-common-49,79,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz103; name_en=Prague 3
+cldr-common-49,80,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz104; name_en=Prague 4
+cldr-common-49,81,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz105; name_en=Prague 5
+cldr-common-49,82,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz106; name_en=Prague 6
+cldr-common-49,83,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz107; name_en=Prague 7
+cldr-common-49,84,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz108; name_en=Prague 8
+cldr-common-49,85,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz109; name_en=Prague 9
+cldr-common-49,86,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz110; name_en=Prague 10
+cldr-common-49,87,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz111; name_en=Prague 11
+cldr-common-49,88,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz112; name_en=Prague 12
+cldr-common-49,89,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz113; name_en=Prague 13
+cldr-common-49,90,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz114; name_en=Prague 14
+cldr-common-49,91,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz115; name_en=Prague 15
+cldr-common-49,92,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz116; name_en=Prague 16
+cldr-common-49,93,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz117; name_en=Prague 17
+cldr-common-49,94,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz118; name_en=Prague 18
+cldr-common-49,95,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz119; name_en=Prague 19
+cldr-common-49,96,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz120; name_en=Prague 20
+cldr-common-49,97,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz121; name_en=Prague 21
+cldr-common-49,98,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=cz122; name_en=Prague 22
+cldr-common-49,99,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ee44; name_en=Ida-Viru
+cldr-common-49,100,"old ISO 3166-2 code of EE-50, which has its own key ee50 and name",scope=subdivision; key=ee49
+cldr-common-49,101,"old ISO 3166-2 code of EE-52, which has its own key ee52 and name",scope=subdivision; key=ee51
+cldr-common-49,102,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ee57; name_en=Lääne
+cldr-common-49,103,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ee59; name_en=Lääne-Viru
+cldr-common-49,104,"old ISO 3166-2 code of EE-64, which has its own key ee64 and name",scope=subdivision; key=ee65
+cldr-common-49,105,"old ISO 3166-2 code of EE-68, which has its own key ee68 and name",scope=subdivision; key=ee67
+cldr-common-49,106,"old ISO 3166-2 code of EE-71, which has its own key ee71 and name",scope=subdivision; key=ee70
+cldr-common-49,107,"old ISO 3166-2 code of EE-79, which has its own key ee79 and name",scope=subdivision; key=ee78
+cldr-common-49,108,"old ISO 3166-2 code of EE-81, which has its own key ee81 and name",scope=subdivision; key=ee82
+cldr-common-49,109,"old ISO 3166-2 code of EE-87, which has its own key ee87 and name",scope=subdivision; key=ee86
+cldr-common-49,110,"ISO 3166-2 code of AX, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fi01; name_en=Åland Islands
+cldr-common-49,111,"old ISO 3166-2 code of FR-75C, which has its own key fr75c and name",scope=subdivision; key=fr75
+cldr-common-49,112,"ISO 3166-2 code of GP, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr971; name_en=Guadeloupe
+cldr-common-49,113,"ISO 3166-2 code of MQ, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr972; name_en=Martinique
+cldr-common-49,114,"ISO 3166-2 code of GF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr973; name_en=Guyane (française)
+cldr-common-49,115,"ISO 3166-2 code of RE, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr974; name_en=La Réunion
+cldr-common-49,116,"ISO 3166-2 code of YT, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fr976; name_en=Mayotte
+cldr-common-49,117,"ISO 3166-2 code of BL, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frbl; name_en=St. Barthélemy
+cldr-common-49,118,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=frcor; name_en=Corsica
+cldr-common-49,119,"the same region as the territory CP, which is mapped to FR-CP and has a name in every locale",scope=subdivision; key=frcp; name_en=Clipperton Island
+cldr-common-49,120,"legacy code of GF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frgf; name_en=French Guiana
+cldr-common-49,121,"legacy code of GP, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frgp; name_en=Guadeloupe
+cldr-common-49,122,"legacy code of GP, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frgua; name_en=Guadeloupe
+cldr-common-49,123,"legacy code of RE, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frlre; name_en=Réunion
+cldr-common-49,124,"legacy code of YT, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frmay; name_en=Mayotte
+cldr-common-49,125,"ISO 3166-2 code of MF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frmf; name_en=St. Martin
+cldr-common-49,126,"legacy code of MQ, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frmq; name_en=Martinique
+cldr-common-49,127,"ISO 3166-2 code of NC, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frnc; name_en=New Caledonia
+cldr-common-49,128,"ISO 3166-2 code of PF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frpf; name_en=French Polynesia
+cldr-common-49,129,"ISO 3166-2 code of PM, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frpm; name_en=St. Pierre & Miquelon
+cldr-common-49,130,"legacy code of RE, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frre; name_en=Réunion
+cldr-common-49,131,"ISO 3166-2 code of TF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frtf; name_en=French Southern and Antarctic Lands
+cldr-common-49,132,"ISO 3166-2 code of WF, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=frwf; name_en=Wallis & Futuna
+cldr-common-49,133,"legacy code of YT, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=fryt; name_en=Mayotte
+cldr-common-49,134,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbant; name_en=Antrim
+cldr-common-49,135,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbard; name_en=Ards
+cldr-common-49,136,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbarm; name_en=Armagh
+cldr-common-49,137,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbbla; name_en=Ballymena
+cldr-common-49,138,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbbly; name_en=Ballymoney
+cldr-common-49,139,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbbmh; name_en=Bournemouth
+cldr-common-49,140,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbbnb; name_en=Banbridge
+cldr-common-49,141,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbcgv; name_en=Craigavon
+cldr-common-49,142,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbckf; name_en=Carrickfergus
+cldr-common-49,143,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbckt; name_en=Cookstown
+cldr-common-49,144,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbclr; name_en=Coleraine
+cldr-common-49,145,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbcsr; name_en=Castlereagh
+cldr-common-49,146,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbdgn; name_en=Dungannon and South Tyrone
+cldr-common-49,147,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbdow; name_en=Down
+cldr-common-49,148,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbdry; name_en=Derry
+cldr-common-49,149,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbeaw; name_en=England and Wales
+cldr-common-49,150,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbfer; name_en=Fermanagh
+cldr-common-49,151,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbgbn; name_en=Great Britain
+cldr-common-49,152,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gblmv; name_en=Limavady
+cldr-common-49,153,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gblrn; name_en=Larne
+cldr-common-49,154,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gblsb; name_en=Lisburn
+cldr-common-49,155,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbmft; name_en=Magherafelt
+cldr-common-49,156,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbmyl; name_en=Moyle
+cldr-common-49,157,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbndn; name_en=North Down
+cldr-common-49,158,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbnta; name_en=Newtownabbey
+cldr-common-49,159,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbnth; name_en=Northamptonshire
+cldr-common-49,160,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbnym; name_en=Newry and Mourne
+cldr-common-49,161,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbomh; name_en=Omagh
+cldr-common-49,162,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbpol; name_en=Poole
+cldr-common-49,163,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbstb; name_en=Strabane
+cldr-common-49,164,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gbukm; name_en=United Kingdom
+cldr-common-49,165,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ghba; name_en=Brong-Ahafo
+cldr-common-49,166,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=glqa; name_en=Qaasuitsup
+cldr-common-49,167,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr01; name_en=Aetolia-Acarnania
+cldr-common-49,168,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr03; name_en=Boeotia
+cldr-common-49,169,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr04; name_en=Euboea
+cldr-common-49,170,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr05; name_en=Evritania
+cldr-common-49,171,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr06; name_en=Phthiotis
+cldr-common-49,172,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr07; name_en=Phocis
+cldr-common-49,173,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr11; name_en=Argolis
+cldr-common-49,174,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr12; name_en=Arcadia
+cldr-common-49,175,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr13; name_en=Achaea
+cldr-common-49,176,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr14; name_en=Ilia
+cldr-common-49,177,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr15; name_en=Corinthia
+cldr-common-49,178,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr16; name_en=Laconia
+cldr-common-49,179,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr17; name_en=Messenia
+cldr-common-49,180,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr21; name_en=Zakynthos
+cldr-common-49,181,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr22; name_en=Corfu
+cldr-common-49,182,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr23; name_en=Kefalonia
+cldr-common-49,183,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr24; name_en=Lefkada
+cldr-common-49,184,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr31; name_en=Arta
+cldr-common-49,185,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr32; name_en=Thesprotia
+cldr-common-49,186,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr33; name_en=Ioannina
+cldr-common-49,187,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr34; name_en=Preveza
+cldr-common-49,188,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr41; name_en=Karditsa
+cldr-common-49,189,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr42; name_en=Larissa
+cldr-common-49,190,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr43; name_en=Magnesia
+cldr-common-49,191,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr44; name_en=Trikala
+cldr-common-49,192,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr51; name_en=Grevena
+cldr-common-49,193,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr52; name_en=Drama
+cldr-common-49,194,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr53; name_en=Imathia
+cldr-common-49,195,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr54; name_en=Thessaloniki
+cldr-common-49,196,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr55; name_en=Kavala
+cldr-common-49,197,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr56; name_en=Kastoria
+cldr-common-49,198,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr57; name_en=Kilkis
+cldr-common-49,199,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr58; name_en=Kozani
+cldr-common-49,200,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr59; name_en=Pella
+cldr-common-49,201,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr61; name_en=Pieria
+cldr-common-49,202,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr62; name_en=Serres
+cldr-common-49,203,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr63; name_en=Florina
+cldr-common-49,204,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr64; name_en=Chalkidiki
+cldr-common-49,205,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr71; name_en=Evros
+cldr-common-49,206,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr72; name_en=Xanthi
+cldr-common-49,207,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr73; name_en=Rhodope
+cldr-common-49,208,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr81; name_en=Dodecanese
+cldr-common-49,209,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr82; name_en=Cyclades
+cldr-common-49,210,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr83; name_en=Lesbos
+cldr-common-49,211,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr84; name_en=Samos
+cldr-common-49,212,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr85; name_en=Chios
+cldr-common-49,213,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr91; name_en=Heraklion region
+cldr-common-49,214,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr92; name_en=Lasithi
+cldr-common-49,215,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr93; name_en=Rethymno
+cldr-common-49,216,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gr94; name_en=Chania
+cldr-common-49,217,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=gra1; name_en=Attica Department
+cldr-common-49,218,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtav
+cldr-common-49,219,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtbv
+cldr-common-49,220,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtcm
+cldr-common-49,221,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtcq
+cldr-common-49,222,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtes
+cldr-common-49,223,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtgu
+cldr-common-49,224,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gthu
+cldr-common-49,225,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtiz
+cldr-common-49,226,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtja
+cldr-common-49,227,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtju
+cldr-common-49,228,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtpe
+cldr-common-49,229,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtpr
+cldr-common-49,230,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtqc
+cldr-common-49,231,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtqz
+cldr-common-49,232,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtre
+cldr-common-49,233,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtsa
+cldr-common-49,234,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtsm
+cldr-common-49,235,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtso
+cldr-common-49,236,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtsr
+cldr-common-49,237,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtsu
+cldr-common-49,238,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtto
+cldr-common-49,239,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",scope=subdivision; key=gtza
+cldr-common-49,240,"old ISO 3166-2 code of IN-CG, which has its own key incg and name",scope=subdivision; key=inct; name_en=Chhattisgarh
+cldr-common-49,241,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=indd; name_en=Daman and Diu
+cldr-common-49,242,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=indn; name_en=Dadra and Nagar Haveli
+cldr-common-49,243,"old ISO 3166-2 code of IN-OD, which has its own key inod and name",scope=subdivision; key=inor
+cldr-common-49,244,"old ISO 3166-2 code of IN-TS, which has its own key ints and name",scope=subdivision; key=intg; name_en=Telangana
+cldr-common-49,245,"old ISO 3166-2 code of IN-UK, which has its own key inuk and name",scope=subdivision; key=inut; name_en=Uttarakhand
+cldr-common-49,246,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ir31; name_en=North Khorasan
+cldr-common-49,247,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ir32; name_en=Alborz
+cldr-common-49,248,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=is0; name_en=Reykjavík
+cldr-common-49,249,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isakh; name_en=Akrahreppur
+cldr-common-49,250,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isbfj; name_en=Borgarfjarðarhreppur
+cldr-common-49,251,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isblo; name_en=Blönduósbær
+cldr-common-49,252,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isdju; name_en=Djúpavogshreppur
+cldr-common-49,253,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isfld; name_en=Fljótsdalshérað
+cldr-common-49,254,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ishel; name_en=Helgafellssveit
+cldr-common-49,255,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ishut; name_en=Húnavatnshreppur
+cldr-common-49,256,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=issbh; name_en=Svalbarðshreppur
+cldr-common-49,257,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=issey; name_en=Seyðisfjarðarkaupstaður
+cldr-common-49,258,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=issku; name_en=Skútustaðahreppur
+cldr-common-49,259,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=isssf; name_en=Sveitarfélagið Skagafjörður
+cldr-common-49,260,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itao; name_en=Aosta
+cldr-common-49,261,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itci; name_en=Carbonia-Iglesias
+cldr-common-49,262,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itog; name_en=Ogliastra
+cldr-common-49,263,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itot; name_en=Olbia-Tempio
+cldr-common-49,264,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=itvs; name_en=Medio Campidano
+cldr-common-49,265,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzakm; name_en=Akmola
+cldr-common-49,266,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzakt; name_en=Aktobe
+cldr-common-49,267,"old ISO 3166-2 code of KZ-75, which has its own key kz75 and name",scope=subdivision; key=kzala
+cldr-common-49,268,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzalm; name_en=Almaty Region
+cldr-common-49,269,"old ISO 3166-2 code of KZ-71, which has its own key kz71 and name",scope=subdivision; key=kzast
+cldr-common-49,270,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzaty; name_en=Atyrau
+cldr-common-49,271,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzbay; name_en=Bayqongyr
+cldr-common-49,272,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzkar; name_en=Karagandy
+cldr-common-49,273,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzkus; name_en=Kostanay
+cldr-common-49,274,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzkzy; name_en=Kyzylorda
+cldr-common-49,275,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzman; name_en=Mangystau
+cldr-common-49,276,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzpav; name_en=Pavlodar
+cldr-common-49,277,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzsev; name_en=North Kazakhstan
+cldr-common-49,278,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzvos; name_en=East Kazakhstan
+cldr-common-49,279,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzyuz; name_en=South Kazakhstan
+cldr-common-49,280,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzzap; name_en=West Kazakhstan
+cldr-common-49,281,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=kzzha; name_en=Jambyl
+cldr-common-49,282,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv001; name_en=Aglona
+cldr-common-49,283,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv003; name_en=Aizpute
+cldr-common-49,284,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv004; name_en=Aknīste
+cldr-common-49,285,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv005; name_en=Aloja
+cldr-common-49,286,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv006; name_en=Alsunga
+cldr-common-49,287,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv008; name_en=Amata
+cldr-common-49,288,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv009; name_en=Ape
+cldr-common-49,289,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv010; name_en=Auce
+cldr-common-49,290,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv012; name_en=Babīte
+cldr-common-49,291,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv013; name_en=Baldone
+cldr-common-49,292,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv014; name_en=Baltinava
+cldr-common-49,293,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv017; name_en=Beverīna
+cldr-common-49,294,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv018; name_en=Brocēni
+cldr-common-49,295,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv019; name_en=Burtnieki
+cldr-common-49,296,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv020; name_en=Carnikava
+cldr-common-49,297,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv021; name_en=Cesvaine
+cldr-common-49,298,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv023; name_en=Cibla
+cldr-common-49,299,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv024; name_en=Dagda
+cldr-common-49,300,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv025; name_en=Daugavpils Municipality
+cldr-common-49,301,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv027; name_en=Dundaga
+cldr-common-49,302,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv028; name_en=Durbe
+cldr-common-49,303,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv029; name_en=Engure
+cldr-common-49,304,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv030; name_en=Ērgļi
+cldr-common-49,305,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv031; name_en=Garkalne
+cldr-common-49,306,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv032; name_en=Grobiņa
+cldr-common-49,307,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv034; name_en=Iecava
+cldr-common-49,308,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv035; name_en=Ikšķile
+cldr-common-49,309,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv036; name_en=Ilūkste
+cldr-common-49,310,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv037; name_en=Inčukalns
+cldr-common-49,311,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv038; name_en=Jaunjelgava
+cldr-common-49,312,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv039; name_en=Jaunpiebalga
+cldr-common-49,313,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv040; name_en=Jaunpils
+cldr-common-49,314,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv043; name_en=Kandava
+cldr-common-49,315,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv044; name_en=Kārsava
+cldr-common-49,316,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv045; name_en=Kocēni
+cldr-common-49,317,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv046; name_en=Koknese
+cldr-common-49,318,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv048; name_en=Krimulda
+cldr-common-49,319,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv049; name_en=Krustpils
+cldr-common-49,320,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv051; name_en=Ķegums
+cldr-common-49,321,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv053; name_en=Lielvārde
+cldr-common-49,322,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv055; name_en=Līgatne
+cldr-common-49,323,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv057; name_en=Lubāna
+cldr-common-49,324,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv060; name_en=Mazsalaca
+cldr-common-49,325,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv061; name_en=Mālpils
+cldr-common-49,326,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv063; name_en=Mērsrags
+cldr-common-49,327,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv064; name_en=Naukšēni
+cldr-common-49,328,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv065; name_en=Nereta
+cldr-common-49,329,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv066; name_en=Nīca
+cldr-common-49,330,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv069; name_en=Ozolnieki
+cldr-common-49,331,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv070; name_en=Pārgauja
+cldr-common-49,332,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv071; name_en=Pāvilosta
+cldr-common-49,333,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv072; name_en=Pļaviņas
+cldr-common-49,334,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv074; name_en=Priekule
+cldr-common-49,335,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv075; name_en=Priekuļi
+cldr-common-49,336,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv076; name_en=Rauna
+cldr-common-49,337,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv078; name_en=Riebiņi
+cldr-common-49,338,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv079; name_en=Roja
+cldr-common-49,339,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv081; name_en=Rucava
+cldr-common-49,340,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv082; name_en=Rugāji
+cldr-common-49,341,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv083; name_en=Rundāle
+cldr-common-49,342,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv084; name_en=Rūjiena
+cldr-common-49,343,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv085; name_en=Sala
+cldr-common-49,344,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv086; name_en=Salacgrīva
+cldr-common-49,345,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv090; name_en=Sēja
+cldr-common-49,346,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv092; name_en=Skrīveri
+cldr-common-49,347,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv093; name_en=Skrunda
+cldr-common-49,348,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv095; name_en=Stopiņi
+cldr-common-49,349,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv096; name_en=Strenči
+cldr-common-49,350,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv098; name_en=Tērvete
+cldr-common-49,351,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv100; name_en=Vaiņode
+cldr-common-49,352,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv103; name_en=Vārkava
+cldr-common-49,353,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv104; name_en=Vecpiebalga
+cldr-common-49,354,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv105; name_en=Vecumnieki
+cldr-common-49,355,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv107; name_en=Viesīte
+cldr-common-49,356,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv108; name_en=Viļaka
+cldr-common-49,357,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv109; name_en=Viļāni
+cldr-common-49,358,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lv110; name_en=Zilupe
+cldr-common-49,359,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lvjkb; name_en=Jēkabpils
+cldr-common-49,360,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=lvvmr; name_en=Valmiera
+cldr-common-49,361,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ma13; name_en=Souss-Massa-Drâa
+cldr-common-49,362,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ma14; name_en=Guelmim-Es Semara
+cldr-common-49,363,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ma15; name_en=Laâyoune-Boujdour-Sakia El Hamra
+cldr-common-49,364,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=ma16; name_en=Oued Ed-Dahab-Lagouira
+cldr-common-49,365,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mammd; name_en=Marrakech-Medina
+cldr-common-49,366,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mammn; name_en=Marrakech-Menara
+cldr-common-49,367,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=masyb; name_en=Sidi Youssef Ben Ali
+cldr-common-49,368,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk01; name_en=Aerodrom
+cldr-common-49,369,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk02
+cldr-common-49,370,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk03
+cldr-common-49,371,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk04
+cldr-common-49,372,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk05
+cldr-common-49,373,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk06
+cldr-common-49,374,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk07
+cldr-common-49,375,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk08
+cldr-common-49,376,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk09; name_en=Butel
+cldr-common-49,377,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk10
+cldr-common-49,378,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk11
+cldr-common-49,379,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk12
+cldr-common-49,380,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk13
+cldr-common-49,381,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk14
+cldr-common-49,382,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk15; name_en=Vraneštica
+cldr-common-49,383,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk16
+cldr-common-49,384,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk17; name_en=Gazi Baba
+cldr-common-49,385,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk18
+cldr-common-49,386,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk19
+cldr-common-49,387,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk20
+cldr-common-49,388,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk21
+cldr-common-49,389,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk22; name_en=Debarca
+cldr-common-49,390,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk23
+cldr-common-49,391,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk24
+cldr-common-49,392,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk25
+cldr-common-49,393,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk26
+cldr-common-49,394,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk27
+cldr-common-49,395,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk28; name_en=Drugovo
+cldr-common-49,396,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk29; name_en=Gjorče Petrov
+cldr-common-49,397,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk30
+cldr-common-49,398,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk31; name_en=Zajas
+cldr-common-49,399,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk32
+cldr-common-49,400,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk33
+cldr-common-49,401,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk34
+cldr-common-49,402,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk35
+cldr-common-49,403,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk36
+cldr-common-49,404,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk37
+cldr-common-49,405,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk38; name_en=Karpoš
+cldr-common-49,406,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk39; name_en=Kisela Voda
+cldr-common-49,407,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk40
+cldr-common-49,408,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk41
+cldr-common-49,409,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk42
+cldr-common-49,410,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk43
+cldr-common-49,411,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk44
+cldr-common-49,412,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk45
+cldr-common-49,413,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk46
+cldr-common-49,414,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk47
+cldr-common-49,415,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk48
+cldr-common-49,416,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk49
+cldr-common-49,417,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk50; name_en=Mavrovo and Rostuša
+cldr-common-49,418,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk51
+cldr-common-49,419,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk52
+cldr-common-49,420,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk53
+cldr-common-49,421,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk54
+cldr-common-49,422,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk55
+cldr-common-49,423,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk56
+cldr-common-49,424,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk57; name_en=Oslomej
+cldr-common-49,425,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk58
+cldr-common-49,426,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk59
+cldr-common-49,427,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk60
+cldr-common-49,428,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk61
+cldr-common-49,429,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk62
+cldr-common-49,430,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk63
+cldr-common-49,431,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk64
+cldr-common-49,432,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk65
+cldr-common-49,433,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk66
+cldr-common-49,434,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk67
+cldr-common-49,435,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk68; name_en=Saraj
+cldr-common-49,436,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk69
+cldr-common-49,437,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk70
+cldr-common-49,438,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk71
+cldr-common-49,439,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk72
+cldr-common-49,440,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk73
+cldr-common-49,441,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk74
+cldr-common-49,442,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk75
+cldr-common-49,443,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk76
+cldr-common-49,444,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk77; name_en=Centar
+cldr-common-49,445,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk78
+cldr-common-49,446,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk79; name_en=Čair
+cldr-common-49,447,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk80
+cldr-common-49,448,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk81
+cldr-common-49,449,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk82
+cldr-common-49,450,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk83
+cldr-common-49,451,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk84; name_en=Šuto Orizari
+cldr-common-49,452,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mk85; name_en=Skopje
+cldr-common-49,453,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mubr; name_en=Beau-Bassin Rose-Hill
+cldr-common-49,454,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mucu; name_en=Curepipe
+cldr-common-49,455,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mupu; name_en=Port Louis
+cldr-common-49,456,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=muqb; name_en=Quatre Bornes
+cldr-common-49,457,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=muvp; name_en=Vacoas-Phoenix
+cldr-common-49,458,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvce; name_en=Central Province
+cldr-common-49,459,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvnc; name_en=North Central Province
+cldr-common-49,460,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvno; name_en=North Province
+cldr-common-49,461,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvsc; name_en=South Central Province
+cldr-common-49,462,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvsu; name_en=South Province
+cldr-common-49,463,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvun; name_en=Upper North Province
+cldr-common-49,464,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mvus; name_en=Upper South Province
+cldr-common-49,465,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=mxdif; name_en=Mexico City
+cldr-common-49,466,"ISO 3166-2 code of AW, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=nlaw; name_en=Aruba
+cldr-common-49,467,"ISO 3166-2 code of CW, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=nlcw; name_en=Curaçao
+cldr-common-49,468,"ISO 3166-2 code of SX, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=nlsx; name_en=Sint Maarten
+cldr-common-49,469,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no01; name_en=Østfold
+cldr-common-49,470,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no02; name_en=Akershus
+cldr-common-49,471,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no04; name_en=Hedmark
+cldr-common-49,472,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no05; name_en=Oppland
+cldr-common-49,473,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no06; name_en=Buskerud
+cldr-common-49,474,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no07; name_en=Vestfold
+cldr-common-49,475,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no08; name_en=Telemark
+cldr-common-49,476,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no09; name_en=Aust-Agder
+cldr-common-49,477,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no10; name_en=Vest-Agder
+cldr-common-49,478,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no12; name_en=Hordaland
+cldr-common-49,479,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no14; name_en=Sogn og Fjordane
+cldr-common-49,480,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no16; name_en=Sør-Trøndelag
+cldr-common-49,481,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no17; name_en=Nord-Trøndelag
+cldr-common-49,482,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no19; name_en=Troms
+cldr-common-49,483,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=no20; name_en=Finnmark
+cldr-common-49,484,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np1; name_en=Central
+cldr-common-49,485,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np2; name_en=Madhya Pashchimanchal
+cldr-common-49,486,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np3; name_en=Western
+cldr-common-49,487,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np4; name_en=Purwanchal
+cldr-common-49,488,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=np5; name_en=Sudur Pashchimanchal
+cldr-common-49,489,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npba; name_en=Bagmati
+cldr-common-49,490,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npbh; name_en=Bheri
+cldr-common-49,491,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npdh; name_en=Dhawalagiri
+cldr-common-49,492,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npga; name_en=Gandaki
+cldr-common-49,493,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npja; name_en=Janakpur
+cldr-common-49,494,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npka; name_en=Karnali
+cldr-common-49,495,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npko; name_en=Kosi
+cldr-common-49,496,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=nplu; name_en=Lumbini
+cldr-common-49,497,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npma; name_en=Mahakali
+cldr-common-49,498,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npme; name_en=Mechi
+cldr-common-49,499,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npna; name_en=Narayani
+cldr-common-49,500,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npra; name_en=Rapti
+cldr-common-49,501,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npsa; name_en=Sagarmatha
+cldr-common-49,502,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=npse; name_en=Seti
+cldr-common-49,503,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=phmag; name_en=Maguindanao
+cldr-common-49,504,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=pkta; name_en=Federally Administered Tribal Areas
+cldr-common-49,505,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),scope=subdivision; key=sts; name_en=São Tomé
+cldr-common-49,506,"ISO 3166-2 code of AS, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usas; name_en=American Samoa
+cldr-common-49,507,"ISO 3166-2 code of GU, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usgu; name_en=Guam
+cldr-common-49,508,"ISO 3166-2 code of MP, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usmp; name_en=Northern Mariana Islands
+cldr-common-49,509,"ISO 3166-2 code of PR, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=uspr; name_en=Puerto Rico
+cldr-common-49,510,"ISO 3166-2 code of UM, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usum; name_en=U.S. Outlying Islands
+cldr-common-49,511,"ISO 3166-2 code of VI, an ISO 3166-1 country in mundi: the name of the territory is the only value",scope=subdivision; key=usvi; name_en=U.S. Virgin Islands
+cldr-common-49,512,"old ISO 3166-2 code of ZA-GP, which has its own key zagp and name",scope=subdivision; key=zagt
+cldr-common-49,513,"old ISO 3166-2 code of ZA-KZN, which has its own key zakzn and name",scope=subdivision; key=zanl

@@ -73,6 +73,7 @@ class World:
             "pt": {"gbeng": "Inglaterra"},
             "pt-PT": {"gbeng": "Inglaterra"},
         }
+        self.draft = "provisional"
         self.currencies: dict[str, list[dict[str, dict[str, str]]]] = {
             "BR": [
                 currency("BRL", _from="1994-07-01"),
@@ -124,18 +125,32 @@ class World:
             members[f"cldr-localenames-full/main/{locale}/territories.json"] = {
                 "main": {locale: {"localeDisplayNames": {"territories": names}}}
             }
-        for locale, names in self.subdivisions.items():
-            file = f"{locale.replace('-', '_')}.json"
-            members[f"cldr-subdivisions-full/subdivisions/{locale}/{file}"] = {
-                "subdivisions": {"localeDisplayNames": {"subdivisions": names}}
-            }
         with zipfile.ZipFile(path, "w") as archive:
             for name, data in members.items():
                 archive.writestr(name, json.dumps(data, ensure_ascii=False))
         return path
 
+    def common_path(self) -> Path:
+        """The XML zip; a name that is not English has the status ``self.draft``."""
+        path = self.folder / "common.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            for locale, names in self.subdivisions.items():
+                draft = "" if locale == "en" else f' draft="{self.draft}"'
+                items = "".join(
+                    f'<subdivision type="{key}"{draft}>{name}</subdivision>'
+                    for key, name in names.items()
+                )
+                archive.writestr(
+                    f"common/subdivisions/{locale.replace('-', '_')}.xml",
+                    '<?xml version="1.0" encoding="UTF-8" ?>\n'
+                    '<!DOCTYPE ldml SYSTEM "../../common/dtd/ldml.dtd">\n'
+                    "<ldml><localeDisplayNames><subdivisions>"
+                    f"{items}</subdivisions></localeDisplayNames></ldml>",
+                )
+        return path
+
     def release(self) -> Any:
-        return self.prepare.read_release(self.zip_path())
+        return self.prepare.read_release(self.zip_path(), self.common_path())
 
     def run(self) -> Any:
         self.write_csv(
@@ -250,6 +265,31 @@ def test_a_subdivision_has_a_name_only_in_the_locales_that_translate_it(make: Wo
     assert cell(tables, "names", "GB-ENG", "name_pt") == "Inglaterra"
     assert cell(tables, "names", "GB-ENG", "name_pt_pt") == "Inglaterra"
     assert cell(tables, "names", "GB-ENG", "name_es") is None
+
+
+def test_a_provisional_name_is_kept_with_the_source_of_the_xml(make: World) -> None:
+    make.subdivisions["pt"]["brsp"] = "São Paulo"
+    tables = make.tables()
+    assert cell(tables, "names", "BR-SP", "name_pt") == "São Paulo"
+    source = dict(zip(tables["_prov"]["prov"], tables["_prov"]["source_id"], strict=True))
+    prov = dict(zip(tables["names"]["id"], tables["names"]["_prov"], strict=True))
+    assert source[prov["BR-SP"]] == "cldr-common-49"
+    assert source[prov["BR"]] == "cldr-49.0.0"
+
+
+def test_an_unknown_draft_status_fails(make: World) -> None:
+    make.draft = "unconfirmed"
+    make.fails("pt.xml: gbeng: the draft status 'unconfirmed' is not known")
+
+
+def test_the_mark_of_a_repeated_name_is_taken_out(make: World) -> None:
+    make.subdivisions["en"]["brsp"] = "São Paulo²"
+    assert cell(make.tables(), "names", "BR-SP", "name_en") == "São Paulo"
+
+
+def test_a_source_without_the_english_subdivisions_fails(make: World) -> None:
+    del make.subdivisions["en"]
+    make.fails("common/subdivisions/en.xml: not in the source")
 
 
 def test_a_name_that_is_the_code_is_missing(make: World) -> None:
@@ -373,7 +413,7 @@ def test_the_dropped_keys_are_rows_with_the_reason_and_the_name(make: World) -> 
     rows = make.tables()["_dropped"].sort_values("row").to_dict("records")
     assert [(r["source_id"], r["row"], r["reason"], r["raw"]) for r in rows] == [
         (
-            "cldr-49.0.0",
+            "cldr-common-49",
             1,
             "dual identity of PR",
             "scope=subdivision; key=uspr; name_en=Puerto Rico",
@@ -386,9 +426,10 @@ def test_the_dropped_keys_are_rows_with_the_reason_and_the_name(make: World) -> 
 def test_the_provenance_is_the_release_date(make: World) -> None:
     prov = make.tables()["_prov"]
     assert prov.to_dict("records") == [
-        {"prov": 1, "source_id": "cldr-49.0.0", "ref": "2026-10-21", "method": "observed"}
+        {"prov": 1, "source_id": "cldr-49.0.0", "ref": "2026-10-21", "method": "observed"},
+        {"prov": 2, "source_id": "cldr-common-49", "ref": "2026-10-21", "method": "observed"},
     ]
-    assert set(make.tables()["names"]["_prov"]) == {1}
+    assert set(make.tables()["names"]["_prov"]) == {1, 2}
 
 
 #
@@ -521,7 +562,7 @@ def test_a_territory_with_a_key_that_is_not_known_fails(make: World) -> None:
         for name, data in members.items():
             archive.writestr(name, data)
     with pytest.raises(make.prepare.PrepareError, match="territoryInfo CH: the key _color"):
-        make.prepare.read_release(path)
+        make.prepare.read_release(path, make.common_path())
 
 
 def test_the_currency_and_language_keys_are_mapped_like_the_names(make: World) -> None:
