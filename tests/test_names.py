@@ -60,6 +60,7 @@ def test_first_party_table_rows() -> None:
         "wpp": "mundi-data-un",
         "wesp": "mundi-data-un",
         "hdr": "mundi-data-un",
+        "wup": "mundi-data-un",
         "dtb": "mundi-data-ibge",
         "ibgepop": "mundi-data-ibge",
         "ibgegdp": "mundi-data-ibge",
@@ -76,6 +77,8 @@ def test_first_party_table_rows() -> None:
         assert _firstparty.distribution_of(provider) == distribution
     assert _firstparty.distribution_of("nobody") is None
     assert _firstparty.owner_of_system("XX-WESP") == "wesp"
+    assert _firstparty.owner_of_system("XX-WUP") == "wup"
+    assert _firstparty.FIRST_PARTY["wup"].systems == ("XX-WUP",)
     assert _firstparty.owner_of_system("BR-MUN") == "dtb"
     assert _firstparty.owner_of_system("BR-MACSUS") == "susterr"
     assert _firstparty.FIRST_PARTY["dtb"].systems == (
