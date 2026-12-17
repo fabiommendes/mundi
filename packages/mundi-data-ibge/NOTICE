@@ -12,5 +12,9 @@ this package.
 - ibgepop: IBGE, Estimativas de População, SIDRA table 6579, 2001 to 2026, from the IBGE
   aggregates API. Modified by mundi: codes turned into region ids; the figures are as
   published. The same terms as dtb.
+- ibgegdp: IBGE, Produto Interno Bruto dos Municípios, SIDRA table 5938, 2002 to 2023, from the
+  IBGE aggregates API. Modified by mundi: codes turned into region ids, thousands of reais
+  turned into reais (times 1000); the figures are otherwise as published. The same terms as
+  dtb.
 
 `mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

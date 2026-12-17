@@ -10,6 +10,18 @@ IBGE data for [mundi](https://github.com/fabiommendes/mundi):
 - `ibgepop`: the yearly population estimates (Estimativas de População, SIDRA table 6579)
   of Brazil, the macro-regions, the states and the municipalities, 2001 to 2026. There is no
   estimate for 2007, 2010, 2022 and 2023.
+- `ibgegdp`: the GDP of Brazil, the macro-regions, the states and the municipalities, 2002 to
+  2023 (Produto Interno Bruto dos Municípios, SIDRA table 5938, reference 2010): `gdp`,
+  `taxes_on_products`, `gva` (gross value added) and its four parts, `gva_agriculture`,
+  `gva_industry`, `gva_services` (without public administration) and
+  `gva_public_administration`. Values are in reais at current prices, so years do not compare
+  without a deflator. The source gives thousands of reais, so every value is a multiple of 1000.
+  Negative taxes and value added are real and are kept. A municipality has no value before its
+  first year. In 2022 and 2023 the source holds the GDP only: the other columns are missing
+  for those years, and without `year=` they hold 2021, the latest year with a figure. The levels
+  add up within the rounding of the source: municipalities to their state by up to R$ 24,000,
+  states to macro-regions and those to Brazil by up to R$ 2,000. IBGE revises past years (the
+  API dates 2021 to 2023 at 2025-12-19), so the last years can still change.
 
 ```python
 import mundi
@@ -21,6 +33,7 @@ mundi.region("BR")["censo2022.population"]  # 203080756, on 1 August 2022
 
 mundi.region("BR-MUN:5300108")["ibgepop.population"]                    # the latest year
 mundi.select(["ibgepop.population"], ["BR-DF"], year=range(2001, 2027))  # the series
+mundi.select(["ibgegdp.gdp"], ["BR-MUN:5300108"], year=2021)  # R$ 286,943,782,000, current prices
 ```
 
 The code is MIT; the data keeps the terms of its source, see `NOTICE`. IBGE does not
