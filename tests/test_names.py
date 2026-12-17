@@ -70,6 +70,7 @@ def test_first_party_table_rows() -> None:
         "wdi": "mundi-data-worldbank",
         "wgi": "mundi-data-worldbank",
         "factbook": "mundi-data-factbook",
+        "cldr": "mundi-data-unicode",
     }
     for provider, distribution in expected.items():
         assert _firstparty.distribution_of(provider) == distribution

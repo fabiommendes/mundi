@@ -1,0 +1,24 @@
+# Raw input of the `cldr` provider (ADR 0012). Only `prepare.py` reads it; the hatch hook records
+# this row in `_mundi_sources` and never downloads anything.
+#
+# This is the JSON release of CLDR 49 (2026-10-21) that the Unicode Consortium publishes at
+# https://github.com/unicode-org/cldr-json. The `-full` zip holds every locale; `prepare.py`
+# reads it without extracting it. The URL redirects from github.com to
+# release-assets.githubusercontent.com.
+#
+# Licence: the Unicode License v3 covers the data files. The LICENSE file inside the zip also
+# restricts the text of UTS #35, which this package does not ship. The full licence is in
+# the LICENSE file of the package, as the licence asks.
+[[source]]
+name = "cldr-49.0.0"
+publisher = "Unicode Consortium"
+dataset = "Common Locale Data Repository (CLDR), JSON"
+revision = "49.0.0"
+url = "https://github.com/unicode-org/cldr-json/releases/download/49.0.0/cldr-49.0.0-json-full.zip"
+sha256 = "3b1f5d684d29c541d3acf91fe834b3fe36ae0f34775e3ee50e93558bf14ca174"
+retrieved = "2026-12-17"
+license = "Unicode-3.0"
+license_status = "attribution-required"
+attribution = "Copyright (c) 1991-2026 Unicode, Inc. Data from the Unicode Common Locale Data Repository (CLDR), version 49, distributed under the Unicode License v3."
+encoding = "utf-8"
+kind = "http"

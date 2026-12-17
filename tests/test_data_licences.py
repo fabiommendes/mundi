@@ -28,6 +28,11 @@ PACKAGES = Path(__file__).parent.parent / "packages"
             ["World Development Indicators", "Worldwide Governance Indicators", "CC BY 4.0"],
         ),
         ("mundi-data-factbook", "CC0-1.0", ["World Factbook", "CC0 1.0"]),
+        (
+            "mundi-data-unicode",
+            "Unicode-3.0",
+            ["Common Locale Data Repository", "Unicode License v3"],
+        ),
     ],
 )
 def test_a_data_package_declares_and_credits_its_sources(

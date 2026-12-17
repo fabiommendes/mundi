@@ -1,0 +1,22 @@
+# Edited by hand: a key of CLDR that has no region. Read by prepare.py, which fails when a key of
+# the source has no region and is not here, and when a key here is not in the source. The rows
+# are shipped as _dropped.
+primary_key = ["scope", "key"]
+
+[[columns]]
+name = "scope"
+dtype = "string"
+nullable = false
+doc = "territory (territories, currencyData, territoryInfo) or subdivision (subdivisions)."
+
+[[columns]]
+name = "key"
+dtype = "string"
+nullable = false
+doc = "The key as CLDR writes it: EU or alsh."
+
+[[columns]]
+name = "reason"
+dtype = "string"
+nullable = false
+doc = "Why the key has no region."

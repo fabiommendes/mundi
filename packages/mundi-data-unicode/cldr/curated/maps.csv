@@ -1,0 +1,13 @@
+scope,key,id,note,_prov
+territory,002,XAF,The continent Africa of the spine has the same name and extent.,1
+territory,002,XX-M49:002,The M49 area Africa.,1
+territory,003,XNA,"The continent North America of the spine is the CLDR territory 003 (the M49 areas 013, 021 and 029).",1
+territory,005,XSA,The continent South America of the spine has the same name and extent.,1
+territory,005,XX-M49:005,The M49 area South America.,1
+territory,009,XOC,The continent Oceania of the spine has the same name and extent.,1
+territory,009,XX-M49:009,The M49 area Oceania.,1
+territory,142,XAS,The continent Asia of the spine has the same name and extent.,1
+territory,142,XX-M49:142,The M49 area Asia.,1
+territory,150,XEU,The continent Europe of the spine has the same name and extent.,1
+territory,150,XX-M49:150,The M49 area Europe.,1
+territory,CP,FR-CP,"Clipperton Island: CP has no ISO 3166-1 code and is FR-CP, a subdivision of France, in the spine (ADR 0005).",1
