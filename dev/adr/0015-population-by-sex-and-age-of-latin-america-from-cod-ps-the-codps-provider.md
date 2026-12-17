@@ -33,3 +33,13 @@ A provider `codps` in `mundi-data-un`, because OCHA and UNFPA are part of the Un
 - 19 countries get population by sex and age for their states and provinces.
 - The figures are projections made by or with the national offices, some from a census of 2010 (Argentina, Ecuador). Newer censuses come with the packages by country.
 - The files on HDX may be replaced at the same address. The sha256 in `sources.toml` makes that visible.
+
+---
+by: Coordinator
+
+Built and reviewed on 2026-12-17: 370 rows, equal to the source files in every cell (36,260 compared with a separate script).
+
+- Panama is a census count too, not only Venezuela: the metadata of its file says "Census enumeration", and the count was from 8 January to 6 March 2023. The title on HDX says "projected" and is wrong. It is in the `census_` columns.
+- Guatemala, Honduras and Uruguay have the tag "Census" on HDX, but the metadata of the files says "Population projection". They are in the projection columns.
+- The federal dependencies of Venezuela (`VE-W`) are not in the file.
+- In Paraguay the published total is 2,113 persons more than female plus male, and in Uruguay the age groups add up to about 170 persons less than the total. The figures are shipped as published, and the gaps are rows of `curated/exceptions.csv`.

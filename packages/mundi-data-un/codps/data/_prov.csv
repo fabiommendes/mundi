@@ -25,8 +25,8 @@ prov,source_id,ref,method
 24,codps-mex-adm1,2024-12-31,projected
 25,codps-nic-adm0,2020-12-31,projected
 26,codps-nic-adm1,2020-12-31,projected
-27,codps-pan-adm0,2023-12-31,observed
-28,codps-pan-adm1,2023-12-31,observed
+27,codps-pan-adm0,2023-01-08,observed
+28,codps-pan-adm1,2023-01-08,observed
 29,codps-per-adm0,2024-12-31,projected
 30,codps-per-adm1,2024-12-31,projected
 31,codps-pry-adm0,2023-12-31,projected

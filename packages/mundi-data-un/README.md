@@ -137,8 +137,12 @@ mundi.select(["codps.census_population"], ["VE", "PA"])
 mundi.provenance("codps.population", ["AR"])  # reference date and method
 ```
 
+The count of Panama leaves out 137,792 people that the office added from administrative records,
+without their sex, age or place.
+
 **The reference years differ by country** (`mundi.provenance` gives them in `ref`; the files give
-a year, so `ref` is the last day of it, except for Venezuela, whose census has a reference date):
+a year, so `ref` is the last day of it, except for the censuses: the reference date in Venezuela, and
+the first day of the count, 8 January to 6 March 2023, in Panama):
 
 | Year | Countries |
 | --- | --- |

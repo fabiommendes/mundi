@@ -212,7 +212,7 @@ def test_provenance_gives_the_method_and_the_reference_date(world: None) -> None
     assert [str(d)[:10] for d in p["ref"]] == ["2021-12-31", "2020-12-31"]
     v = mundi.provenance("codps.census_population", ["VE", "PA"])
     assert v["method"].tolist() == ["observed", "observed"]
-    assert [str(d)[:10] for d in v["ref"]] == ["2011-10-30", "2023-12-31"]
+    assert [str(d)[:10] for d in v["ref"]] == ["2011-10-30", "2023-01-08"]
     assert p["license"].iloc[0] == "CC BY 3.0 IGO"
     assert "Humanitarian Data Exchange" in p["attribution"].iloc[0]
 

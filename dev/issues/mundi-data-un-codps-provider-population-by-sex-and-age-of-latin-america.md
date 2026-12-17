@@ -1,6 +1,6 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m8, data]
 relatedTo: [0015-population-by-sex-and-age-of-latin-america-from-cod-ps-the-codps-provider, census-and-household-survey-sources-by-country]
 kind: task
@@ -8,6 +8,7 @@ priority: high
 milestone: M8
 created: 2026-12-17
 creator: Coordinator
+closed: 2026-12-17
 ---
 
 # mundi-data-un: codps provider, population by sex and age of Latin America
