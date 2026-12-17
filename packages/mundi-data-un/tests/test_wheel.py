@@ -55,6 +55,8 @@ def test_the_wheel_ships_only_the_code_and_the_built_file(wheel: Path) -> None:
     package = [n for n in names if n.startswith("mundi_data_un/")]
     assert package == [
         "mundi_data_un/__init__.py",
+        "mundi_data_un/hdr/__init__.py",
+        "mundi_data_un/hdr/data.sqlite",
         "mundi_data_un/py.typed",
         "mundi_data_un/wesp/__init__.py",
         "mundi_data_un/wesp/data.sqlite",
@@ -82,6 +84,7 @@ def test_entry_point_metadata_and_inputs(wheel: Path, tmp_path: Path) -> None:
         (tmp_path / "data.sqlite").write_bytes(archive.read(MEMBER))
     assert "[mundi.data]" in text
     assert "wesp = mundi_data_un.wesp" in text and "wpp = mundi_data_un.wpp" in text
+    assert "hdr = mundi_data_un.hdr" in text
     requires = sorted(line for line in info.splitlines() if line.startswith("Requires-Dist"))
     assert requires == [
         "Requires-Dist: mundi-spine>=2026.11.0",
@@ -92,6 +95,9 @@ def test_entry_point_metadata_and_inputs(wheel: Path, tmp_path: Path) -> None:
     with zipfile.ZipFile(wheel) as archive:
         (tmp_path / "wpp.sqlite").write_bytes(archive.read(WPP_MEMBER))
     assert read_meta(tmp_path / "wpp.sqlite")["provider"] == "wpp"
+    with zipfile.ZipFile(wheel) as archive:
+        (tmp_path / "hdr.sqlite").write_bytes(archive.read("mundi_data_un/hdr/data.sqlite"))
+    assert read_meta(tmp_path / "hdr.sqlite")["provider"] == "hdr"
     check_metadata(wheel, root=ROOT)
 
 

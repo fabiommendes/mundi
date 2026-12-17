@@ -14,7 +14,11 @@ PACKAGES = Path(__file__).parent.parent / "packages"
     ("package", "licence", "credited"),
     [
         ("mundi-spine", "LGPL-2.1-only", ["pycountry", "iso-codes", "M49"]),
-        ("mundi-data-un", "CC-BY-3.0-IGO", ["World Population Prospects", "All rights reserved"]),
+        (
+            "mundi-data-un",
+            "CC-BY-3.0-IGO",
+            ["World Population Prospects", "Human Development Report", "All rights reserved"],
+        ),
         ("mundi-data-ibge", "LicenseRef-IBGE", ["Divisão Territorial Brasileira", "CC BY-ND 3.0"]),
         ("mundi-data-datasus", "LicenseRef-DATASUS", ["Base Territorial", "CC BY-ND 3.0"]),
         ("mundi-data-naturalearth", "LicenseRef-NaturalEarth", ["Natural Earth", "public domain"]),

@@ -11,5 +11,14 @@ under its own terms. The United Nations does not endorse this package.
   Copyright (c) United Nations, 2026. All rights reserved. mundi ships the country
   classifications of the annex, transcribed by hand, and none of its text. The MIT
   licence does not apply to them.
+- hdr: UNDP (United Nations Development Programme). 2026. Human Development Report 2026 -
+  Thriving Together: Advancing Human Development on a Shared Path for People and Nature. New
+  York. Composite indices, complete time series 1990-2025
+  (https://hdr.undp.org/data-center/documentation-and-downloads), made available under a
+  Creative Commons license CC BY 3.0 IGO (https://creativecommons.org/licenses/by/3.0/igo/)
+  and the terms of use of UNDP (https://hdr.undp.org/terms-use). Modified by mundi: a selection
+  of 11 indicators, with the groups of countries left out except the World, the ranks and
+  groups of 2025, and the most recent value of each indicator taken from the series. The
+  values are the ones of the source. UNDP does not endorse this package.
 
 `mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mundi-data-un"
-version = "2026.11.0"
-description = "United Nations data (WPP, WESP) for mundi."
+version = "2026.12.0"
+description = "United Nations data (WPP, WESP, HDR) for mundi."
 license = "MIT AND CC-BY-3.0-IGO AND LicenseRef-UN-WESP-2026"
 license-files = ["LICENSE*", "NOTICE"]
 readme = "README.md"
@@ -25,6 +25,7 @@ Homepage = "https://github.com/fabiommendes/mundi"
 [project.entry-points."mundi.data"]
 wpp = "mundi_data_un.wpp"
 wesp = "mundi_data_un.wesp"
+hdr = "mundi_data_un.hdr"
 
 [tool.uv.sources]
 mundi = { workspace = true }
@@ -32,7 +33,8 @@ mundi-build = { workspace = true }
 mundi-spine = { workspace = true }
 
 # The editable build reads the committed tables, so uv must rebuild when they change. The
-# inputs of `wpp` live under `wpp/` because the two providers cannot nest their input folders.
+# inputs of `wpp` and `hdr` live under their own folders because the providers cannot nest their
+# input folders.
 [tool.uv]
 cache-keys = [
     { file = "pyproject.toml" },
@@ -42,6 +44,9 @@ cache-keys = [
     { file = "wpp/sources.toml" },
     { file = "wpp/schema/*.schema.toml" },
     { file = "wpp/data/*.csv" },
+    { file = "hdr/sources.toml" },
+    { file = "hdr/schema/*.schema.toml" },
+    { file = "hdr/data/*.csv" },
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -87,3 +92,12 @@ import_package = "mundi_data_un.wpp"
 schema_dir = "wpp/schema"
 data_dir = "wpp/data"
 sources = "wpp/sources.toml"
+
+[[tool.mundi.providers]]
+provider = "hdr"
+import_package = "mundi_data_un.hdr"
+schema_dir = "hdr/schema"
+data_dir = "hdr/data"
+sources = "hdr/sources.toml"
+# 10 groups of the report without a region, apart from the World (0.0011); see curated/entities.csv.
+dropped_thresholds = { "hdr-2026" = 0.0011 }
