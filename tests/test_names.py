@@ -59,6 +59,7 @@ def test_first_party_table_rows() -> None:
     expected = {
         "wpp": "mundi-data-un",
         "wesp": "mundi-data-un",
+        "hdr": "mundi-data-un",
         "dtb": "mundi-data-ibge",
         "ibgepop": "mundi-data-ibge",
         "censo2022": "mundi-data-ibge",

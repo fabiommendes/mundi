@@ -35,6 +35,7 @@ FIRST_PARTY: Mapping[str, FirstParty] = _rows(
     FirstParty("mundi", "mundi-spine", ("XX-M49",)),
     FirstParty("wpp", "mundi-data-un"),
     FirstParty("wesp", "mundi-data-un", ("XX-WESP",)),
+    FirstParty("hdr", "mundi-data-un"),
     FirstParty(
         "dtb",
         "mundi-data-ibge",

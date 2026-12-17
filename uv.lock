@@ -210,7 +210,7 @@ requires-dist = [
 
 [[package]]
 name = "mundi-data-un"
-version = "2026.11.0"
+version = "2026.12.0"
 source = { editable = "packages/mundi-data-un" }
 dependencies = [
     { name = "mundi" },

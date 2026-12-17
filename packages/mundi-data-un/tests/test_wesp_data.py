@@ -1,5 +1,6 @@
 """The built ``wesp`` file against the real spine (ADR 0008, C0013.4)."""
 
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -29,7 +30,10 @@ def test_the_build_passes_validation_without_warnings(
 ) -> None:
     assert build_warnings == []
     meta = read_built_meta(wesp_file)
-    assert meta["provider"] == "wesp" and meta["built_against_spine"] == meta["data_version"]
+    project = tomllib.loads((Path(__file__).parent.parent / "pyproject.toml").read_text("utf-8"))
+    assert meta["provider"] == "wesp"
+    assert meta["data_version"] == project["project"]["version"]
+    assert meta["built_against_spine"] == project["tool"]["mundi"]["spine_version"]
 
 
 def test_verify_is_clean_with_the_spine_and_wesp(spine_file: Path, wesp_file: Path) -> None:
