@@ -222,7 +222,8 @@ def test_the_values_have_the_range_of_their_unit(series: pd.DataFrame) -> None:
     life: Any = series["hdr.life_expectancy"].dropna()
     assert (life.min(), life.idxmin()) == (12.158, ("RW", 1994))
     assert life.max() < 90
-    assert series["hdr.gni_per_capita_ppp"].dropna().min() > 100
+    income: Any = series["hdr.gni_per_capita_ppp"].dropna()
+    assert income.min() > 100
 
 
 def test_the_committed_files_follow_the_curated_tables(hdr_prepare_module: ModuleType) -> None:

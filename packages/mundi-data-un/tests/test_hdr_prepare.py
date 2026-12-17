@@ -149,7 +149,7 @@ def test_the_ranking_has_the_rank_and_the_group_of_2025(make: World) -> None:
 
 
 def test_the_levels_of_the_group_run_from_the_highest(make: World) -> None:
-    dtype = make.run()["ranking"]["hdi_group"].dtype
+    dtype: Any = make.run()["ranking"]["hdi_group"].dtype
     assert list(dtype.categories) == ["very_high", "high", "medium", "low"]
 
 
