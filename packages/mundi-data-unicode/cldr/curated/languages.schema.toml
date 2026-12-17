@@ -1,0 +1,21 @@
+# Edited by hand: the locales that become a column name_<locale> of table names. prepare.py checks
+# the table against the rule in shipped_locales (the base languages with modern coverage in CLDR
+# plus pt-PT, es-419, zh-Hant and sr-Latn, ADR 0014); it is not shipped.
+primary_key = ["locale"]
+
+[[columns]]
+name = "locale"
+dtype = "string"
+nullable = false
+doc = "Locale of CLDR, as in the folder names of the JSON package."
+
+[[columns]]
+name = "language"
+dtype = "string"
+nullable = false
+doc = "English name of the language; must be the one of CLDR when CLDR has it."
+
+[[columns]]
+name = "note"
+dtype = "string"
+doc = "What the column holds when the default of the code is not obvious; goes to the doc."
