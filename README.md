@@ -802,6 +802,31 @@ mundi.errors.OverlayAggregationError: cannot sum 'wup.population' over the overl
 
 ```
 
+The `codps` provider of `mundi-data-un` has the population by sex and age of 19 countries of Latin
+America and their first-level units (351 of them), from the COD-PS files of OCHA and UNFPA. The
+reference year differs by country, from 2011 (Venezuela) to 2025 (Colombia), so compare countries
+with care: `mundi.provenance` gives the date. Most figures are projections, in `population` and the
+`pop_f_*` and `pop_m_*` columns; the census counts of Panama (2023) and Venezuela (2011) are in the
+same columns with the prefix `census_`, and a region has one kind or the other. The last open age
+group differs (65+ in Venezuela, 100+ in Argentina), so the columns `pop_f_65`, `pop_f_80` and
+`pop_f_100` add up the published groups from that age on, and are missing where the groups do not
+start at that age. Some units differ from the spine: the department of Lima includes the
+metropolitan municipality (`PE-LMA` has no value), Bocas del Toro includes the comarca Naso Tjër Di
+(`PA-NT` has none), and the federal dependencies of Venezuela (`VE-W`) are not in the files:
+
+```python
+>>> ar = mundi.select(["codps.population", "codps.pop_f_65"], ["AR", "AR-B"])
+>>> ar["codps.population"].tolist(), ar["codps.pop_f_65"].tolist()
+([45808747, 17709598], [3133335, 1259931])
+>>> ve = mundi.select(["codps.population", "codps.census_population"], ["VE", "VE-W"])
+>>> ve["codps.population"].isna().all(), ve["codps.census_population"].tolist()
+(np.True_, [27225775, <NA>])
+>>> p = mundi.provenance("codps.census_population", ["VE"])
+>>> p["method"].iloc[0], str(p["ref"].iloc[0])[:10]
+('observed', '2011-10-30')
+
+```
+
 The `cldr` provider of `mundi-data-unicode` has the names of the regions in 99 languages, from
 the Unicode CLDR, and the currency and the official languages of each country. A language has a
 column `name_<code>` (`name_pt_pt` for `pt-PT`). A name that CLDR does not have is missing, never
