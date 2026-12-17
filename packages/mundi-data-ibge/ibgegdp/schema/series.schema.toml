@@ -1,0 +1,85 @@
+# The GDP and its parts by year, as SIDRA table 5938 publishes them for Brazil, the
+# macro-regions, the states and the municipalities. No level is computed from another.
+#
+# Values are reais at current prices: the source gives thousands of reais and mundi multiplies
+# by 1000, so every value is a multiple of 1000. Years do not compare without a deflator.
+#
+# A municipality has no row before its first year (SIDRA marks those cells "...", not
+# available): 4 municipalities start in 2005, 1 in 2009 and 5 in 2013, and 10 have no row in
+# 2002-2004. Nothing is interpolated. In 2022 and 2023 the source holds the GDP only: the other six columns are
+# missing for every place (SIDRA marks them "...").
+#
+# The levels add up within the rounding of the source (it rounds each figure to thousands of
+# reais): municipalities to their state by up to 24,000 reais, states to their macro-region and
+# macro-regions to Brazil by up to 2,000. gdp = gva + taxes_on_products by up to 1,000 and gva
+# is the sum of its four parts by up to 2,000. prepare.py fails above those limits.
+#
+# IBGE revises past years: the API dates the last change of 2021, 2022 and 2023 at 2025-12-19, so
+# the recent years can still change.
+universe = "historic"
+primary_key = ["id", "year"]
+partition_by = "year:10"
+territory_basis = "as_reported"
+mixed_source = true
+mixed_ref = true
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "BR, a macro-region (BR-RGN:), a state or a municipality (BR-MUN:)."
+
+[[columns]]
+name = "year"
+dtype = "Int64"
+nullable = false
+doc = "Calendar year, 2002-2023."
+
+[[columns]]
+name = "gdp"
+dtype = "Int64"
+nullable = false
+unit = "current BRL"
+doc = "Gross domestic product at current prices, in reais (the source gives thousands of reais, so a value is a multiple of 1000). Current prices: years do not compare without a deflator."
+
+[[columns]]
+name = "taxes_on_products"
+dtype = "Int64"
+nullable = true
+unit = "current BRL"
+doc = "Taxes net of subsidies on products at current prices, in reais (a multiple of 1000). It can be negative. Missing in 2022 and 2023, when the source holds only the GDP."
+
+[[columns]]
+name = "gva"
+dtype = "Int64"
+nullable = true
+unit = "current BRL"
+doc = "Total gross value added at current prices, in reais (a multiple of 1000). GDP is gva plus taxes_on_products, and gva is the sum of the four gva_ columns below, each within the rounding of the source (1,000 and 2,000 reais at most). Missing in 2022 and 2023, when the source holds only the GDP."
+
+[[columns]]
+name = "gva_agriculture"
+dtype = "Int64"
+nullable = true
+unit = "current BRL"
+doc = "Gross value added of agriculture, livestock, forestry, fishing and aquaculture at current prices, in reais (a multiple of 1000). Missing in 2022 and 2023, when the source holds only the GDP."
+
+[[columns]]
+name = "gva_industry"
+dtype = "Int64"
+nullable = true
+unit = "current BRL"
+doc = "Gross value added of industry (extractive, manufacturing, electricity, water, sewage and construction) at current prices, in reais (a multiple of 1000). It can be negative. Missing in 2022 and 2023, when the source holds only the GDP."
+
+[[columns]]
+name = "gva_services"
+dtype = "Int64"
+nullable = true
+unit = "current BRL"
+doc = "Gross value added of services, without public administration, defence, public education and health, and social security, at current prices, in reais (a multiple of 1000). Missing in 2022 and 2023, when the source holds only the GDP."
+
+[[columns]]
+name = "gva_public_administration"
+dtype = "Int64"
+nullable = true
+unit = "current BRL"
+doc = "Gross value added of public administration, defence, public education and health, and social security at current prices, in reais (a multiple of 1000). Missing in 2022 and 2023, when the source holds only the GDP."
