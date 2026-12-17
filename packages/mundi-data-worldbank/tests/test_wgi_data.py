@@ -129,9 +129,8 @@ def test_coverage_of_the_most_recent_values(latest: pd.DataFrame) -> None:
 def test_coverage_of_the_series(series: pd.DataFrame) -> None:
     assert series.index.get_level_values("year").min() == 1996
     for name in DIMENSIONS:
-        counts = {
-            int(series[f"wgi.{name}{suffix}"].notna().sum()) for suffix in ("", "_se", "_score")
-        }
+        known: Any = series[[f"wgi.{name}{suffix}" for suffix in ("", "_se", "_score")]].notna()
+        counts = set(known.sum().astype(int))
         assert counts == {SERIES[name]}, name
 
 
