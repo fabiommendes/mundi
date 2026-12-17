@@ -221,6 +221,11 @@ class Workbook:
             for item in self._elements("xl/sharedStrings.xml", "si")
         ]
 
+    @property
+    def sheets(self) -> list[str]:
+        """The names of the sheets, in the order of the file."""
+        return [str(name) for name in self._parts]
+
     def rows(self, sheet: str) -> Iterator[dict[int, str]]:
         """The rows of a sheet, each with the text of its cells by column, from 0."""
         if sheet not in self._parts:
