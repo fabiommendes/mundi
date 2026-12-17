@@ -503,7 +503,8 @@ A sum refuses sets that count a territory twice. `aggregate(col)` raises
 relation (such as `continent`), whose members overlap, and also when a member lies
 inside another member through a partition relation, at any depth: a state with its
 country, a municipality with the world. The set of `regions(country="BR")` holds `BR`
-and its states, so it cannot be summed; `regions(country="BR", admin_level=1)` can. The
+and its states (and its municipalities and cities, when those providers are installed), so it
+cannot be summed; `regions(country="BR", admin_level=1)` can. The
 error shows one such pair. The check reads the relations of the installed providers
 for the members, so it does not depend on how the set was built, and it applies with
 and without `year=`. A weighted mean is allowed.
@@ -771,6 +772,33 @@ which have one date. Each value is as the source writes it:
 [0.654, 0.798]
 >>> str(mundi.provenance("hdr.hdi_rank", ["BR"])["ref"].iloc[0])[:10]
 '2025-12-31'
+
+```
+
+The `wup` provider of `mundi-data-un` has the 16,828 cities of the World Urbanization Prospects
+2025, with population and area every five years from 1975 to 2050. A city is an urban centre of
+the Degree of Urbanization, a dense cluster of at least 50,000 people that ignores administrative
+borders. It is not a municipality: São Paulo has 18.9 million people here, and the municipality
+about 12 million. A city has the id `XX-WUP:<code>`, type `city` and no parent, and `mundi.code`
+does not return cities (`mundi.code("Luxembourg")` is still the country), because 190 names
+repeat inside a country. Find a city with `search` and the country, then use its id. The sum of
+the cities of a country is not the country, so `aggregate` refuses the overlay `wup_country`:
+
+```python
+>>> found = mundi.search("São Paulo", country="BR", types="city")
+>>> found["id"].iloc[0], float(found["score"].iloc[0])
+('XX-WUP:7303', 1.0)
+>>> mundi.code("Luxembourg"), mundi.region("XX-WUP:7303").type
+('LU', 'city')
+>>> sp = mundi.select(["wup.population"], ["XX-WUP:7303"], year=[2025, 2050])
+>>> sp["wup.population"].tolist()
+[18949790, 18217300]
+>>> mundi.provenance("wup.population", ["XX-WUP:7303"], year=[2025, 2050])["method"].tolist()
+['estimated', 'projected']
+>>> mundi.region("BR").children(relation="wup_country").aggregate("wup.population")
+Traceback (most recent call last):
+    ...
+mundi.errors.OverlayAggregationError: cannot sum 'wup.population' over the overlay relation 'wup_country': its members overlap (use weights= for a weighted mean)
 
 ```
 

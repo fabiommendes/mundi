@@ -26,6 +26,14 @@ A string that resolves to a canonical region id. Its kind is former_code, former
 - related: Region id, Former code
 - code: dev/adr/0005-region-id-grammar-and-stability-code-system-tags-append-only-ids-retire-never-delete.md
 
+## City
+
+an urban centre by the Degree of Urbanization, a dense cluster of at least 50,000 people drawn from a population grid, which ignores administrative borders (region type city, id XX-WUP:<code>, source WUP). It has no partition parent (REQ-55 exemption) and its country is linked through the overlay wup_country.
+
+- avoid: municipality, agglomeration
+- related: Country group, Overlay, Region
+- code: packages/mundi-data-un/wup/prepare.py
+
 ## Code system
 
 A set of codes issued by one authority for one kind of region, identified in region ids by its tag (MUN, CIR, M49). ISO 3166 is the code system of the spine and uses the bare CC-suffix form.

@@ -1,0 +1,29 @@
+# The aliases of the cities: the English or conventional name that the source gives after the
+# name of a capital.
+primary_key = ["alias", "kind", "id"]
+
+[[columns]]
+name = "alias"
+dtype = "string"
+nullable = false
+doc = "NFC."
+
+[[columns]]
+name = "kind"
+dtype = "category"
+nullable = false
+levels = ["successor", "former_code", "former_name", "common_name", "iso3166_2_dual", "legacy_0x", "alternate_code"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+
+[[columns]]
+name = "valid_to"
+dtype = "date"
+doc = "Date the alias stopped being official."
+
+[[columns]]
+name = "source"
+dtype = "string"

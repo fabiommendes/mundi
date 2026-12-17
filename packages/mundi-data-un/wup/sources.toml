@@ -1,0 +1,24 @@
+# Raw input of the `wup` provider (ADR 0012, 0014). Only `prepare.py` reads it; the hatch hook
+# records this row in `_mundi_sources` and never downloads anything. The file sits in the sources
+# cache under the provider folder `wup`, as `<sha256 prefix>-<file name>`, and never enters git.
+#
+# To update to a new edition, add the entry of the new file, change the constants at the top of
+# `prepare.py` and run it. It fails on every column, year, country or city code that changed.
+
+# The cities of the World Urbanization Prospects 2025, from the Degree of Urbanization: 779,718
+# rows (one per city and year, 1975 to 2050), 16,828 cities in 194 countries, 34 columns.
+# Gzip of a UTF-8 file with a BOM and a comma as separator. Population is in thousands, with up
+# to three decimals, on 1 July of the year (`Pop`; `Pop_1Jan` is the same on 1 January).
+# Terms: CC BY 3.0 IGO, with the credit of the citation below.
+[[source]]
+name = "wup-2025"
+publisher = "United Nations, Department of Economic and Social Affairs, Population Division"
+dataset = "World Urbanization Prospects 2025, cities by the Degree of Urbanization: population, area and built-up area, 1975-2050"
+revision = "2025"
+url = "https://population.un.org/wup/assets/Download/Cities/WUP2025-DB-DEGURBA-Cities-Population-Surface-Data.csv.gz"
+sha256 = "e9c9b41e374d776a9983e39bab54755405cecc263134db68ee706049294cd114"
+retrieved = "2026-12-17"
+license = "CC BY 3.0 IGO"
+license_status = "attribution-required"
+attribution = "Copyright (c) 2025 by United Nations, made available under a Creative Commons license CC BY 3.0 IGO (https://creativecommons.org/licenses/by/3.0/igo/). United Nations, Department of Economic and Social Affairs, Population Division (2025). World Urbanization Prospects 2025, Online Edition. Processed by mundi: the rows of every fifth year, population scaled from thousands to persons, the alias that follows the name of a capital moved out of the name. The values are those of the source."
+kind = "http"
