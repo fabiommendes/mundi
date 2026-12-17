@@ -1,0 +1,33 @@
+# Edited by hand: the indicators that are shipped. prepare.py checks each row against the source
+# and its codebook, and writes the schema files from it; this table is not shipped.
+primary_key = ["column"]
+
+[[columns]]
+name = "column"
+dtype = "string"
+nullable = false
+doc = "Name of the column, in both universes."
+
+[[columns]]
+name = "code"
+dtype = "string"
+nullable = false
+doc = "Short name of the indicator in the source: the columns are <code>_<year>."
+
+[[columns]]
+name = "indicator"
+dtype = "string"
+nullable = false
+doc = "Full name in the codebook; must match it, so that a new definition or price base fails the step."
+
+[[columns]]
+name = "unit"
+dtype = "string"
+nullable = false
+doc = "Unit of the column, as the source gives the values."
+
+[[columns]]
+name = "doc"
+dtype = "string"
+nullable = false
+doc = "What the column measures. The schema files add the code of the source."

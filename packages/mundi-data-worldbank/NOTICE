@@ -19,5 +19,15 @@ CC BY 4.0. The World Bank does not endorse this package.
   for Statistics; United Nations; WHO/UNICEF Joint Monitoring Programme (JMP) for Water Supply,
   Sanitation and Hygiene; World Health Organization.
 
+- wgi: The World Bank: Worldwide Governance Indicators, 2026 update
+  (https://www.worldbank.org/en/publication/worldwide-governance-indicators), made available under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); the metadata of the series in the
+  databank gives the licence as CC BY-4.0. Whoever passes the data on must keep this credit and ask
+  for it in turn. Modified by mundi: the governance estimate, its standard error and the score of
+  each of the six dimensions, by country, without the bounds of the intervals, the number of
+  sources and the data of the individual sources, and with the most recent value of each dimension
+  taken from the series. The values are the ones of the source. The numbers are estimates of the
+  perceptions of governance and are not an official statement of the World Bank on any country.
+
 `mundi.provenance()` and `mundi.providers()` give the source and licence of the data. The
 README has the producers of each column.

@@ -1,0 +1,14 @@
+mundi-data-unicode: the code is MIT (see LICENSE). The data comes from the Unicode Common Locale
+Data Repository (CLDR) and is under the Unicode License v3 (see LICENSE.Unicode-3.0.txt, which is
+the licence file of the CLDR JSON packages in full). Unicode, Inc. does not endorse this package.
+
+- cldr: Unicode Common Locale Data Repository (CLDR), version 49 (2026-10-21), in the JSON form of
+  https://github.com/unicode-org/cldr-json (cldr-49.0.0-json-full.zip). Copyright (c) 1991-2026
+  Unicode, Inc. Used under the Unicode License v3 (SPDX: Unicode-3.0), whose copyright and
+  permission notice is in LICENSE.Unicode-3.0.txt. Modified by mundi: a selection of territory
+  and subdivision names, the currency in use and the official languages of each region, read from
+  `cldr-localenames-full`, `cldr-subdivisions-full` and `cldr-core`, and mapped to mundi region
+  ids. The text of Unicode Technical Standard #35 (LDML), which the same licence file restricts,
+  is not part of this package.
+
+`mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

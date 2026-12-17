@@ -1,0 +1,27 @@
+# Raw input of the `wgi` provider (ADR 0012, 0014). Only `prepare.py` reads it; the hatch hook
+# records this row in `_mundi_sources` and never downloads anything.
+#
+# This is the dated Excel file of the 2026 update, linked from the data page of the project:
+# https://www.worldbank.org/en/publication/worldwide-governance-indicators
+# The CSV of the databank, https://databank.worldbank.org/data/download/WGI_CSV.zip, has no
+# version in its address, so its hash cannot be pinned. On 2026-12-17 it had the same economies,
+# years and measures as this file, key by key, and values equal up to the last digit of a double
+# (the Excel file stores 17 digits, the CSV the shortest text that gives the same number). Its
+# metadata gives the licence of the series as CC BY-4.0; this file does not state one, and the
+# terms of use of the World Bank for datasets put its datasets under CC BY 4.0.
+#
+# To update to a new release, add the entry of the new file here, change the constants at the top
+# of `prepare.py` and run it. It lists the sheets, columns and entities that changed.
+[[source]]
+name = "wgi-2026"
+publisher = "World Bank"
+dataset = "Worldwide Governance Indicators"
+revision = "2026"
+url = "https://www.worldbank.org/content/dam/sites/govindicators/doc/wgidataset_with_sourcedata-2026.xlsx"
+sha256 = "67c38d2e9253fb1a72ee302c3b7c47b2ba7b177a04673163796ca1666f506ecb"
+retrieved = "2026-12-17"
+license = "CC BY 4.0"
+license_status = "attribution-required"
+attribution = "The World Bank: Worldwide Governance Indicators, 2026 update."
+encoding = "utf-8"
+kind = "http"

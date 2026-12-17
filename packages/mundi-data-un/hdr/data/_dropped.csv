@@ -1,0 +1,11 @@
+source_id,row,reason,raw
+hdr-2026,197,aggregate,iso3=ZZA.VHHD; country=Very high human development
+hdr-2026,198,aggregate,iso3=ZZB.HHD; country=High human development
+hdr-2026,199,aggregate,iso3=ZZC.MHD; country=Medium human development
+hdr-2026,200,aggregate,iso3=ZZD.LHD; country=Low human development
+hdr-2026,201,aggregate,iso3=ZZE.AS; country=Arab States
+hdr-2026,202,aggregate,iso3=ZZF.EAP; country=East Asia and the Pacific
+hdr-2026,203,aggregate,iso3=ZZG.ECA; country=Europe and Central Asia
+hdr-2026,204,aggregate,iso3=ZZH.LAC; country=Latin America and the Caribbean
+hdr-2026,205,aggregate,iso3=ZZI.SA; country=South Asia
+hdr-2026,206,aggregate,iso3=ZZJ.SSA; country=Sub-Saharan Africa

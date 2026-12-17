@@ -1,0 +1,302 @@
+# Raw inputs of the `ibgegdp` provider (ADR 0012). Only `prepare.py` reads them; the hatch hook
+# records these rows in `_mundi_sources` and never downloads anything.
+#
+# One response of the IBGE aggregates API per year, with the seven variables the provider ships
+# (37, 543, 498, 513, 517, 6575 and 525, all in "Mil Reais") and the four territorial levels:
+# the API refuses more than 100,000 values in one request, and 7 variables for 5,603 places are
+# 39,221 values. `revision` is the date of the last change of the year, as given by
+# https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos.
+#
+# In the responses of 2022 and 2023 the six variables other than the GDP (37) are "..." (not
+# available) for every place and have an empty unit; only the GDP has figures. That is what the
+# table holds today, and `prepare.py` expects it.
+#
+# Licence: the responses carry no licence text. The IBGE web portal states CC BY-ND 3.0 for its
+# content, and whether that covers these figures is not settled, so the rows are
+# `restricted-risk`, as for the other IBGE tables.
+
+[[source]]
+name = "sidra-5938-2002"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2002"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2002/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "7fe007cd9dac0684d03f7d936a889d1846227daa1646c33010ff3d15dcb25bf4"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2002. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2003"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2003"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2003/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "83f0efce73d0414eaa0d10f6a665cfc95e18d9d19b75eaea0cb0419d1b9e946a"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2003. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2004"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2004"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2004/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "27bdadcd77dcd901429c729e48b5356cfc1a038a7a89e0ff5286ea8ca1f818d6"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2004. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2005"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2005"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2005/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "308d38911030e7fed860de840cd8c6aebc65720c68553c5afa34272cc1b3f31d"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2005. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2006"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2006"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2006/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "257bc2d5f8d9aedfacb4e789c411d26366f1440effb103d7b6569d508b75d389"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2006. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2007"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2007"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2007/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "0a61599cfca6895a93a417e59d11f127b911e4c52008b45b747ccde85f187be2"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2007. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2008"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2008"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2008/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "18f393dee098be51cb5d83d1177ad4bdab7172e6684a0fdad4b56780684d960a"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2008. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2009"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2009"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2009/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "a94b7ac2134418161aa5854a74253f4a6aa19b2d02002ea5cddcaec14367c597"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2009. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2010"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2010"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2010/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "f8dee442fc9196e5116480f670d70667b52e77e64f94a54543ad1d06985c21a9"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2010. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2011"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2011"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2011/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "03f03a687852494d8dc9a1df0b2dae9957eca6bd6043940e9e6f20efcc1fd7eb"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2011. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2012"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2012"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2012/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "83fe32bf36a1a73f1c0cedd89e7ad5f78f1d54daf4c0601ebb860b77023ed9cf"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2012. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2013"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2013"
+revision = "2016-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2013/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "d81334da7332ae231ccfbf5035941c864366072cff07cc9227f9befea78084e4"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2013. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2014"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2014"
+revision = "2017-12-14"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2014/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "7ec5cb666154b7952a1e6af04516281bef20e19fcde43a0fbcde52bfd6f0b8ad"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2014. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2015"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2015"
+revision = "2019-01-10"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2015/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "829aa72b2716f9c72061e98785044e7b66385e253627b6ddd568cab0c3829b78"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2015. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2016"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2016"
+revision = "2019-12-13"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2016/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "771fdd5eb9bcb9473ce8b4d88a777ada47140740b4b0f8a80cc657d348038385"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2016. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2017"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2017"
+revision = "2021-12-17"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2017/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "f096d17df911de4fa4b520a867042830828d77cd71cc23ec7cedce29c57773f9"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2017. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2018"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2018"
+revision = "2022-12-16"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2018/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "ddb68c10fafd49aa951da054a8cbdd3e5b5bcbab237dd69fb839574139536474"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2018. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2019"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2019"
+revision = "2023-12-15"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2019/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "9cd7183df828684069b24091dd82e3c5581a694e630a69fe6a19eb4dbd8f5c8e"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2019. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2020"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2020"
+revision = "2023-12-15"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2020/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "deae477601a623e85440cd25885b82ac9f34b81b66c7ad7dda282e8cf5ae6fad"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2020. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2021"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2021"
+revision = "2025-12-19"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2021/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "c84a03243588a7a8d8bd87c266a312a96b4c65652f037c8d453db2a0e01a1f92"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2021. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2022"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2022"
+revision = "2025-12-19"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2022/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "60519b86dac2a98e8a7da3a7ff66f7dcc5bcdf05591c42ff17d0ea0005785ec5"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2022. Processed by mundi."
+kind = "http"
+
+[[source]]
+name = "sidra-5938-2023"
+publisher = "Instituto Brasileiro de Geografia e Estatística (IBGE)"
+dataset = "Produto Interno Bruto dos Municípios, SIDRA table 5938, 2023"
+revision = "2025-12-19"
+url = "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2023/variaveis/37%7C543%7C498%7C513%7C517%7C6575%7C525?localidades=N1%5Ball%5D%7CN2%5Ball%5D%7CN3%5Ball%5D%7CN6%5Ball%5D"
+sha256 = "1d86065c93a9747b961766ae3e103131e23d0630a2a031237f7c9901eadaa16d"
+retrieved = "2026-12-17"
+license = "Not stated; the IBGE portal states CC BY-ND 3.0 for its content"
+license_status = "restricted-risk"
+attribution = "Fonte: IBGE, Produto Interno Bruto dos Municípios, SIDRA tabela 5938, 2023. Processed by mundi."
+kind = "http"

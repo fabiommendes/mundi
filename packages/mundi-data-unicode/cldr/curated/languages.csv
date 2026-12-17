@@ -1,0 +1,100 @@
+locale,language,note,_prov
+af,Afrikaans,\N,1
+ak,Akan,\N,1
+am,Amharic,\N,1
+ar,Arabic,\N,1
+as,Assamese,\N,1
+az,Azerbaijani,\N,1
+be,Belarusian,\N,1
+bg,Bulgarian,\N,1
+bn,Bangla,\N,1
+bs,Bosnian,\N,1
+ca,Catalan,\N,1
+chr,Cherokee,\N,1
+cs,Czech,\N,1
+cv,Chuvash,\N,1
+cy,Welsh,\N,1
+da,Danish,\N,1
+de,German,\N,1
+dsb,Lower Sorbian,\N,1
+el,Greek,\N,1
+en,English,\N,1
+es,Spanish,\N,1
+es-419,Latin American Spanish,Latin American Spanish. The file of CLDR also holds the names it inherits from es.,1
+et,Estonian,\N,1
+eu,Basque,\N,1
+fa,Persian,\N,1
+fi,Finnish,\N,1
+fil,Filipino,\N,1
+fr,French,\N,1
+ga,Irish,\N,1
+gd,Scottish Gaelic,\N,1
+gl,Galician,\N,1
+gu,Gujarati,\N,1
+ha,Hausa,\N,1
+he,Hebrew,\N,1
+hi,Hindi,\N,1
+hr,Croatian,\N,1
+hsb,Upper Sorbian,\N,1
+hu,Hungarian,\N,1
+hy,Armenian,\N,1
+id,Indonesian,\N,1
+ig,Igbo,\N,1
+is,Icelandic,\N,1
+it,Italian,\N,1
+ja,Japanese,\N,1
+jv,Javanese,\N,1
+ka,Georgian,\N,1
+kk,Kazakh,\N,1
+km,Khmer,\N,1
+kn,Kannada,\N,1
+ko,Korean,\N,1
+kok,Konkani,\N,1
+ky,Kyrgyz,\N,1
+lo,Lao,\N,1
+lt,Lithuanian,\N,1
+lv,Latvian,\N,1
+mk,Macedonian,\N,1
+ml,Malayalam,\N,1
+mn,Mongolian,\N,1
+mr,Marathi,\N,1
+ms,Malay,\N,1
+my,Burmese,\N,1
+ne,Nepali,\N,1
+nl,Dutch,\N,1
+nn,Norwegian Nynorsk,\N,1
+no,Norwegian,\N,1
+or,Odia,\N,1
+pa,Punjabi,\N,1
+pcm,Nigerian Pidgin,\N,1
+pl,Polish,\N,1
+ps,Pashto,\N,1
+pt,Portuguese,"Brazilian Portuguese, the default of CLDR.",1
+pt-PT,European Portuguese,European Portuguese. The file of CLDR also holds the names it inherits from pt.,1
+qu,Quechua,\N,1
+ro,Romanian,\N,1
+ru,Russian,\N,1
+sd,Sindhi,\N,1
+si,Sinhala,\N,1
+sk,Slovak,\N,1
+sl,Slovenian,\N,1
+so,Somali,\N,1
+sq,Albanian,\N,1
+sr,Serbian,"Cyrillic script, the default of CLDR.",1
+sr-Latn,Serbian (Latin),Latin script.,1
+sv,Swedish,\N,1
+sw,Swahili,\N,1
+ta,Tamil,\N,1
+te,Telugu,\N,1
+th,Thai,\N,1
+tk,Turkmen,\N,1
+tr,Turkish,\N,1
+uk,Ukrainian,\N,1
+ur,Urdu,\N,1
+uz,Uzbek,\N,1
+vi,Vietnamese,\N,1
+yo,Yoruba,\N,1
+yue,Cantonese,\N,1
+zh,Chinese,"Simplified script, the default of CLDR.",1
+zh-Hant,Traditional Chinese,Traditional script.,1
+zu,Zulu,\N,1

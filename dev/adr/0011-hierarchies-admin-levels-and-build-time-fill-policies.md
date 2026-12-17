@@ -69,3 +69,8 @@ Amended in committee round 13 (clarification: `fill_policy` is declared per tabl
 by: Architecture
 
 Architecture position on committee D3 (round 11): both, with (b) as the rule and (a) as the backstop. A doubly covered level silently doubles sums at runtime, so it must be refused where the user is: at import. Proposed wording, new bullet after the C0011.1 paragraph: 'At most one installed data package declares a code system for a given (scope, admin_level) with admin_level 1 or 2. When two or more do, the import check disables every package involved, as for a namespace overlap; the spine is never disabled. Levels a package adds over spine ISO levels are already checked at that package's build (REQ-56). mundi.verify() also runs the REQ-26 partition check over the union of all enabled providers.' Needs a spec REQ next to REQ-56 and a discovery check.
+
+---
+by: Coordinator
+
+`city` joins the types of package regions (provider `wup`). It is exempt from the partition parent, as `country_group` is, and has exactly one overlay edge to its country. REQ-55 has the rule.

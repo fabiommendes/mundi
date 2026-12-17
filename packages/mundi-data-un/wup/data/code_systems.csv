@@ -1,0 +1,2 @@
+scope,system,shape_class,min_len,max_len,alias_only,typed_head,head_only,admin_level,region_type,authority,source,owner,doc
+XX,WUP,digits,1,5,false,false,false,\N,city,UN DESA,\N,wup,"WUP 2025 cities; the code is the City_Code of the source, verbatim"

@@ -35,6 +35,8 @@ FIRST_PARTY: Mapping[str, FirstParty] = _rows(
     FirstParty("mundi", "mundi-spine", ("XX-M49",)),
     FirstParty("wpp", "mundi-data-un"),
     FirstParty("wesp", "mundi-data-un", ("XX-WESP",)),
+    FirstParty("hdr", "mundi-data-un"),
+    FirstParty("wup", "mundi-data-un", ("XX-WUP",)),
     FirstParty(
         "dtb",
         "mundi-data-ibge",
@@ -51,12 +53,15 @@ FIRST_PARTY: Mapping[str, FirstParty] = _rows(
         ),
     ),
     FirstParty("ibgepop", "mundi-data-ibge"),
+    FirstParty("ibgegdp", "mundi-data-ibge"),
     FirstParty("censo2022", "mundi-data-ibge"),
     FirstParty("susterr", "mundi-data-datasus", ("BR-CIR", "BR-MACSUS")),
     FirstParty("cnes", "mundi-data-datasus"),  # reserved (ADR 0008)
     FirstParty("naturalearth", "mundi-data-naturalearth"),
     FirstParty("wdi", "mundi-data-worldbank"),
+    FirstParty("wgi", "mundi-data-worldbank"),
     FirstParty("factbook", "mundi-data-factbook"),
+    FirstParty("cldr", "mundi-data-unicode"),
 )
 """Provider id to its row. ``cnes`` is reserved and registers no system yet."""
 

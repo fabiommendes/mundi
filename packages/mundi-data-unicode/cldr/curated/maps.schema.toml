@@ -1,0 +1,26 @@
+# Edited by hand: a key of CLDR that goes to another region than the one its code says, or to
+# several. Read by prepare.py, which fails when a key is not in the source; not shipped.
+primary_key = ["scope", "key", "id"]
+
+[[columns]]
+name = "scope"
+dtype = "string"
+nullable = false
+doc = "territory (territories, currencyData, territoryInfo) or subdivision (subdivisions)."
+
+[[columns]]
+name = "key"
+dtype = "string"
+nullable = false
+doc = "The key as CLDR writes it: 002, CP or brsp."
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "A region of the spine that gets the values of the key."
+
+[[columns]]
+name = "note"
+dtype = "string"
+doc = "Why the key goes to this region."

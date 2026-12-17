@@ -1,6 +1,7 @@
 """``build/prepare.py``: the committed tables are in sync, and every mapping check bites."""
 
 import shutil
+import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
@@ -74,7 +75,13 @@ def test_a_new_group_is_minted_by_appending_a_row(prepare_module: ModuleType, co
     kept = [line for line in ids if not line.startswith("XX-WESP:LDC,")]
     (copy / IDS).write_text("\n".join(kept) + "\n", encoding="utf-8")
     assert prepare_module.main(["--root", str(copy)]) == 0
-    assert (copy / IDS).read_text(encoding="utf-8").splitlines() == ids  # sorted, appended
+    # Sorted and appended; the new row says the version of the package it was minted in.
+    version = tomllib.loads((copy / "pyproject.toml").read_text("utf-8"))["project"]["version"]
+    again = [
+        line.replace(",2026.11.0,1", f",{version},1") if line.startswith("XX-WESP:LDC,") else line
+        for line in ids
+    ]
+    assert (copy / IDS).read_text(encoding="utf-8").splitlines() == again
 
 
 def test_an_id_without_a_group_is_refused(prepare_module: ModuleType, copy: Path) -> None:

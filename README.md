@@ -503,7 +503,8 @@ A sum refuses sets that count a territory twice. `aggregate(col)` raises
 relation (such as `continent`), whose members overlap, and also when a member lies
 inside another member through a partition relation, at any depth: a state with its
 country, a municipality with the world. The set of `regions(country="BR")` holds `BR`
-and its states, so it cannot be summed; `regions(country="BR", admin_level=1)` can. The
+and its states (and its municipalities and cities, when those providers are installed), so it
+cannot be summed; `regions(country="BR", admin_level=1)` can. The
 error shows one such pair. The check reads the relations of the installed providers
 for the members, so it does not depend on how the set was built, and it applies with
 and without `year=`. A weighted mean is allowed.
@@ -645,6 +646,19 @@ which one it reads:
 A country that WPP has no row for (Antarctica) has `<NA>`. The world is the row `XX`,
 the sum of the countries.
 
+The `ibgegdp` provider of `mundi-data-ibge` has the GDP of the Brazilian municipalities, 2002-2023
+(SIDRA table 5938), in reais at current prices, so years do not compare without a deflator. It
+splits the GDP into taxes on products and the value added of four sectors. In 2022 and 2023 the
+source has the GDP only, and the other columns are `<NA>`:
+
+```python
+>>> mundi.select(["ibgegdp.gdp"], ["BR-MUN:5300108"], year=[2012, 2021])["ibgegdp.gdp"].tolist()
+[164101336000, 286943782000]
+>>> mundi.select(["ibgegdp.gdp", "ibgegdp.gva"], ["BR"], year=2023).iloc[0].tolist()
+[10943345439000, <NA>]
+
+```
+
 `Region.get(col, year=...)` returns the value of one year (`None` when missing), or a
 `Series` indexed by `year` for several years. `RegionSet.to_dataframe(cols, year=...)`
 returns the frame of `select`.
@@ -716,6 +730,20 @@ are like that without `year=`, and `ref` gives the year of each value:
 
 ```
 
+The `wgi` provider of `mundi-data-worldbank` has the Worldwide Governance Indicators: six
+dimensions of governance, each with an estimate (about -2.5 to 2.5), its standard error and a
+score from 0 to 100. They are perceptions, not counts, and the error matters when countries are
+compared. They are not comparable with editions before the 2025 change of methodology:
+
+```python
+>>> wgi = mundi.select(["wgi.rule_of_law", "wgi.rule_of_law_se"], ["BR", "PT"])
+>>> wgi.round(2).to_dict("list")
+{'wgi.rule_of_law': [-0.49, 1.05], 'wgi.rule_of_law_se': [0.15, 0.15]}
+>>> mundi.provenance("wgi.voice_and_accountability", ["BR", "AI"])["ref"].dt.year.tolist()
+[2025, 2017]
+
+```
+
 The `factbook` provider of `mundi-data-factbook` has the last edition of the CIA World Factbook
 (2026-01-22): areas, coastlines, elevations, energy, transport and some texts, as plain units
 (`km2`, `m`, `kWh`). It is like `wdi` in the year of a value, which `ref` gives. A value with no
@@ -729,6 +757,68 @@ date in the source, such as an area, has the date of the edition:
 [2025, 2024]
 >>> str(mundi.provenance("factbook.area", ["BR"])["ref"].iloc[0])[:10]
 '2026-01-22'
+
+```
+
+The `hdr` provider of `mundi-data-un` has the Human Development Report 2026: the Human
+Development Index and ten related indicators for 1990 to 2025, and the rank and group of 2025,
+which have one date. Each value is as the source writes it:
+
+```python
+>>> hdi = mundi.select(["hdr.hdi", "hdr.hdi_rank", "hdr.hdi_group"], ["BR", "PT"])
+>>> hdi["hdr.hdi"].tolist(), hdi["hdr.hdi_rank"].tolist(), hdi["hdr.hdi_group"].tolist()
+([0.798, 0.892], [83, 43], ['high', 'very_high'])
+>>> mundi.select(["hdr.hdi"], ["BR"], year=[1990, 2025])["hdr.hdi"].tolist()
+[0.654, 0.798]
+>>> str(mundi.provenance("hdr.hdi_rank", ["BR"])["ref"].iloc[0])[:10]
+'2025-12-31'
+
+```
+
+The `wup` provider of `mundi-data-un` has the 16,828 cities of the World Urbanization Prospects
+2025, with population and area every five years from 1975 to 2050. A city is an urban centre of
+the Degree of Urbanization, a dense cluster of at least 50,000 people that ignores administrative
+borders. It is not a municipality: São Paulo has 18.9 million people here, and the municipality
+about 12 million. A city has the id `XX-WUP:<code>`, type `city` and no parent, and `mundi.code`
+does not return cities (`mundi.code("Luxembourg")` is still the country), because 190 names
+repeat inside a country. Find a city with `search` and the country, then use its id. The sum of
+the cities of a country is not the country, so `aggregate` refuses the overlay `wup_country`:
+
+```python
+>>> found = mundi.search("São Paulo", country="BR", types="city")
+>>> found["id"].iloc[0], float(found["score"].iloc[0])
+('XX-WUP:7303', 1.0)
+>>> mundi.code("Luxembourg"), mundi.region("XX-WUP:7303").type
+('LU', 'city')
+>>> sp = mundi.select(["wup.population"], ["XX-WUP:7303"], year=[2025, 2050])
+>>> sp["wup.population"].tolist()
+[18949790, 18217300]
+>>> mundi.provenance("wup.population", ["XX-WUP:7303"], year=[2025, 2050])["method"].tolist()
+['estimated', 'projected']
+>>> mundi.region("BR").children(relation="wup_country").aggregate("wup.population")
+Traceback (most recent call last):
+    ...
+mundi.errors.OverlayAggregationError: cannot sum 'wup.population' over the overlay relation 'wup_country': its members overlap (use weights= for a weighted mean)
+
+```
+
+The `cldr` provider of `mundi-data-unicode` has the names of the regions in 99 languages, from
+the Unicode CLDR, and the currency and the official languages of each country. A language has a
+column `name_<code>` (`name_pt_pt` for `pt-PT`). A name that CLDR does not translate is missing,
+never the English one: it translates the subdivisions into English only, except England,
+Scotland and Wales:
+
+```python
+>>> names = mundi.select(["cldr.name_de", "cldr.name_ja", "cldr.name_pt"], ["DE", "BR-SP", "GB-WLS"])
+>>> names["cldr.name_de"].tolist()
+['Deutschland', <NA>, 'Wales']
+>>> names["cldr.name_ja"].tolist()
+['ドイツ', <NA>, 'ウェールズ']
+>>> mundi.select(["cldr.name_en"], ["BR-SP"]).iloc[0, 0]
+'São Paulo'
+>>> ch = mundi.select(["cldr.currency", "cldr.official_languages", "cldr.regional_languages"], ["CH"]).loc["CH"]
+>>> ch.tolist()
+['CHF', 'de,gsw,fr,it', 'rm']
 
 ```
 

@@ -1,0 +1,47 @@
+# Raw inputs of the `hdr` provider (ADR 0012, 0014). Only `prepare.py` reads them; the hatch
+# hook records these rows in `_mundi_sources` and never downloads anything.
+#
+# Both files come from hdr.undp.org, which answers 403 to a client without a browser
+# User-Agent, so they are `kind = "manual"` like the WESP PDF: download them with `curl -A` into
+# the sources cache, at `<cache>/hdr/<sha256 prefix>-<file name>`, and `prepare.py` checks the
+# hash. Neither file enters git.
+#
+# Terms: https://hdr.undp.org/terms-use puts the data under CC BY 3.0 IGO, with the credit of
+# the recommended citation and a notice of the changes.
+#
+# To update to a new report, add the entries of the new files, change the constants at the top
+# of `prepare.py` and run it. It lists the columns and entities that changed.
+
+# The composite indices, complete time series 1990-2025: 206 rows, 195 countries and 11 groups,
+# one column per indicator and year. CP1252 with CRLF line ends (the only bytes above 127 are
+# the o with circumflex of Cote d'Ivoire and the u with diaeresis of Turkiye); decimal point,
+# comma as separator, an empty field where there is no value.
+[[source]]
+name = "hdr-2026"
+publisher = "United Nations Development Programme, Human Development Report Office"
+dataset = "Human Development Report 2026, composite indices, complete time series 1990-2025"
+revision = "2026"
+url = "https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv"
+sha256 = "87a62b603feb86467f393eacb87dbc3d5049d3ed676dd0786713a0d48c97ff67"
+retrieved = "2026-12-17"
+license = "CC BY 3.0 IGO"
+license_status = "attribution-required"
+attribution = "Source: UNDP (United Nations Development Programme). 2026. Human Development Report 2026 - Thriving Together: Advancing Human Development on a Shared Path for People and Nature. New York. Made available under a Creative Commons license CC BY 3.0 IGO (https://creativecommons.org/licenses/by/3.0/igo/). Processed by mundi: a selection of columns and rows, and the most recent value of each indicator taken from the series. The values are those of the source."
+encoding = "cp1252"
+kind = "manual"
+
+# The codebook of the file above: the full name of each column, with its unit and its years.
+# `prepare.py` reads it to check that a shipped column still means what its doc says, for
+# instance the price base of the GNI per capita, which is in the name (2021 PPP$).
+[[source]]
+name = "hdr-2026-codebook"
+publisher = "United Nations Development Programme, Human Development Report Office"
+dataset = "Human Development Report 2026, composite indices, metadata (codebook and citation)"
+revision = "2026"
+url = "https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_metadata.xlsx"
+sha256 = "68952152335eb599455c4d678ff8c73e2c95b4cb4c91754f28217aeddae8f481"
+retrieved = "2026-12-17"
+license = "CC BY 3.0 IGO"
+license_status = "attribution-required"
+attribution = "Source: UNDP (United Nations Development Programme). 2026. Human Development Report 2026 - Thriving Together: Advancing Human Development on a Shared Path for People and Nature. New York. Made available under a Creative Commons license CC BY 3.0 IGO (https://creativecommons.org/licenses/by/3.0/igo/)."
+kind = "manual"
