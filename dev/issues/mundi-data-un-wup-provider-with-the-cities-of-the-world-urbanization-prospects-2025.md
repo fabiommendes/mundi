@@ -1,12 +1,13 @@
 ---
 type: issue
-status: in_progress
+status: completed
 tags: [m7, data]
 relatedTo: [ids-and-place-in-the-hierarchy-for-the-cities-of-the-world-urbanization-prospects, 0014-phase-2-data-sources-cldr-hdr-wgi-ibgegdp-and-wup]
 kind: task
 milestone: M7
 created: 2026-12-17
 creator: Coordinator
+closed: 2026-12-17
 ---
 
 # mundi-data-un: wup provider with the cities of the World Urbanization Prospects 2025

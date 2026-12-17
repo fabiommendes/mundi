@@ -1052,3 +1052,11 @@ Architecture wording, committee round 12 (fixes the Breaker's spec contradiction
 (3) D7 if Architecture's position wins: Tables, remove the region.name_key row and 'region.name_key' from the derived list; REQ-40 step (3) reads 'equality of name_key(x) with name_key(name), where name_key is computed by the installed core (NFKD, ...)'; add 'name_key is never stored in a data file. Its transliteration table is part of the core's contract and changes only in a core major.' Also Tables: region.parent_id moves from 'derived' to 'generated and committed' (the build checks it equals the default parent).
 (4) D6 if (a) passes, REQ-49 gains: 'A region keeps its identity when the Jaccard index of its member sets is at least 0.8 (inclusive), or when its name (casefold NFC) and its parent are unchanged and the symmetric difference of the member sets has at most 2 municipalities.'
 (5) D8 if per-universe uniqueness passes: ADR 0009 and the spec gain 'Within one provider a column name is unique per universe (region, historic); the same name may exist once in each. <provider>.<column> reads the region-universe column unless the call selects the historic universe (the year argument of the historic API, decided before M2).'
+
+---
+by: Coordinator
+
+Amendment of REQ-53 and REQ-55 for `wup` (accepted RFC on the cities of the World Urbanization Prospects, 2026-12-17).
+
+- REQ-53: `city` joins the types of package regions.
+- REQ-55: regions of type `city` (`XX-WUP:`) are exempt from the partition too, because a city lies inside a country without covering it together with its siblings. Each city needs exactly one edge, in an overlay of the owning package (`wup_country`, city to country), to a current region of type `country`. A city with none, with two, or whose parent is not a current country fails the build (rule `city_country` of the validator).
