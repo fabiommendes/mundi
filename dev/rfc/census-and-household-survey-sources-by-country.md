@@ -1,8 +1,9 @@
 ---
 type: rfc
-status: draft
+status: accepted
 tags: [data]
 created: 2026-12-17
+decided: 2026-12-17
 creator: Coordinator
 ---
 
@@ -325,3 +326,17 @@ The order takes into account three things: files that opened without a key, term
 7. May a build use a personal API key (US Census Bureau, Indonesia, South Korea), or only sources without a key?
 8. How should a contested or failed census be shown: Costa Rica 2022, South Africa 2022, Paraguay 2022, Venezuela 2011?
 9. Which topics come first? Population by sex and age is available almost everywhere. Labour, income, education and housing by admin-1 are available in a much smaller set of countries.
+
+---
+by: Coordinator
+
+The human accepted the recommendations on 2026-12-17.
+
+- Order: (1) COD-PS, population by sex and age of Latin America at the first administrative level; (2) United States (census and ACS) and Mexico (census and ENOE), one distribution per country; (3) PNAD Contínua in `mundi-data-ibge`; (4) Spain, Canada and Ecuador, then Chile, Argentina and Colombia.
+- Question 1: CC BY-SA data is accepted, in distributions of their own under that licence.
+- Question 2: where no licence was found, the data of the agency is not shipped. COD-PS covers those countries.
+- Question 5: projections and census counts are separate columns.
+- Question 6: first administrative level only, for now.
+- China: the maintainer asked for a way to download and process the data on the machine of the user, without publishing it. It has its own RFC.
+
+Correction: the census tables of China 2020 are not only images. The eight tables tried (such as https://www.stats.gov.cn/sj/pcsj/rkpc/7rp/zk/html/A0101.xls) exist as xls next to the jpg.

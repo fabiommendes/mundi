@@ -1,9 +1,10 @@
 ---
 type: rfc
-status: draft
+status: accepted
 tags: [phase-2, data]
 relatedTo: [0014-phase-2-data-sources-cldr-hdr-wgi-ibgegdp-and-wup]
 created: 2026-12-17
+decided: 2026-12-17
 creator: Coordinator
 ---
 
@@ -58,3 +59,12 @@ The recommendation is (c). It fits in `mundi-data-un` next to `wpp`, `wesp` and 
 - Q1 (human). Option (a), (b), (c) or (d).
 - Q2 (human). Ship projections of cities that do not exist yet as cities (3,637)? The proposal says yes, through item 6.
 - Q3. Does the method of the source estimate only every five years and interpolate the rest? If so, (c) loses nothing. To check in the methodology report before the implementation.
+
+---
+by: Coordinator
+
+The human accepted the recommendations on 2026-12-17.
+
+- Q1: option (c), all cities, every five years, 1975 to 2050.
+- Q2: yes, the cities that reach 50,000 people only in a projection are shipped, as item 6 says.
+- Q3: checked on the file. For 610,312 city-years between two five-year steps, the linear interpolation of population and of area gives the value of the source (largest relative difference 0.00001 at the 99th percentile, 0.0000 when rounded at the maximum). So option (c) loses no information, except for the years between the first or last row of a city and the next step.
