@@ -66,6 +66,7 @@ def test_first_party_table_rows() -> None:
         "cnes": "mundi-data-datasus",
         "naturalearth": "mundi-data-naturalearth",
         "wdi": "mundi-data-worldbank",
+        "wgi": "mundi-data-worldbank",
         "factbook": "mundi-data-factbook",
     }
     for provider, distribution in expected.items():

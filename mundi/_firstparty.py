@@ -56,6 +56,7 @@ FIRST_PARTY: Mapping[str, FirstParty] = _rows(
     FirstParty("cnes", "mundi-data-datasus"),  # reserved (ADR 0008)
     FirstParty("naturalearth", "mundi-data-naturalearth"),
     FirstParty("wdi", "mundi-data-worldbank"),
+    FirstParty("wgi", "mundi-data-worldbank"),
     FirstParty("factbook", "mundi-data-factbook"),
 )
 """Provider id to its row. ``cnes`` is reserved and registers no system yet."""
