@@ -10,6 +10,7 @@
 #   mundi-data-naturalearth/vYYYY.M.N wheel only
 #   mundi-data-worldbank/vYYYY.M.N wheel only
 #   mundi-data-factbook/vYYYY.M.N wheel only
+#   mundi-data-unicode/vYYYY.M.N wheel only
 #
 # Release order: mundi-spine, then mundi, then mundi-data-*, with mundi-data-ibge before
 # mundi-data-datasus, which needs it. Wait for the upload of a package before tagging one
@@ -41,6 +42,7 @@ on:
       - "mundi-data-naturalearth/v*"
       - "mundi-data-worldbank/v*"
       - "mundi-data-factbook/v*"
+      - "mundi-data-unicode/v*"
       - "mundi/v*"
   workflow_dispatch:
     inputs:

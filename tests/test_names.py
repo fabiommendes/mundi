@@ -67,6 +67,7 @@ def test_first_party_table_rows() -> None:
         "naturalearth": "mundi-data-naturalearth",
         "wdi": "mundi-data-worldbank",
         "factbook": "mundi-data-factbook",
+        "cldr": "mundi-data-unicode",
     }
     for provider, distribution in expected.items():
         assert _firstparty.distribution_of(provider) == distribution
