@@ -1,0 +1,207 @@
+code,name,id,reason,note,_prov
+AFG,Afghanistan,AF,\N,\N,1
+ALB,Albania,AL,\N,\N,1
+DZA,Algeria,DZ,\N,\N,1
+AND,Andorra,AD,\N,\N,1
+AGO,Angola,AO,\N,\N,1
+ATG,Antigua and Barbuda,AG,\N,\N,1
+ARG,Argentina,AR,\N,\N,1
+ARM,Armenia,AM,\N,\N,1
+AUS,Australia,AU,\N,\N,1
+AUT,Austria,AT,\N,\N,1
+AZE,Azerbaijan,AZ,\N,\N,1
+BHS,Bahamas,BS,\N,\N,1
+BHR,Bahrain,BH,\N,\N,1
+BGD,Bangladesh,BD,\N,\N,1
+BRB,Barbados,BB,\N,\N,1
+BLR,Belarus,BY,\N,\N,1
+BEL,Belgium,BE,\N,\N,1
+BLZ,Belize,BZ,\N,\N,1
+BEN,Benin,BJ,\N,\N,1
+BTN,Bhutan,BT,\N,\N,1
+BOL,Bolivia (Plurinational State of),BO,\N,\N,1
+BIH,Bosnia and Herzegovina,BA,\N,\N,1
+BWA,Botswana,BW,\N,\N,1
+BRA,Brazil,BR,\N,\N,1
+BRN,Brunei Darussalam,BN,\N,\N,1
+BGR,Bulgaria,BG,\N,\N,1
+BFA,Burkina Faso,BF,\N,\N,1
+BDI,Burundi,BI,\N,\N,1
+CPV,Cabo Verde,CV,\N,\N,1
+KHM,Cambodia,KH,\N,\N,1
+CMR,Cameroon,CM,\N,\N,1
+CAN,Canada,CA,\N,\N,1
+CAF,Central African Republic,CF,\N,\N,1
+TCD,Chad,TD,\N,\N,1
+CHL,Chile,CL,\N,\N,1
+CHN,China,CN,\N,\N,1
+COL,Colombia,CO,\N,\N,1
+COM,Comoros,KM,\N,\N,1
+COG,Congo,CG,\N,\N,1
+COD,Congo (Democratic Republic of the),CD,\N,\N,1
+CRI,Costa Rica,CR,\N,\N,1
+HRV,Croatia,HR,\N,\N,1
+CUB,Cuba,CU,\N,\N,1
+CYP,Cyprus,CY,\N,\N,1
+CZE,Czechia,CZ,\N,\N,1
+CIV,Côte d'Ivoire,CI,\N,\N,1
+DNK,Denmark,DK,\N,\N,1
+DJI,Djibouti,DJ,\N,\N,1
+DMA,Dominica,DM,\N,\N,1
+DOM,Dominican Republic,DO,\N,\N,1
+ECU,Ecuador,EC,\N,\N,1
+EGY,Egypt,EG,\N,\N,1
+SLV,El Salvador,SV,\N,\N,1
+GNQ,Equatorial Guinea,GQ,\N,\N,1
+ERI,Eritrea,ER,\N,\N,1
+EST,Estonia,EE,\N,\N,1
+SWZ,Eswatini (Kingdom of),SZ,\N,\N,1
+ETH,Ethiopia,ET,\N,\N,1
+FJI,Fiji,FJ,\N,\N,1
+FIN,Finland,FI,\N,\N,1
+FRA,France,FR,\N,\N,1
+GAB,Gabon,GA,\N,\N,1
+GMB,Gambia,GM,\N,\N,1
+GEO,Georgia,GE,\N,\N,1
+DEU,Germany,DE,\N,\N,1
+GHA,Ghana,GH,\N,\N,1
+GRC,Greece,GR,\N,\N,1
+GRD,Grenada,GD,\N,\N,1
+GTM,Guatemala,GT,\N,\N,1
+GIN,Guinea,GN,\N,\N,1
+GNB,Guinea-Bissau,GW,\N,\N,1
+GUY,Guyana,GY,\N,\N,1
+HTI,Haiti,HT,\N,\N,1
+HND,Honduras,HN,\N,\N,1
+HKG,"Hong Kong, China (SAR)",HK,\N,\N,1
+HUN,Hungary,HU,\N,\N,1
+ISL,Iceland,IS,\N,\N,1
+IND,India,IN,\N,\N,1
+IDN,Indonesia,ID,\N,\N,1
+IRN,Iran (Islamic Republic of),IR,\N,\N,1
+IRQ,Iraq,IQ,\N,\N,1
+IRL,Ireland,IE,\N,\N,1
+ISR,Israel,IL,\N,\N,1
+ITA,Italy,IT,\N,\N,1
+JAM,Jamaica,JM,\N,\N,1
+JPN,Japan,JP,\N,\N,1
+JOR,Jordan,JO,\N,\N,1
+KAZ,Kazakhstan,KZ,\N,\N,1
+KEN,Kenya,KE,\N,\N,1
+KIR,Kiribati,KI,\N,\N,1
+PRK,Korea (Democratic People's Rep. of),KP,\N,\N,1
+KOR,Korea (Republic of),KR,\N,\N,1
+KWT,Kuwait,KW,\N,\N,1
+KGZ,Kyrgyzstan,KG,\N,\N,1
+LAO,Lao People's Democratic Republic,LA,\N,\N,1
+LVA,Latvia,LV,\N,\N,1
+LBN,Lebanon,LB,\N,\N,1
+LSO,Lesotho,LS,\N,\N,1
+LBR,Liberia,LR,\N,\N,1
+LBY,Libya,LY,\N,\N,1
+LIE,Liechtenstein,LI,\N,\N,1
+LTU,Lithuania,LT,\N,\N,1
+LUX,Luxembourg,LU,\N,\N,1
+MDG,Madagascar,MG,\N,\N,1
+MWI,Malawi,MW,\N,\N,1
+MYS,Malaysia,MY,\N,\N,1
+MDV,Maldives,MV,\N,\N,1
+MLI,Mali,ML,\N,\N,1
+MLT,Malta,MT,\N,\N,1
+MHL,Marshall Islands,MH,\N,\N,1
+MRT,Mauritania,MR,\N,\N,1
+MUS,Mauritius,MU,\N,\N,1
+MEX,Mexico,MX,\N,\N,1
+FSM,Micronesia (Federated States of),FM,\N,\N,1
+MDA,Moldova (Republic of),MD,\N,\N,1
+MCO,Monaco,MC,\N,\N,1
+MNG,Mongolia,MN,\N,\N,1
+MNE,Montenegro,ME,\N,\N,1
+MAR,Morocco,MA,\N,\N,1
+MOZ,Mozambique,MZ,\N,\N,1
+MMR,Myanmar,MM,\N,\N,1
+NAM,Namibia,NA,\N,\N,1
+NRU,Naoero,NR,\N,\N,1
+NPL,Nepal,NP,\N,\N,1
+NLD,Netherlands,NL,\N,\N,1
+NZL,New Zealand,NZ,\N,\N,1
+NIC,Nicaragua,NI,\N,\N,1
+NER,Niger,NE,\N,\N,1
+NGA,Nigeria,NG,\N,\N,1
+MKD,North Macedonia,MK,\N,\N,1
+NOR,Norway,NO,\N,\N,1
+OMN,Oman,OM,\N,\N,1
+PAK,Pakistan,PK,\N,\N,1
+PLW,Palau,PW,\N,\N,1
+PSE,"Palestine, State of",PS,\N,\N,1
+PAN,Panama,PA,\N,\N,1
+PNG,Papua New Guinea,PG,\N,\N,1
+PRY,Paraguay,PY,\N,\N,1
+PER,Peru,PE,\N,\N,1
+PHL,Philippines,PH,\N,\N,1
+POL,Poland,PL,\N,\N,1
+PRT,Portugal,PT,\N,\N,1
+QAT,Qatar,QA,\N,\N,1
+ROU,Romania,RO,\N,\N,1
+RUS,Russian Federation,RU,\N,\N,1
+RWA,Rwanda,RW,\N,\N,1
+KNA,Saint Kitts and Nevis,KN,\N,\N,1
+LCA,Saint Lucia,LC,\N,\N,1
+VCT,Saint Vincent and the Grenadines,VC,\N,\N,1
+WSM,Samoa,WS,\N,\N,1
+SMR,San Marino,SM,\N,\N,1
+STP,Sao Tome and Principe,ST,\N,\N,1
+SAU,Saudi Arabia,SA,\N,\N,1
+SEN,Senegal,SN,\N,\N,1
+SRB,Serbia,RS,\N,\N,1
+SYC,Seychelles,SC,\N,\N,1
+SLE,Sierra Leone,SL,\N,\N,1
+SGP,Singapore,SG,\N,\N,1
+SVK,Slovakia,SK,\N,\N,1
+SVN,Slovenia,SI,\N,\N,1
+SLB,Solomon Islands,SB,\N,\N,1
+SOM,Somalia,SO,\N,\N,1
+ZAF,South Africa,ZA,\N,\N,1
+SSD,South Sudan,SS,\N,\N,1
+ESP,Spain,ES,\N,\N,1
+LKA,Sri Lanka,LK,\N,\N,1
+SDN,Sudan,SD,\N,\N,1
+SUR,Suriname,SR,\N,\N,1
+SWE,Sweden,SE,\N,\N,1
+CHE,Switzerland,CH,\N,\N,1
+SYR,Syrian Arab Republic,SY,\N,\N,1
+TJK,Tajikistan,TJ,\N,\N,1
+TZA,Tanzania (United Republic of),TZ,\N,\N,1
+THA,Thailand,TH,\N,\N,1
+TLS,Timor-Leste,TL,\N,\N,1
+TGO,Togo,TG,\N,\N,1
+TON,Tonga,TO,\N,\N,1
+TTO,Trinidad and Tobago,TT,\N,\N,1
+TUN,Tunisia,TN,\N,\N,1
+TKM,Turkmenistan,TM,\N,\N,1
+TUV,Tuvalu,TV,\N,\N,1
+TUR,Türkiye,TR,\N,\N,1
+UGA,Uganda,UG,\N,\N,1
+UKR,Ukraine,UA,\N,\N,1
+ARE,United Arab Emirates,AE,\N,\N,1
+GBR,United Kingdom,GB,\N,\N,1
+USA,United States,US,\N,\N,1
+URY,Uruguay,UY,\N,\N,1
+UZB,Uzbekistan,UZ,\N,\N,1
+VUT,Vanuatu,VU,\N,\N,1
+VEN,Venezuela (Bolivarian Republic of),VE,\N,\N,1
+VNM,Viet Nam,VN,\N,\N,1
+YEM,Yemen,YE,\N,\N,1
+ZMB,Zambia,ZM,\N,\N,1
+ZWE,Zimbabwe,ZW,\N,\N,1
+ZZA.VHHD,Very high human development,\N,aggregate,\N,1
+ZZB.HHD,High human development,\N,aggregate,\N,1
+ZZC.MHD,Medium human development,\N,aggregate,\N,1
+ZZD.LHD,Low human development,\N,aggregate,\N,1
+ZZE.AS,Arab States,\N,aggregate,\N,1
+ZZF.EAP,East Asia and the Pacific,\N,aggregate,\N,1
+ZZG.ECA,Europe and Central Asia,\N,aggregate,\N,1
+ZZH.LAC,Latin America and the Caribbean,\N,aggregate,\N,1
+ZZI.SA,South Asia,\N,aggregate,\N,1
+ZZJ.SSA,Sub-Saharan Africa,\N,aggregate,\N,1
+ZZK.WORLD,World,XX,\N,The World group of the HDR.,1
