@@ -1,4 +1,4 @@
-"""The wheel with wpp, wesp, hdr and wup: contents, size, entry points and metadata (ADR 0004, 0007)."""
+"""The wheel with wpp, wesp, hdr, wup and codps: contents, size, entry points and metadata (ADR 0004, 0007)."""
 
 import os
 import subprocess
@@ -55,6 +55,8 @@ def test_the_wheel_ships_only_the_code_and_the_built_file(wheel: Path) -> None:
     package = [n for n in names if n.startswith("mundi_data_un/")]
     assert package == [
         "mundi_data_un/__init__.py",
+        "mundi_data_un/codps/__init__.py",
+        "mundi_data_un/codps/data.sqlite",
         "mundi_data_un/hdr/__init__.py",
         "mundi_data_un/hdr/data.sqlite",
         "mundi_data_un/py.typed",
@@ -87,6 +89,7 @@ def test_entry_point_metadata_and_inputs(wheel: Path, tmp_path: Path) -> None:
     assert "[mundi.data]" in text
     assert "wesp = mundi_data_un.wesp" in text and "wpp = mundi_data_un.wpp" in text
     assert "hdr = mundi_data_un.hdr" in text and "wup = mundi_data_un.wup" in text
+    assert "codps = mundi_data_un.codps" in text
     requires = sorted(line for line in info.splitlines() if line.startswith("Requires-Dist"))
     assert requires == [
         "Requires-Dist: mundi-spine>=2026.11.0",
@@ -103,6 +106,9 @@ def test_entry_point_metadata_and_inputs(wheel: Path, tmp_path: Path) -> None:
     with zipfile.ZipFile(wheel) as archive:
         (tmp_path / "wup.sqlite").write_bytes(archive.read("mundi_data_un/wup/data.sqlite"))
     assert read_meta(tmp_path / "wup.sqlite")["provider"] == "wup"
+    with zipfile.ZipFile(wheel) as archive:
+        (tmp_path / "codps.sqlite").write_bytes(archive.read("mundi_data_un/codps/data.sqlite"))
+    assert read_meta(tmp_path / "codps.sqlite")["provider"] == "codps"
     check_metadata(wheel, root=ROOT)
 
 
@@ -115,6 +121,7 @@ def test_two_wheel_builds_hold_the_same_file(
             ("wesp", MEMBER),
             ("wpp", WPP_MEMBER),
             ("wup", "mundi_data_un/wup/data.sqlite"),
+            ("codps", "mundi_data_un/codps/data.sqlite"),
         ):
             again = build_package(ROOT, provider=provider, output=tmp_path / f"{provider}.sqlite")
             assert archive.read(member) == again.read_bytes()
