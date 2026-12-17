@@ -926,7 +926,9 @@ def test_the_exemption_is_only_for_country_groups() -> None:
 # ------------------------------------------------------------------ cities (REQ-55)
 
 
-def city_package(*links: tuple[str, str, str], cities: Sequence[str] = (SAO_PAULO,)) -> LoadedTables:
+def city_package(
+    *links: tuple[str, str, str], cities: Sequence[str] = (SAO_PAULO,)
+) -> LoadedTables:
     return loaded(
         regions(*(R(c, "city", "BR") for c in cities)),
         edges(*links),
