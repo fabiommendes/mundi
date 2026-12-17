@@ -242,7 +242,7 @@ def test_the_price_base_of_the_income_is_in_the_unit_and_the_doc(
 
 
 def test_the_readme_lists_the_columns(hdr_prepare_module: ModuleType) -> None:
-    text = (ROOT / "README.md").read_text("utf-8")
+    text = (ROOT / "README.md").read_text("utf-8").split("\n## hdr\n")[1].split("\n## ")[0]
     table = re.findall(r"^\| `.*", text, re.MULTILINE)
     assert table == [
         f"| `{row.column}` | {row.unit} | `{row.code}` | {COVERAGE[row.column]} |"

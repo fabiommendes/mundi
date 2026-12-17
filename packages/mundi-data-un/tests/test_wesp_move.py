@@ -29,6 +29,7 @@ def test_the_list_form_builds_the_same_content_as_the_single_form(
     text = text.replace('wpp = "mundi_data_un.wpp"\n', "").replace(
         'hdr = "mundi_data_un.hdr"\n', ""
     )
+    text = text.replace('wup = "mundi_data_un.wup"\n', "")
     text = text.replace('wesp = "mundi_data_un.wesp"', 'wesp = "mundi_data_un"')
     text = re.sub(r"\n\[\[tool\.mundi\.providers\]\]\n(.*\n)*?(?=\n|\Z)", "\n", text)
     text = text.replace(
