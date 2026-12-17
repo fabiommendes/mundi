@@ -20,5 +20,13 @@ under its own terms. The United Nations does not endorse this package.
   of 11 indicators, with the groups of countries left out except the World, the ranks and
   groups of 2025, and the most recent value of each indicator taken from the series. The
   values are the ones of the source. UNDP does not endorse this package.
+- wup: United Nations, Department of Economic and Social Affairs, Population Division
+  (2025). World Urbanization Prospects 2025, Online Edition. Cities by the Degree of
+  Urbanization: population, area and built-up area, 1975-2050. Copyright (c) 2025 by United
+  Nations, made available under a Creative Commons license CC BY 3.0 IGO
+  (https://creativecommons.org/licenses/by/3.0/igo/). Modified by mundi: the rows of every
+  fifth year, population scaled from thousands to persons, the alias that follows the name of a
+  capital moved out of the name. The values are the ones of the source. The United Nations
+  does not endorse this package.
 
 `mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

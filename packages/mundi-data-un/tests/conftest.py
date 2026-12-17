@@ -157,3 +157,36 @@ def hdr_world(spine_file: Path, hdr_file: Path, monkeypatch: pytest.MonkeyPatch)
     _providers._set_registry({"mundi": spine_file, "hdr": hdr_file})  # pyright: ignore[reportPrivateUsage]
     yield
     _providers._set_registry(None)  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.fixture(scope="session")
+def wup_prepare_module() -> ModuleType:
+    """``wup/prepare.py`` loaded by path."""
+    spec = importlib.util.spec_from_file_location("wup_prepare", ROOT / "wup" / "prepare.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["wup_prepare"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="session")
+def built_wup(
+    built: tuple[Path, Path, list[str]], tmp_path_factory: pytest.TempPathFactory
+) -> tuple[Path, list[str]]:
+    """The wup file and its build warnings, built after the spine like the others."""
+    patch = pytest.MonkeyPatch()
+    patch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    try:
+        with recorded_warnings() as caught:
+            wup = build_package(
+                ROOT, provider="wup", output=tmp_path_factory.mktemp("wup") / "wup.sqlite"
+            )
+        return wup, [str(w.message) for w in caught]
+    finally:
+        patch.undo()
+
+
+@pytest.fixture
+def wup_file(built_wup: tuple[Path, list[str]]) -> Path:
+    return built_wup[0]
