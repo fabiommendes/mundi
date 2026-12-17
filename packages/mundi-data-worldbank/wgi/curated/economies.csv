@@ -1,0 +1,10 @@
+code,name,id,reason,note,_prov
+AIA,Anguilla,AI,\N,wdi has no entity for it.,1
+ANT,Netherlands Antilles (former),\N,dissolved,"The Netherlands Antilles were dissolved in 2010. The spine has no region for them, and the source gives no values for the territories that took over.",1
+COK,Cook Islands,CK,\N,wdi has no entity for it.,1
+GUF,French Guiana,GF,\N,wdi has no entity for it.,1
+JEY,"Jersey, Channel Islands",JE,\N,"The source has Jersey alone and no Guernsey; wdi has only the Channel Islands as one entity (CHI), which it drops.",1
+MTQ,Martinique,MQ,\N,wdi has no entity for it.,1
+NIU,Niue,NU,\N,wdi has no entity for it.,1
+REU,Réunion,RE,\N,wdi has no entity for it.,1
+TWN,"Taiwan, China",TW,\N,wdi has no entity for Taiwan.,1

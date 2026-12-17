@@ -1,0 +1,27 @@
+# Edited by hand: the six governance dimensions that are shipped, one per sheet of the source.
+# Read by prepare.py, which fails when the source has another sheet; not shipped.
+primary_key = ["code"]
+
+[[columns]]
+name = "code"
+dtype = "string"
+nullable = false
+doc = "The name of the sheet and the value of Governance dimension in the source."
+
+[[columns]]
+name = "column"
+dtype = "string"
+nullable = false
+doc = "The name of the estimate in mundi; the standard error and the score add _se and _score."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "The dimension as the World Bank names it."
+
+[[columns]]
+name = "doc"
+dtype = "string"
+nullable = false
+doc = "What the dimension covers."

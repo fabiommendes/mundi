@@ -1,0 +1,33 @@
+# Edited by hand: the entities of the source that wdi/curated/economies.csv does not settle the
+# same way, with the region of each or the reason it has none. Every other entity takes the row
+# of wdi under the same code. Read by prepare.py, which fails when an entity has no row in either
+# file, when a row here repeats the answer of wdi, or when a row has no entity; not shipped.
+primary_key = ["code"]
+
+[[columns]]
+name = "code"
+dtype = "string"
+nullable = false
+doc = "Economy (code) in the WGI: an ISO 3166-1 alpha-3 code, or a code of the World Bank."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "Economy (name) in the source; must match it."
+
+[[columns]]
+name = "id"
+dtype = "string"
+doc = "The region of the entity; null when it is excluded."
+
+[[columns]]
+name = "reason"
+dtype = "category"
+doc = "Why the entity is excluded; null when it has a region."
+levels = ["dissolved"]
+
+[[columns]]
+name = "note"
+dtype = "string"
+doc = "Required where id is not the region of the code, and where the entity is not one of wdi."
