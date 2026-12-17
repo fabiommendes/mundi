@@ -12,6 +12,9 @@ United Nations data for [mundi](https://github.com/fabiommendes/mundi):
   2025, from the Human Development Report 2026 (CC BY 3.0 IGO).
 - `wup`: the 16,828 cities of the World Urbanization Prospects 2025, with population and area
   every five years from 1975 to 2050 (CC BY 3.0 IGO).
+- `codps`: the population by sex and age of 19 countries of Latin America and their 351
+  first-level units, from the COD-PS files of OCHA and UNFPA on the Humanitarian Data Exchange
+  (CC BY-IGO). The reference year differs by country, 2011 to 2025.
 
 ```python
 import mundi
@@ -117,6 +120,86 @@ types="city")` and take the id. `mundi.code` does not return cities: it reads th
 
 Hong Kong, Macao, Taiwan, Kosovo and the French overseas departments have their own cities, in
 their own countries.
+
+## codps
+
+The provider `codps` has the population by sex and age from the Common Operational Datasets on
+population statistics (COD-PS) that OCHA and UNFPA publish on the
+[Humanitarian Data Exchange](https://data.humdata.org/): Argentina, Bolivia, Chile, Colombia,
+Costa Rica, Cuba, the Dominican Republic, Ecuador, El Salvador, Guatemala, Honduras, Haiti,
+Mexico, Nicaragua, Panama, Paraguay, Peru, Uruguay and Venezuela, each with its first-level units
+(351). Brazil is not here: its census of 2022 is in `censo2022`, from IBGE. There is one edition
+per country, the most recent one on HDX on 2026-12-17, as it was published.
+
+```python
+mundi.select(["codps.population", "codps.pop_f_65"], ["AR", "AR-B", "CL-RM"])
+mundi.select(["codps.census_population"], ["VE", "PA"])
+mundi.provenance("codps.population", ["AR"])  # reference date and method
+```
+
+**The reference years differ by country** (`mundi.provenance` gives them in `ref`; the files give
+a year, so `ref` is the last day of it, except for Venezuela, whose census has a reference date):
+
+| Year | Countries |
+| --- | --- |
+| 2011 | Venezuela (census) |
+| 2020 | Ecuador, Nicaragua |
+| 2021 | Argentina, Costa Rica |
+| 2022 | Bolivia, Chile |
+| 2023 | Dominican Republic, Panama (census), Paraguay, Uruguay |
+| 2024 | Cuba, El Salvador, Guatemala, Haiti, Honduras, Mexico, Peru |
+| 2025 | Colombia |
+
+Do not compare the countries without allowing for that. Most figures are **projections** made by
+the national statistics offices, some with UNFPA, from a census that can be 10 or 20 years old
+(Argentina and Ecuador come from the census of 2010, Costa Rica from 2011, Paraguay from 2002).
+The nature of each file is in `codps/curated/countries.csv`, with the place where each file says
+it. The HDX tag says Census for Guatemala, Honduras and Uruguay; the metadata sheet of each file
+and the notes of the dataset say projection, and that is what the provider follows.
+
+**Projections and census counts are in separate columns.** A projection is in `population`,
+`population_f`, `population_m` and the `pop_f_*` and `pop_m_*` columns, with the method
+`projected`. A census count has the same names with the prefix `census_` and the method
+`observed`: it is Panama (census of 2023) and Venezuela (census of 2011). A region has one kind or
+the other, never both.
+
+**Age groups** have the names of `wpp`: `pop_f_0_4` to `pop_f_95_99` for the closed groups of five
+years that the country publishes (the male ones are `pop_m_*`; Ecuador's `0` and `1-4` are added up
+as `0_4`). The last group of each country is open and differs: 65+ in Venezuela, 70+ in Guatemala,
+75+ in Costa Rica, 80+ in most, 85+ in Mexico, 90+ in Uruguay and 100+ in Argentina, Colombia,
+Cuba and Panama. The three columns `pop_f_65`, `pop_f_80` and `pop_f_100` (and `pop_m_*`) are the
+sum of the published groups from that age on. They overlap the closed groups on purpose, and are
+missing where the groups of a country have no boundary at that age: Guatemala has no `pop_f_80`,
+and only Argentina, Colombia, Cuba and Panama have `pop_f_100`.
+
+The figures are the ones of the source, not rounded, and not adjusted to the other providers. The
+sources have the following gaps, each with its row and reason in `codps/curated/exceptions.csv`:
+
+- Paraguay: the total of each row and age group is larger than the sum of female and male, by 0.03
+  percent for the country. `population` is the total as published.
+- Uruguay: the age groups add up to 8 to 12 persons less than the total of each unit (170 for the
+  country), because the source truncated its cells. The open columns are sums of the groups.
+- Dominican Republic: the national file holds one region, so the country row is the sum of its ten
+  regions.
+- Argentina: one male column of the first level is misspelled in the source (`M_00Plus` for
+  `M_100Plus`) and is read by name.
+- Nicaragua: the two autonomous regions are both called Las Minas in the file; they are told
+  apart by their codes and by their municipalities.
+
+**Units that differ from the spine** (`territory_basis` is `as_reported`):
+
+- `PE-LIM` is the department of Lima and includes the Municipalidad Metropolitana de Lima, so
+  `PE-LMA` has no value.
+- `PA-1` (Bocas del Toro) includes the comarca Naso Tjër Di, created in 2020: the census tables
+  of INEC do not separate it, so `PA-NT` has no value.
+- The federal dependencies of Venezuela, `VE-W`, are not in the file and have no value.
+- The zona no delimitada of Ecuador (41,907 persons in 2020) has no region. It is dropped (see
+  `_mundi_dropped`) and stays in the figures of `EC`, so the provinces of Ecuador add up to less
+  than the country.
+
+The codes of the files are not ISO 3166-2, even where they look alike (the numbers of Paraguay,
+Cuba and Chile differ), so each unit was matched to its region by name, in
+`codps/curated/units.csv`.
 
 The code is MIT; the data keeps the terms of its sources, see `NOTICE`. The United Nations
 does not endorse this package.

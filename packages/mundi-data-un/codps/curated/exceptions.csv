@@ -1,0 +1,7 @@
+country,check,max_gap,reason,_prov
+DO,units_national,9960607,"The national file holds one region, with the figures of the Region Yuma (750,548 persons), instead of the 10,711,155 of the ten regions. The country row is the sum of the units. The gap is the one of the total of both sexes.",1
+PY,sex_bins,140,The same difference by age group: the total of an age group exceeds the sum of female and male by up to 140 persons in the national row. Only the female and male columns are shipped by age group.,1
+PY,sex_total,2113,"The total of each row is larger than the sum of female and male, by 0.03 percent at the national level, in every row and every age group, and the age groups add up to each total. The source does not say why. The columns are shipped as published, so population is not the sum of population_f and population_m. The gap is the one of the national row.",1
+UY,bins_total,173,"The age groups add up to 8 to 12 persons less than the total of each unit and 170 less for the country, both in total and in each sex: the source truncated the cells and kept the total. The open columns are sums of published age groups, so they can differ from the total by the same amount.",1
+UY,sex_bins,12,The total of an age group differs from the sum of female and male by 0 to 12 persons: the source truncated the cells.,1
+UY,sex_total,8,The total of a row differs from the sum of female and male by 0 to 8 persons: the source truncated the cells.,1

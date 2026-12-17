@@ -1,0 +1,353 @@
+country,pcode,name,id,spine_name,reason,note,_prov
+AR,AR002,Ciudad de Buenos Aires,AR-C,Ciudad Autónoma de Buenos Aires,\N,The source writes Ciudad de Buenos Aires; the autonomous city.,1
+AR,AR006,Buenos Aires,AR-B,Buenos Aires,\N,\N,1
+AR,AR010,Catamarca,AR-K,Catamarca,\N,\N,1
+AR,AR014,Córdoba,AR-X,Córdoba,\N,\N,1
+AR,AR018,Corrientes,AR-W,Corrientes,\N,\N,1
+AR,AR022,Chaco,AR-H,Chaco,\N,\N,1
+AR,AR026,Chubut,AR-U,Chubut,\N,\N,1
+AR,AR030,Entre Ríos,AR-E,Entre Ríos,\N,\N,1
+AR,AR034,Formosa,AR-P,Formosa,\N,\N,1
+AR,AR038,Jujuy,AR-Y,Jujuy,\N,\N,1
+AR,AR042,La Pampa,AR-L,La Pampa,\N,\N,1
+AR,AR046,La Rioja,AR-F,La Rioja,\N,\N,1
+AR,AR050,Mendoza,AR-M,Mendoza,\N,\N,1
+AR,AR054,Misiones,AR-N,Misiones,\N,\N,1
+AR,AR058,Neuquén,AR-Q,Neuquén,\N,\N,1
+AR,AR062,Río Negro,AR-R,Río Negro,\N,\N,1
+AR,AR066,Salta,AR-A,Salta,\N,\N,1
+AR,AR070,San Juan,AR-J,San Juan,\N,\N,1
+AR,AR074,San Luis,AR-D,San Luis,\N,\N,1
+AR,AR078,Santa Cruz,AR-Z,Santa Cruz,\N,\N,1
+AR,AR082,Santa Fe,AR-S,Santa Fe,\N,\N,1
+AR,AR086,Santiago del Estero,AR-G,Santiago del Estero,\N,\N,1
+AR,AR090,Tucumán,AR-T,Tucumán,\N,\N,1
+AR,AR094,Tierra del Fuego,AR-V,Tierra del Fuego,\N,\N,1
+BO,BO01,Chuquisaca,BO-H,Chuquisaca,\N,\N,1
+BO,BO02,La Paz,BO-L,La Paz,\N,\N,1
+BO,BO03,Cochabamba,BO-C,Cochabamba,\N,\N,1
+BO,BO04,Oruro,BO-O,Oruro,\N,\N,1
+BO,BO05,Potosí,BO-P,Potosí,\N,\N,1
+BO,BO06,Tarija,BO-T,Tarija,\N,\N,1
+BO,BO07,Santa Cruz,BO-S,Santa Cruz,\N,\N,1
+BO,BO08,Beni,BO-B,El Beni,\N,The source writes Beni.,1
+BO,BO09,Pando,BO-N,Pando,\N,\N,1
+CL,CL01,Región de Tarapacá,CL-TA,Tarapacá,\N,\N,1
+CL,CL02,Región de Antofagasta,CL-AN,Antofagasta,\N,\N,1
+CL,CL03,Región de Atacama,CL-AT,Atacama,\N,\N,1
+CL,CL04,Región de Coquimbo,CL-CO,Coquimbo,\N,\N,1
+CL,CL05,Región de Valparaíso,CL-VS,Valparaíso,\N,\N,1
+CL,CL06,Región del Libertador Bernardo O'Higgins,CL-LI,Libertador General Bernardo O'Higgins,\N,"Same region, shorter name in the spine.",1
+CL,CL07,Región del Maule,CL-ML,Maule,\N,\N,1
+CL,CL08,Región del Bío-Bío,CL-BI,Biobío,\N,\N,1
+CL,CL09,Región de La Araucanía,CL-AR,La Araucanía,\N,\N,1
+CL,CL10,Región de Los Lagos,CL-LL,Los Lagos,\N,\N,1
+CL,CL11,Región de Aysén del Gral. Ibañez del Campo,CL-AI,Aisén del General Carlos Ibañez del Campo,\N,The source writes Gral. Ibañez; the region is Aysén del General Carlos Ibáñez del Campo.,1
+CL,CL12,Región de Magallanes y Antártica Chilena,CL-MA,Magallanes,\N,The region of Magallanes and the Chilean Antarctica; the spine has the short name.,1
+CL,CL13,Región Metropolitana de Santiago,CL-RM,Región Metropolitana de Santiago,\N,\N,1
+CL,CL14,Región de Los Ríos,CL-LR,Los Ríos,\N,\N,1
+CL,CL15,Región de Arica y Parinacota,CL-AP,Arica y Parinacota,\N,\N,1
+CL,CL16,Región de Ñuble,CL-NB,Ñuble,\N,\N,1
+CO,CO05,Antioquia,CO-ANT,Antioquia,\N,\N,1
+CO,CO08,Atlántico,CO-ATL,Atlántico,\N,\N,1
+CO,CO11,"Bogotá, D.C.",CO-DC,Distrito Capital de Bogotá,\N,"Bogotá, D.C. is the capital district.",1
+CO,CO13,Bolívar,CO-BOL,Bolívar,\N,\N,1
+CO,CO15,Boyacá,CO-BOY,Boyacá,\N,\N,1
+CO,CO17,Caldas,CO-CAL,Caldas,\N,\N,1
+CO,CO18,Caquetá,CO-CAQ,Caquetá,\N,\N,1
+CO,CO19,Cauca,CO-CAU,Cauca,\N,\N,1
+CO,CO20,Cesar,CO-CES,Cesar,\N,\N,1
+CO,CO23,Córdoba,CO-COR,Córdoba,\N,\N,1
+CO,CO25,Cundinamarca,CO-CUN,Cundinamarca,\N,\N,1
+CO,CO27,Chocó,CO-CHO,Chocó,\N,\N,1
+CO,CO41,Huila,CO-HUI,Huila,\N,\N,1
+CO,CO44,La Guajira,CO-LAG,La Guajira,\N,\N,1
+CO,CO47,Magdalena,CO-MAG,Magdalena,\N,\N,1
+CO,CO50,Meta,CO-MET,Meta,\N,\N,1
+CO,CO52,Nariño,CO-NAR,Nariño,\N,\N,1
+CO,CO54,Norte de Santander,CO-NSA,Norte de Santander,\N,\N,1
+CO,CO63,Quindio,CO-QUI,Quindío,\N,\N,1
+CO,CO66,Risaralda,CO-RIS,Risaralda,\N,\N,1
+CO,CO68,Santander,CO-SAN,Santander,\N,\N,1
+CO,CO70,Sucre,CO-SUC,Sucre,\N,\N,1
+CO,CO73,Tolima,CO-TOL,Tolima,\N,\N,1
+CO,CO76,Valle del Cauca,CO-VAC,Valle del Cauca,\N,\N,1
+CO,CO81,Arauca,CO-ARA,Arauca,\N,\N,1
+CO,CO85,Casanare,CO-CAS,Casanare,\N,\N,1
+CO,CO86,Putumayo,CO-PUT,Putumayo,\N,\N,1
+CO,CO88,"Archipiélago de San Andrés, Providencia y Santa Catalina",CO-SAP,"San Andrés, Providencia y Santa Catalina",\N,"The department of the archipelago of San Andrés, Providencia and Santa Catalina; the source writes Archipiélago de.",1
+CO,CO91,Amazonas,CO-AMA,Amazonas,\N,\N,1
+CO,CO94,Guainía,CO-GUA,Guainía,\N,\N,1
+CO,CO95,Guaviare,CO-GUV,Guaviare,\N,\N,1
+CO,CO97,Vaupés,CO-VAU,Vaupés,\N,\N,1
+CO,CO99,Vichada,CO-VID,Vichada,\N,\N,1
+CR,CR1,San José,CR-SJ,San José,\N,\N,1
+CR,CR2,Alajuela,CR-A,Alajuela,\N,\N,1
+CR,CR3,Cartago,CR-C,Cartago,\N,\N,1
+CR,CR4,Heredia,CR-H,Heredia,\N,\N,1
+CR,CR5,Guanacaste,CR-G,Guanacaste,\N,\N,1
+CR,CR6,Puntarenas,CR-P,Puntarenas,\N,\N,1
+CR,CR7,Limon,CR-L,Limón,\N,\N,1
+CU,CU01,Artemisa,CU-15,Artemisa,\N,\N,1
+CU,CU02,Camagüey,CU-09,Camagüey,\N,\N,1
+CU,CU03,Ciego de Avila,CU-08,Ciego de Ávila,\N,\N,1
+CU,CU04,Cienfuegos,CU-06,Cienfuegos,\N,\N,1
+CU,CU05,Granma,CU-12,Granma,\N,\N,1
+CU,CU06,Guantanamo,CU-14,Guantánamo,\N,\N,1
+CU,CU07,Holguin,CU-11,Holguín,\N,\N,1
+CU,CU08,Isla de la Juventud,CU-99,Isla de la Juventud,\N,The special municipality Isla de la Juventud; ISO 3166-2 has CU-99.,1
+CU,CU09,La Habana,CU-03,La Habana,\N,\N,1
+CU,CU10,Las Tunas,CU-10,Las Tunas,\N,\N,1
+CU,CU11,Matanzas,CU-04,Matanzas,\N,\N,1
+CU,CU12,Mayabeque,CU-16,Mayabeque,\N,\N,1
+CU,CU13,Pinar del Rio,CU-01,Pinar del Río,\N,\N,1
+CU,CU14,Sancti Spiritus,CU-07,Sancti Spíritus,\N,\N,1
+CU,CU15,Santiago de Cuba,CU-13,Santiago de Cuba,\N,\N,1
+CU,CU16,Villa Clara,CU-05,Villa Clara,\N,\N,1
+DO,DO01,Región Cibao Nordeste,DO-33,Cibao Nordeste,\N,The source writes Región before the name of each region.,1
+DO,DO02,Región Cibao Noroeste,DO-34,Cibao Noroeste,\N,\N,1
+DO,DO03,Región Cibao Norte,DO-35,Cibao Norte,\N,\N,1
+DO,DO04,Región Cibao Sur,DO-36,Cibao Sur,\N,\N,1
+DO,DO05,Región El Valle,DO-37,El Valle,\N,\N,1
+DO,DO06,Región Enriquillo,DO-38,Enriquillo,\N,\N,1
+DO,DO07,Región Higuamo,DO-39,Higuamo,\N,\N,1
+DO,DO08,Región Ozama,DO-40,Ozama,\N,\N,1
+DO,DO09,Región Valdesia,DO-41,Valdesia,\N,\N,1
+DO,DO10,Región Yuma,DO-42,Yuma,\N,\N,1
+EC,EC01,AZUAY,EC-A,Azuay,\N,\N,1
+EC,EC02,BOLIVAR,EC-B,Bolívar,\N,\N,1
+EC,EC03,CAÑAR,EC-F,Cañar,\N,\N,1
+EC,EC04,CARCHI,EC-C,Carchi,\N,\N,1
+EC,EC05,COTOPAXI,EC-X,Cotopaxi,\N,\N,1
+EC,EC06,CHIMBORAZO,EC-H,Chimborazo,\N,\N,1
+EC,EC07,EL ORO,EC-O,El Oro,\N,\N,1
+EC,EC08,ESMERALDAS,EC-E,Esmeraldas,\N,\N,1
+EC,EC09,GUAYAS,EC-G,Guayas,\N,\N,1
+EC,EC10,IMBABURA,EC-I,Imbabura,\N,\N,1
+EC,EC11,LOJA,EC-L,Loja,\N,\N,1
+EC,EC12,LOS RIOS,EC-R,Los Ríos,\N,\N,1
+EC,EC13,MANABI,EC-M,Manabí,\N,\N,1
+EC,EC14,MORONA,EC-S,Morona Santiago,\N,The source writes Morona; the province is Morona Santiago.,1
+EC,EC15,NAPO,EC-N,Napo,\N,\N,1
+EC,EC16,PASTAZA,EC-Y,Pastaza,\N,\N,1
+EC,EC17,PICHINCHA,EC-P,Pichincha,\N,\N,1
+EC,EC18,TUNGURAHUA,EC-T,Tungurahua,\N,\N,1
+EC,EC19,ZAMORA,EC-Z,Zamora Chinchipe,\N,The source writes Zamora; the province is Zamora Chinchipe.,1
+EC,EC20,GALAPAGOS,EC-W,Galápagos,\N,\N,1
+EC,EC21,SUCUMBIOS,EC-U,Sucumbíos,\N,\N,1
+EC,EC22,ORELLANA,EC-D,Orellana,\N,\N,1
+EC,EC23,SANTO DOMINGO,EC-SD,Santo Domingo de los Tsáchilas,\N,The source writes Santo Domingo; the province is Santo Domingo de los Tsáchilas.,1
+EC,EC24,SANTA ELENA,EC-SE,Santa Elena,\N,\N,1
+EC,EC90,ZONA NO DELIMITADA,\N,\N,undelimited_zone,"The Zona no delimitada has no region in the spine. Its 41,907 people stay in the national total; the unit is dropped.",1
+GT,GT01,Guatemala,GT-01,Guatemala,\N,\N,1
+GT,GT02,El Progreso,GT-02,El Progreso,\N,\N,1
+GT,GT03,Sacatepéquez,GT-03,Sacatepéquez,\N,\N,1
+GT,GT04,Chimaltenango,GT-04,Chimaltenango,\N,\N,1
+GT,GT05,Escuintla,GT-05,Escuintla,\N,\N,1
+GT,GT06,Santa Rosa,GT-06,Santa Rosa,\N,\N,1
+GT,GT07,Sololá,GT-07,Sololá,\N,\N,1
+GT,GT08,Totonicapán,GT-08,Totonicapán,\N,\N,1
+GT,GT09,Quetzaltenango,GT-09,Quetzaltenango,\N,\N,1
+GT,GT10,Suchitepéquez,GT-10,Suchitepéquez,\N,\N,1
+GT,GT11,Retalhuleu,GT-11,Retalhuleu,\N,\N,1
+GT,GT12,San Marcos,GT-12,San Marcos,\N,\N,1
+GT,GT13,Huehuetenango,GT-13,Huehuetenango,\N,\N,1
+GT,GT14,Quiché,GT-14,Quiché,\N,\N,1
+GT,GT15,Baja Verapaz,GT-15,Baja Verapaz,\N,\N,1
+GT,GT16,Alta Verapaz,GT-16,Alta Verapaz,\N,\N,1
+GT,GT17,Petén,GT-17,Petén,\N,\N,1
+GT,GT18,Izabal,GT-18,Izabal,\N,\N,1
+GT,GT19,Zacapa,GT-19,Zacapa,\N,\N,1
+GT,GT20,Chiquimula,GT-20,Chiquimula,\N,\N,1
+GT,GT21,Jalapa,GT-21,Jalapa,\N,\N,1
+GT,GT22,Jutiapa,GT-22,Jutiapa,\N,\N,1
+HN,HN01,Atlantida,HN-AT,Atlántida,\N,\N,1
+HN,HN02,Colon,HN-CL,Colón,\N,\N,1
+HN,HN03,Comayagua,HN-CM,Comayagua,\N,\N,1
+HN,HN04,Copan,HN-CP,Copán,\N,\N,1
+HN,HN05,Cortes,HN-CR,Cortés,\N,\N,1
+HN,HN06,Choluteca,HN-CH,Choluteca,\N,\N,1
+HN,HN07,El Paraiso,HN-EP,El Paraíso,\N,\N,1
+HN,HN08,Francisco Morazan,HN-FM,Francisco Morazán,\N,\N,1
+HN,HN09,Gracias a Dios,HN-GD,Gracias a Dios,\N,\N,1
+HN,HN10,Intibuca,HN-IN,Intibucá,\N,\N,1
+HN,HN11,Islas de La Bahia,HN-IB,Islas de la Bahía,\N,\N,1
+HN,HN12,La Paz,HN-LP,La Paz,\N,\N,1
+HN,HN13,Lempira,HN-LE,Lempira,\N,\N,1
+HN,HN14,Ocotepeque,HN-OC,Ocotepeque,\N,\N,1
+HN,HN15,Olancho,HN-OL,Olancho,\N,\N,1
+HN,HN16,Santa Barbara,HN-SB,Santa Bárbara,\N,\N,1
+HN,HN17,Valle,HN-VA,Valle,\N,\N,1
+HN,HN18,Yoro,HN-YO,Yoro,\N,\N,1
+HT,HT01,Ouest,HT-OU,Ouest,\N,\N,1
+HT,HT02,Sud-Est,HT-SE,Sud-Est,\N,\N,1
+HT,HT03,Nord,HT-ND,Nord,\N,\N,1
+HT,HT04,Nord-Est,HT-NE,Nord-Est,\N,\N,1
+HT,HT05,Artibonite,HT-AR,Artibonite,\N,\N,1
+HT,HT06,Centre,HT-CE,Centre,\N,\N,1
+HT,HT07,Sud,HT-SD,Sud,\N,\N,1
+HT,HT08,Grande'Anse,HT-GA,Grande’Anse,\N,\N,1
+HT,HT09,Nord-Ouest,HT-NO,Nord-Ouest,\N,\N,1
+HT,HT10,Nippes,HT-NI,Nippes,\N,\N,1
+MX,MX01,Aguascalientes,MX-AGU,Aguascalientes,\N,\N,1
+MX,MX02,Baja California,MX-BCN,Baja California,\N,\N,1
+MX,MX03,Baja California Sur,MX-BCS,Baja California Sur,\N,\N,1
+MX,MX04,Campeche,MX-CAM,Campeche,\N,\N,1
+MX,MX05,Coahuila de Zaragoza,MX-COA,Coahuila de Zaragoza,\N,\N,1
+MX,MX06,Colima,MX-COL,Colima,\N,\N,1
+MX,MX07,Chiapas,MX-CHP,Chiapas,\N,\N,1
+MX,MX08,Chihuahua,MX-CHH,Chihuahua,\N,\N,1
+MX,MX09,Ciudad de México,MX-CMX,Ciudad de México,\N,\N,1
+MX,MX10,Durango,MX-DUR,Durango,\N,\N,1
+MX,MX11,Guanajuato,MX-GUA,Guanajuato,\N,\N,1
+MX,MX12,Guerrero,MX-GRO,Guerrero,\N,\N,1
+MX,MX13,Hidalgo,MX-HID,Hidalgo,\N,\N,1
+MX,MX14,Jalisco,MX-JAL,Jalisco,\N,\N,1
+MX,MX15,México,MX-MEX,México,\N,\N,1
+MX,MX16,Michoacán de Ocampo,MX-MIC,Michoacán de Ocampo,\N,\N,1
+MX,MX17,Morelos,MX-MOR,Morelos,\N,\N,1
+MX,MX18,Nayarit,MX-NAY,Nayarit,\N,\N,1
+MX,MX19,Nuevo León,MX-NLE,Nuevo León,\N,\N,1
+MX,MX20,Oaxaca,MX-OAX,Oaxaca,\N,\N,1
+MX,MX21,Puebla,MX-PUE,Puebla,\N,\N,1
+MX,MX22,Querétaro,MX-QUE,Querétaro,\N,\N,1
+MX,MX23,Quintana Roo,MX-ROO,Quintana Roo,\N,\N,1
+MX,MX24,San Luis Potosí,MX-SLP,San Luis Potosí,\N,\N,1
+MX,MX25,Sinaloa,MX-SIN,Sinaloa,\N,\N,1
+MX,MX26,Sonora,MX-SON,Sonora,\N,\N,1
+MX,MX27,Tabasco,MX-TAB,Tabasco,\N,\N,1
+MX,MX28,Tamaulipas,MX-TAM,Tamaulipas,\N,\N,1
+MX,MX29,Tlaxcala,MX-TLA,Tlaxcala,\N,\N,1
+MX,MX30,Veracruz de Ignacio de la Llave,MX-VER,Veracruz de Ignacio de la Llave,\N,\N,1
+MX,MX31,Yucatán,MX-YUC,Yucatán,\N,\N,1
+MX,MX32,Zacatecas,MX-ZAC,Zacatecas,\N,\N,1
+NI,NI05,Nueva Segovia,NI-NS,Nueva Segovia,\N,\N,1
+NI,NI10,Jinotega,NI-JI,Jinotega,\N,\N,1
+NI,NI20,Madriz,NI-MD,Madriz,\N,\N,1
+NI,NI25,Estelí,NI-ES,Estelí,\N,\N,1
+NI,NI30,Chinandega,NI-CI,Chinandega,\N,\N,1
+NI,NI35,León,NI-LE,León,\N,\N,1
+NI,NI40,Matagalpa,NI-MT,Matagalpa,\N,\N,1
+NI,NI50,Boaco,NI-BO,Boaco,\N,\N,1
+NI,NI55,Managua,NI-MN,Managua,\N,\N,1
+NI,NI60,Masaya,NI-MS,Masaya,\N,\N,1
+NI,NI65,Chontales,NI-CO,Chontales,\N,\N,1
+NI,NI70,Granada,NI-GR,Granada,\N,\N,1
+NI,NI75,Carazo,NI-CA,Carazo,\N,\N,1
+NI,NI80,Rivas,NI-RI,Rivas,\N,\N,1
+NI,NI85,Rio San Juan,NI-SJ,Río San Juan,\N,\N,1
+NI,NI91,Las Minas,NI-AN,Costa Caribe Norte,\N,"The source calls it Las Minas, the name of one of its municipalities (a copy error, repeated for NI93). The municipalities listed under NI91 in the adm2 sheet of the xlsx (Puerto Cabezas, Waspam, Prinzapolka, Siuna, Bonanza, Rosita) are those of the Costa Caribe Norte.",1
+NI,NI93,Las Minas,NI-AS,Costa Caribe Sur,\N,"The source calls it Las Minas (see NI91). The municipalities listed under NI93 in the adm2 sheet of the xlsx (Bluefields, Corn Island, Laguna de Perlas, El Tortuguero, Kukra Hill) are those of the Costa Caribe Sur.",1
+PA,PA01,Bocas del Toro,PA-1,Bocas del Toro,\N,"The census macrodata of INEC do not separate the comarca Naso Tjër Di (created in 2020) from Bocas del Toro, so this unit includes it and PA-NT has no value (as_reported).",1
+PA,PA02,Chiriquí,PA-4,Chiriquí,\N,\N,1
+PA,PA03,Coclé,PA-2,Coclé,\N,\N,1
+PA,PA04,Colón,PA-3,Colón,\N,\N,1
+PA,PA05,Darién,PA-5,Darién,\N,\N,1
+PA,PA06,Emberá,PA-EM,Emberá,\N,\N,1
+PA,PA07,Herrera,PA-6,Herrera,\N,\N,1
+PA,PA08,Kuna Yala,PA-KY,Guna Yala,\N,"The comarca Guna Yala, written Kuna Yala in the source.",1
+PA,PA09,Los Santos,PA-7,Los Santos,\N,\N,1
+PA,PA10,Ngöbe Buglé,PA-NB,Ngäbe-Buglé,\N,"The comarca Ngäbe-Buglé, written Ngöbe Buglé in the source.",1
+PA,PA11,Panamá Oeste,PA-10,Panamá Oeste,\N,The source numbers Panamá Oeste 11 and Panamá 12; ISO 3166-2 has Panamá 8 and Panamá Oeste 10.,1
+PA,PA12,Panamá,PA-8,Panamá,\N,See PA11.,1
+PA,PA13,Veraguas,PA-9,Veraguas,\N,\N,1
+PE,PE01,Amazonas,PE-AMA,Amazonas,\N,\N,1
+PE,PE02,Ancash,PE-ANC,Ancash,\N,\N,1
+PE,PE03,Apurimac,PE-APU,Apurímac,\N,\N,1
+PE,PE04,Arequipa,PE-ARE,Arequipa,\N,\N,1
+PE,PE05,Ayacucho,PE-AYA,Ayacucho,\N,\N,1
+PE,PE06,Cajamarca,PE-CAJ,Cajamarca,\N,\N,1
+PE,PE07,Callao,PE-CAL,El Callao,\N,\N,1
+PE,PE08,Cusco,PE-CUS,Cusco,\N,\N,1
+PE,PE09,Huancavelica,PE-HUV,Huancavelica,\N,\N,1
+PE,PE10,Huanuco,PE-HUC,Huánuco,\N,\N,1
+PE,PE11,Ica,PE-ICA,Ica,\N,\N,1
+PE,PE12,Junin,PE-JUN,Junín,\N,\N,1
+PE,PE13,La Libertad,PE-LAL,La Libertad,\N,\N,1
+PE,PE14,Lambayeque,PE-LAM,Lambayeque,\N,\N,1
+PE,PE15,Lima,PE-LIM,Lima,\N,"The department of Lima, which includes the Municipalidad Metropolitana de Lima (PE-LMA): the file has no separate unit for it (as_reported).",1
+PE,PE16,Loreto,PE-LOR,Loreto,\N,\N,1
+PE,PE17,Madre de Dios,PE-MDD,Madre de Dios,\N,\N,1
+PE,PE18,Moquegua,PE-MOQ,Moquegua,\N,\N,1
+PE,PE19,Pasco,PE-PAS,Pasco,\N,\N,1
+PE,PE20,Piura,PE-PIU,Piura,\N,\N,1
+PE,PE21,Puno,PE-PUN,Puno,\N,\N,1
+PE,PE22,San Martin,PE-SAM,San Martín,\N,\N,1
+PE,PE23,Tacna,PE-TAC,Tacna,\N,\N,1
+PE,PE24,Tumbes,PE-TUM,Tumbes,\N,\N,1
+PE,PE25,Ucayali,PE-UCA,Ucayali,\N,\N,1
+PY,PY00,Asunción,PY-ASU,Asunción,\N,"Asunción is the capital district, a unit of its own in the source.",1
+PY,PY01,Concepción,PY-1,Concepción,\N,\N,1
+PY,PY02,San Pedro,PY-2,San Pedro,\N,\N,1
+PY,PY03,Cordillera,PY-3,Cordillera,\N,\N,1
+PY,PY04,Guairá,PY-4,Guairá,\N,\N,1
+PY,PY05,Caaguazú,PY-5,Caaguazú,\N,\N,1
+PY,PY06,Caazapá,PY-6,Caazapá,\N,\N,1
+PY,PY07,Itapúa,PY-7,Itapúa,\N,\N,1
+PY,PY08,Misiones,PY-8,Misiones,\N,\N,1
+PY,PY09,Paraguarí,PY-9,Paraguarí,\N,\N,1
+PY,PY10,Alto Paraná,PY-10,Alto Paraná,\N,\N,1
+PY,PY11,Central,PY-11,Central,\N,\N,1
+PY,PY12,Ñeembucú,PY-12,Ñeembucú,\N,\N,1
+PY,PY13,Amambay,PY-13,Amambay,\N,\N,1
+PY,PY14,Canindeyú,PY-14,Canindeyú,\N,\N,1
+PY,PY15,Pdte. Hayes,PY-15,Presidente Hayes,\N,The source writes Pdte. Hayes.,1
+PY,PY16,Boquerón,PY-19,Boquerón,\N,"P-codes differ from ISO 3166-2: here Boquerón is 16 and Alto Paraguay 17, ISO has PY-19 and PY-16.",1
+PY,PY17,Alto Paraguay,PY-16,Alto Paraguay,\N,See PY16.,1
+SV,SV01,Ahuachapán,SV-AH,Ahuachapán,\N,\N,1
+SV,SV02,Cabañas,SV-CA,Cabañas,\N,\N,1
+SV,SV03,Chalatenango,SV-CH,Chalatenango,\N,\N,1
+SV,SV04,Cuscatlán,SV-CU,Cuscatlán,\N,\N,1
+SV,SV05,La Libertad,SV-LI,La Libertad,\N,\N,1
+SV,SV06,La Paz,SV-PA,La Paz,\N,\N,1
+SV,SV07,La Unión,SV-UN,La Unión,\N,\N,1
+SV,SV08,Morazán,SV-MO,Morazán,\N,\N,1
+SV,SV09,San Miguel,SV-SM,San Miguel,\N,\N,1
+SV,SV10,San Salvador,SV-SS,San Salvador,\N,\N,1
+SV,SV11,San Vicente,SV-SV,San Vicente,\N,\N,1
+SV,SV12,Santa Ana,SV-SA,Santa Ana,\N,\N,1
+SV,SV13,Sonsonate,SV-SO,Sonsonate,\N,\N,1
+SV,SV14,Usulután,SV-US,Usulután,\N,\N,1
+UY,UY01,Artigas,UY-AR,Artigas,\N,\N,1
+UY,UY02,Canelones,UY-CA,Canelones,\N,\N,1
+UY,UY03,Cerro Largo,UY-CL,Cerro Largo,\N,\N,1
+UY,UY04,Colonia,UY-CO,Colonia,\N,\N,1
+UY,UY05,Durazno,UY-DU,Durazno,\N,\N,1
+UY,UY06,Flores,UY-FS,Flores,\N,\N,1
+UY,UY07,Florida,UY-FD,Florida,\N,\N,1
+UY,UY08,Lavalleja,UY-LA,Lavalleja,\N,\N,1
+UY,UY09,Maldonado,UY-MA,Maldonado,\N,\N,1
+UY,UY10,Montevideo,UY-MO,Montevideo,\N,\N,1
+UY,UY11,Paysandú,UY-PA,Paysandú,\N,\N,1
+UY,UY12,Rivera,UY-RV,Rivera,\N,\N,1
+UY,UY13,Rocha,UY-RO,Rocha,\N,\N,1
+UY,UY14,Río Negro,UY-RN,Río Negro,\N,\N,1
+UY,UY15,Salto,UY-SA,Salto,\N,\N,1
+UY,UY16,San José,UY-SJ,San José,\N,\N,1
+UY,UY17,Soriano,UY-SO,Soriano,\N,\N,1
+UY,UY18,Tacuarembó,UY-TA,Tacuarembó,\N,\N,1
+UY,UY19,Treinta y Tres,UY-TT,Treinta y Tres,\N,\N,1
+VE,VE01,Distrito Federal,VE-A,Distrito Capital,\N,"The source writes Distrito Federal, the name of the Capital District before 1999.",1
+VE,VE02,Amazonas,VE-Z,Amazonas,\N,\N,1
+VE,VE03,Anzoátegui,VE-B,Anzoátegui,\N,\N,1
+VE,VE04,Apure,VE-C,Apure,\N,\N,1
+VE,VE05,Aragua,VE-D,Aragua,\N,\N,1
+VE,VE06,Barinas,VE-E,Barinas,\N,\N,1
+VE,VE07,Bolivar,VE-F,Bolívar,\N,\N,1
+VE,VE08,Carabobo,VE-G,Carabobo,\N,\N,1
+VE,VE09,Cojedes,VE-H,Cojedes,\N,\N,1
+VE,VE10,Delta Amacuro,VE-Y,Delta Amacuro,\N,\N,1
+VE,VE11,Falcón,VE-I,Falcón,\N,\N,1
+VE,VE12,Guárico,VE-J,Guárico,\N,\N,1
+VE,VE13,Lara,VE-K,Lara,\N,\N,1
+VE,VE14,Mérida,VE-L,Mérida,\N,\N,1
+VE,VE15,Miranda,VE-M,Miranda,\N,\N,1
+VE,VE16,Monagas,VE-N,Monagas,\N,\N,1
+VE,VE17,Nueva Esparta,VE-O,Nueva Esparta,\N,\N,1
+VE,VE18,Portuguesa,VE-P,Portuguesa,\N,\N,1
+VE,VE19,Sucre,VE-R,Sucre,\N,\N,1
+VE,VE20,Táchira,VE-S,Táchira,\N,\N,1
+VE,VE21,Trujillo,VE-T,Trujillo,\N,\N,1
+VE,VE22,Yaracuy,VE-U,Yaracuy,\N,\N,1
+VE,VE23,Zulia,VE-V,Zulia,\N,\N,1
+VE,VE24,Vargas,VE-X,La Guaira,\N,"The source writes Vargas, the name of the state until 2019; it is La Guaira.",1

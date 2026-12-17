@@ -190,3 +190,31 @@ def built_wup(
 @pytest.fixture
 def wup_file(built_wup: tuple[Path, list[str]]) -> Path:
     return built_wup[0]
+
+
+@pytest.fixture(scope="session")
+def codps_prepare_module() -> ModuleType:
+    """``codps/prepare.py`` loaded by path."""
+    spec = importlib.util.spec_from_file_location("codps_prepare", ROOT / "codps" / "prepare.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["codps_prepare"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="session")
+def built_codps(
+    built: tuple[Path, Path, list[str]], tmp_path_factory: pytest.TempPathFactory
+) -> tuple[Path, list[str]]:
+    """The codps file and its build warnings, built after the spine like the others."""
+    patch = pytest.MonkeyPatch()
+    patch.setenv("SOURCE_DATE_EPOCH", str(EPOCH))
+    try:
+        with recorded_warnings() as caught:
+            codps = build_package(
+                ROOT, provider="codps", output=tmp_path_factory.mktemp("codps") / "codps.sqlite"
+            )
+        return codps, [str(w.message) for w in caught]
+    finally:
+        patch.undo()
