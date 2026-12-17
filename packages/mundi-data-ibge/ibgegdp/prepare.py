@@ -270,7 +270,9 @@ def parse_year(payload: bytes, year: int) -> YearFigures:
             elif isinstance(value, int):
                 row[column] = value * SCALE
             else:
-                problems.append(f"{place[0]} {place[1]} {column}: {places.get(place)!r}")
+                problems.append(
+                    f"{place[0]} {place[1]} {column}: {places.get(place)!r} is not a figure"
+                )
         if missing and place[0] == MUNICIPALITY and not row:
             unavailable.add(place[1])
         elif missing:
