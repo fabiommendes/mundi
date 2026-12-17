@@ -1,2 +1,2 @@
 relation,kind,owner,doc
-wup_country,overlay,wup,"City to the country of the source; an overlay because a city does not cover its country"
+wup_country,overlay,wup,City to the country of the source. An overlay because a city does not cover its country
