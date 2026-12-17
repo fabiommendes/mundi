@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "mundi-data-worldbank"
 version = "2026.12.0"
-description = "World Bank data (World Development Indicators) for mundi."
+description = "World Bank data (World Development Indicators and Worldwide Governance Indicators) for mundi."
 license = "MIT AND CC-BY-4.0"
 license-files = ["LICENSE*", "NOTICE"]
 readme = "README.md"
@@ -24,19 +24,24 @@ Homepage = "https://github.com/fabiommendes/mundi"
 
 [project.entry-points."mundi.data"]
 wdi = "mundi_data_worldbank.wdi"
+wgi = "mundi_data_worldbank.wgi"
 
 [tool.uv.sources]
 mundi = { workspace = true }
 mundi-build = { workspace = true }
 mundi-spine = { workspace = true }
 
-# The editable build reads the committed tables, so uv must rebuild when they change.
+# The editable build reads the committed tables, so uv must rebuild when they change. Each
+# provider keeps its inputs in its own folder, as the providers cannot share them.
 [tool.uv]
 cache-keys = [
     { file = "pyproject.toml" },
     { file = "wdi/sources.toml" },
     { file = "wdi/schema/*.schema.toml" },
     { file = "wdi/data/*.csv" },
+    { file = "wgi/sources.toml" },
+    { file = "wgi/schema/*.schema.toml" },
+    { file = "wgi/data/*.csv" },
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -77,3 +82,13 @@ data_dir = "wdi/data"
 sources = "wdi/sources.toml"
 # 49 entities of the source without a region (0.0022); see curated/economies.csv.
 dropped_thresholds = { "wdi-2026-11-11" = 0.0023 }
+
+[[tool.mundi.providers]]
+provider = "wgi"
+import_package = "mundi_data_worldbank.wgi"
+schema_dir = "wgi/schema"
+data_dir = "wgi/data"
+sources = "wgi/sources.toml"
+# 1 entity of the source without a region (Netherlands Antilles), of 6,969 rows; see
+# curated/economies.csv.
+dropped_thresholds = { "wgi-2026" = 0.0002 }

@@ -1,3 +1,3 @@
 """World Bank data for mundi."""
 
-PROVIDERS = ("wdi",)
+PROVIDERS = ("wdi", "wgi")
