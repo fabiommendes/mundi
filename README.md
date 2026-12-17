@@ -732,6 +732,21 @@ date in the source, such as an area, has the date of the edition:
 
 ```
 
+The `hdr` provider of `mundi-data-un` has the Human Development Report 2026: the Human
+Development Index and ten related indicators for 1990 to 2025, and the rank and group of 2025,
+which have one date. Each value is as the source writes it:
+
+```python
+>>> hdi = mundi.select(["hdr.hdi", "hdr.hdi_rank", "hdr.hdi_group"], ["BR", "PT"])
+>>> hdi["hdr.hdi"].tolist(), hdi["hdr.hdi_rank"].tolist(), hdi["hdr.hdi_group"].tolist()
+([0.798, 0.892], [83, 43], ['high', 'very_high'])
+>>> mundi.select(["hdr.hdi"], ["BR"], year=[1990, 2025])["hdr.hdi"].tolist()
+[0.654, 0.798]
+>>> str(mundi.provenance("hdr.hdi_rank", ["BR"])["ref"].iloc[0])[:10]
+'2025-12-31'
+
+```
+
 ## Data frames: the `df.mundi` accessor
 
 Importing `mundi` registers `DataFrame.mundi`. It reads columns for the ids in
