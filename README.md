@@ -732,6 +732,26 @@ date in the source, such as an area, has the date of the edition:
 
 ```
 
+The `cldr` provider of `mundi-data-unicode` has the names of the regions in 99 languages, from
+the Unicode CLDR, and the currency and the official languages of each country. A language has a
+column `name_<code>` (`name_pt_pt` for `pt-PT`). A name that CLDR does not translate is missing,
+never the English one: it translates the subdivisions into English only, except England,
+Scotland and Wales:
+
+```python
+>>> names = mundi.select(["cldr.name_de", "cldr.name_ja", "cldr.name_pt"], ["DE", "BR-SP", "GB-WLS"])
+>>> names["cldr.name_de"].tolist()
+['Deutschland', <NA>, 'Wales']
+>>> names["cldr.name_ja"].tolist()
+['ドイツ', <NA>, 'ウェールズ']
+>>> mundi.select(["cldr.name_en"], ["BR-SP"]).iloc[0, 0]
+'São Paulo'
+>>> ch = mundi.select(["cldr.currency", "cldr.official_languages", "cldr.regional_languages"], ["CH"]).loc["CH"]
+>>> ch.tolist()
+['CHF', 'de,gsw,fr,it', 'rm']
+
+```
+
 ## Data frames: the `df.mundi` accessor
 
 Importing `mundi` registers `DataFrame.mundi`. It reads columns for the ids in
