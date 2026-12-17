@@ -52,6 +52,7 @@ FIRST_PARTY: Mapping[str, FirstParty] = _rows(
         ),
     ),
     FirstParty("ibgepop", "mundi-data-ibge"),
+    FirstParty("ibgegdp", "mundi-data-ibge"),
     FirstParty("censo2022", "mundi-data-ibge"),
     FirstParty("susterr", "mundi-data-datasus", ("BR-CIR", "BR-MACSUS")),
     FirstParty("cnes", "mundi-data-datasus"),  # reserved (ADR 0008)

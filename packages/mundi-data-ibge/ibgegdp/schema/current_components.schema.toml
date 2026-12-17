@@ -1,0 +1,53 @@
+# The other columns, from the latest year in which the source has them (2021, because 2022 and
+# 2023 hold the GDP only). The GDP of the table current is from 2023, so it does not add up with
+# these columns, which add up with the GDP of 2021 in the table series.
+primary_key = ["id"]
+territory_basis = "current"
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "BR, a macro-region (BR-RGN:), a state or a municipality (BR-MUN:)."
+
+[[columns]]
+name = "taxes_on_products"
+dtype = "Int64"
+nullable = false
+unit = "current BRL"
+doc = "Taxes net of subsidies on products at current prices, in reais (a multiple of 1000). It can be negative. Latest year with a figure, 2021."
+
+[[columns]]
+name = "gva"
+dtype = "Int64"
+nullable = false
+unit = "current BRL"
+doc = "Total gross value added at current prices, in reais (a multiple of 1000). GDP is gva plus taxes_on_products, and gva is the sum of the four gva_ columns below, each within the rounding of the source (1,000 and 2,000 reais at most). Latest year with a figure, 2021."
+
+[[columns]]
+name = "gva_agriculture"
+dtype = "Int64"
+nullable = false
+unit = "current BRL"
+doc = "Gross value added of agriculture, livestock, forestry, fishing and aquaculture at current prices, in reais (a multiple of 1000). Latest year with a figure, 2021."
+
+[[columns]]
+name = "gva_industry"
+dtype = "Int64"
+nullable = false
+unit = "current BRL"
+doc = "Gross value added of industry (extractive, manufacturing, electricity, water, sewage and construction) at current prices, in reais (a multiple of 1000). It can be negative. Latest year with a figure, 2021."
+
+[[columns]]
+name = "gva_services"
+dtype = "Int64"
+nullable = false
+unit = "current BRL"
+doc = "Gross value added of services, without public administration, defence, public education and health, and social security, at current prices, in reais (a multiple of 1000). Latest year with a figure, 2021."
+
+[[columns]]
+name = "gva_public_administration"
+dtype = "Int64"
+nullable = false
+unit = "current BRL"
+doc = "Gross value added of public administration, defence, public education and health, and social security at current prices, in reais (a multiple of 1000). Latest year with a figure, 2021."

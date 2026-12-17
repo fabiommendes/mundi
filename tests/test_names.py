@@ -62,6 +62,7 @@ def test_first_party_table_rows() -> None:
         "hdr": "mundi-data-un",
         "dtb": "mundi-data-ibge",
         "ibgepop": "mundi-data-ibge",
+        "ibgegdp": "mundi-data-ibge",
         "censo2022": "mundi-data-ibge",
         "susterr": "mundi-data-datasus",
         "cnes": "mundi-data-datasus",

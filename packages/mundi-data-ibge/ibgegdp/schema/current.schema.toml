@@ -1,0 +1,17 @@
+# The GDP of the latest year (2023, an input of prepare.py), one row per region: Brazil, the
+# macro-regions, the states and the municipalities. See current_components for the other columns.
+primary_key = ["id"]
+territory_basis = "current"
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "BR, a macro-region (BR-RGN:), a state or a municipality (BR-MUN:)."
+
+[[columns]]
+name = "gdp"
+dtype = "Int64"
+nullable = false
+unit = "current BRL"
+doc = "Gross domestic product at current prices, in reais (the source gives thousands of reais, so a value is a multiple of 1000). Current prices: years do not compare without a deflator. Latest year, 2023; IBGE can revise the last two years."

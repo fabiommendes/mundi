@@ -40,6 +40,18 @@ def ibgepop_prepare() -> ModuleType:
 
 
 @pytest.fixture(scope="session")
+def ibgegdp_prepare() -> ModuleType:
+    """``ibgegdp/prepare.py`` loaded by path."""
+    path = ROOT / "ibgegdp" / "prepare.py"
+    spec = importlib.util.spec_from_file_location("ibgegdp_prepare", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["ibgegdp_prepare"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="session")
 def built(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     """The spine and dtb files, built and validated the way the hatch hook does."""
     folder = tmp_path_factory.mktemp("built")
@@ -49,6 +61,7 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
             "mundi": build_package(SPINE_ROOT, output=folder / "spine.sqlite"),
             "dtb": build_package(ROOT, provider="dtb", output=folder / "dtb.sqlite"),
             "ibgepop": build_package(ROOT, provider="ibgepop", output=folder / "ibgepop.sqlite"),
+            "ibgegdp": build_package(ROOT, provider="ibgegdp", output=folder / "ibgegdp.sqlite"),
         }
 
 

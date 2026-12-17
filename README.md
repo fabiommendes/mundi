@@ -645,6 +645,19 @@ which one it reads:
 A country that WPP has no row for (Antarctica) has `<NA>`. The world is the row `XX`,
 the sum of the countries.
 
+The `ibgegdp` provider of `mundi-data-ibge` has the GDP of the Brazilian municipalities, 2002-2023
+(SIDRA table 5938), in reais at current prices, so years do not compare without a deflator. It
+splits the GDP into taxes on products and the value added of four sectors. In 2022 and 2023 the
+source has the GDP only, and the other columns are `<NA>`:
+
+```python
+>>> mundi.select(["ibgegdp.gdp"], ["BR-MUN:5300108"], year=[2012, 2021])["ibgegdp.gdp"].tolist()
+[164101336000, 286943782000]
+>>> mundi.select(["ibgegdp.gdp", "ibgegdp.gva"], ["BR"], year=2023).iloc[0].tolist()
+[10943345439000, <NA>]
+
+```
+
 `Region.get(col, year=...)` returns the value of one year (`None` when missing), or a
 `Series` indexed by `year` for several years. `RegionSet.to_dataframe(cols, year=...)`
 returns the frame of `select`.
