@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling", "mundi-build"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mundi-data-unicode"
+version = "2026.12.0"
+description = "Names, currencies and languages from the Unicode CLDR for mundi."
+license = "MIT AND Unicode-3.0"
+license-files = ["LICENSE*", "NOTICE"]
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+]
+# `mundi` comes from [tool.mundi] dependencies and `mundi-spine>=<spine_version>` from the
+# metadata hook, so the wheel bound and `built_against_spine` cannot disagree.
+dynamic = ["dependencies"]
+
+[project.urls]
+Homepage = "https://github.com/fabiommendes/mundi"
+
+[project.entry-points."mundi.data"]
+cldr = "mundi_data_unicode.cldr"
+
+[tool.uv.sources]
+mundi = { workspace = true }
+mundi-build = { workspace = true }
+mundi-spine = { workspace = true }
+
+# The editable build reads the committed tables, so uv must rebuild when they change.
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "cldr/sources.toml" },
+    { file = "cldr/schema/*.schema.toml" },
+    { file = "cldr/data/*.csv" },
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["mundi_data_unicode"]
+dev-mode-dirs = ["."]
+exclude = [
+    "/mundi_data_unicode/**/*.csv",
+    "/mundi_data_unicode/**/*.schema.toml",
+    "/mundi_data_unicode/**/*.tmp",
+    "/mundi_data_unicode/**/*-journal",
+    "/mundi_data_unicode/**/data.sqlite",
+]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/mundi_data_unicode/**/*.tmp",
+    "/mundi_data_unicode/**/*-journal",
+    "/mundi_data_unicode/**/data.sqlite",
+]
+
+[tool.hatch.build.hooks.mundi]
+
+[tool.hatch.metadata.hooks.mundi]
+
+[tool.mundi]
+spine_version = "2026.11.0"
+spine_root = "../mundi-spine"
+dependencies = ["mundi>=1.0.0a1,<2"]
+
+[tool.mundi.built_against]
+mundi-spine = "2026.11.0"
+
+[[tool.mundi.providers]]
+provider = "cldr"
+import_package = "mundi_data_unicode.cldr"
+schema_dir = "cldr/schema"
+data_dir = "cldr/data"
+sources = "cldr/sources.toml"
+# The CLDR keys without a region (retired subdivision codes, groupings); see curated/drops.csv.
+dropped_thresholds = { "cldr-49.0.0" = 0.08 }
