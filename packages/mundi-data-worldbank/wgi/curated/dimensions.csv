@@ -1,0 +1,7 @@
+code,column,name,doc,_prov
+va,voice_and_accountability,Voice and Accountability,"Perceptions of how far citizens can take part in choosing their government, and of freedom of expression, freedom of association and a free media.",1
+pv,political_stability,Political Stability and Absence of Violence/Terrorism,"Perceptions of the likelihood of political instability and politically motivated violence, terrorism included.",1
+ge,government_effectiveness,Government Effectiveness,"Perceptions of the quality of public services and of the civil service, its independence from political pressure, the quality of policy making and the credibility of the government's commitment to its policies.",1
+rq,regulatory_quality,Regulatory Quality,Perceptions of the ability of the government to make and apply sound policies and regulations that allow and promote private sector development.,1
+rl,rule_of_law,Rule of Law,"Perceptions of how far agents trust and follow the rules of society, in particular the quality of contract enforcement, property rights, the police and the courts, and the likelihood of crime and violence.",1
+cc,control_of_corruption,Control of Corruption,"Perceptions of how far public power is used for private gain, from petty to grand corruption, and of the capture of the state by elites and private interests.",1

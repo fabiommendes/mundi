@@ -58,14 +58,18 @@ from mundi_build.schema import DROPPED_SCHEMA, PROV_SCHEMA, TableSchema, load_sc
 from mundi_build.sources import SourceError, fetch, load_sources
 
 __all__ = [
+    "Economy",
     "Entity",
     "Indicator",
     "Lookup",
     "MundiLookup",
     "PrepareError",
     "Release",
+    "Workbook",
     "main",
     "prepare",
+    "read_curated",
+    "read_economies",
     "read_indicators",
     "read_release",
     "render_schemas",
@@ -158,7 +162,7 @@ class Indicator:
 
 
 @dataclass(frozen=True)
-class _Economy:
+class Economy:
     """A row of ``economies.csv``."""
 
     code: str
@@ -199,7 +203,7 @@ _MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 _REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 
 
-class _Workbook:
+class Workbook:
     """The text of the cells of an Excel file, with the standard library only."""
 
     def __init__(self, archive: zipfile.ZipFile) -> None:
@@ -216,6 +220,11 @@ class _Workbook:
             "".join(text.text or "" for text in item.iter(f"{_MAIN}t"))
             for item in self._elements("xl/sharedStrings.xml", "si")
         ]
+
+    @property
+    def sheets(self) -> list[str]:
+        """The names of the sheets, in the order of the file."""
+        return [str(name) for name in self._parts]
 
     def rows(self, sheet: str) -> Iterator[dict[int, str]]:
         """The rows of a sheet, each with the text of its cells by column, from 0."""
@@ -270,7 +279,7 @@ def read_release(path: Path, codes: Collection[str]) -> Release:
             raise PrepareError(f"expected one Excel file in the source, found {members}")
         content = io.BytesIO(outer.read(members[0]))
     with zipfile.ZipFile(content) as inner:
-        workbook = _Workbook(inner)
+        workbook = Workbook(inner)
         series = _by_code(workbook.records("Series"), "Series Code")
         countries = _by_code(workbook.records("Country"), "Country Code")
         entities, values = _read_data(workbook, codes)
@@ -288,7 +297,7 @@ def _by_code(records: Iterable[dict[str, str]], key: str) -> dict[str, dict[str,
 
 
 def _read_data(
-    workbook: _Workbook, codes: Collection[str]
+    workbook: Workbook, codes: Collection[str]
 ) -> tuple[list[Entity], dict[tuple[str, str], dict[int, float]]]:
     entities: dict[str, Entity] = {}
     values: dict[tuple[str, str], dict[int, float]] = {}
@@ -314,7 +323,8 @@ def _read_data(
 #
 
 
-def _read_curated(root: Path, name: str, columns: Iterable[str]) -> Iterator[tuple[Any, ...]]:
+def read_curated(root: Path, name: str, columns: Iterable[str]) -> Iterator[tuple[Any, ...]]:
+    """The ``columns`` of ``<root>/curated/<name>.csv``, one tuple per row; null is ``None``."""
     folder = root / "curated"
     table = codec.read_table(load_schema(folder / f"{name}.schema.toml"), folder)
     cells: Any = table[list(columns)].astype(object)
@@ -323,13 +333,13 @@ def _read_curated(root: Path, name: str, columns: Iterable[str]) -> Iterator[tup
 
 def read_indicators(root: Path) -> list[Indicator]:
     """The rows of ``indicators.csv``, in the order of the columns."""
-    rows = _read_curated(root, "indicators", Indicator.__dataclass_fields__)
+    rows = read_curated(root, "indicators", Indicator.__dataclass_fields__)
     return [Indicator(*row) for row in rows]
 
 
-def _read_economies(root: Path) -> dict[str, _Economy]:
-    rows = _read_curated(root, "economies", _Economy.__dataclass_fields__)
-    return {row[0]: _Economy(*row) for row in rows}
+def read_economies(root: Path) -> dict[str, Economy]:
+    rows = read_curated(root, "economies", Economy.__dataclass_fields__)
+    return {row[0]: Economy(*row) for row in rows}
 
 
 def _check_indicators(indicators: Sequence[Indicator], release: Release) -> Iterator[str]:
@@ -378,7 +388,7 @@ def _check_years(release: Release) -> Iterator[str]:
 
 
 def _check_economies(
-    economies: Mapping[str, _Economy], release: Release, lookup: Lookup
+    economies: Mapping[str, Economy], release: Release, lookup: Lookup
 ) -> Iterator[str]:
     """What is wrong between ``economies.csv`` and the source."""
     entities = {entity.code: entity for entity in release.entities}
@@ -400,7 +410,7 @@ def _check_economies(
             yield f"{where}: {row.id} is also the id of {owner[row.id]}"
 
 
-def _check_region(row: _Economy, country: Mapping[str, str], lookup: Lookup) -> Iterator[str]:
+def _check_region(row: Economy, country: Mapping[str, str], lookup: Lookup) -> Iterator[str]:
     if (row.id is None) == (row.reason is None):
         yield "needs either an id or a reason"
         return
@@ -547,7 +557,7 @@ def prepare(root: Path, release: Release, lookup: Lookup) -> dict[str, pd.DataFr
     Raises:
         PrepareError: one of the rules of the module is broken.
     """
-    indicators, economies = read_indicators(root), _read_economies(root)
+    indicators, economies = read_indicators(root), read_economies(root)
     _raise(
         [
             *_check_indicators(indicators, release),

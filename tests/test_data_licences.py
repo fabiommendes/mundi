@@ -22,7 +22,11 @@ PACKAGES = Path(__file__).parent.parent / "packages"
         ("mundi-data-ibge", "LicenseRef-IBGE", ["Divisão Territorial Brasileira", "CC BY-ND 3.0"]),
         ("mundi-data-datasus", "LicenseRef-DATASUS", ["Base Territorial", "CC BY-ND 3.0"]),
         ("mundi-data-naturalearth", "LicenseRef-NaturalEarth", ["Natural Earth", "public domain"]),
-        ("mundi-data-worldbank", "CC-BY-4.0", ["World Development Indicators", "CC BY 4.0"]),
+        (
+            "mundi-data-worldbank",
+            "CC-BY-4.0",
+            ["World Development Indicators", "Worldwide Governance Indicators", "CC BY 4.0"],
+        ),
         ("mundi-data-factbook", "CC0-1.0", ["World Factbook", "CC0 1.0"]),
     ],
 )

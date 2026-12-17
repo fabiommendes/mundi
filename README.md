@@ -716,6 +716,20 @@ are like that without `year=`, and `ref` gives the year of each value:
 
 ```
 
+The `wgi` provider of `mundi-data-worldbank` has the Worldwide Governance Indicators: six
+dimensions of governance, each with an estimate (about -2.5 to 2.5), its standard error and a
+score from 0 to 100. They are perceptions, not counts, and the error matters when countries are
+compared. They are not comparable with editions before the 2025 change of methodology:
+
+```python
+>>> wgi = mundi.select(["wgi.rule_of_law", "wgi.rule_of_law_se"], ["BR", "PT"])
+>>> wgi.round(2).to_dict("list")
+{'wgi.rule_of_law': [-0.49, 1.05], 'wgi.rule_of_law_se': [0.15, 0.15]}
+>>> mundi.provenance("wgi.voice_and_accountability", ["BR", "AI"])["ref"].dt.year.tolist()
+[2025, 2017]
+
+```
+
 The `factbook` provider of `mundi-data-factbook` has the last edition of the CIA World Factbook
 (2026-01-22): areas, coastlines, elevations, energy, transport and some texts, as plain units
 (`km2`, `m`, `kWh`). It is like `wdi` in the year of a value, which `ref` gives. A value with no

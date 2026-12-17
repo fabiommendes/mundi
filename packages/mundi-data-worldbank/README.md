@@ -1,7 +1,9 @@
 # mundi-data-worldbank
 
-World Bank data for [mundi](https://github.com/fabiommendes/mundi). The provider `wdi` has 41
-indicators of the
+World Bank data for [mundi](https://github.com/fabiommendes/mundi), in two providers: `wdi`, the
+World Development Indicators, and `wgi`, the Worldwide Governance Indicators (see the end).
+
+The provider `wdi` has 41 indicators of the
 [World Development Indicators](https://datatopics.worldbank.org/world-development-indicators/),
 release of 2026-11-11, and the income group of each economy. It covers 216 countries and the
 World (`XX`), except in `gini`.
@@ -131,5 +133,89 @@ The usual `WDI_CSV.zip` has no version and changes at each release, so it cannot
 hash. To update, add the new file to `wdi/sources.toml`, change the constants at the top of
 `wdi/prepare.py` and run it. It fails with the list of indicators whose name, licence or producer
 changed, and of entities that are new or gone.
+
+## wgi: Worldwide Governance Indicators
+
+The provider `wgi` has the
+[Worldwide Governance Indicators](https://www.worldbank.org/en/publication/worldwide-governance-indicators)
+of the 2026 update, for 1996 to 2025: every two years until 2002 and every year after that. It
+covers 215 countries.
+
+```python
+import mundi
+
+mundi.select(["wgi.rule_of_law", "wgi.rule_of_law_se"], ["BR", "PT", "DK"])
+mundi.select(["wgi.control_of_corruption"], ["BR"], year=range(2015, 2026))
+```
+
+Each of the six dimensions has three columns, and each column has the two forms of `wdi` (see "The
+year of a value"): with `year=` the value of that year, and without it the most recent one, if it
+is from 2016 or later. In this release every most recent value is from 2025, except for the voice and
+accountability of American Samoa and Guam (2024) and of Anguilla, Bermuda, the Virgin Islands
+(U.S.), Martinique and Réunion (2017).
+
+- `<dimension>`: the governance estimate. A standard normal scale, with mean near 0 and values from
+  about -2.5 to 2.5. Higher is better governance.
+- `<dimension>_se`: the standard error of the estimate.
+- `<dimension>_score`: the estimate on a scale from 0 to 100, between a best and a worst case that
+  are fixed for each dimension and year. 100 is the best.
+
+| Dimension | Column | Sheet | Countries |
+| --- | --- | --- | --- |
+| Voice and Accountability | `voice_and_accountability` | `va` | 215 |
+| Political Stability and Absence of Violence/Terrorism | `political_stability` | `pv` | 215 |
+| Government Effectiveness | `government_effectiveness` | `ge` | 213 |
+| Regulatory Quality | `regulatory_quality` | `rq` | 213 |
+| Rule of Law | `rule_of_law` | `rl` | 215 |
+| Control of Corruption | `control_of_corruption` | `cc` | 215 |
+
+`Countries` is the number of countries with a most recent value. New Caledonia and French
+Polynesia have no government effectiveness and no regulatory quality. The bounds of the 90%
+intervals, the number of sources of each value and the means of the data sources are in the file of
+the World Bank and are not here. The bounds of the estimate are close to the estimate plus and minus 1.645 standard errors.
+
+### What the numbers are
+
+- The estimate is an index made from perceptions: the WGI combine 35 data sources, from household
+  and firm surveys and expert assessments, with a statistical model. The World Bank describes them
+  as "annual composite indicators based on perceptions of governance quality". They are not a count
+  of anything.
+- The standard error matters when countries are compared. The documentation says: "When comparing
+  governance scores between two countries, it is important to take margins of error into account.
+  A useful rule of thumb is that if the two confidence intervals overlap, the difference is not
+  statistically, or likely practically, significant". It says the same of the change of one
+  country over time, and that most year-to-year movements are small against their margins.
+- The numbers of this release do not compare with the ones of editions before the 2025 change of
+  methodology. The World Bank revised the method in 2025 ("The Worldwide Governance Indicators:
+  2025 Methodology Revision", listed in the documentation) and says that "this release of the WGI
+  supersedes previous releases". Its documentation does not say in so many words that the old and
+  new numbers cannot be compared, so this is a reading of those two facts: do not mix the values of
+  this package with the ones of an older copy of the dataset. Within this release the years are
+  comparable, with the margins in mind.
+- The source gives the year of the data, not a date: `mundi.provenance` has 31 December of that
+  year in `ref`, and the method is `estimated`.
+
+Documentation: <https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation>.
+
+### Territories
+
+The list of economies is the one of `wdi` (see "Territories"), with these differences, all in
+`wgi/curated/economies.csv`:
+
+- Anguilla, the Cook Islands, French Guiana, Martinique, Niue, Réunion and Taiwan (`TW`) have
+  values here and none in `wdi`. Jersey (`JE`) has values here too: the source has Jersey alone
+  with no Guernsey, while `wdi` has the Channel Islands together and drops them.
+- The Netherlands Antilles (a former entity, with values up to 2017) are left out: the territory
+  was dissolved in 2010 and the spine has no region for it.
+- Kosovo (`XK`) is an economy of its own, as in `wdi`. Hong Kong (`HK`) and Macao (`MO`) are apart
+  from China.
+
+### A new release
+
+The source is the dated Excel file of the 2026 update, which the data page of the project links.
+The CSV of the databank (`WGI_CSV.zip`) has the same data, but its address has no version, so its
+hash cannot be pinned. To update, add the new file to `wgi/sources.toml`, change the constants at
+the top of `wgi/prepare.py` and run it. It fails with the list of sheets, columns, missing-value
+marks and economies that are new or gone.
 
 The code is MIT and the data is CC BY 4.0, see `NOTICE`.
