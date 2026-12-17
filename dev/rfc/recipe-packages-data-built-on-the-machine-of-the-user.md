@@ -1,9 +1,10 @@
 ---
 type: rfc
-status: draft
+status: accepted
 tags: [data, core]
 relatedTo: [census-and-household-survey-sources-by-country]
 created: 2026-12-17
+decided: 2026-12-17
 creator: Coordinator
 ---
 
@@ -54,3 +55,8 @@ This is a reading of the terms, not legal advice.
 
 - Q1 (human). Accept the recipe packages, with the change in the core?
 - Q2 (human). When: after COD-PS, or after the United States and Mexico?
+
+---
+by: Coordinator
+
+The human accepted this RFC on 2026-12-17 (option a): recipe packages are built right after the COD-PS provider (ADR 0015) and before the packages of the United States and Mexico. China is the first one.
