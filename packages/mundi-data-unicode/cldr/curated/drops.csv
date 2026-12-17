@@ -72,6 +72,9 @@ subdivision,ci19,no region of the spine has this ISO 3166-2 code (CLDR keeps cod
 subdivision,cn71,"legacy code of TW, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
 subdivision,cn91,"legacy code of HK, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
 subdivision,cn92,"legacy code of MO, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
+subdivision,cnhk,"ISO 3166-2 code of HK, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
+subdivision,cnmo,"ISO 3166-2 code of MO, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
+subdivision,cntw,"ISO 3166-2 code of TW, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
 subdivision,cz101,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,cz102,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,cz103,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
@@ -95,9 +98,18 @@ subdivision,cz120,no region of the spine has this ISO 3166-2 code (CLDR keeps co
 subdivision,cz121,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,cz122,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,ee44,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,ee49,"old ISO 3166-2 code of EE-50, which has its own key ee50 and name",1
+subdivision,ee51,"old ISO 3166-2 code of EE-52, which has its own key ee52 and name",1
 subdivision,ee57,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,ee59,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,ee65,"old ISO 3166-2 code of EE-64, which has its own key ee64 and name",1
+subdivision,ee67,"old ISO 3166-2 code of EE-68, which has its own key ee68 and name",1
+subdivision,ee70,"old ISO 3166-2 code of EE-71, which has its own key ee71 and name",1
+subdivision,ee78,"old ISO 3166-2 code of EE-79, which has its own key ee79 and name",1
+subdivision,ee82,"old ISO 3166-2 code of EE-81, which has its own key ee81 and name",1
+subdivision,ee86,"old ISO 3166-2 code of EE-87, which has its own key ee87 and name",1
 subdivision,fi01,"ISO 3166-2 code of AX, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
+subdivision,fr75,"old ISO 3166-2 code of FR-75C, which has its own key fr75c and name",1
 subdivision,fr971,"ISO 3166-2 code of GP, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
 subdivision,fr972,"ISO 3166-2 code of MQ, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
 subdivision,fr973,"ISO 3166-2 code of GF, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
@@ -204,9 +216,32 @@ subdivision,gr92,no region of the spine has this ISO 3166-2 code (CLDR keeps cod
 subdivision,gr93,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,gr94,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,gra1,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,gtav,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtbv,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtcm,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtcq,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtes,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtgu,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gthu,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtiz,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtja,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtju,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtpe,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtpr,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtqc,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtqz,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtre,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtsa,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtsm,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtso,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtsr,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtsu,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtto,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
+subdivision,gtza,"old ISO 3166-2 code of a department of Guatemala (letters), whose new code (GT-01 to GT-22) has its own key and name",1
 subdivision,inct,"old ISO 3166-2 code of IN-CG, which has its own key incg and name",1
 subdivision,indd,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,indn,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,inor,"old ISO 3166-2 code of IN-OD, which has its own key inod and name",1
 subdivision,intg,"old ISO 3166-2 code of IN-TS, which has its own key ints and name",1
 subdivision,inut,"old ISO 3166-2 code of IN-UK, which has its own key inuk and name",1
 subdivision,ir31,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
@@ -230,7 +265,9 @@ subdivision,itot,no region of the spine has this ISO 3166-2 code (CLDR keeps cod
 subdivision,itvs,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,kzakm,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,kzakt,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,kzala,"old ISO 3166-2 code of KZ-75, which has its own key kz75 and name",1
 subdivision,kzalm,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,kzast,"old ISO 3166-2 code of KZ-71, which has its own key kz71 and name",1
 subdivision,kzaty,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,kzbay,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,kzkar,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
@@ -330,20 +367,88 @@ subdivision,mammd,no region of the spine has this ISO 3166-2 code (CLDR keeps co
 subdivision,mammn,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,masyb,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk01,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk02,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk03,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk04,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk05,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk06,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk07,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk08,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk09,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk10,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk11,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk12,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk13,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk14,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk15,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk16,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk17,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk18,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk19,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk20,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk21,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk22,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk23,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk24,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk25,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk26,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk27,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk28,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk29,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk30,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk31,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk32,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk33,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk34,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk35,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk36,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk37,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk38,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk39,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk40,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk41,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk42,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk43,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk44,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk45,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk46,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk47,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk48,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk49,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk50,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk51,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk52,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk53,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk54,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk55,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk56,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk57,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk58,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk59,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk60,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk61,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk62,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk63,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk64,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk65,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk66,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk67,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk68,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk69,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk70,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk71,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk72,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk73,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk74,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk75,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk76,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk77,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk78,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk79,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk80,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk81,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk82,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
+subdivision,mk83,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk84,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mk85,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
 subdivision,mubr,no region of the spine has this ISO 3166-2 code (CLDR keeps codes that ISO retired or does not list),1
@@ -405,6 +510,8 @@ subdivision,usmp,"ISO 3166-2 code of MP, an ISO 3166-1 country in mundi: the nam
 subdivision,uspr,"ISO 3166-2 code of PR, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
 subdivision,usum,"ISO 3166-2 code of UM, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
 subdivision,usvi,"ISO 3166-2 code of VI, an ISO 3166-1 country in mundi: the name of the territory is the only value",1
+subdivision,zagt,"old ISO 3166-2 code of ZA-GP, which has its own key zagp and name",1
+subdivision,zanl,"old ISO 3166-2 code of ZA-KZN, which has its own key zakzn and name",1
 territory,AC,"exceptionally reserved code for Ascension Island, a part of SH, which has no region of its own in the spine",1
 territory,BU,"withdrawn ISO 3166-1 code (Burma); the spine has BUMM, and CLDR has no current currency or language for it",1
 territory,CQ,"Sark, a part of GG, which has no region of its own in the spine",1

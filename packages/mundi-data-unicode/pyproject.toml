@@ -76,4 +76,4 @@ schema_dir = "cldr/schema"
 data_dir = "cldr/data"
 sources = "cldr/sources.toml"
 # The CLDR keys without a region (retired subdivision codes, groupings); see curated/drops.csv.
-dropped_thresholds = { "cldr-49.0.0" = 0.08 }
+dropped_thresholds = { "cldr-49.0.0" = 0.08, "cldr-common-49" = 0.10 }

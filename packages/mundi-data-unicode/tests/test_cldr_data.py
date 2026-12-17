@@ -19,6 +19,8 @@ BUDGET = 10_000_000
 INSTALLED = 25 * 1024 * 1024
 RELEASE = "2026-10-21"
 SOURCE = "cldr-49.0.0"
+COMMON = "cldr-common-49"
+"""The source of the names of subdivisions."""
 
 NAME_VALUES = [
     # column, region, name
@@ -55,17 +57,23 @@ NAME_VALUES = [
     ("name_ja", "GB-SCT", "スコットランド"),
     ("name_zh_hant", "GB-WLS", "威爾斯"),
     ("name_sr_latn", "GB-WLS", "Vels"),
+    # provisional in CLDR
+    ("name_pt", "BR-SP", "São Paulo"),
+    ("name_ja", "BR-SP", "サンパウロ州"),
+    ("name_de", "CN-NM", "Innere Mongolei"),
+    ("name_pt", "RU-MOW", "Moscovo"),
+    # without the mark of CLDR for a repeated name: Washington², Île-de-France²
+    ("name_pt", "US-WA", "Washington"),
+    ("name_en", "FR-IDF", "Île-de-France"),
 ]
 MISSING = [
-    # A subdivision that CLDR does not translate into the locale is missing: not English, not
-    # the code. pt-PT and es-419 have no subdivision file.
-    ("name_pt", "BR-SP"),
-    ("name_de", "BR-SP"),
-    ("name_ja", "BR-SP"),
+    # A subdivision without a name in the locale is missing: not English, not the code. pt-PT and
+    # es-419 have no subdivision file; ig has BR-RS as the name of BR-RS.
+    ("name_pt_pt", "BR-SP"),
+    ("name_zh_hant", "BR-SP"),
+    ("name_ig", "BR-RS"),
     ("name_pt_pt", "GB-ENG"),
     ("name_es_419", "GB-SCT"),
-    ("name_ig", "GB-ENG"),
-    ("name_pt", "US-NY"),
     ("name_pt", "XAN"),
     ("name_en", "XAN"),
 ]
@@ -215,18 +223,20 @@ LOCALES = [
 ]
 """The base languages with modern coverage, plus the four variants."""
 SUBDIVISIONS = {
-    "en": 5020,
-    "ky": 3,
-    "ha": 2,
-    "ps": 2,
+    "en": 5021,
+    "de": 4891,
+    "es": 4791,
+    "pt": 4576,
+    "ja": 4576,
+    "zh": 4866,
+    "am": 303,
+    **dict.fromkeys(["fil", "gd", "zh-Hant"], 4),
     **dict.fromkeys(
-        ["ak", "chr", "cv", "dsb", "es-419", "hsb", "ig", "kok", "nn", "pcm", "pt-PT", "qu"],
-        1,
+        ["ak", "chr", "cv", "dsb", "es-419", "hsb", "kok", "nn", "pcm", "pt-PT", "qu"], 1
     ),
 }
-"""Subdivisions with a name, by locale; any other has the three nations of the United Kingdom
-and FR-CP (the territory CP)."""
-NATIONS = 4
+"""Subdivisions with a name, by locale, with FR-CP (the territory CP). The 1 is only FR-CP, and the
+4 are FR-CP and England, Scotland and Wales."""
 
 
 def column(locale: str) -> str:
@@ -254,7 +264,7 @@ def test_names(world: None, column_: str, rid: str, value: str) -> None:
     prov: Any = mundi.provenance(name, [rid]).loc[rid]
     assert (str(prov["ref"])[:10], prov["source_id"], prov["method"]) == (
         RELEASE,
-        SOURCE,
+        COMMON if "-" in rid and rid != "FR-CP" and not rid.startswith("XX") else SOURCE,
         "observed",
     )
 
@@ -303,15 +313,23 @@ def test_coverage_of_the_countries_by_locale(names: pd.DataFrame) -> None:
 
 
 def test_coverage_of_the_subdivisions_by_locale(built: dict[str, Path]) -> None:
-    """CLDR translates the subdivisions into English and, for the nations of the United
-    Kingdom, into a few more locales; the other locales have only these."""
+    """The counts of SUBDIVISIONS; every other locale has some provisional names."""
     with sqlite3.connect(built["cldr"]) as db:
         for locale in LOCALES:
             name = column(locale)
             (count,) = db.execute(
                 f"SELECT count({name}) FROM names WHERE id LIKE '__-%' AND id NOT LIKE 'XX-%'"
             ).fetchone()
-            assert count == SUBDIVISIONS.get(locale, NATIONS), locale
+            if locale in SUBDIVISIONS:
+                assert count == SUBDIVISIONS[locale], locale
+            else:
+                assert 80 < count < 5021, locale
+
+
+def test_no_name_has_the_mark_of_a_repeated_name(built: dict[str, Path]) -> None:
+    with sqlite3.connect(built["cldr"]) as db:
+        for row in db.execute("SELECT * FROM names"):
+            assert not [v for v in row[1:-1] if v is not None and v.endswith(("²", "³"))], row[0]
 
 
 def test_the_size_of_the_tables(built: dict[str, Path]) -> None:
@@ -325,10 +343,10 @@ def test_the_size_of_the_tables(built: dict[str, Path]) -> None:
             for name in ("currency", "other_currencies", "official_languages", "regional_languages")
         }
     assert rows == {
-        "names": 5306,
+        "names": 5307,
         "currency_languages": 249,
-        "_mundi_dropped": 427,
-        "_mundi_prov": 1,
+        "_mundi_dropped": 534,
+        "_mundi_prov": 2,
     }
     assert counts == {
         "currency": 249,
@@ -425,7 +443,7 @@ def test_dropped_keys(built: dict[str, Path]) -> None:
             "ZZ",
         ]
     )
-    assert len(rows) - len(territories) == 427 - 21
+    assert len(rows) - len(territories) == 534 - 21
     reasons = {reason for reason, _ in rows}
     assert all(reason == reason.strip() and len(reason) > 20 for reason in reasons)
     by_key = {raw.split(";")[1].strip(): reason for reason, raw in rows}
@@ -461,11 +479,19 @@ def test_the_readme_lists_the_columns(cldr_prepare: ModuleType) -> None:
     ]
 
 
-def test_the_source_is_pinned() -> None:
-    (source,) = tomllib.loads((ROOT / "cldr" / "sources.toml").read_text("utf-8"))["source"]
-    assert source["sha256"] == "3b1f5d684d29c541d3acf91fe834b3fe36ae0f34775e3ee50e93558bf14ca174"
-    assert source["url"].endswith("/49.0.0/cldr-49.0.0-json-full.zip")
-    assert (source["revision"], source["license"]) == ("49.0.0", "Unicode-3.0")
+def test_the_sources_are_pinned() -> None:
+    sources = tomllib.loads((ROOT / "cldr" / "sources.toml").read_text("utf-8"))["source"]
+    assert {s["name"]: (s["url"].rsplit("/", 1)[-1], s["sha256"]) for s in sources} == {
+        SOURCE: (
+            "cldr-49.0.0-json-full.zip",
+            "3b1f5d684d29c541d3acf91fe834b3fe36ae0f34775e3ee50e93558bf14ca174",
+        ),
+        COMMON: (
+            "cldr-common-49.zip",
+            "78403d8d6fb1fed6e208bf9001bf5be00bb5abfd9f8110dae062bf49309d6a89",
+        ),
+    }
+    assert {s["license"] for s in sources} == {"Unicode-3.0"}
 
 
 def test_the_licence_text_is_in_the_package() -> None:

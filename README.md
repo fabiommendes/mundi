@@ -804,18 +804,19 @@ mundi.errors.OverlayAggregationError: cannot sum 'wup.population' over the overl
 
 The `cldr` provider of `mundi-data-unicode` has the names of the regions in 99 languages, from
 the Unicode CLDR, and the currency and the official languages of each country. A language has a
-column `name_<code>` (`name_pt_pt` for `pt-PT`). A name that CLDR does not translate is missing,
-never the English one: it translates the subdivisions into English only, except England,
-Scotland and Wales:
+column `name_<code>` (`name_pt_pt` for `pt-PT`). A name that CLDR does not have is missing, never
+the English one. In languages other than English, the names of states and provinces are
+provisional: the reviewers of CLDR have not confirmed them, so check them before you show them to
+readers.
 
 ```python
 >>> names = mundi.select(["cldr.name_de", "cldr.name_ja", "cldr.name_pt"], ["DE", "BR-SP", "GB-WLS"])
 >>> names["cldr.name_de"].tolist()
-['Deutschland', <NA>, 'Wales']
+['Deutschland', 'São Paulo', 'Wales']
 >>> names["cldr.name_ja"].tolist()
-['ドイツ', <NA>, 'ウェールズ']
->>> mundi.select(["cldr.name_en"], ["BR-SP"]).iloc[0, 0]
-'São Paulo'
+['ドイツ', 'サンパウロ州', 'ウェールズ']
+>>> mundi.select(["cldr.name_pt_pt"], ["BR-SP"]).iloc[0, 0]
+<NA>
 >>> ch = mundi.select(["cldr.currency", "cldr.official_languages", "cldr.regional_languages"], ["CH"]).loc["CH"]
 >>> ch.tolist()
 ['CHF', 'de,gsw,fr,it', 'rm']

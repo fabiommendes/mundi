@@ -1,9 +1,15 @@
 """Prepare the committed ``cldr`` schemas and tables from CLDR 49.
 
 This is the maintainer step (ADR 0004, 0012, 0014); neither the hatch hook nor ``r2 check`` runs
-it. The raw input is the entry of ``cldr/sources.toml``: the zip ``cldr-49.0.0-json-full.zip``.
-It is fetched into the sources cache (``MUNDI_CACHE_DIR``), read without extracting it, and never
-copied into git.
+it. The raw inputs are the two entries of ``cldr/sources.toml``, both of the same release:
+
+* ``cldr-49.0.0-json-full.zip``: territories, currencies and languages;
+* ``cldr-common-49.zip``, the XML: the names of the subdivisions. The JSON leaves out the names
+  that CLDR marks ``draft="provisional"``, which are almost all the names of subdivisions that are
+  not English.
+
+They are fetched into the sources cache (``MUNDI_CACHE_DIR``), read without extracting them, and
+never copied into git.
 
 Three tables are edited by hand, in ``curated/``:
 
@@ -25,12 +31,13 @@ name of the territory is the only value.
 
 Outputs, in ``cldr/schema/`` and ``cldr/data/``:
 
-* ``names``: ``name_<locale>`` for every region, as the source writes it (NFC). Territory names
+* ``names``: ``name_<locale>`` for every region, as the source writes it (NFC), without the mark
+  ``²`` or ``³`` that CLDR puts after a name that it has twice (``Île-de-France²``). Territory names
   are the standard form, never the ``-alt-short`` or ``-alt-variant`` ones. A name that the
   locale file does not have, or that is empty or only the code, is missing;
 * ``currency_languages``: ``currency``, ``other_currencies``, ``official_languages`` and
   ``regional_languages`` of the regions that CLDR has them for;
-* ``_prov``, with the release date of CLDR 49 for every value, and ``_dropped``, with one row per
+* ``_prov``, with the release date of CLDR 49 for every value and one record per source, and ``_dropped``, with one row per
   key without a region.
 
 Rules, each of which fails the step when broken:
@@ -38,6 +45,7 @@ Rules, each of which fails the step when broken:
 * every key of CLDR is mapped or dropped; every row of ``maps.csv`` and ``drops.csv`` has a key in
   the source, and a key is not in both;
 * a region receives the names of one key only;
+* the draft status of a name of a subdivision is one of ``DRAFTS``;
 * a currency is the first code of the region that is legal tender (not ``_tender = "false"``,
   which is how CLDR marks funds and the like) and in use at ``RELEASE_DATE``; the others are in
   ``other_currencies``, in the order of CLDR;
@@ -69,6 +77,7 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Protocol
+from xml.etree import ElementTree
 
 import pandas as pd
 from mundi_build import codec
@@ -105,11 +114,17 @@ PROVIDER = "cldr"
 BOOKKEEPING = {"_prov": PROV_SCHEMA, "_dropped": DROPPED_SCHEMA}
 
 SOURCE = "cldr-49.0.0"
-"""The entry of ``sources.toml``."""
+"""The entry of ``sources.toml`` with the JSON."""
+COMMON = "cldr-common-49"
+"""The entry of ``sources.toml`` with the XML, which has the provisional names."""
 RELEASE_DATE = "2026-10-21"
 """Release date of CLDR 49: the date of every value and the day a currency must be in use."""
 PROV = 1
-"""The only ``_prov`` record."""
+"""The ``_prov`` record of the values that come from the JSON."""
+PROV_COMMON = 2
+"""The ``_prov`` record of the names that come from the XML, the ones of the subdivisions."""
+DRAFTS = frozenset({"approved", "contributed", "provisional"})
+"""The draft statuses that are shipped; a name without the attribute is ``approved``."""
 VARIANTS = ("pt-PT", "es-419", "zh-Hant", "sr-Latn")
 """The locales with a region or a script that are shipped besides the base languages (ADR 0014)."""
 
@@ -120,6 +135,8 @@ OFFICIAL = frozenset({"official", "de_facto_official"})
 REGIONAL = "official_regional"
 MISSING_MARKERS = frozenset({"↑↑↑", "∅∅∅"})
 """How the XML of CLDR writes "inherited" and "removed". They are not names."""
+_REPEATED = re.compile(r"[²³]$")
+"""The mark of a subdivision whose name CLDR gives to another subdivision too."""
 _CURRENCY_KEYS = frozenset({"_from", "_to", "_tender", "_tz", "_to-tz"})
 _LANGUAGE_KEYS = frozenset(
     {"_populationPercent", "_officialStatus", "_writingPercent", "_literacyPercent"}
@@ -135,6 +152,8 @@ _CURRENCY = re.compile(r"[A-Z]{3}")
 TERRITORY = "territory"
 SUBDIVISION = "subdivision"
 SCOPES = (TERRITORY, SUBDIVISION)
+_SOURCE_OF = {TERRITORY: SOURCE, SUBDIVISION: COMMON}
+_PROV_OF = {TERRITORY: PROV, SUBDIVISION: PROV_COMMON}
 
 _COVERAGE = "cldr-core/coverageLevels.json"
 _CURRENCY_DATA = "cldr-core/supplemental/currencyData.json"
@@ -391,16 +410,54 @@ def _languages(
     return result
 
 
-def read_release(path: Path) -> Release:
-    """Read the files of the zip at ``path`` that the provider uses.
+def _subdivisions(data: bytes, where: str, problems: list[str]) -> dict[str, str]:
+    """The names of an XML file of ``common/subdivisions``, the provisional ones included."""
+    result: dict[str, str] = {}
+    try:
+        root = ElementTree.fromstring(data)
+    except ElementTree.ParseError as exc:
+        problems.append(f"{where}: {exc}")
+        return result
+    for item in root.iterfind("localeDisplayNames/subdivisions/subdivision"):
+        key = item.get("type", "")
+        for extra in sorted(set(item.attrib) - {"type", "draft"}):
+            problems.append(f"{where}: {key}: the attribute {extra} is not known")
+        draft = item.get("draft", "approved")
+        if draft not in DRAFTS:
+            problems.append(f"{where}: {key}: the draft status {draft!r} is not known")
+        if key in result:
+            problems.append(f"{where}: {key} is there twice")
+        result[key] = item.text or ""
+    if not result:
+        problems.append(f"{where}: no subdivisions")
+    return result
+
+
+def _read_subdivisions(
+    path: Path, locales: Iterable[str], problems: list[str]
+) -> dict[str, Mapping[str, str]]:
+    """The names of the subdivisions by locale; a locale without a file is not a key."""
+    result: dict[str, Mapping[str, str]] = {}
+    with zipfile.ZipFile(path) as archive:
+        members = set(archive.namelist())
+        for locale in locales:
+            member = f"common/subdivisions/{locale.replace('-', '_')}.xml"
+            if member in members:
+                result[locale] = _subdivisions(archive.read(member), member, problems)
+    if "en" not in result:
+        problems.append("common/subdivisions/en.xml: not in the source")
+    return result
+
+
+def read_release(path: Path, common: Path) -> Release:
+    """Read what the provider uses of the JSON zip at ``path`` and of the XML zip at ``common``.
 
     Raises:
-        PrepareError: a file is missing or is not JSON, a variant is not ``modern``, or a
-            currency or a language has an attribute that is not known.
+        PrepareError: a file is missing or cannot be parsed, a variant is not ``modern``, or a
+            currency, a language or a subdivision has an attribute that is not known.
     """
     problems: list[str] = []
     with zipfile.ZipFile(path) as archive:
-        names = set(archive.namelist())
         coverage = _dig(
             _json(archive, _COVERAGE, problems), ["effectiveCoverageLevels"], _COVERAGE, problems
         )
@@ -409,7 +466,6 @@ def read_release(path: Path) -> Release:
             if tag not in modern:
                 problems.append(f"{_COVERAGE}: {tag} is not modern")
         territories: dict[str, Mapping[str, str]] = {}
-        subdivisions: dict[str, Mapping[str, str]] = {}
         for locale in shipped_locales(modern):
             if not _LOCALE.fullmatch(locale):
                 problems.append(f"{locale}: not a locale of the form this step reads")
@@ -421,16 +477,6 @@ def read_release(path: Path) -> Release:
                 problems,
             )
             territories[locale] = _names(data, member, problems)
-            # The folder is zh-Hant and its file is zh_Hant.json.
-            member = f"cldr-subdivisions-full/subdivisions/{locale}/{locale.replace('-', '_')}.json"
-            if member in names:
-                data = _dig(
-                    _json(archive, member, problems),
-                    ["subdivisions", "localeDisplayNames", "subdivisions"],
-                    member,
-                    problems,
-                )
-                subdivisions[locale] = _names(data, member, problems)
         language_names = _names(
             _dig(
                 _json(archive, _LANGUAGE_NAMES, problems),
@@ -459,6 +505,7 @@ def read_release(path: Path) -> Release:
             ),
             problems,
         )
+    subdivisions = _read_subdivisions(common, shipped_locales(modern), problems)
     if problems:
         raise PrepareError(problems)
     return Release(modern, language_names, territories, subdivisions, currencies, languages)
@@ -623,6 +670,8 @@ def _name_doc(locale: str, language: str, note: str | None) -> str:
     text = f"Name of the region in {language} ({locale})."
     if note:
         text += f" {note}"
+    if locale != "en":
+        text += " Most names of subdivisions are provisional in CLDR: not reviewed."
     return (
         text
         + " Missing where CLDR has no name in this locale. Source: CLDR territories, or subdivisions."
@@ -638,8 +687,8 @@ def render_schemas(languages: Mapping[str, Language]) -> dict[str, str]:
     schemas = {
         NAMES: _render(
             "The name of each region in the locales of languages.csv, as the source writes it.\n"
-            "A subdivision has a name in the locales that CLDR translates: English for almost all\n"
-            "and a few more for the countries of the United Kingdom. Date: the release of CLDR 49.",
+            "The names of the subdivisions in languages other than English are provisional in CLDR,\n"
+            "except the ones of England, Scotland and Wales. Date: the release of CLDR 49.",
             ('primary_key = ["id"]', *_TERRITORY),
             columns,
         )
@@ -729,9 +778,10 @@ def _name(value: str, key: str) -> tuple[str | None, str | None]:
     """The name to ship and, when there is none, why: ``code`` or ``empty``.
 
     The source is NFC already; this makes it so. A name equal to the key (``BR``, ``brsp``,
-    ``BR-SP``) is the code that CLDR falls back to, and is not a name.
+    ``BR-SP``) is the code that CLDR falls back to, and is not a name. The mark of a repeated name
+    is taken out.
     """
-    text = unicodedata.normalize("NFC", value)
+    text = _REPEATED.sub("", unicodedata.normalize("NFC", value))
     if not text.strip() or text in MISSING_MARKERS:
         return None, "empty"
     lower = key.casefold()
@@ -766,7 +816,7 @@ def _names_rows(
                     problems.append(f"{locale} {scope} {key}: {name!r} has spaces at the ends")
                     continue
                 for rid in resolved[scope, key]:
-                    row = rows.setdefault(rid, {"id": rid, "_prov": PROV})
+                    row = rows.setdefault(rid, {"id": rid, "_prov": _PROV_OF[scope]})
                     row[column_of(locale)] = name
     return rows, omissions
 
@@ -824,7 +874,12 @@ def _dropped_rows(
         name = english[scope].get(key)
         raw = f"scope={scope}; key={key}" + (f"; name_en={name}" if name else "")
         rows.append(
-            {"source_id": SOURCE, "row": row, "reason": drops[scope, key].reason, "raw": raw}
+            {
+                "source_id": _SOURCE_OF[scope],
+                "row": row,
+                "reason": drops[scope, key].reason,
+                "raw": raw,
+            }
         )
     return rows
 
@@ -851,7 +906,10 @@ def prepare(root: Path, release: Release, lookup: Lookup) -> Prepared:
         CURRENCY_LANGUAGES: _frame(schemas[CURRENCY_LANGUAGES], _facts_rows(release, resolved)),
         "_prov": _frame(
             PROV_SCHEMA,
-            [{"prov": PROV, "source_id": SOURCE, "ref": RELEASE_DATE, "method": "observed"}],
+            [
+                {"prov": prov, "source_id": source, "ref": RELEASE_DATE, "method": "observed"}
+                for prov, source in ((PROV, SOURCE), (PROV_COMMON, COMMON))
+            ],
         ),
         "_dropped": _frame(DROPPED_SCHEMA, _dropped_rows(release, resolved, drops)),
     }
@@ -928,7 +986,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         entries = {entry.name: entry for entry in load_sources(ROOT / "sources.toml")}
-        release = read_release(fetch(entries[SOURCE], PROVIDER))
+        release = read_release(fetch(entries[SOURCE], PROVIDER), fetch(entries[COMMON], PROVIDER))
         lookup = MundiLookup()
         prepared = prepare(ROOT, release, lookup)
         if not args.check:

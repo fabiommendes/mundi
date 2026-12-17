@@ -44,3 +44,15 @@ Adding a provider to a distribution that is already on PyPI bumps its version: `
 - One new distribution to register on PyPI, `mundi-data-unicode`.
 - `life_expectancy` is exported by `wpp` or `wdi` and by `hdr`, `gdp` by `wdi` and `ibgegdp`: the short names become ambiguous and need the qualified name or `bind`, as ADR 0009 expects.
 - `currency`, names in other languages and schooling become available; census and household surveys of other countries are studied in a separate RFC.
+
+---
+by: Claude
+
+Decision of the human on 2026-12-17, after M7 was merged: `cldr` also ships the names of subdivisions that CLDR marks `draft="provisional"`.
+
+- Why: the JSON release drops them, so the subdivisions had names almost only in English. With them, 5,021 subdivisions have up to 4,891 names in a language (German) and 4,576 in Portuguese.
+- Source: a second entry in `sources.toml`, the XML of the same release (`cldr-common-49.zip`). All the names of subdivisions come from it, English included, so each row has one source. The English and approved names of the XML are equal to the ones of the JSON.
+- The package has no flag per value: provenance is per row. The README, the schema and the provenance source `cldr-common-49` say that the names in other languages are provisional.
+- CLDR puts `²` or `³` after a name that two subdivisions share (`Île-de-France²`). `prepare.py` takes this mark out; it is not part of the name.
+- 107 more keys are dropped, retired codes of which most have a successor with its own names.
+- `pt-PT`, `es-419` and `zh-Hant` have no provisional names in CLDR and are not filled from `pt`, `es` or `zh`.
