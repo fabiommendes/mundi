@@ -1,0 +1,16 @@
+# Edited by hand: the first-level regions of the spine that have no unit in the files. prepare.py
+# fails when a region of the spine without a unit is not here, or one listed here has a unit; this
+# table is not shipped.
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "A first-level region of the spine."
+
+[[columns]]
+name = "note"
+dtype = "string"
+nullable = false
+doc = "Why the files have no unit for it, and where its people are counted."

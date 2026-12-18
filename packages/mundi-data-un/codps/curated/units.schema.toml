@@ -1,0 +1,43 @@
+# Edited by hand: the region of each first-level unit of the files, found by name (the numbers
+# of the P-codes are not the ones of ISO 3166-2), or the reason it has none. prepare.py fails
+# when a unit has no row or a row has no unit, or when a name differs; this table is not shipped.
+primary_key = ["country", "pcode"]
+
+[[columns]]
+name = "country"
+dtype = "string"
+nullable = false
+doc = "The country: a region of the spine."
+
+[[columns]]
+name = "pcode"
+dtype = "string"
+nullable = false
+doc = "ADM1_PCODE of the unit in the file."
+
+[[columns]]
+name = "name"
+dtype = "string"
+nullable = false
+doc = "The name of the unit in the file; must match it."
+
+[[columns]]
+name = "id"
+dtype = "string"
+doc = "The region of the unit; null when the unit has none."
+
+[[columns]]
+name = "spine_name"
+dtype = "string"
+doc = "The name that the spine has for id, as checked by hand; a test compares it with the spine."
+
+[[columns]]
+name = "reason"
+dtype = "category"
+doc = "Why the unit has no region; null when it has one."
+levels = ["undelimited_zone"]
+
+[[columns]]
+name = "note"
+dtype = "string"
+doc = "Required where name and spine_name differ by more than accents, case and the words region, de, del, la and el, and where the unit has another extent than the region."

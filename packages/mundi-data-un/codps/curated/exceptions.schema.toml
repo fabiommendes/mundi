@@ -1,0 +1,30 @@
+# Edited by hand: the checks that a country fails in the source, with the size of the failure
+# and the reason. prepare.py fails when a check fails without a row here, when the largest gap is
+# not the one of the row, and when a row has nothing to excuse; this table is not shipped.
+primary_key = ["country", "check"]
+
+[[columns]]
+name = "country"
+dtype = "string"
+nullable = false
+doc = "The country: a region of the spine."
+
+[[columns]]
+name = "check"
+dtype = "category"
+nullable = false
+doc = "The check: sex_total (female plus male is the total of a row), sex_bins (the same for each age group), bins_total (the age groups add up to the total of a sex) or units_national (the units add up to the national file)."
+levels = ["sex_total", "sex_bins", "bins_total", "units_national"]
+
+[[columns]]
+name = "max_gap"
+dtype = "Int64"
+nullable = false
+unit = "persons"
+doc = "The largest absolute gap, in persons, over every row and cell the check reads; must equal the observed one."
+
+[[columns]]
+name = "reason"
+dtype = "string"
+nullable = false
+doc = "What is wrong in the source and what the provider does about it."

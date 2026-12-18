@@ -1,0 +1,66 @@
+# Edited by hand: one row per country of the provider, with the facts that the files do not
+# say or say badly. prepare.py checks each row against the files and fails on a difference;
+# this table is not shipped.
+primary_key = ["id"]
+
+[[columns]]
+name = "id"
+dtype = "string"
+nullable = false
+doc = "The country: a region of the spine."
+
+[[columns]]
+name = "iso3"
+dtype = "string"
+nullable = false
+doc = "ISO 3166-1 alpha-3 code in lower case: the part of the source names (codps-<iso3>-adm1) that tells the country."
+
+[[columns]]
+name = "year"
+dtype = "Int64"
+nullable = false
+doc = "Reference year of the figures. Must equal the year column of the files; the Venezuela files have none."
+
+[[columns]]
+name = "year_in_file"
+dtype = "boolean"
+nullable = false
+doc = "Whether the files have a year column."
+
+[[columns]]
+name = "ref"
+dtype = "date"
+nullable = false
+doc = "Reference date of the figures, for mundi.provenance: the reference date when a source states it, else the last day of the year. HDX gives the year only."
+
+[[columns]]
+name = "nature"
+dtype = "category"
+nullable = false
+doc = "What the figures are. A projection fills population and the pop_* columns, a census count fills the census_ columns."
+levels = ["projection", "census"]
+
+[[columns]]
+name = "top_open"
+dtype = "Int64"
+nullable = false
+doc = "The age at which the open group of the files starts (80 for 80+). Must equal the header of the files."
+
+[[columns]]
+name = "name_column"
+dtype = "string"
+nullable = false
+doc = "The column of the adm1 file that has the name of each unit."
+
+[[columns]]
+name = "national"
+dtype = "category"
+nullable = false
+doc = "Where the figures of the country row come from: the national file, or the sum of the units when the national file is wrong."
+levels = ["file", "units"]
+
+[[columns]]
+name = "evidence"
+dtype = "string"
+nullable = false
+doc = "Where the nature of the figures is stated, and what it says. The quoted file is the xlsx of the dataset on HDX unless the text says otherwise."

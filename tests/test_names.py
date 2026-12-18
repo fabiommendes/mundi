@@ -61,6 +61,7 @@ def test_first_party_table_rows() -> None:
         "wesp": "mundi-data-un",
         "hdr": "mundi-data-un",
         "wup": "mundi-data-un",
+        "codps": "mundi-data-un",
         "dtb": "mundi-data-ibge",
         "ibgepop": "mundi-data-ibge",
         "ibgegdp": "mundi-data-ibge",

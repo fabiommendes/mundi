@@ -28,5 +28,15 @@ under its own terms. The United Nations does not endorse this package.
   fifth year, population scaled from thousands to persons, the alias that follows the name of a
   capital moved out of the name. The values are the ones of the source. The United Nations
   does not endorse this package.
+- codps: the Common Operational Datasets on population statistics (COD-PS) of 19 countries of
+  Latin America, published by OCHA and UNFPA on the Humanitarian Data Exchange
+  (https://data.humdata.org/dataset/cod-ps-<iso3>), under the license Creative Commons
+  Attribution for Intergovernmental Organisations (CC BY-IGO,
+  https://creativecommons.org/licenses/by/3.0/igo/legalcode). The data of each country is
+  credited to its national statistics office and to UNFPA, and the source of each file is in
+  `mundi.provenance()`. Modified by mundi: the national and first-level rows, the age groups
+  under the names of wpp, the open groups added up, and the country row of the Dominican Republic
+  taken as the sum of its regions. The values are the ones of the source. OCHA, UNFPA and the
+  national offices do not endorse this package.
 
 `mundi.provenance()` and `mundi.providers()` give the source and licence of the data.

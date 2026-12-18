@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "mundi-data-un"
 version = "2026.12.0"
-description = "United Nations data (WPP, WESP, HDR, WUP) for mundi."
+description = "United Nations data (WPP, WESP, HDR, WUP, COD-PS) for mundi."
 license = "MIT AND CC-BY-3.0-IGO AND LicenseRef-UN-WESP-2026"
 license-files = ["LICENSE*", "NOTICE"]
 readme = "README.md"
@@ -27,6 +27,7 @@ wpp = "mundi_data_un.wpp"
 wesp = "mundi_data_un.wesp"
 hdr = "mundi_data_un.hdr"
 wup = "mundi_data_un.wup"
+codps = "mundi_data_un.codps"
 
 [tool.uv.sources]
 mundi = { workspace = true }
@@ -34,7 +35,7 @@ mundi-build = { workspace = true }
 mundi-spine = { workspace = true }
 
 # The editable build reads the committed tables, so uv must rebuild when they change. The
-# inputs of `wpp`, `hdr` and `wup` live under their own folders because the providers cannot nest their
+# inputs of `wpp`, `hdr`, `wup` and `codps` live under their own folders because the providers cannot nest their
 # input folders.
 [tool.uv]
 cache-keys = [
@@ -51,6 +52,9 @@ cache-keys = [
     { file = "wup/sources.toml" },
     { file = "wup/schema/*.schema.toml" },
     { file = "wup/data/*.csv" },
+    { file = "codps/sources.toml" },
+    { file = "codps/schema/*.schema.toml" },
+    { file = "codps/data/*.csv" },
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -112,3 +116,12 @@ import_package = "mundi_data_un.wup"
 schema_dir = "wup/schema"
 data_dir = "wup/data"
 sources = "wup/sources.toml"
+
+[[tool.mundi.providers]]
+provider = "codps"
+import_package = "mundi_data_un.codps"
+schema_dir = "codps/schema"
+data_dir = "codps/data"
+sources = "codps/sources.toml"
+# The undelimited zone of Ecuador, 1 of 25 units of its first-level file (curated/units.csv).
+dropped_thresholds = { "codps-ecu-adm1" = 0.04 }
